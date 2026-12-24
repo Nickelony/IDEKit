@@ -411,11 +411,15 @@ public sealed class DocumentHistoryTracker : IDisposable
 		return published.Snapshot?.Content;
 	}
 
-	// Replaces the text of a document through the store, so every view of it follows, and refuses when the store does not track it or a view blocks it.
-	internal async ValueTask ReplaceTextAsync(DocumentUri documentUri, string text, CancellationToken cancellationToken = default)
+	// Replaces the text of a document through the store, so every view of it follows, and refuses when the store does not track it, a view blocks it
+	// or it no longer holds the expected text: the entries that ran before in the same step can have waited, so their check of it is old.
+	internal async ValueTask ReplaceTextAsync(DocumentUri documentUri, string expected, string text, CancellationToken cancellationToken = default)
 	{
 		if (!_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
 			throw new UndoRefusedException(UndoReadiness.Obsolete($"'{documentUri}' is not open in the store."));
+
+		if (snapshot.Content != expected)
+			throw new UndoRefusedException(UndoReadiness.Blocked($"The text of '{snapshot.DisplayName}' changed meanwhile."));
 
 		// The token ends the call before the document changes. Once the store applied the text, a canceled token leaves the entry done.
 		cancellationToken.ThrowIfCancellationRequested();

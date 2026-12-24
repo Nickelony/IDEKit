@@ -1,5 +1,6 @@
 using Nickelony.Toolkit.FileOperations;
 using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.CodeKit.Documents.Views.FileOperations.Tests;
 
@@ -422,11 +423,9 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 
 	// A file watcher reloads a document whenever its file changed, so an operation can come in that moment.
 	[TestMethod]
-	[DataRow("move", false)]
-	[DataRow("move", true)]
-	[DataRow("delete", false)]
-	[DataRow("delete", true)]
-	public async Task AnOperationOnADocumentThatIsReloaded_WaitsForTheReload(string operation, bool isFolder)
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task AMoveDuringAReload_WaitsAndTakesTheNewerTextAlong(bool isFolder)
 	{
 		GatedReadDocumentFileSystem files = new();
 		await using DocumentFileTestHost host = new(documentFileSystem: files);
@@ -435,32 +434,172 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 		string source = isFolder ? Path.GetDirectoryName(file)! : file;
 		string destination = Path.Combine(host.Folder, "moved");
 
-		DocumentSnapshot snapshot = await host.OpenAsync(file);
-		File.WriteAllText(file, "alpha of another program");
+		await RunDuringAReloadAsync(host, files, file, () => host.FileSystem.Move(source, destination, overwrite: false), "alpha of another program");
 
+		Assert.IsFalse(File.Exists(file));
+		Assert.AreEqual("alpha of another program", File.ReadAllText(isFolder ? Path.Combine(destination, "a.txt") : destination));
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ADeleteDuringAReload_WaitsForTheReload(bool isFolder)
+	{
+		GatedReadDocumentFileSystem files = new();
+		await using DocumentFileTestHost host = new(documentFileSystem: files);
+
+		string file = host.Write(Path.Combine("lib", "a.txt"), "alpha");
+		string target = isFolder ? Path.GetDirectoryName(file)! : file;
+
+		await RunDuringAReloadAsync(host, files, file, () => host.FileSystem.Delete(target, onlyIfEmpty: false), newText: null);
+
+		Assert.IsFalse(File.Exists(file));
+		Assert.IsFalse(host.IsTracked(file));
+	}
+
+	// The text that the reload brought came after the question for the delete, so nobody agreed to lose it.
+	[TestMethod]
+	[DataRow("file")]
+	[DataRow("empty file")]
+	[DataRow("folder")]
+	public async Task ADeleteDuringAReloadThatBringsNewerText_IsRefusedAndKeepsTheText(string kind)
+	{
+		GatedReadDocumentFileSystem files = new();
+		await using DocumentFileTestHost host = new(documentFileSystem: files);
+
+		string file = host.Write(Path.Combine("lib", "a.txt"), kind == "empty file" ? string.Empty : "alpha");
+		string target = kind == "folder" ? Path.GetDirectoryName(file)! : file;
+
+		IOException refusal = await Assert.ThrowsExactlyAsync<IOException>(
+			() =>
+				RunDuringAReloadAsync(
+					host,
+					files,
+					file,
+					() => host.FileSystem.Delete(target, onlyIfEmpty: kind == "empty file"),
+					"alpha of another program"
+				)
+		);
+
+		Assert.Contains(kind == "empty file" ? "is not empty" : "it changed in the meantime", refusal.Message);
+		Assert.AreEqual("alpha of another program", File.ReadAllText(file));
+		Assert.IsTrue(host.IsTracked(file));
+	}
+
+	// A folder holds more than the documents that the store tracks, and the delete takes all of it.
+	[TestMethod]
+	[DataRow("changed")]
+	[DataRow("added")]
+	[DataRow("added below")]
+	public async Task AFolderDeleteDuringAReload_WithANewerFileThatNoDocumentTracks_IsRefusedAndKeepsTheFile(string kind)
+	{
+		GatedReadDocumentFileSystem files = new();
+		await using DocumentFileTestHost host = new(documentFileSystem: files);
+
+		string file = host.Write(Path.Combine("lib", "a.txt"), "alpha");
+		string lib = Path.GetDirectoryName(file)!;
+
+		if (kind == "changed")
+			_ = host.Write(Path.Combine("lib", "b.txt"), "beta");
+
+		_ = Directory.CreateDirectory(Path.Combine(lib, "sub"));
+
+		string newer = Path.Combine(lib, kind == "added below" ? Path.Combine("sub", "b.txt") : "b.txt");
+
+		_ = await Assert.ThrowsExactlyAsync<IOException>(
+			() =>
+				RunDuringAReloadAsync(
+					host,
+					files,
+					file,
+					() => host.FileSystem.Delete(lib, onlyIfEmpty: false),
+					newText: null,
+					whileWaiting: () => File.WriteAllText(newer, "work of another program")
+				)
+		);
+
+		Assert.AreEqual("work of another program", File.ReadAllText(newer));
+		Assert.IsTrue(File.Exists(file));
+	}
+
+	[TestMethod]
+	[DataRow("copy")]
+	[DataRow("creation")]
+	[DataRow("folder copy")]
+	public async Task TheUndoOfAnItemThatGetsNewerTextWhileItWaits_IsRefusedAndKeepsTheText(string kind)
+	{
+		GatedReadDocumentFileSystem files = new();
+		await using DocumentFileTestHost host = new(documentFileSystem: files);
+
+		UndoHistory history = new UndoTracker().CreateHistory("explorer");
+		FileOperationService service = new(host.FileSystem, history: history);
+
+		string file = host.Write(Path.Combine("lib", "a.txt"), "alpha");
+		string lib = Path.GetDirectoryName(file)!;
+		string sub = Path.Combine(host.Folder, "sub");
+
+		_ = Directory.CreateDirectory(sub);
+
+		string target;
+
+		switch (kind)
+		{
+			case "copy":
+				_ = await service.TransferAsync([file], sub, FileTransferMode.Copy);
+				target = Path.Combine(sub, "a.txt");
+
+				break;
+
+			case "creation":
+				_ = await service.CreateAsync(sub, "new.txt", isFolder: false);
+				target = Path.Combine(sub, "new.txt");
+
+				break;
+
+			default:
+				_ = await service.TransferAsync([lib], sub, FileTransferMode.Copy);
+				target = Path.Combine(sub, "lib", "a.txt");
+
+				break;
+		}
+
+		UndoResult? result = null;
+
+		await RunDuringAReloadAsync(host, files, target, () => result = history.UndoAsync().AsTask().GetAwaiter().GetResult(), "work of another program");
+
+		Assert.AreEqual(UndoOutcome.Refused, result!.Outcome);
+		Assert.AreEqual("work of another program", File.ReadAllText(target));
+		Assert.IsTrue(history.CanUndo);
+	}
+
+	// Holds the reload of a document while the action starts, and changes the files as another program does while the action waits.
+	private static async Task RunDuringAReloadAsync(
+		DocumentFileTestHost host,
+		GatedReadDocumentFileSystem files,
+		string path,
+		Action action,
+		string? newText,
+		Action? whileWaiting = null
+	)
+	{
+		DocumentSnapshot snapshot = await host.OpenAsync(path);
 		TaskCompletionSource release = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		files.Hold = release.Task;
 		Task reload = host.Coordinator.ReloadAsync(new DocumentReloadRequest(snapshot.Identity));
 
-		var run = Task.Run(() =>
-		{
-			if (operation == "move")
-				host.FileSystem.Move(source, destination, overwrite: false);
-			else
-				host.FileSystem.Delete(source, onlyIfEmpty: false);
-		});
+		var run = Task.Run(action);
 
 		await Task.Delay(millisecondsDelay: 100);
+
+		if (newText is not null)
+			File.WriteAllText(path, newText);
+
+		whileWaiting?.Invoke();
 		release.SetResult();
 
 		await reload;
 		await run;
-
-		Assert.IsFalse(File.Exists(file));
-
-		if (operation == "move")
-			Assert.AreEqual("alpha of another program", File.ReadAllText(isFolder ? Path.Combine(destination, "a.txt") : destination));
 	}
 
 	[TestMethod]

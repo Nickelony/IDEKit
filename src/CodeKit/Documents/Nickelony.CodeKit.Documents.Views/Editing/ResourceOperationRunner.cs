@@ -95,7 +95,7 @@ internal sealed class ResourceOperationRunner
 			DocumentSnapshot? current = _coordinator.Documents.GetSnapshots().FirstOrDefault(snapshot => snapshot.DocumentKey == documentKey);
 
 			if (current is { IsDirty: false } && _coordinator.GetAttachedViews(current.DocumentUri).Count == 0)
-				_ = await _coordinator.CloseWhenFreeAsync(new DocumentCloseRequest(current.Identity), CancellationToken.None).ConfigureAwait(false);
+				_ = await _coordinator.CloseWhenFreeAsync(current, CancellationToken.None).ConfigureAwait(false);
 		}
 	}
 
@@ -335,8 +335,13 @@ internal sealed class ResourceOperationRunner
 		if (!delete.Recursive)
 			return Failed(delete, DocumentViewOperationFailureCodes.ResourceIsFolder, $"'{path}' is a folder, and the delete is not recursive.");
 
+		DocumentFolderDeleteRequest request = new(path)
+		{
+			ExpectedDocuments = [.. _coordinator.Documents.GetSnapshotsUnderFolder(path).Select(document => document.Identity)],
+		};
+
 		DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult> deleted = await _coordinator
-			.DeleteFolderWhenFreeAsync(new DocumentFolderDeleteRequest(path), cancellationToken)
+			.DeleteFolderWhenFreeAsync(request, cancellationToken)
 			.ConfigureAwait(false);
 
 		if (deleted.StoreResult is not { } result)

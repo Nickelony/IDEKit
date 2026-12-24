@@ -200,7 +200,8 @@ that command.
   stay.
 - **The undo of a copy can be blocked.** It deletes the copy, so the entry blocks it once a file of the copy was edited
   or a file was added to it. The check is made again once the service holds the run, so a file that an operation in
-  front of the undo put into the copy blocks the undo too, and the entry stays.
+  front of the undo put into the copy blocks the undo too, and the entry stays. `DocumentWritableFileTreeFileSystem`
+  waits for the reload of an open document, and it refuses the delete when a file changed during that wait.
 - **The undo of a creation can be blocked.** It deletes only an empty item, so the entry blocks it while the file has
   content or the folder holds something else, and runs once that is gone. What the other entries of the same step left
   in the item does not block it, because their undo takes it away first.

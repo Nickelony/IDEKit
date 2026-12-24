@@ -502,4 +502,40 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentMutationOutcome.Changed, firstReplacement.Outcome);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, secondReplacement.Outcome);
 	}
+
+	[TestMethod]
+	public async Task DeleteFolder_WithADocumentThatTheRequestDoesNotExpect_IsRefusedAndDeletesNothing()
+	{
+		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
+		DocumentSnapshot second = (await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
+
+		DocumentFolderDeleteResult unexpected = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")) { ExpectedDocuments = [first.Identity] },
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentFolderDeleteOutcome.StaleVersion, unexpected.Outcome);
+		Assert.HasCount(2, unexpected.Snapshots);
+
+		DocumentSnapshot edited = store.Replace(new DocumentReplaceRequest(second.Identity, "newer", second.FileFormat)).Snapshot!;
+
+		DocumentFolderDeleteResult stale = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")) { ExpectedDocuments = [first.Identity, second.Identity] },
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentFolderDeleteOutcome.StaleVersion, stale.Outcome);
+		Assert.HasCount(2, store.GetSnapshots());
+
+		DocumentFolderDeleteResult expected = await store.DeleteFolderAsync(
+			new DocumentFolderDeleteRequest(TestPath("folder")) { ExpectedDocuments = [first.Identity, edited.Identity] },
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, expected.Outcome);
+		Assert.IsEmpty(store.GetSnapshots());
+	}
 }

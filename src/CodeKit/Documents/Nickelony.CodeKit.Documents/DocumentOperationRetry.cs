@@ -13,6 +13,15 @@ namespace Nickelony.CodeKit.Documents;
 /// refused.
 /// </para>
 /// <para>
+/// A check that the host made before the call can be untrue after the wait, because the operation that held the document
+/// can have brought newer text. So a call that loses text, such as a save over a file, a replacement or a delete, names
+/// the version and the stamp of the moment that it was asked for, and the store refuses it when they are out of date. A
+/// host does not read the latest version for the next attempt: it would agree to lose a text that nobody saw. What the
+/// store does not know, such as whether a file is empty or a file that it does not track, the call checks again in each
+/// attempt. Only a call that loses no text reads the latest version, as a rename that takes the newer text along and a
+/// close of a document without unsaved changes do.
+/// </para>
+/// <para>
 /// The helper reads no outcome itself, because each operation has an outcome enum of its own: the host names the
 /// refusal in <c>isInProgress</c>, as <c>result => result.Outcome == DocumentSaveOutcome.OperationInProgress</c> does
 /// for a save.

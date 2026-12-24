@@ -669,8 +669,13 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>Moves a folder into the trash; a view with unpublished edits inside it blocks it.</summary>
 	internal async Task<string> DeleteFolderAsync(string path)
 	{
+		DocumentFolderDeleteRequest request = new(path)
+		{
+			ExpectedDocuments = [.. _store.GetSnapshotsUnderFolder(path).Select(document => document.Identity)],
+		};
+
 		DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult> deleted = await DocumentOperationRetry.WhileInProgressAsync(
-			token => _coordinator.DeleteFolderAsync(new DocumentFolderDeleteRequest(path), token),
+			token => _coordinator.DeleteFolderAsync(request, token),
 			result => result.StoreResult is { Outcome: DocumentFolderDeleteOutcome.OperationInProgress }
 		);
 

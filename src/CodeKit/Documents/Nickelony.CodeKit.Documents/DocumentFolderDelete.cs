@@ -13,7 +13,19 @@ namespace Nickelony.CodeKit.Documents;
 /// A later member arrives as an optional init-only property beside the positional ones, so positional
 /// construction and deconstruction keep compiling.
 /// </remarks>
-public sealed record DocumentFolderDeleteRequest(string FolderPath);
+public sealed record DocumentFolderDeleteRequest(string FolderPath)
+{
+	/// <summary>
+	/// The tracked documents below the folder that the caller agreed to delete, each with its version, or
+	/// <see langword="null"/> to delete whatever the store tracks there; defaults to <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// With a list, a tracked document below the folder that is not in it or has another version stops the delete with
+	/// <see cref="DocumentFolderDeleteOutcome.StaleVersion"/>, so a text that arrived after the caller decided is not lost.
+	/// A document of the list that is no longer tracked below the folder does not matter.
+	/// </remarks>
+	public IReadOnlyList<DocumentRequestIdentity>? ExpectedDocuments { get; init; }
+}
 
 /// <summary>Describes the outcome of deleting a folder and its tracked documents.</summary>
 /// <remarks>
@@ -45,6 +57,12 @@ public enum DocumentFolderDeleteOutcome
 	/// views stopped while it acquired their delete leases.
 	/// </summary>
 	Canceled = 6,
+
+	/// <summary>
+	/// A tracked document below the folder is not among the <see cref="DocumentFolderDeleteRequest.ExpectedDocuments"/>
+	/// with its present version, so nothing was deleted.
+	/// </summary>
+	StaleVersion = 7,
 }
 
 /// <summary>Contains the outcome of deleting a folder and its tracked documents.</summary>

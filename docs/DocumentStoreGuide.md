@@ -250,7 +250,9 @@ subtree before the physical move or delete. A load or write already in flight be
 rename report `DestinationBusy` instead, because the move would bring files there while it lands.
 
 The operation validates every tracked descendant against the stamp the store currently tracks; a
-descendant whose file changed stops the operation with `ExternalFileConflict`.
+descendant whose file changed stops the operation with `ExternalFileConflict`. A delete request can name the
+documents that the caller agreed to lose in `ExpectedDocuments`, each with its version. A descendant that is not among
+them, or that has another version by then, stops the delete with `StaleVersion`.
 
 `FolderOperationRunner` runs a rename and a delete in one order: it publishes the folder reservation,
 waits for the loads and writes already in flight, checks the destination (a rename only), takes every

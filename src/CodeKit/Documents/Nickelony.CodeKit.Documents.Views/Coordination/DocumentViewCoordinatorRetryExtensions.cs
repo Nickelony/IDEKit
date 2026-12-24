@@ -5,21 +5,34 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// file watcher waits for it and does not leave the action halfway.
 /// </summary>
 /// <remarks>
-/// Each method waits as <see cref="DocumentOperationRetry"/> does and returns the last result. A request for one document
-/// names the version that it was made for, so one that waited does not write over a newer text.
+/// Each method waits as <see cref="DocumentOperationRetry"/> does and returns the last result. A request names the
+/// versions that it was made for, so one that waited does not write over or delete a newer text. A folder rename takes
+/// the newer text along, and a close loses none, so these two name no version.
 /// </remarks>
 internal static class DocumentViewCoordinatorRetryExtensions
 {
-	/// <inheritdoc cref="IDocumentViewCoordinator.CloseAsync"/>
+	/// <summary>
+	/// Closes a document that has no unsaved changes, whatever its version is by then, because the text is in the file.
+	/// </summary>
+	/// <remarks>
+	/// A document that a view shows or that has unsaved changes stays tracked, as the result says.
+	/// </remarks>
 	internal static Task<DocumentViewCoordinatorDocumentResult<DocumentCloseResult>> CloseWhenFreeAsync(
 		this IDocumentViewCoordinator coordinator,
-		DocumentCloseRequest request,
+		DocumentSnapshot document,
 		CancellationToken cancellationToken
 	)
 	{
 		return DocumentOperationRetry.WhileInProgressAsync(
-			token => coordinator.CloseAsync(request, token),
-			result => result.StoreResult is { Outcome: DocumentCloseOutcome.OperationInProgress },
+			token =>
+			{
+				DocumentSnapshot latest =
+					coordinator.Documents.GetSnapshots().FirstOrDefault(snapshot => snapshot.DocumentKey == document.DocumentKey) ?? document;
+
+				return coordinator.CloseAsync(new DocumentCloseRequest(latest.Identity), token);
+			},
+
+			result => result.StoreResult is { Outcome: DocumentCloseOutcome.OperationInProgress or DocumentCloseOutcome.StaleVersion },
 			cancellationToken: cancellationToken
 		);
 	}

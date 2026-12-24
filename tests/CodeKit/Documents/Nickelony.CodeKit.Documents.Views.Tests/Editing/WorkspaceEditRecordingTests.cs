@@ -527,26 +527,116 @@ public sealed class WorkspaceEditRecordingTests
 
 		string[] ReadAll() => [.. new[] { before, after }.Select(path => File.Exists(path) ? File.ReadAllText(path) : "none")];
 
-		async Task<TResult> DuringAReloadAsync<TResult>(string path, Func<Task<TResult>> runAsync)
+		Task<TResult> DuringAReloadAsync<TResult>(string path, Func<Task<TResult>> runAsync) =>
+			File.Exists(path) ? RunDuringAReloadAsync(host, fileSystem, path, runAsync) : runAsync();
+	}
+
+	// The reload that the delete waited for brought a text that nobody agreed to lose.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ADeletionThatWaitsForAReload_WithNewerText_FailsAndKeepsTheFile(bool isFolder)
+	{
+		ScriptedDocumentFileSystem fileSystem = new(new LocalDocumentFileSystem());
+
+		using var host = new TestHost(fileSystem: fileSystem);
+
+		string folder = host.PathOf("lib");
+		string inside = Path.Combine(folder, "util.lua");
+
+		_ = Directory.CreateDirectory(folder);
+		File.WriteAllText(inside, FirstText);
+
+		var edit = new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(isFolder ? folder : inside)) { Recursive = isFolder }]);
+
+		WorkspaceEditApplyResult applied = await RunDuringAReloadAsync(
+			host,
+			fileSystem,
+			inside,
+			() => host.ApplyAsync(edit, TestContext.CancellationToken),
+			newText: "newer text"
+		);
+
+		Assert.AreEqual(WorkspaceEditApplyOutcome.ResourceOperationFailed, applied.Outcome);
+		Assert.AreEqual("newer text", File.ReadAllText(inside));
+	}
+
+	// The close loses no text, so it closes the document whatever the reload brought.
+	[TestMethod]
+	public async Task ACloseThatWaitsForAReload_WithNewerText_StopsTrackingTheDocument()
+	{
+		ScriptedDocumentFileSystem fileSystem = new(new LocalDocumentFileSystem());
+
+		using var host = new TestHost(fileSystem: fileSystem);
+
+		DocumentSnapshot opened = (await host.Coordinator.OpenAsync(host.First, s_openOptions, TestContext.CancellationToken)).Snapshot!;
+
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> closed = await RunDuringAReloadAsync(
+			host,
+			fileSystem,
+			host.First,
+			() => host.Coordinator.CloseWhenFreeAsync(opened, TestContext.CancellationToken),
+			newText: "newer text"
+		);
+
+		Assert.AreEqual(DocumentCloseOutcome.Closed, closed.StoreResult?.Outcome);
+		Assert.IsEmpty(host.Store.GetSnapshots());
+	}
+
+	// Two entries of one group wait one after the other, so the check of the second is old by the time it runs.
+	[TestMethod]
+	public async Task ATextEntry_WhoseDocumentGetsNewerTextWhileTheStepRuns_KeepsTheNewerText()
+	{
+		using var host = new TestHost();
+
+		await host.Coordinator.OpenAsync(host.First, s_openOptions, TestContext.CancellationToken);
+
+		UndoHistory history = host.HistoryOf(host.First);
+
+		await host.TypeAsync(host.First, "typed");
+
+		using (host.Histories.UndoTracker.BeginGroup("Both"))
 		{
-			if (!File.Exists(path))
-				return await runAsync();
+			history.Record(host.Histories.CreateTextEntry(history, "Typing", FirstText, "typed"));
 
-			TaskCompletionSource release = new(TaskCreationOptions.RunContinuationsAsynchronously);
-			DocumentSnapshot snapshot = (await host.Coordinator.OpenAsync(path, s_openOptions, TestContext.CancellationToken)).Snapshot!;
-
-			fileSystem.BeforeRead = _ => release.Task;
-			Task reload = host.Coordinator.ReloadAsync(new DocumentReloadRequest(snapshot.Identity), TestContext.CancellationToken);
-			fileSystem.BeforeRead = null;
-
-			Task<TResult> run = runAsync();
-
-			await Task.Delay(millisecondsDelay: 100, TestContext.CancellationToken);
-			release.SetResult();
-			await reload;
-
-			return await run;
+			// The last entry is undone first, and another program writes while it runs.
+			history.Record(UndoEntryFactory.Create("Slow", () => host.TypeAsync(host.First, "newer text").GetAwaiter().GetResult(), () => { }));
 		}
+
+		UndoResult undone = await history.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreNotEqual(UndoOutcome.Applied, undone.Outcome);
+		Assert.AreEqual("newer text", File.ReadAllText(host.First));
+		Assert.AreEqual("newer text", host.Store.GetSnapshots().Single().Content);
+	}
+
+	// Holds the reload of a file while the call starts, and writes the file as another program does while the call waits.
+	private static async Task<TResult> RunDuringAReloadAsync<TResult>(
+		TestHost host,
+		ScriptedDocumentFileSystem fileSystem,
+		string path,
+		Func<Task<TResult>> runAsync,
+		string? newText = null
+	)
+	{
+		TaskCompletionSource release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		DocumentSnapshot snapshot = (await host.Coordinator.OpenAsync(path, s_openOptions)).Snapshot!;
+
+		fileSystem.BeforeRead = _ => release.Task;
+		Task reload = host.Coordinator.ReloadAsync(new DocumentReloadRequest(snapshot.Identity));
+		fileSystem.BeforeRead = null;
+
+		Task<TResult> run = runAsync();
+
+		await Task.Delay(millisecondsDelay: 100);
+
+		if (newText is not null)
+			File.WriteAllText(path, newText);
+
+		release.SetResult();
+		await reload;
+
+		return await run;
 	}
 
 	[TestMethod]

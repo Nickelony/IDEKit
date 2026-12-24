@@ -563,7 +563,7 @@ public sealed class WorkspaceEditApplier
 				continue;
 
 			DocumentViewCoordinatorDocumentResult<DocumentCloseResult> closed = await _coordinator
-				.CloseWhenFreeAsync(new DocumentCloseRequest(saved.Identity), cancellationToken)
+				.CloseWhenFreeAsync(saved, cancellationToken)
 				.ConfigureAwait(false);
 
 			if (closed.StoreResult is not { Outcome: DocumentCloseOutcome.Closed or DocumentCloseOutcome.DocumentNotFound })

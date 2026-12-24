@@ -147,10 +147,13 @@ Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.Deleted = 1 -> Nickelony
 Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.ExternalFileConflict = 4 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.InvalidPath = 2 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.OperationInProgress = 3 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.StaleVersion = 7 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest
 Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest!
 Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.Deconstruct(out string! FolderPath) -> void
+Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.ExpectedDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentRequestIdentity>?
+Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.ExpectedDocuments.init -> void
 Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.FolderPath.get -> string!
 Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.FolderPath.init -> void
 Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.DocumentFolderDeleteRequest(string! FolderPath) -> void

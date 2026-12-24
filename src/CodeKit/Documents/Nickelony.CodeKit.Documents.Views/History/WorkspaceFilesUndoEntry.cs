@@ -505,7 +505,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 				&& _coordinator.GetAttachedViews(documentUri).Count == 0
 			)
 			{
-				_ = await _coordinator.CloseWhenFreeAsync(new DocumentCloseRequest(current.Identity), CancellationToken.None).ConfigureAwait(false);
+				_ = await _coordinator.CloseWhenFreeAsync(current, CancellationToken.None).ConfigureAwait(false);
 			}
 		}
 	}

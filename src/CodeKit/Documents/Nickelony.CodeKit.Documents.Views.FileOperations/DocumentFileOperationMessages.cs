@@ -19,6 +19,7 @@ public sealed record DocumentFileOperationMessages
 	private string _moveReplacesDocumentFormat = "\"{0}\" was not moved: a document shows \"{1}\" or an item below it, which the move would replace.";
 	private string _moveLeaseFormat = "\"{0}\" was not moved: a view below it could not acquire its lease for the move.";
 	private string _deleteFailedFormat = "\"{0}\" was not deleted: {1}.";
+	private string _deleteChangedFormat = "\"{0}\" was not deleted: it changed in the meantime.";
 	private string _deleteUnpublishedFormat = "\"{0}\" was not deleted: a view of it holds edits that it has not published.";
 	private string _deleteFolderUnpublishedFormat = "\"{0}\" was not deleted: a view below it holds edits that it has not published.";
 	private string _fileNotEmptyFormat = "The file \"{0}\" is not empty.";
@@ -97,6 +98,21 @@ public sealed record DocumentFileOperationMessages
 	{
 		get => _deleteFailedFormat;
 		init => _deleteFailedFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(DeleteFailedFormat)), nameof(DeleteFailedFormat), 2);
+	}
+
+	/// <summary>
+	/// The composite format of the failure of a delete whose file, or a file below whose folder, changed after the delete
+	/// was asked for; defaults to <c>"{0}" was not deleted: it changed in the meantime.</c>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
+	/// <remarks><c>{0}</c> is the name of the item.</remarks>
+	public string DeleteChangedFormat
+	{
+		get => _deleteChangedFormat;
+		init => _deleteChangedFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(DeleteChangedFormat)), nameof(DeleteChangedFormat), 1);
 	}
 
 	/// <summary>

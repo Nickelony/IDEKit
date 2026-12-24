@@ -320,7 +320,10 @@ internal sealed class FolderOperationRunner
 
 		Plan<DocumentFolderDeleteResult> plan = new()
 		{
-			Validate = (_, _) => null,
+			// The gates and the delete reservations are taken under the same lock, so no document can change after this check.
+			Validate = (documents, _) => HasUnexpectedDocument(request, documents)
+				? CreateFolderDeleteResult(request, DocumentFolderDeleteOutcome.StaleVersion, CreateSnapshots(documents))
+				: null,
 
 			PostGateSetup = documents =>
 			{
@@ -355,6 +358,16 @@ internal sealed class FolderOperationRunner
 		};
 
 		return await RunAsync(folderId, destinationFolderId: null, plan, cancellationToken).ConfigureAwait(false);
+	}
+
+	private static bool HasUnexpectedDocument(DocumentFolderDeleteRequest request, List<LogicalDocument> documents)
+	{
+		if (request.ExpectedDocuments is not { } expected)
+			return false;
+
+		HashSet<(DocumentKey Key, long Version)> versions = [.. expected.Select(identity => (identity.DocumentKey, identity.Version))];
+
+		return documents.Exists(document => !versions.Contains((document.DocumentKey, document.Version)));
 	}
 
 	private DocumentFolderDeleteResult CreateDeleteAbortResult(

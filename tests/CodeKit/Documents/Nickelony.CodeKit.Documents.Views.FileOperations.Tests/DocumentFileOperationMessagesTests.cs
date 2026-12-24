@@ -23,6 +23,7 @@ public sealed class DocumentFileOperationMessagesTests
 			("MoveReplacesDocumentFormat", "\"{0}\" was not moved: a document shows \"{1}\" or an item below it, which the move would replace."),
 			("MoveLeaseFormat", "\"{0}\" was not moved: a view below it could not acquire its lease for the move."),
 			("DeleteFailedFormat", "\"{0}\" was not deleted: {1}."),
+			("DeleteChangedFormat", "\"{0}\" was not deleted: it changed in the meantime."),
 			("DeleteUnpublishedFormat", "\"{0}\" was not deleted: a view of it holds edits that it has not published."),
 			("DeleteFolderUnpublishedFormat", "\"{0}\" was not deleted: a view below it holds edits that it has not published."),
 			("FileNotEmptyFormat", "The file \"{0}\" is not empty."),

@@ -40,6 +40,8 @@ static Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHoo
 static Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.operator ==(Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? left, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? right) -> bool
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.<Clone>$() -> Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.DeleteChangedFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.DeleteChangedFormat.init -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.DeleteFailedFormat.get -> string!
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.DeleteFailedFormat.init -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.DeleteFolderUnpublishedFormat.get -> string!

@@ -65,7 +65,7 @@ internal sealed class DocumentTextUndoEntry(
 
 		return FindFileEntry(documentUri) is { } file
 			? file.UndoAsync(cancellationToken)
-			: histories.ReplaceTextAsync(documentUri, beforeText, cancellationToken);
+			: histories.ReplaceTextAsync(documentUri, expected: afterText, beforeText, cancellationToken);
 	}
 
 	/// <inheritdoc/>
@@ -75,7 +75,7 @@ internal sealed class DocumentTextUndoEntry(
 
 		return FindFileEntry(documentUri) is { } file
 			? file.RedoAsync(cancellationToken)
-			: histories.ReplaceTextAsync(documentUri, afterText, cancellationToken);
+			: histories.ReplaceTextAsync(documentUri, expected: beforeText, afterText, cancellationToken);
 	}
 
 	/// <summary>

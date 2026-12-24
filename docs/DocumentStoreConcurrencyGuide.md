@@ -103,6 +103,17 @@ DocumentSaveResult saved = await DocumentOperationRetry.WhileInProgressAsync(
     cancellationToken);
 ```
 
+A check that the host made before the call can be untrue after the wait, because a reload can have brought newer text:
+
+- **A call that loses text keeps the version it was made for.** A save, a replacement or a delete passes the identity
+  and the stamp of the moment that it was asked for, in each attempt, and the store refuses it when they are out of
+  date. A host that reads the latest version for the next attempt agrees to lose a text that nobody saw. The delete of
+  a folder names its documents in `ExpectedDocuments` for the same reason.
+- **What the store does not know is checked in each attempt**, such as whether a file is empty, or the files of a folder
+  that no document tracks.
+- **A call that loses no text reads the latest version**: a rename takes the newer text along, and a close without
+  `DiscardUnsavedChanges` refuses unsaved text itself.
+
 An action of several operations waits this way itself: a workspace edit, its undo and its redo, and the file
 operations of a tree through `DocumentWritableFileTreeFileSystem`.
 
