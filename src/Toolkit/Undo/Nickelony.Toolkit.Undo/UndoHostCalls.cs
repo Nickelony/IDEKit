@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
@@ -22,9 +24,8 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 internal sealed class UndoHostCalls(Action<Exception>? reportFault)
 {
-	// What the thread still has to do for a tracker, while code of the host that it called for that tracker runs.
-	[ThreadStatic]
-	private static Dictionary<UndoHostCalls, Queue<Action>>? s_owed;
+	// What each thread still has to do, by its number, while code of the host that it called runs. No thread reads the queue of another one.
+	private readonly ConcurrentDictionary<int, Queue<Action>> _owed = new();
 
 	private readonly CallbackContext _context = CallbackContext.Capture();
 
@@ -36,16 +37,16 @@ internal sealed class UndoHostCalls(Action<Exception>? reportFault)
 	/// <param name="call">Calls the host, where each call is contained.</param>
 	internal void Announce(Action call)
 	{
-		Dictionary<UndoHostCalls, Queue<Action>> owed = s_owed ??= [];
+		int thread = Environment.CurrentManagedThreadId;
 
-		if (owed.TryGetValue(this, out Queue<Action>? outer))
+		if (_owed.TryGetValue(thread, out Queue<Action>? outer))
 		{
 			outer.Enqueue(call);
 			return;
 		}
 
 		Queue<Action> queue = new([call]);
-		owed.Add(this, queue);
+		_ = _owed.TryAdd(thread, queue);
 
 		try
 		{
@@ -54,7 +55,7 @@ internal sealed class UndoHostCalls(Action<Exception>? reportFault)
 		}
 		finally
 		{
-			_ = owed.Remove(this);
+			_ = _owed.TryRemove(thread, out _);
 		}
 	}
 
