@@ -306,6 +306,8 @@ authors](UndoAuthorsGuide.md#several-authors) passes the function that it gives 
   `WorkspaceEditApplierOptions.MaxKeptContentBytes`, one megabyte by default, and so it does for a file that a
   rename replaced. A file above the limit and a deleted folder record a barrier in the histories of the files
   that went, because no undo can bring their content back, and those histories end there.
+- **A file that cannot change blocks the step before anything ran.** A file that another program holds, one
+  that this process may not change and a read-only file whose text would be written back are such files.
 - **Each change expects the text that the one before it left.** An edit can change, rename and delete one
   file, and its undo and its redo compare the file with the first text that they will find. Each change looks
   again when it runs, so a text that another program wrote meanwhile stays: the run is refused when it changed

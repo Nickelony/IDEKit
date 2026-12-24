@@ -97,6 +97,9 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 	public DateTime GetLastWriteTimeUtc(string path) => _inner.GetLastWriteTimeUtc(path);
 
 	/// <inheritdoc/>
+	public string? FindHeldItem(string path) => _inner.FindHeldItem(path);
+
+	/// <inheritdoc/>
 	public void CreateDirectory(string path) => _inner.CreateDirectory(path);
 
 	/// <inheritdoc/>

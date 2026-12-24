@@ -15,7 +15,8 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// The check of a group runs before any child does, so one entry checks
 /// all these changes together and follows each path through the renames that came after the change. An undo answers
 /// blocked when a file is not as the edit left it, and it runs the changes newest first. A redo checks that the files
-/// are as they were before the edit and runs the changes in the order they were made.
+/// are as they were before the edit and runs the changes in the order they were made. Either is also blocked by a file
+/// that another program holds or this process may not change.
 /// </para>
 /// <para>
 /// The text of a document that was renamed or saved as another file after the edit changes under its new name,
@@ -197,7 +198,12 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 						return changed;
 
 					if (files.Find(path) is { } written)
+					{
+						if (SavesText(text, DocumentUri.FromLocalPath(path)) && await FindHeldAsync(written, isRewritten: true).ConfigureAwait(false) is { } heldText)
+							return heldText;
+
 						written.Text = text.AfterContent;
+					}
 
 					break;
 
@@ -209,8 +215,11 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 					break;
 
 				case FileRenameAction renamed:
-					if (FindFile(renamed.OldPath, index) is null)
+					if (FindFile(renamed.OldPath, index) is not { } movedFile)
 						return Gone(renamed.OldPath);
+
+					if (await FindHeldAsync(movedFile, isRewritten: false).ConfigureAwait(false) is { } heldMove)
+						return heldMove;
 
 					// A rename that only changes the case finds the file itself at its new name.
 					if (!files.IsSame(renamed.OldPath, renamed.NewPath) && FindPlaceRefusal(renamed.NewPath) is { } occupied)
@@ -222,6 +231,9 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 				case FileDeletionAction deleted:
 					if (await FindTextRefusalAsync(deleted.FilePath, deleted.Content, index).ConfigureAwait(false) is { } edited)
 						return edited;
+
+					if (files.Find(deleted.FilePath) is { } last && await FindHeldAsync(last, isRewritten: true).ConfigureAwait(false) is { } heldFile)
+						return heldFile;
 
 					files.Delete(deleted.FilePath);
 					break;
@@ -244,6 +256,19 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 			return Path.GetDirectoryName(path) is { Length: > 0 } folder && files.Find(folder) is null ? Gone(folder) : null;
 		}
 
+		// The changes before a refused one are made by then, and so are the entries of the step that ran before this one, so the check asks first.
+		async Task<string?> FindHeldAsync(WorkspaceEditForecast.FileState file, bool isRewritten)
+		{
+			if (file.DiskPath is not { } diskPath)
+				return null;
+
+			string? held = await Task.Run(() => HeldItemProbe.FindHeldItem(diskPath), cancellationToken).ConfigureAwait(false);
+
+			return held is not null ? $"'{Path.GetFileName(held)}' is in use by another program, or this program may not change it."
+				: isRewritten && IsWriteProtected(diskPath) ? $"'{Path.GetFileName(diskPath)}' is read-only."
+				: null;
+		}
+
 		async Task<string?> FindTextRefusalAsync(string path, string expected, int index)
 		{
 			if (FindFile(path, index) is not { } file)
@@ -257,6 +282,13 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 				: null;
 		}
 	}
+
+	// A Unix-like system asks for the right to change the folder only, which the probe looked at.
+	private static bool IsWriteProtected(string path) =>
+		OperatingSystem.IsWindows() && File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0;
+
+	// The user saves a text that a view shows, and a run leaves a text unsaved that the edit left unsaved.
+	private bool SavesText(TextChangeAction change, DocumentUri documentUri) => change.WasSaved && _coordinator.GetAttachedViews(documentUri).Count == 0;
 
 	private static string Changed(string path, string since) => $"'{Path.GetFileName(path)}' changed {since}.";
 
@@ -283,7 +315,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		if (written is null)
 			return failure;
 
-		return change.WasSaved && _coordinator.GetAttachedViews(written.DocumentUri).Count == 0 ? await SaveAsync(written).ConfigureAwait(false) : null;
+		return SavesText(change, written.DocumentUri) ? await SaveAsync(written).ConfigureAwait(false) : null;
 	}
 
 	private async Task<(DocumentSnapshot? Written, DocumentOperationFailure? Failure)> ReplaceAsync(

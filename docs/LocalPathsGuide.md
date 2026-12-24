@@ -141,6 +141,26 @@ IEnumerable<string> files = new FileSystemEnumerable<string>(folder, static (ref
   not see. A caller that must resist a concurrent change checks the final path of a handle it holds, as
   `LocalPath.TryGetFinalPath` does.
 
+## Items in use
+
+A run of several steps cannot take back the steps before one that fails, so it asks first whether the system
+would let an item go. `HeldItemProbe.FindHeldItem` answers with the item that would refuse a move or a delete,
+or with `null`:
+
+```csharp
+if (HeldItemProbe.FindHeldItem(folder) is { } held)
+    Console.WriteLine($"{held} is in use.");
+```
+
+- **On Windows it opens each item for a delete, and changes nothing.** That is refused for an item that a
+  program keeps open without sharing it for a delete, and for one that this process may not delete. The probe
+  looks at every item below a folder and at no target of a link, and it downloads nothing from a cloud
+  provider. A scanner holds a file for a moment only, so the probe asks again for a fraction of a second.
+- **On Linux and macOS it asks for the right to change the folder of the item.** An open file can be moved and
+  deleted there.
+- **`null` is no promise.** The answer is one moment, and the probe names no read-only file, which Windows
+  moves but does not delete.
+
 ## Final paths
 
 `IsFolderOrDescendant` compares text, so a path inside a folder reaches whatever a symbolic link, a junction or a mount

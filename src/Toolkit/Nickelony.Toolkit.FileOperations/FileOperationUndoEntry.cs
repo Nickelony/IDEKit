@@ -6,8 +6,8 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <remarks>
 /// <para>
 /// The check answers <see cref="UndoReadiness.Obsolete"/> for an item that is gone while no operation runs, and
-/// <see cref="UndoReadiness.Blocked"/> for a path that exists or a copy that changed, because the user can still put that
-/// right.
+/// <see cref="UndoReadiness.Blocked"/> for a path that exists, an item that another program uses or a copy that changed,
+/// because the user can still put that right.
 /// <list type="bullet">
 /// <item>
 /// <description>
@@ -119,7 +119,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IDisposable
 	{
 		RefuseInsideRun();
 
-		_ = await RunAsync(plan: _forward, whileHeld: RefreshAfterRedo, beforeSteps: () => ThrowUnlessReady(CheckPaths(_forward.Steps)), cancellationToken)
+		_ = await RunAsync(plan: _forward, whileHeld: RefreshAfterRedo, beforeSteps: () => ThrowUnlessReady(CheckSteps(_forward.Steps)), cancellationToken)
 			.ConfigureAwait(false);
 
 		AwaitStepEnd();
@@ -198,7 +198,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IDisposable
 	// A path that is taken or gone can be put right, and a refused redo has changed nothing, so the history keeps the step.
 	private UndoReadiness CheckRedo()
 	{
-		UndoReadiness readiness = _isLeftToTheRun ? UndoReadiness.Ready : CheckPaths(_forward.Steps);
+		UndoReadiness readiness = _isLeftToTheRun ? UndoReadiness.Ready : CheckSteps(_forward.Steps);
 
 		return readiness is { Kind: UndoReadinessKind.Obsolete, Reason: { } reason } ? UndoReadiness.Blocked(reason) : readiness;
 	}
@@ -207,8 +207,34 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IDisposable
 	// made again once the run is held. The other entries of the step are undone by then, so nothing that is left in an item is theirs.
 	private UndoReadiness CheckUndo(bool isInRun)
 	{
-		UndoReadiness paths = CheckPaths(_inverse.Steps);
+		UndoReadiness paths = CheckSteps(_inverse.Steps);
 		return paths.Kind == UndoReadinessKind.Ready ? CheckContents(isInRun) : paths;
+	}
+
+	private UndoReadiness CheckSteps(IReadOnlyList<FileOperationStep> steps)
+	{
+		UndoReadiness paths = CheckPaths(steps);
+		return paths.Kind == UndoReadinessKind.Ready ? CheckHolders(steps) : paths;
+	}
+
+	// The steps before one that is refused are done by then, and so are the other entries of the group, so a run asks for all of them first. An
+	// item that an earlier step makes is not on the disk yet, and nobody holds it.
+	private UndoReadiness CheckHolders(IReadOnlyList<FileOperationStep> steps)
+	{
+		foreach (FileOperationStep step in steps)
+		{
+			string? taken = step.Kind switch
+			{
+				FileOperationStepKind.Delete => step.TargetPath,
+				FileOperationStepKind.Move => step.SourcePath,
+				_ => null,
+			};
+
+			if (taken is not null && _fileSystem.FindHeldItem(taken) is { } held)
+				return UndoReadiness.Blocked(FileOperationMessages.Format(_messages.ItemHeldFormat, Path.GetFileName(held)));
+		}
+
+		return UndoReadiness.Ready;
 	}
 
 	// Each step is checked against the disk as the steps before it leave it, because a step can need what an earlier one makes, such as the

@@ -26,6 +26,7 @@ Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSys
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.Delete(string! path, bool onlyIfEmpty) -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.DirectoryExists(string! path) -> bool
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.FileExists(string! path) -> bool
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.FindHeldItem(string! path) -> string?
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.GetAttributes(string! path) -> System.IO.FileAttributes
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.GetFileLength(string! path) -> long
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.GetLastWriteTimeUtc(string! path) -> System.DateTime

@@ -679,6 +679,71 @@ public sealed class WorkspaceEditRecordingTests
 		Assert.AreEqual("newer text", host.Store.GetSnapshots().Single().Content);
 	}
 
+	[TestMethod]
+	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
+	[DataRow("text")]
+	[DataRow("rename")]
+	[DataRow("deletion")]
+	public async Task AFileThatMayNotChange_RefusesTheUndoAndTheRedoBeforeTheOtherFilesChange(string change)
+	{
+		if (OperatingSystem.IsWindows())
+			return;
+
+		if (Environment.IsPrivilegedProcess)
+			Assert.Inconclusive("A privileged process may change every folder.");
+
+		using var host = new TestHost();
+
+		string folder = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(host.First)!, "locked")).FullName;
+		string locked = Path.Combine(folder, "c.lua");
+		File.WriteAllText(locked, "return 3");
+
+		WorkspaceChange[] operations = change switch
+		{
+			"text" => [InsertInto(locked, "-- c\n")],
+			"rename" => [new RenameFile(TestDocumentUris.Of(locked), TestDocumentUris.Of(Path.Combine(folder, "d.lua")))],
+			_ => [new CreateFile(TestDocumentUris.Of(Path.Combine(folder, "d.lua")))],
+		};
+
+		// An undo runs the changes backwards, so each direction has a file that it would change before the locked one.
+		await host.ApplyAsync(
+			new WorkspaceEdit([InsertInto(host.First, "-- a\n"), .. operations, InsertInto(host.Second, "-- b\n")]),
+			TestContext.CancellationToken
+		);
+
+		UndoResult undone = await RunLockedAsync(() => host.Histories.UndoAsync(host.HistoryOf(host.Second), TestContext.CancellationToken));
+
+		Assert.AreEqual(UndoOutcome.Refused, undone.Outcome, undone.Message);
+		Assert.Contains("may not change it", undone.Message!);
+		Assert.AreEqual("-- b\n" + SecondText, File.ReadAllText(host.Second));
+
+		undone = await host.Histories.UndoAsync(host.HistoryOf(host.Second), TestContext.CancellationToken);
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+
+		if (change == "deletion")
+			return;
+
+		UndoResult redone = await RunLockedAsync(() => host.Histories.RedoAsync(host.HistoryOf(host.First), TestContext.CancellationToken));
+
+		Assert.AreEqual(UndoOutcome.Refused, redone.Outcome, redone.Message);
+		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
+
+		async Task<UndoResult> RunLockedAsync(Func<ValueTask<UndoResult>> run)
+		{
+			const UnixFileMode readable = UnixFileMode.UserRead | UnixFileMode.UserExecute;
+			File.SetUnixFileMode(folder, readable);
+
+			try
+			{
+				return await run();
+			}
+			finally
+			{
+				File.SetUnixFileMode(folder, readable | UnixFileMode.UserWrite);
+			}
+		}
+	}
+
 	// Holds the reload of a file while the call starts, and writes the file as another program does while the call waits.
 	private static async Task<TResult> RunDuringAReloadAsync<TResult>(
 		TestHost host,

@@ -63,6 +63,7 @@ public sealed record FileOperationMessages
 	private PluralText _deleteItemsLabelFormat = new("en", "Delete {0} items") { One = "Delete {0} item" };
 	private string _undoLabelFormat = "Undo {0}";
 	private string _itemGoneFormat = "\"{0}\" is gone.";
+	private string _itemHeldFormat = "\"{0}\" is in use by another program, or this program may not change it.";
 	private string _alreadyExistsFormat = "\"{0}\" already exists.";
 	private string _copyUnverifiableFormat = "\"{0}\" cannot be checked for changes since it was copied.";
 	private string _copyChangedFormat = "\"{0}\" changed after it was copied.";
@@ -646,6 +647,21 @@ public sealed record FileOperationMessages
 	{
 		get => _itemGoneFormat;
 		init => _itemGoneFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(ItemGoneFormat)), nameof(ItemGoneFormat), 1);
+	}
+
+	/// <summary>
+	/// The composite format of the reason why an undo or a redo that would move or delete an item waits; defaults to
+	/// <c>"{0}" is in use by another program, or this program may not change it.</c>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
+	/// <remarks><c>{0}</c> is the name of the item, which can be one below the folder that moves.</remarks>
+	public string ItemHeldFormat
+	{
+		get => _itemHeldFormat;
+		init => _itemHeldFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(ItemHeldFormat)), nameof(ItemHeldFormat), 1);
 	}
 
 	/// <summary>

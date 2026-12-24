@@ -62,6 +62,9 @@ public abstract class WritableFileTreeFileSystemDecorator : IWritableFileTreeFil
 	public virtual DateTime GetLastWriteTimeUtc(string path) => Inner.GetLastWriteTimeUtc(path);
 
 	/// <inheritdoc/>
+	public virtual string? FindHeldItem(string path) => Inner.FindHeldItem(path);
+
+	/// <inheritdoc/>
 	public virtual void CreateDirectory(string path) => Inner.CreateDirectory(path);
 
 	/// <inheritdoc/>

@@ -33,6 +33,9 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 	/// </summary>
 	public Func<string, string, bool>? FailWhen { get; set; }
 
+	/// <summary>The path of an item that another program holds, so no move and no delete takes it away.</summary>
+	public string? HeldItem { get; set; }
+
 	public string PathOf(string relative) => LocalPath.Normalize(Path.Combine(Root, relative));
 
 	public string AddFolder(string relative)
@@ -110,6 +113,8 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 
 	public DateTime GetLastWriteTimeUtc(string path) => _entries[LocalPath.Normalize(path)].WriteTime;
 
+	public string? FindHeldItem(string path) => HeldItem is { } held && IsSelfOrBelow(held, LocalPath.Normalize(path)) ? held : null;
+
 	public void CreateDirectory(string path)
 	{
 		Guard("create-folder", path);
@@ -138,6 +143,7 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 		string destination = LocalPath.Normalize(destinationPath);
 
 		RequireExists(source);
+		RequireNotHeld(source);
 		RequireParent(destination);
 
 		if (_entries.ContainsKey(destination) && !overwrite && !_pathComparison.Comparer.Equals(source, destination))
@@ -186,6 +192,7 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 		Guard("delete", path);
 		string normalized = LocalPath.Normalize(path);
 		RequireExists(normalized);
+		RequireNotHeld(normalized);
 		Entry entry = _entries[normalized];
 
 		if (onlyIfEmpty && (entry.IsDirectory ? ReadDirectory(normalized).Count > 0 : entry.Length > 0))
@@ -229,6 +236,12 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 	{
 		if (!_entries.ContainsKey(path))
 			throw new FileNotFoundException(path);
+	}
+
+	private void RequireNotHeld(string path)
+	{
+		if (FindHeldItem(path) is { } held)
+			throw new IOException($"{held} is in use");
 	}
 
 	private void RequireParent(string path)

@@ -68,6 +68,9 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	public DateTime GetLastWriteTimeUtc(string path) => File.GetLastWriteTimeUtc(path);
 
 	/// <inheritdoc/>
+	public string? FindHeldItem(string path) => HeldItemProbe.FindHeldItem(path);
+
+	/// <inheritdoc/>
 	public void CreateDirectory(string path) => _ = Directory.CreateDirectory(path);
 
 	/// <inheritdoc/>

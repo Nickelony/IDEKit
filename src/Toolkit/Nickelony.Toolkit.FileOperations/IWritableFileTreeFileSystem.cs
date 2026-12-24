@@ -41,6 +41,18 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 	/// </returns>
 	DateTime GetLastWriteTimeUtc(string path);
 
+	/// <summary>
+	/// Finds an item that keeps a file or a folder from being moved or deleted now, so an undo asks before it changes
+	/// anything.
+	/// </summary>
+	/// <param name="path">The file or the folder.</param>
+	/// <returns>
+	/// The path of the item, which is <paramref name="path"/> or an item below it, or <see langword="null"/> when there
+	/// is none or the file system cannot tell, which is the answer of the default implementation.
+	/// </returns>
+	/// <remarks>The call changes nothing. The local file system asks <see cref="HeldItemProbe"/>.</remarks>
+	string? FindHeldItem(string path) => null;
+
 	/// <summary>Creates a folder.</summary>
 	/// <param name="path">The folder; the folder above it exists.</param>
 	void CreateDirectory(string path);

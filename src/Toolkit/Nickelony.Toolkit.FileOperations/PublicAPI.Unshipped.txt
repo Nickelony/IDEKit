@@ -50,6 +50,8 @@ Nickelony.Toolkit.FileOperations.FileOperationIssue.Message.get -> string!
 Nickelony.Toolkit.FileOperations.FileOperationIssue.Message.init -> void
 Nickelony.Toolkit.FileOperations.FileOperationIssue.Severity.get -> Nickelony.Toolkit.FileOperations.FileOperationSeverity
 Nickelony.Toolkit.FileOperations.FileOperationIssue.Severity.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ItemHeldFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ItemHeldFormat.init -> void
 Nickelony.Toolkit.FileOperations.FileOperationStepKind
 Nickelony.Toolkit.FileOperations.FileOperationStepKind.Copy = 3 -> Nickelony.Toolkit.FileOperations.FileOperationStepKind
 Nickelony.Toolkit.FileOperations.FileOperationStepKind.CreateFile = 1 -> Nickelony.Toolkit.FileOperations.FileOperationStepKind
@@ -301,6 +303,7 @@ Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.CreateDirectory(str
 Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.CreateFile(string! path) -> void
 Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.Delete(string! path, bool onlyIfEmpty) -> void
 Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.FileExists(string! path) -> bool
+Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.FindHeldItem(string! path) -> string?
 Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.GetFileLength(string! path) -> long
 Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.GetLastWriteTimeUtc(string! path) -> System.DateTime
 Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem.Move(string! sourcePath, string! destinationPath, bool overwrite) -> void
@@ -311,6 +314,7 @@ Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.CreateFile(stri
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.Delete(string! path, bool onlyIfEmpty) -> void
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.DirectoryExists(string! path) -> bool
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.FileExists(string! path) -> bool
+Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.FindHeldItem(string! path) -> string?
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.GetAttributes(string! path) -> System.IO.FileAttributes
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.GetFileLength(string! path) -> long
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.GetLastWriteTimeUtc(string! path) -> System.DateTime
@@ -376,6 +380,7 @@ virtual Nickelony.Toolkit.FileOperations.WritableFileTreeFileSystemDecorator.Cre
 virtual Nickelony.Toolkit.FileOperations.WritableFileTreeFileSystemDecorator.Delete(string! path, bool onlyIfEmpty) -> void
 virtual Nickelony.Toolkit.FileOperations.WritableFileTreeFileSystemDecorator.DirectoryExists(string! path) -> bool
 virtual Nickelony.Toolkit.FileOperations.WritableFileTreeFileSystemDecorator.FileExists(string! path) -> bool
+virtual Nickelony.Toolkit.FileOperations.WritableFileTreeFileSystemDecorator.FindHeldItem(string! path) -> string?
 virtual Nickelony.Toolkit.FileOperations.WritableFileTreeFileSystemDecorator.GetAttributes(string! path) -> System.IO.FileAttributes
 virtual Nickelony.Toolkit.FileOperations.WritableFileTreeFileSystemDecorator.GetFileLength(string! path) -> long
 virtual Nickelony.Toolkit.FileOperations.WritableFileTreeFileSystemDecorator.GetLastWriteTimeUtc(string! path) -> System.DateTime

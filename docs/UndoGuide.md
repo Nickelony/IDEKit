@@ -84,10 +84,15 @@ a further run.
   the `Description` and the size of the entry again afterwards. The call returns `false` for an entry that the
   last save holds.
 
-An entry that finds its precondition missing before it changed anything throws `UndoRefusedException`. The run
-ends as a refusal and sets no barrier. An entry that gives up at a time limit of its own does the same,
-because an `OperationCanceledException` counts as a cancellation only when the token of the call was canceled,
-and as a failure otherwise.
+**The check of an entry finds the obstacle,** such as a file that another program holds. An entry can still
+find one when it runs, and throws `UndoRefusedException` when it changed nothing yet. The run then ends as a
+refusal and sets no barrier, if no other entry of the group ran before it. After another one ran, nothing
+takes that one back, so the run ends as `Failed` and the step is lost. A group therefore records an entry that
+can still be refused last: its undo runs first. Its redo runs last, where only the check helps.
+
+An entry that gives up at a time limit of its own throws `UndoRefusedException` too, because an
+`OperationCanceledException` counts as a cancellation only when the token of the call was canceled, and as a
+failure otherwise.
 
 A check changes nothing, so one that throws loses no step: the exception goes to the `reportFault` of the
 tracker and counts as `Blocked` with its message. A step whose check answers `Blocked` or throws every time
@@ -258,7 +263,7 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | `Applied` | The entry ran in the asked direction. | The entry moved to the opposite list. |
 | `NothingToApply` | No entry waited. | Unchanged. |
 | `Refused` | A check said blocked, every entry is obsolete, an entry refused before it changed anything, [something is in the way](UndoAuthorsGuide.md#what-ends-a-step-and-what-holds-it-up), or the call came [from inside a run](UndoAuthorsGuide.md#runs-in-flight). | The step stays, except one whose entries are all obsolete, which is dropped. |
-| `Failed` | An entry threw, or a child threw after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
+| `Failed` | An entry threw, or a child threw or [was refused](#entries) after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
 | `Incomplete` | The run left a part of the action as it was: an [entry is obsolete](#groups), or the group [lost a part](UndoAuthorsGuide.md#a-group-that-lost-a-part). The message names the part. | The other entries ran, and the step moved to the other list. No step takes back that part or does it again. |
 

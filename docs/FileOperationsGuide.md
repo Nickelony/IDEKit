@@ -208,6 +208,10 @@ that command.
 - **A step of several operations is checked as a whole.** An operation can build on another one of its group, such as
   the rename of a file that the group created. Its paths are then checked when its turn comes. A path that nothing in
   the group explains refuses the undo or the redo before the first operation runs.
+- **An item in use blocks the undo and the redo that would move or delete it.** The check asks the file system
+  through `IWritableFileTreeFileSystem.FindHeldItem`, so a group is refused before its first entry runs. The
+  local file system asks [`HeldItemProbe`](LocalPathsGuide.md#items-in-use), and a file system of a host that
+  does not implement the member finds the obstacle when the step runs.
 - **The undo of a trashed delete can be blocked.** It waits while the name or the folder above it is taken or gone, and
   it is obsolete, so the history drops the entry, once the trash lost the item.
 - **An operation that is still running decides nothing for good.** An item can be gone because the operation in front of

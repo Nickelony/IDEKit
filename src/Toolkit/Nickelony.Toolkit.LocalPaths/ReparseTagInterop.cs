@@ -154,7 +154,7 @@ internal static class ReparseTagInterop
 
 	// The extended-length form lifts the limit of 260 characters of a call that takes no manifest, and Win32 reads it literally, so the
 	// last segment keeps its trailing dots and spaces. The folder of the path is full, so it holds no dot segment.
-	private static string ToExtendedLengthPath(string path)
+	internal static string ToExtendedLengthPath(string path)
 	{
 		if (path.StartsWith(@"\\?\", StringComparison.Ordinal))
 			return path;

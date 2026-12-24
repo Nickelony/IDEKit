@@ -25,6 +25,7 @@ Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy
 Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy.AllowRemote = 1 -> Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy
 Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy.LocalOnly = 0 -> Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy
 Nickelony.Toolkit.LocalPaths.FileUriConversion
+Nickelony.Toolkit.LocalPaths.HeldItemProbe
 Nickelony.Toolkit.LocalPaths.LocalPath
 Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.Comparer.get -> System.StringComparer!
@@ -58,6 +59,7 @@ static Nickelony.Toolkit.LocalPaths.FileSystemLinkProbe.IsLink(string! path, Sys
 static Nickelony.Toolkit.LocalPaths.FileUriConversion.FromPath(string! filePath) -> string!
 static Nickelony.Toolkit.LocalPaths.FileUriConversion.TryGetPath(string? uriText, Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy authority, out string! normalizedFilePath) -> bool
 static Nickelony.Toolkit.LocalPaths.FileUriConversion.TryGetPath(string? uriText, out string! normalizedFilePath) -> bool
+static Nickelony.Toolkit.LocalPaths.HeldItemProbe.FindHeldItem(string! path) -> string?
 static Nickelony.Toolkit.LocalPaths.LocalPath.DescribeFolder(System.Collections.Generic.IReadOnlyList<string!>! normalizedRootFolderPaths, string! normalizedFolder, Nickelony.Toolkit.LocalPaths.DocumentUriComparer! comparer) -> string?
 static Nickelony.Toolkit.LocalPaths.LocalPath.DescribeFolder(System.Collections.Generic.IReadOnlyList<string!>! normalizedRootFolderPaths, string! normalizedFolder, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison) -> string?
 static Nickelony.Toolkit.LocalPaths.LocalPath.IsFolderOrDescendant(string! normalizedPath, string! normalizedFolder, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison) -> bool

@@ -68,6 +68,40 @@ public sealed class FileOperationServiceUndoTests
 	}
 
 	[TestMethod]
+	public async Task AStepOfAnItemThatIsInUse_IsRefusedBeforeItsOtherEntriesRun()
+	{
+		var tracker = new UndoTracker();
+		FileOperationService service = CreateService(tracker.CreateHistory("files"));
+		_ = _tree.AddFile("a.txt");
+
+		bool isMarked = true;
+
+		using (tracker.BeginGroup("Move and mark"))
+		{
+			_ = await service.RenameAsync(Path.Combine(_tree.Root, "a.txt"), "b.txt", cancellationToken: CancellationToken.None);
+			service.History.Record(UndoEntryFactory.Create("Mark", undo: () => isMarked = false, redo: () => isMarked = true));
+		}
+
+		_tree.HeldItem = _tree.PathOf("b.txt");
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
+		Assert.Contains("\"b.txt\" is in use", undo.Message!);
+		Assert.IsTrue(isMarked, "Nothing of the step ran.");
+
+		_tree.HeldItem = null;
+		Assert.AreEqual(UndoOutcome.Applied, (await service.History.UndoAsync()).Outcome);
+
+		_tree.HeldItem = _tree.PathOf("a.txt");
+		Assert.AreEqual(UndoOutcome.Refused, (await service.History.RedoAsync()).Outcome);
+		Assert.IsFalse(isMarked);
+
+		_tree.HeldItem = null;
+		Assert.AreEqual(UndoOutcome.Applied, (await service.History.RedoAsync()).Outcome);
+		Assert.AreSequenceEqual(["b.txt"], [.. _tree.Paths()]);
+	}
+
+	[TestMethod]
 	public async Task RedoAsync_WhenTheTargetExistsAgain_RefusesAndKeepsTheEntryOnTheRedoList()
 	{
 		FileOperationService service = CreateService();
