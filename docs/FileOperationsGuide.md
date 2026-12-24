@@ -196,6 +196,12 @@ that command.
 - **The undo of a copy can be blocked.** It deletes the copy, so the entry blocks it once a file of the copy was edited
   or a file was added to it. The check is made again once the service holds the run, so a file that an operation in
   front of the undo put into the copy blocks the undo too, and the entry stays.
+- **The undo of a creation can be blocked.** It deletes only an empty item, so the entry blocks it while the file has
+  content or the folder holds something else, and runs once that is gone. What the other entries of the same step left
+  in the item does not block it, because their undo takes it away first.
+- **A step of several operations is checked as a whole.** An operation can build on another one of its group, such as
+  the rename of a file that the group created. Its paths are then checked when its turn comes. A path that nothing in
+  the group explains refuses the undo or the redo before the first operation runs.
 - **The undo of a trashed delete can be blocked.** It waits while the name or the folder above it is taken or gone, and
   it is obsolete, so the history drops the entry, once the trash lost the item.
 - **An operation that is still running decides nothing for good.** An item can be gone because the operation in front of

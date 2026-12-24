@@ -51,6 +51,7 @@ public sealed class FileOperationService
 	private readonly FileOperationRunner _runner;
 	private readonly IFileConflictResolver? _conflictResolver;
 	private readonly IFileTrash? _trash;
+	private readonly FileOperationEntryTracker _entries;
 
 	/// <summary>Creates a service.</summary>
 	/// <param name="fileSystem">The file system to change.</param>
@@ -99,6 +100,7 @@ public sealed class FileOperationService
 
 		Planner = new FileOperationPlanner(fileSystem, namePolicy, nesting, Messages);
 		History = history ?? new UndoTracker().CreateHistory(this);
+		_entries = new FileOperationEntryTracker(History);
 	}
 
 	/// <summary>Raised after an operation, an undo or a redo changed the content of folders.</summary>
@@ -278,7 +280,7 @@ public sealed class FileOperationService
 			return;
 
 		FileOperationPlan? inverse = plan.IsReversible ? FileOperationPlanner.CreateInverse(plan.Label, result.CompletedSteps, Messages) : null;
-		Dictionary<string, CopySnapshot>? copies = inverse is null ? null : CopySnapshot.CaptureCopies(_fileSystem, result.CompletedSteps);
+		Dictionary<string, CreatedItemSnapshot>? copies = inverse is null ? null : CreatedItemSnapshot.CaptureCopies(_fileSystem, result.CompletedSteps);
 
 		UndoPlaces places = FileOperationPlaces.Of(result.CompletedSteps, Planner.NamePolicy.PathComparison);
 
@@ -288,27 +290,29 @@ public sealed class FileOperationService
 			return;
 		}
 
-		History.Record(
-			new FileOperationUndoEntry(
-				forward: plan with
-				{
-					Steps = result.CompletedSteps,
-				},
-
-				inverse,
-				runner: _runner,
-				fileSystem: _fileSystem,
-				trash: _trash,
-				changed: RaiseFoldersChanged,
-				pathComparer: Planner.NamePolicy.PathComparison.Comparer,
-				copies,
-				places,
-				Messages
-			)
+		var entry = new FileOperationUndoEntry(
+			forward: plan with
 			{
-				Author = author,
-			}
-		);
+				Steps = result.CompletedSteps,
+			},
+
+			inverse,
+			runner: _runner,
+			fileSystem: _fileSystem,
+			trash: _trash,
+			changed: RaiseFoldersChanged,
+			entries: _entries,
+			pathComparer: Planner.NamePolicy.PathComparison.Comparer,
+			copies,
+			places,
+			Messages
+		)
+		{
+			Author = author,
+		};
+
+		_entries.Add(entry);
+		History.Record(entry);
 	}
 
 	private void RaiseFoldersChanged(FileOperationResult result)
