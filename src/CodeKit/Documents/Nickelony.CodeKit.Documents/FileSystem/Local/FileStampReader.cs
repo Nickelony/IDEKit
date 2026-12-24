@@ -8,10 +8,11 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// <summary>Reads a local file together with its stamp, and captures the stamp of a path.</summary>
 /// <remarks>
 /// The stamp of a read is built from the bytes that the read returned, so its length and hash describe the content
-/// the caller holds even when a concurrent writer changes the file meanwhile. A folder and a missing file are reported
-/// as states of their own, never as an empty file. The hash covers the whole file, where the content fingerprint
-/// of a watcher's <c>FileSnapshotEntry</c> samples a large one, because the store compares stamps before it overwrites
-/// a file and a missed change there would lose data.
+/// the caller holds even when a concurrent writer changes the file meanwhile. Its write time comes from the open file
+/// before the first byte is read, so a write during the read or after it leaves another time than the stamp has. A folder
+/// and a missing file are reported as states of their own, never as an empty file. The hash covers the whole file, where
+/// the content fingerprint of a watcher's <c>FileSnapshotEntry</c> samples a large one, because the store compares stamps
+/// before it overwrites a file and a missed change there would lose data.
 /// </remarks>
 internal static class FileStampReader
 {
@@ -27,12 +28,12 @@ internal static class FileStampReader
 		if (!File.Exists(path))
 			return FileReadResult.Missing;
 
-		byte[] bytes;
-		string contentHash;
-
 		try
 		{
-			(bytes, contentHash) = await ReadBytesAsync(path, cancellationToken).ConfigureAwait(false);
+			(byte[] bytes, FileStamp stamp) = await ReadBytesAsync(path, cancellationToken).ConfigureAwait(false);
+			cancellationToken.ThrowIfCancellationRequested();
+
+			return FileReadResult.FromBytes(bytes, stamp);
 		}
 		catch (FileNotFoundException)
 		{
@@ -44,9 +45,6 @@ internal static class FileStampReader
 		{
 			return FileReadResult.Missing;
 		}
-
-		FileStamp stamp = CreateStampFromBytes(path, bytes, contentHash, cancellationToken);
-		return FileReadResult.FromBytes(bytes, stamp);
 	}
 
 	internal static async Task<FileStamp> CaptureAsync(string path, CancellationToken cancellationToken)
@@ -126,7 +124,7 @@ internal static class FileStampReader
 	// Reads the file into a pre-sized buffer instead of growing a MemoryStream and copying it again
 	// with ToArray, and hashes the bytes while reading so the content is scanned once; a concurrent
 	// writer can make the final length differ from the initial one.
-	private static async Task<(byte[] Bytes, string ContentHash)> ReadBytesAsync(string path, CancellationToken cancellationToken)
+	private static async Task<(byte[] Bytes, FileStamp Stamp)> ReadBytesAsync(string path, CancellationToken cancellationToken)
 	{
 		FileStream stream = new(
 			path,
@@ -140,10 +138,8 @@ internal static class FileStampReader
 		await using ConfiguredAsyncDisposable streamDisposal = stream.ConfigureAwait(false);
 
 		using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+		DateTime lastWriteTimeUtc = File.GetLastWriteTimeUtc(stream.SafeFileHandle);
 		long fileLength = stream.Length;
-
-		if (fileLength == 0)
-			return ([], Convert.ToHexString(hash.GetHashAndReset()));
 
 		if (fileLength > int.MaxValue)
 			throw new IOException($"The file '{path}' is {fileLength} bytes and is too large to read into memory.");
@@ -162,7 +158,7 @@ internal static class FileStampReader
 			offset += read;
 		}
 
-		return (offset == bytes.Length ? bytes : bytes[..offset], Convert.ToHexString(hash.GetHashAndReset()));
+		return (offset == bytes.Length ? bytes : bytes[..offset], CreateStamp(length: offset, lastWriteTimeUtc, hash));
 	}
 
 	// Streams the file once and hashes while reading so the length and hash describe the same byte
@@ -182,6 +178,7 @@ internal static class FileStampReader
 
 		using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
 
+		DateTime lastWriteTimeUtc = File.GetLastWriteTimeUtc(stream.SafeFileHandle);
 		byte[] buffer = ArrayPool<byte>.Shared.Rent(64 * 1024);
 		long length = 0;
 
@@ -200,19 +197,25 @@ internal static class FileStampReader
 			ArrayPool<byte>.Shared.Return(buffer);
 		}
 
-		return new FileStamp(
-			Exists: true,
-			length,
-			LastWriteTimeUtc: GetLastWriteTimeUtc(path),
-			ContentHash: Convert.ToHexString(hash.GetHashAndReset())
-		);
+		return CreateStamp(length, lastWriteTimeUtc, hash);
 	}
 
-	private static FileStamp CreateStampFromBytes(string path, ReadOnlyMemory<byte> bytes, string contentHash, CancellationToken cancellationToken)
+	private static FileStamp CreateStamp(long length, DateTime lastWriteTimeUtc, IncrementalHash hash) =>
+		new(Exists: true, length, lastWriteTimeUtc, ContentHash: Convert.ToHexString(hash.GetHashAndReset()));
+
+	// Returns the stamp of a file that the caller wrote or moved itself. The file can have another time than the caller knows, and then
+	// only the hash tells whether the caller or another program gave it that. The stamp of another program is not returned, because the
+	// caller would take the text of that program for its own and overwrite it with the next write.
+	internal static async Task<FileStamp> CaptureOwnAsync(string path, FileStamp ownStamp)
 	{
-		cancellationToken.ThrowIfCancellationRequested();
-		return new FileStamp(Exists: true, Length: bytes.Length, LastWriteTimeUtc: GetLastWriteTimeUtc(path), contentHash);
+		if (!ShapeDiffers(path, ownStamp))
+			return ownStamp;
+
+		return await CaptureOrNullAsync(path).ConfigureAwait(false) is { } stamp && HasSameContent(stamp, ownStamp) ? stamp : ownStamp;
 	}
+
+	internal static bool HasSameContent(FileStamp first, FileStamp second) =>
+		string.Equals(first.ContentHash, second.ContentHash, StringComparison.Ordinal);
 
 	internal static async Task<FileStamp?> CaptureOrNullAsync(string path)
 	{

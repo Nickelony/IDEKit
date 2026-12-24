@@ -225,7 +225,7 @@ public sealed class AtomicFileWriter
 				destinationExists: options.Mode != AtomicWriteMode.CreateNew
 			);
 
-			await StageAsync(
+			DateTime stagedTimeUtc = await StageAsync(
 					stagedPath,
 					writeContentAsync,
 					lastWriteTimeUtc: options.LastWriteTimeUtc,
@@ -246,7 +246,7 @@ public sealed class AtomicFileWriter
 
 			// The publish reports false when the precondition declined a retry, and then nothing was published.
 			return await PublishAsync(stagedPath, backupPath, destinationPath: publishPath, options, cancellationToken).ConfigureAwait(false)
-				? new AtomicWriteResult(AtomicWriteOutcome.Written)
+				? new AtomicWriteResult(AtomicWriteOutcome.Written) { LastWriteTimeUtc = stagedTimeUtc }
 				: new AtomicWriteResult(AtomicWriteOutcome.Rejected);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -462,8 +462,10 @@ public sealed class AtomicFileWriter
 		IOException replaceException
 	)
 	{
+		DateTime stagedTimeUtc = File.GetLastWriteTimeUtc(stagedPath);
+
 		if (await MoveWhileTheDestinationIsFreeAsync(stagedPath, destinationPath).ConfigureAwait(false) is not { } moveException)
-			return (new AtomicWriteResult(AtomicWriteOutcome.Written), false, false);
+			return (new AtomicWriteResult(AtomicWriteOutcome.Written) { LastWriteTimeUtc = stagedTimeUtc }, false, false);
 
 		var causes = new List<Exception> { replaceException, moveException };
 
@@ -545,7 +547,9 @@ public sealed class AtomicFileWriter
 	//
 	// On a Unix-like system the file is created with the permission bits of the destination; the special bits stay out of the creation mode
 	// because the publish restores them with the rest. On Windows the file is created with the access control list of the destination.
-	private static async Task StageAsync(
+	//
+	// Returns the time of the staged file, which is that of the content once it is published.
+	private static async Task<DateTime> StageAsync(
 		string stagedPath,
 		Func<Stream, CancellationToken, Task> writeContentAsync,
 		DateTime? lastWriteTimeUtc,
@@ -580,6 +584,8 @@ public sealed class AtomicFileWriter
 		// The stamp goes on the staged file, so the publish carries it and the destination never shows the time of the staging.
 		if (lastWriteTimeUtc is { } stamp)
 			File.SetLastWriteTimeUtc(stagedPath, stamp);
+
+		return File.GetLastWriteTimeUtc(stagedPath);
 	}
 
 	// Returns the destination file mode when it can be preserved across a replacement: only an existing file on a Unix-like system has one,

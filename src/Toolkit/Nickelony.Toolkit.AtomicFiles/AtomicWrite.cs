@@ -134,6 +134,17 @@ public enum AtomicWriteOutcome
 /// </param>
 public sealed record AtomicWriteResult(AtomicWriteOutcome Outcome, Exception? Exception = null, string? StagedFilePath = null)
 {
+	/// <summary>
+	/// The modification time, in UTC, of the content of an <see cref="AtomicWriteOutcome.Written"/> write; otherwise,
+	/// <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// The writer reads it from the staged file before the publish. A caller that compares it with the time of the
+	/// destination later therefore finds a write of another program that came right after the publish, which a time that it
+	/// reads from the destination itself would hide.
+	/// </remarks>
+	public DateTime? LastWriteTimeUtc { get; init; }
+
 	/// <summary>Throws the exception that matches the outcome, unless the destination holds the complete new content.</summary>
 	/// <param name="destinationPath">
 	/// The path to name in the message, or <see langword="null"/> to leave it out.

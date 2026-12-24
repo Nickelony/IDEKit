@@ -703,14 +703,13 @@ internal sealed class FolderOperationRunner
 
 			leftoverPath = replaced is null ? null : await replaced.DiscardAsync().ConfigureAwait(false);
 
-			// A cross-volume move may rewrite each file, so the destination stamps are re-captured before the
-			// rebase; keeping the pre-move stamp would make the next write of a descendant conflict against
-			// the store's own move. A capture failure falls back to the tracked stamp.
+			// The move of a folder reports no stamp of the files, which a move across volumes writes anew.
 			for (int index = 0; index < documents.Count; index++)
 			{
 				movedStamps[index] = await _io.ResolveMovedStampAsync(
 						destinationUris[index].GetFilePath(),
-						documents[index].OnDiskStamp,
+						reportedStamp: null,
+						expectedStamp: documents[index].OnDiskStamp,
 						linkedCancellation.Token
 					)
 					.ConfigureAwait(false);

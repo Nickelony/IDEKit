@@ -62,8 +62,9 @@ internal sealed class FileDeleter
 
 	// Checks a file delete before it runs, and again before each retry: the path must not be a folder, and the
 	// file must still match its expected stamp. A retry reads the hash only when the metadata changed, for the
-	// reason FileMover gives. A null return means the delete may run.
-	private static async Task<FileDeleteResult?> CheckFileDeletePreconditionsAsync(
+	// reason FileMover gives. The read of a large file takes a while, so the metadata is compared once more at the end, and
+	// the delete follows that look directly. A null return means the delete may run.
+	private async Task<FileDeleteResult?> CheckFileDeletePreconditionsAsync(
 		string path,
 		FileStamp expectedStamp,
 		bool isRetry,
@@ -80,13 +81,13 @@ internal sealed class FileDeleter
 			);
 		}
 
-		if (isRetry && !FileStampReader.ShapeDiffers(path, expectedStamp))
-			return null;
+		for (bool isRead = isRetry; !isRead || FileStampReader.ShapeDiffers(path, expectedStamp); isRead = true)
+		{
+			FileStamp observedStamp = await _primitives.CaptureStampAsync(path, cancellationToken).ConfigureAwait(false);
 
-		FileStamp observedStamp = await FileStampReader.CaptureAsync(path, cancellationToken).ConfigureAwait(false);
-
-		if (observedStamp != expectedStamp)
-			return new FileDeleteResult(FileDeleteOutcome.ExternalFileConflict, observedStamp);
+			if (observedStamp != expectedStamp)
+				return new FileDeleteResult(FileDeleteOutcome.ExternalFileConflict, observedStamp);
+		}
 
 		return null;
 	}

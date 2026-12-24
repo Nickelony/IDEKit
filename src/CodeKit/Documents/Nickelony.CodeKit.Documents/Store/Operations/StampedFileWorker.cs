@@ -11,9 +11,11 @@ namespace Nickelony.CodeKit.Documents;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Nothing here reads or changes document state, so the store calls it outside its state lock. The stamp of a write
-/// is captured after the write returned. A move whose destination cannot be captured falls back to the stamp
-/// the caller expected, because the retarget must still complete.
+/// Nothing here reads or changes document state, so the store calls it outside its state lock. A stamp that is read
+/// after a write or a move is the baseline of the document only when it is the stamp of the content that was written or
+/// moved, because another program can have written the file by then. A move whose destination has another content or
+/// cannot be captured keeps the stamp the caller expected, so the retarget completes and the next write reports the
+/// conflict.
 /// </para>
 /// <para>
 /// Every operation classifies a failed read, write, move or delete by one rule,
@@ -207,19 +209,29 @@ internal sealed class StampedFileWorker
 		DocumentOperationFailure? stampFailure = null;
 
 		if (replacement.Outcome == FileWriteOutcome.Replaced)
-			(resolvedStamp, stampFailure) = await ResolveReplacementStampAsync(replacement, filePath, cancellationToken).ConfigureAwait(false);
+		{
+			(resolvedStamp, stampFailure) = await ResolveReplacementStampAsync(replacement, filePath, content, bytes, cancellationToken)
+				.ConfigureAwait(false);
+		}
 
 		return (replacement, resolvedStamp, stampFailure);
 	}
 
-	// A move may report no stamp, because IDocumentFileSystem.MoveAsync reports it only optionally.
-	// Re-capture the destination stamp so the next write does not conflict with the store's own move;
-	// a failed re-capture falls back to the expected stamp, because the retarget must still complete.
-	internal async Task<FileStamp> ResolveMovedStampAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken)
+	// A move across volumes can give the file a new write time, so the baseline is the stamp of the destination: the next write does not
+	// conflict with the store's own move then. IDocumentFileSystem.MoveAsync reports it only optionally, and no move of a folder does. A
+	// destination that holds another content was written by another program, so the document keeps the stamp of the content that it knows.
+	internal async Task<FileStamp> ResolveMovedStampAsync(
+		string path,
+		FileStamp? reportedStamp,
+		FileStamp expectedStamp,
+		CancellationToken cancellationToken
+	)
 	{
 		try
 		{
-			return await _fileSystem.CaptureStampAsync(path, cancellationToken).ConfigureAwait(false);
+			FileStamp movedStamp = reportedStamp ?? await _fileSystem.CaptureStampAsync(path, cancellationToken).ConfigureAwait(false);
+
+			return FileStampReader.HasSameContent(movedStamp, expectedStamp) ? movedStamp : expectedStamp;
 		}
 		catch (Exception)
 		{
@@ -262,12 +274,14 @@ internal sealed class StampedFileWorker
 		);
 	}
 
-	// A replacement may report no stamp, because IDocumentFileSystem.WriteAsync documents it as optional. Re-capture it so
-	// the next write does not conflict with the store's own replacement, and treat a failed re-capture as an unknown state, with
-	// the failure carried so that the state can be diagnosed.
+	// A replacement may report no stamp, because IDocumentFileSystem.WriteAsync documents it as optional. The file is read back then, with its
+	// stamp, so the next write does not conflict with the store's own replacement. A failed read and a file that holds something else by now
+	// are an unknown state, with the failure carried so that the state can be diagnosed.
 	private async Task<(FileStamp? Stamp, DocumentOperationFailure? StampFailure)> ResolveReplacementStampAsync(
 		FileWriteResult replacement,
 		string path,
+		string content,
+		byte[] bytes,
 		CancellationToken cancellationToken
 	)
 	{
@@ -276,7 +290,13 @@ internal sealed class StampedFileWorker
 
 		try
 		{
-			return (await _fileSystem.CaptureStampAsync(path, cancellationToken).ConfigureAwait(false), null);
+			FileReadResult file = await _fileSystem.ReadAsync(path, cancellationToken).ConfigureAwait(false);
+
+			bool holdsTheContent =
+				file.OnDiskStamp.Exists
+				&& (file.RawBytes is { } rawBytes ? rawBytes.Span.SequenceEqual(bytes) : string.Equals(file.Content, content, StringComparison.Ordinal));
+
+			return holdsTheContent ? (file.OnDiskStamp, null) : (null, CreateUnknownReplacementStampFailure(new IOException("The file changed meanwhile.")));
 		}
 		catch (Exception exception)
 		{

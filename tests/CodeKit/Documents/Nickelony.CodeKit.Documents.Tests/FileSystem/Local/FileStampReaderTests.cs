@@ -95,6 +95,60 @@ public sealed class FileStampReaderTests
 	}
 
 	[TestMethod]
+	public async Task ReadAsync_AndCaptureAsync_WhileFilesTakeThePlace_ReportTheTimeOfTheFileThatTheyRead()
+	{
+		using var temp = new TemporaryFolder();
+		string path = Path.Combine(temp.Path, "replaced.bin");
+		DateTime start = new(year: 2001, month: 1, day: 1, hour: 0, minute: 0, second: 0, kind: DateTimeKind.Utc);
+
+		// Each file is as long as the others and has a time of its own, so a stamp that joins two of them names a content that was never at that time.
+		string[] hashes = [.. Enumerable.Range(0, 200).Select(index => HashOf(ContentOf(index)))];
+
+		await PlaceAsync(0);
+
+		using var stopPlacing = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
+
+		var placer = Task.Run(
+			async () =>
+			{
+				for (int count = 1; !stopPlacing.IsCancellationRequested; count++)
+					await PlaceAsync(count % hashes.Length);
+			},
+
+			TestContext.CancellationToken
+		);
+
+		try
+		{
+			for (int attempt = 0; attempt < 2000; attempt++)
+			{
+				FileStamp stamp =
+					attempt % 2 == 0
+						? (await FileStampReader.ReadAsync(path, TestContext.CancellationToken)).OnDiskStamp
+						: await FileStampReader.CaptureAsync(path, TestContext.CancellationToken);
+
+				Assert.AreEqual(hashes[(int)(stamp.LastWriteTimeUtc!.Value - start).TotalMinutes], stamp.ContentHash, $"attempt {attempt}");
+			}
+		}
+		finally
+		{
+			await stopPlacing.CancelAsync();
+			await placer;
+		}
+
+		static byte[] ContentOf(int index) => [.. Enumerable.Repeat((byte)index, 4096)];
+
+		async Task PlaceAsync(int index)
+		{
+			string prepared = Path.Combine(temp.Path, $"{index}.prepared");
+
+			await File.WriteAllBytesAsync(prepared, ContentOf(index), CancellationToken.None);
+			File.SetLastWriteTimeUtc(prepared, start.AddMinutes(index));
+			File.Move(prepared, path, overwrite: true);
+		}
+	}
+
+	[TestMethod]
 	public async Task CaptureAsync_OfAFile_EqualsTheStampOfAReadOfTheSameBytes()
 	{
 		using var temp = new TemporaryFolder();

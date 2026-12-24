@@ -83,6 +83,9 @@ AtomicWriteResult result = await writer.WriteStreamAsync(
 - **An `IOException` or an `UnauthorizedAccessException` from the callback ends the write as `Failed`**, with the
   destination untouched and the staged file removed. Any other exception propagates after the staged file is removed.
 - **`LastWriteTimeUtc` stamps the staged file**, so the destination never shows the time of the staging.
+- **The result has a `LastWriteTimeUtc` too**, the time of the content that was written. A caller that later looks for a
+  change of another program compares the destination with it, because a time that it reads from the destination after the
+  write can already be that of the other program.
 - **The callback starts on the calling thread and may continue on a pool thread.** The writer calls it before its own
   first await, so it touches no object that a thread owns without marshaling to that thread.
 

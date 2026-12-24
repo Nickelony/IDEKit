@@ -653,7 +653,7 @@ public sealed partial class DocumentStoreTests
 		// The state-unknown failure carries the capture exception for post-mortems.
 		var captureFailure = new IOException("capture failed");
 		fileSystem.OmitReplacementStamp = true;
-		fileSystem.CaptureTasks.Enqueue(Task.FromException<FileStamp>(captureFailure));
+		fileSystem.ReadResults.Enqueue(Task.FromException<FileReadResult>(captureFailure));
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(

@@ -231,6 +231,62 @@ public sealed class FileMoverTests
 	}
 
 	[TestMethod]
+	public async Task MoveAsync_OfAFileThatAnotherProgramWritesRightAfterTheMove_ReportsTheStampOfTheTextThatMoved()
+	{
+		using var temp = new TemporaryFolder();
+		(string source, FileStamp expected) = await FileAsync(temp, "source.txt", "older");
+		string destination = Path.Combine(temp.Path, "destination.txt");
+
+		PolicyMover mover = CaseSensitiveMover(
+			Primitives(
+				moveFile: (from, to) =>
+				{
+					File.Move(from, to, overwrite: false);
+					File.WriteAllText(to, "newer");
+				}
+			)
+		);
+
+		FileMoveResult result = await mover.MoveAsync(
+			sourcePath: source,
+			destinationPath: destination,
+			expectedSourceStamp: expected,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
+		Assert.AreEqual(expected, result.ObservedOnDiskStamp);
+	}
+
+	[TestMethod]
+	public async Task MoveAsync_ThatGivesTheFileANewTime_ReportsTheNewTime()
+	{
+		using var temp = new TemporaryFolder();
+		(string source, FileStamp expected) = await FileAsync(temp, "source.txt", "content");
+		string destination = Path.Combine(temp.Path, "destination.txt");
+		DateTime moved = DateTime.UnixEpoch.AddYears(40);
+
+		PolicyMover mover = CaseSensitiveMover(
+			Primitives(
+				moveFile: (from, to) =>
+				{
+					File.Move(from, to, overwrite: false);
+					File.SetLastWriteTimeUtc(to, moved);
+				}
+			)
+		);
+
+		FileMoveResult result = await mover.MoveAsync(
+			sourcePath: source,
+			destinationPath: destination,
+			expectedSourceStamp: expected,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(expected with { LastWriteTimeUtc = moved }, result.ObservedOnDiskStamp);
+	}
+
+	[TestMethod]
 	public async Task MoveAsync_OfASourceThatChanged_ReportsAConflictAndMovesNothing()
 	{
 		using var temp = new TemporaryFolder();

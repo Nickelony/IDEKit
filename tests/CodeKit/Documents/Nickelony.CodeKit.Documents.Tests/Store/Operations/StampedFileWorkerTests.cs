@@ -343,29 +343,56 @@ public sealed class StampedFileWorkerTests
 	}
 
 	[TestMethod]
-	public async Task WriteReplacementAsync_WhenNoStampIsReported_CapturesItAfterTheWrite()
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task WriteReplacementAsync_WhenNoStampIsReported_TakesTheStampOfTheTextThatItReadsBack(bool isDecoded)
 	{
 		var fixture = new TestHost();
 		FileStamp captured = StampOf("captured");
 
 		fixture.FileSystem.OnWrite = (_, _, _, _) => Replaced();
-		fixture.FileSystem.OnCaptureStamp = (_, _) => Task.FromResult(captured);
+
+		fixture.FileSystem.OnRead = (_, _) =>
+			Task.FromResult(
+				isDecoded ? FileReadResult.FromContent("text", TestSnapshots.FileFormat, captured) : FileReadResult.FromBytes("text"u8.ToArray(), captured)
+			);
 
 		(_, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture.WriteAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(captured, resolved);
 		Assert.IsNull(failure);
-		Assert.AreSequenceEqual(["Write:document", "Capture:document"], fixture.FileSystem.Calls);
+		Assert.AreSequenceEqual(["Write:document", "Read:document"], fixture.FileSystem.Calls);
 	}
 
 	[TestMethod]
-	public async Task WriteReplacementAsync_WhenTheCaptureThrows_ReportsAnUnknownReplacementStateWithTheException()
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task WriteReplacementAsync_WhenAnotherTextIsReadBack_ReportsAnUnknownReplacementState(bool isDecoded)
+	{
+		var fixture = new TestHost();
+		FileStamp captured = StampOf("captured");
+
+		fixture.FileSystem.OnWrite = (_, _, _, _) => Replaced();
+
+		fixture.FileSystem.OnRead = (_, _) =>
+			Task.FromResult(
+				isDecoded ? FileReadResult.FromContent("newer", TestSnapshots.FileFormat, captured) : FileReadResult.FromBytes("newer"u8.ToArray(), captured)
+			);
+
+		(_, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture.WriteAsync().ConfigureAwait(false);
+
+		Assert.IsNull(resolved);
+		Assert.AreEqual(DocumentOperationFailureCodes.ReplacementStateUnknown, failure?.Code);
+	}
+
+	[TestMethod]
+	public async Task WriteReplacementAsync_WhenTheReadBackThrows_ReportsAnUnknownReplacementStateWithTheException()
 	{
 		var fixture = new TestHost();
 		var exception = new IOException("gone");
 
 		fixture.FileSystem.OnWrite = (_, _, _, _) => Replaced();
-		fixture.FileSystem.OnCaptureStamp = (_, _) => throw exception;
+		fixture.FileSystem.OnRead = (_, _) => throw exception;
 
 		(FileWriteResult replacement, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture
 			.WriteAsync()
@@ -380,12 +407,12 @@ public sealed class StampedFileWorkerTests
 	}
 
 	[TestMethod]
-	public async Task WriteReplacementAsync_WhenTheCaptureIsCanceled_ReportsAnUnknownReplacementStateNotACancellation()
+	public async Task WriteReplacementAsync_WhenTheReadBackIsCanceled_ReportsAnUnknownReplacementStateNotACancellation()
 	{
 		var fixture = new TestHost();
 
 		fixture.FileSystem.OnWrite = (_, _, _, _) => Replaced();
-		fixture.FileSystem.OnCaptureStamp = (_, _) => throw new OperationCanceledException();
+		fixture.FileSystem.OnRead = (_, _) => throw new OperationCanceledException();
 
 		(_, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture.WriteAsync().ConfigureAwait(false);
 
@@ -416,16 +443,34 @@ public sealed class StampedFileWorkerTests
 	}
 
 	[TestMethod]
-	public async Task ResolveMovedStampAsync_ReturnsTheCapturedStamp()
+	public async Task ResolveMovedStampAsync_OfTheContentThatMoved_ReturnsTheCapturedStamp()
 	{
 		var fixture = new TestHost();
-		FileStamp captured = StampOf("captured");
+		FileStamp captured = StampOf("expected") with { LastWriteTimeUtc = DateTime.UnixEpoch.AddMinutes(1) };
 
 		fixture.FileSystem.OnCaptureStamp = (_, _) => Task.FromResult(captured);
 
-		FileStamp resolved = await fixture.Io.ResolveMovedStampAsync(FilePath, StampOf("expected"), CancellationToken.None).ConfigureAwait(false);
+		FileStamp resolved = await fixture.Io.ResolveMovedStampAsync(FilePath, reportedStamp: null, StampOf("expected"), CancellationToken.None).ConfigureAwait(false);
 
 		Assert.AreEqual(captured, resolved);
+	}
+
+	[TestMethod]
+	public async Task ResolveMovedStampAsync_OfAnotherContent_KeepsTheExpectedStamp()
+	{
+		var fixture = new TestHost();
+
+		fixture.FileSystem.OnCaptureStamp = (_, _) => Task.FromResult(StampOf("newer"));
+
+		FileStamp resolved = await fixture.Io.ResolveMovedStampAsync(FilePath, reportedStamp: null, StampOf("expected"), CancellationToken.None).ConfigureAwait(false);
+
+		Assert.AreEqual(StampOf("expected"), resolved);
+
+		FileStamp reported = await fixture
+			.Io.ResolveMovedStampAsync(FilePath, reportedStamp: StampOf("newer"), StampOf("expected"), CancellationToken.None)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual(StampOf("expected"), reported);
 	}
 
 	[TestMethod]
@@ -436,11 +481,11 @@ public sealed class StampedFileWorkerTests
 
 		fixture.FileSystem.OnCaptureStamp = (_, _) => throw new IOException("unreadable");
 
-		Assert.AreEqual(expected, await fixture.Io.ResolveMovedStampAsync(FilePath, expected, CancellationToken.None).ConfigureAwait(false));
+		Assert.AreEqual(expected, await fixture.Io.ResolveMovedStampAsync(FilePath, reportedStamp: null, expected, CancellationToken.None).ConfigureAwait(false));
 
 		fixture.FileSystem.OnCaptureStamp = (_, _) => throw new OperationCanceledException();
 
-		Assert.AreEqual(expected, await fixture.Io.ResolveMovedStampAsync(FilePath, expected, CancellationToken.None).ConfigureAwait(false));
+		Assert.AreEqual(expected, await fixture.Io.ResolveMovedStampAsync(FilePath, reportedStamp: null, expected, CancellationToken.None).ConfigureAwait(false));
 	}
 
 	[TestMethod]

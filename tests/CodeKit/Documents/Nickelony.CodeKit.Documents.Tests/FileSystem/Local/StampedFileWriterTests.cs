@@ -80,6 +80,76 @@ public sealed class StampedFileWriterTests
 	}
 
 	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task WriteAsync_AfterAnotherProgramWroteRightAfterThePublish_ReportsAConflictAtTheNextWrite(bool exists)
+	{
+		using var temp = new TemporaryFolder();
+		(string destination, FileStamp expected) = await OriginalAsync(temp, "first", TestContext.CancellationToken);
+
+		if (!exists)
+		{
+			File.Delete(destination);
+			expected = FileStamp.Missing;
+		}
+
+		var writer = new StampedFileWriter(
+			Primitives(
+				replace: (staged, target, _) =>
+				{
+					File.Replace(staged, target, null);
+					WriteLater(target, "newer");
+				},
+
+				moveFile: (staged, target) =>
+				{
+					File.Move(staged, target, overwrite: false);
+					WriteLater(target, "newer");
+				}
+			)
+		);
+
+		FileWriteResult first = await writer.WriteAsync(destination, "older"u8.ToArray(), expected, TestContext.CancellationToken);
+		FileWriteResult second = await writer.WriteAsync(destination, "third"u8.ToArray(), first.ObservedOnDiskStamp!.Value, TestContext.CancellationToken);
+
+		Assert.AreEqual(FileWriteOutcome.Replaced, first.Outcome);
+		Assert.AreEqual(FileWriteOutcome.ExternalFileConflict, second.Outcome);
+		Assert.AreEqual("newer", await File.ReadAllTextAsync(destination, TestContext.CancellationToken));
+
+		// The time is set forward, because two writes in one tick of the clock of the file system have the same one.
+		static void WriteLater(string path, string text)
+		{
+			DateTime written = File.GetLastWriteTimeUtc(path);
+
+			File.WriteAllText(path, text);
+			File.SetLastWriteTimeUtc(path, written.AddSeconds(1));
+		}
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_WhenThePublishGivesTheFileANewTime_ReportsTheNewTime()
+	{
+		using var temp = new TemporaryFolder();
+		(string destination, FileStamp expected) = await OriginalAsync(temp, "first", TestContext.CancellationToken);
+		DateTime published = DateTime.UnixEpoch.AddYears(40);
+
+		var writer = new StampedFileWriter(
+			Primitives(
+				replace: (staged, target, _) =>
+				{
+					File.Replace(staged, target, null);
+					File.SetLastWriteTimeUtc(target, published);
+				}
+			)
+		);
+
+		FileWriteResult result = await writer.WriteAsync(destination, "second"u8.ToArray(), expected, TestContext.CancellationToken);
+
+		Assert.AreEqual(FileWriteOutcome.Replaced, result.Outcome);
+		Assert.AreEqual(await FileStampReader.CaptureAsync(destination, TestContext.CancellationToken), result.ObservedOnDiskStamp);
+	}
+
+	[TestMethod]
 	public async Task WriteAsync_WhenThePublishFails_KeepsTheOriginalAndRemovesTheTemporaryFile()
 	{
 		using var temp = new TemporaryFolder();

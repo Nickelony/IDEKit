@@ -54,6 +54,32 @@ public sealed class FileDeleterTests
 	}
 
 	[TestMethod]
+	public async Task DeleteAsync_OfAFileThatAnotherProgramWritesWhileItIsRead_ReportsAConflictAndKeepsTheFile()
+	{
+		using var temp = new TemporaryFolder();
+		(string path, FileStamp expected) = await FileAsync(temp, "content");
+
+		FileSystemPrimitives primitives = Primitives() with
+		{
+			CaptureStampAsync = async (captured, token) =>
+			{
+				FileStamp stamp = await FileStampReader.CaptureAsync(captured, token);
+
+				if (stamp == expected)
+					await File.WriteAllTextAsync(captured, "newer text", token);
+
+				return stamp;
+			},
+		};
+
+		FileDeleteResult result = await new FileDeleter(primitives).DeleteAsync(path, expected, TestContext.CancellationToken);
+
+		Assert.AreEqual(FileDeleteOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(HashOf("newer text"u8), result.ObservedOnDiskStamp!.Value.ContentHash);
+		Assert.AreEqual("newer text", await File.ReadAllTextAsync(path, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
 	public async Task DeleteAsync_OfAnAbsentFileUnderTheMissingStamp_ReportsDeletedWithoutDeleting()
 	{
 		using var temp = new TemporaryFolder();

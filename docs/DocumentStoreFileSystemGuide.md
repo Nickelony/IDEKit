@@ -94,10 +94,27 @@ A host that needs cheaper stamps keeps one stamp computation across every stamp-
 the store compares stamps across those sources: overriding a single member mixes stamp vocabularies and
 turns cross-source comparisons into spurious external conflicts.
 
-The store compares `FileStamp` values for equality and reads the existence and folder flags. It re-captures
-the stamp after a write when the write result does not report one. The full-content hash is deliberately not
-replaced by an mtime-plus-size fast path, because the hash is what detects a rewrite that keeps the previous
-last-write time, such as on a coarse timestamp or a network share.
+The store compares `FileStamp` values for equality and reads the existence and folder flags. The full-content hash is
+deliberately not replaced by an mtime-plus-size fast path, because the hash is what detects a rewrite that keeps the
+previous last-write time, such as on a coarse timestamp or a network share.
+
+### Another program that writes at the same time
+
+A stamp that is read after a write or a move can be that of another program, so the store takes one as the baseline
+of a document only when it belongs to the content that the store wrote or moved:
+
+- A write reports the stamp of the bytes it staged, with the time of the staged file. A write result without a stamp makes
+  the store read the file back, and a file that holds something else by then ends the write as `ReplacementStateUnknown`.
+- A move keeps the stamp of the document when the destination holds another content. The document moves, and its
+  next save reports `ExternalFileConflict` instead of replacing the newer text.
+- A read takes the last-write time from the open file before its first byte.
+
+A file system that a host implements follows the same rule for the stamps that its results report.
+
+No program can join the last look at a file and the system call that changes it. A write of another program between the two
+is lost, and so is one that keeps both the length and the last-write time of the file. A write and a delete keep the gap small:
+the last look compares the length and the last-write time and nothing runs between it and the call. The delete of a folder looks at the
+files of the tracked documents only, and it takes with it whatever else the folder holds.
 
 ### Case-only moves
 

@@ -24,7 +24,8 @@ public sealed class DocumentRelocatorTests
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument(PathOf("old.txt"), s_stampA);
-		host.FileSystem.OnMove = (_, _, _, _) => Task.FromResult(new FileMoveResult(FileMoveOutcome.Moved, s_stampB));
+		FileStamp moved = s_stampA with { LastWriteTimeUtc = DateTime.UnixEpoch.AddDays(1) };
+		host.FileSystem.OnMove = (_, _, _, _) => Task.FromResult(new FileMoveResult(FileMoveOutcome.Moved, moved));
 
 		DocumentRenameResult result = await host
 			.Relocator.RenameAsync(
@@ -35,7 +36,7 @@ public sealed class DocumentRelocatorTests
 
 		Assert.AreEqual(DocumentRenameOutcome.Renamed, result.Outcome);
 		Assert.AreEqual(PathOf("new.txt"), document.DocumentUri.LocalPath);
-		Assert.AreEqual(s_stampB, document.OnDiskStamp);
+		Assert.AreEqual(moved, document.OnDiskStamp);
 		Assert.IsTrue(host.Locked(tracker => tracker.TryGetDocument(TestDocumentUris.Of(PathOf("new.txt")), out _)));
 		Assert.IsFalse(host.Locked(tracker => tracker.TryGetDocument(TestDocumentUris.Of(PathOf("old.txt")), out _)));
 
