@@ -48,8 +48,9 @@ changes, and these are the reasons behind them:
   holds the whole history while it is open.
 - **A group changes what its children change, in each history.** A rename that also edits a text file holds the path
   in the history of the file tree and the text in the history of the file.
-- **A place names an identity, not a position.** A slot that is freed and used again by another room is another
-  place, so the host gives it another name.
+- **A place names an identity, not a position.** Two rooms that have one slot in turn are two places. An entry
+  that writes the slot too, as the undo of a deletion does, names it as a place beside the room, so it waits
+  for the room that has the slot now.
 - **A place is text.** It holds no reference to an object, so it can be written to a log or sent to another
   process.
 

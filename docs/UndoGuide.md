@@ -319,11 +319,13 @@ overlap:
 | --- | --- | --- |
 | Raise the floor of room 3 | `rooms/3/geometry` | Other changes of that geometry, and of room 3 as a whole |
 | Move object 17 from room 3 to room 4 | `rooms/3/objects/17`, `rooms/4/objects/17` | Other changes of that object, and of either room as a whole |
-| Join rooms 3 and 4 with a portal | `rooms/3/portals`, `rooms/4/portals` | Other changes of the portals of either room |
-| Create room 3 | `rooms/3` | Everything in room 3 |
+| Delete object 17, whose undo inserts it at its old index | `rooms/3/objects` | Other changes of the objects of that room |
+| Join rooms 3 and 4 with a portal | `rooms/3/portals`, `rooms/4/portals`, `rooms/3/position`, `rooms/4/position` | Other changes of the portals of either room, and each move of either room |
+| Create room 3 in slot 0 of the level | `rooms/3`, `slots/0` | Everything in room 3, and each room that had the slot before or gets it later |
 | Paint room 3 with the texture `grass` | `rooms/3/geometry`, `textures/grass/used-by/room3` | Other changes of that geometry, and each step that adds, changes or removes the texture |
 | Remove the texture `grass`, which no room uses | `textures/grass` | Other changes of the texture, and each step of a room that uses or used it |
-| Change the settings of the whole level | none, which is `UndoPlaces.Everything` | Every step |
+| Change the fog of the level | `settings/fog` | Other changes of the fog |
+| Resize the grid that all rooms lie on | none, which is `UndoPlaces.Everything` | Every step |
 
 A change that touches two rooms names both, as a portal does. An entry with a class of its own names them there:
 
@@ -334,7 +336,10 @@ sealed class AddPortalEntry(Level level, Portal portal, string? author) : IUndoE
 
     public string? Author => author;
 
-    public UndoPlaces Places { get; } = UndoPlaces.Of($"rooms/{portal.From}/portals", $"rooms/{portal.To}/portals");
+    public UndoPlaces Places { get; } = UndoPlaces.Of(
+        $"rooms/{portal.From}/portals", $"rooms/{portal.To}/portals",
+        $"rooms/{portal.From}/position", $"rooms/{portal.To}/position"
+    );
 
     public ValueTask UndoAsync(CancellationToken cancellationToken)
     {
@@ -353,8 +358,15 @@ sealed class AddPortalEntry(Level level, Portal portal, string? author) : IUndoE
 - **The places are a promise.** The undo, the redo and the checks of an entry read and write only what its places name,
   because the history lets steps of different places run in either order. An entry that names too little damages the
   document, and one that names too much is refused more often than needed.
-- **A place names an identity,** such as the id of a room, and not a position that another room can take later. It is a
-  key for the history, so show a person `UndoStep.Description` and not the places.
+- **Name also what the undo writes beside the object.** An index in a list is only right while nobody else
+  changes the list, so an entry that inserts at its old index names the whole list. An order that the objects
+  carry themselves, such as a sort key, needs only the object. A slot, such as a number that a deleted room
+  frees for the next one, is a place beside the id.
+- **Name also what the change relies on.** A portal fits only while its rooms touch, so it names their
+  positions. Two portals of one room overlap already. Where users of one thing should not overlap, each names
+  a place of its own below it, as the paint after this list does.
+- **A place names an identity,** such as the id of a room. The slot alone would mix up the rooms that had it
+  in turn. A place is a key for the history, so show a person `UndoStep.Description` and not the places.
 - **A step without places changes everything,** so it lies in the way of every older step. Name the places in nearly
   all common entries, or the authors keep refusing each other.
 

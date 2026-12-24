@@ -16,8 +16,11 @@ namespace Nickelony.Toolkit.Undo;
 /// use it do not wait for each other.
 /// </para>
 /// <para>
-/// A place names an identity and not a position: a slot that another object took is another place. The names compare as
-/// ordinal strings, so a host whose names ignore case folds them before it names a place.
+/// A place names an identity and not a position. An undo that also writes a position, such as an index in a list or a slot
+/// that another object can take, names the list or the slot as well.
+/// </para>
+/// <para>
+/// The names compare as ordinal strings, so a host whose names ignore case folds them before it names a place.
 /// </para>
 /// </remarks>
 public sealed class UndoPlaces
