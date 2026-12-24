@@ -486,6 +486,30 @@ public sealed class UndoAmendTests
 		Assert.IsNull(host.Level.NextUndo?.FindBlockingStep());
 	}
 
+	[TestMethod]
+	public async Task AStepThatIsUndoneWhileTheEntryIsExtended_KeepsItsRedo()
+	{
+		UndoTestHost host = new();
+
+		_ = host.Write("ada", "r2/a", "before");
+		_ = await host.Level.UndoAsync();
+		IUndoEntry drag = host.Write("grace", "r1/a", "drag");
+		Task<UndoResult>? undo = null;
+
+		Assert.AreEqual("before", UndoTestHost.Show(host.Level.RedoSteps));
+
+		void Extend()
+		{
+			_ = host.InOwnFlow(() => host.Write("grace", "r1/b", "beside"));
+			undo = host.InOwnFlow(() => host.Level.UndoAsync().AsTask());
+		}
+
+		Assert.IsTrue(host.Level.TryAmendNewest(drag, Extend));
+		Assert.IsNotNull(undo);
+		Assert.AreEqual(UndoOutcome.Applied, (await undo).Outcome);
+		Assert.AreEqual("beside | before", UndoTestHost.Show(host.Level.RedoSteps));
+	}
+
 	// The document holds the change by then, so the barrier came after it.
 	[TestMethod]
 	public void ABarrierWhileTheEntryIsExtended_TakesTheStep()

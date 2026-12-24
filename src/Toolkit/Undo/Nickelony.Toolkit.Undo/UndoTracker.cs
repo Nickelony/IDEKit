@@ -599,9 +599,10 @@ public sealed class UndoTracker
 	internal bool TryAmend(UndoHistory history, IUndoEntry entry, Action extend, UndoGroup? group)
 	{
 		CheckIsOwn(group);
+		UndoChangeSet changes = new();
 
 		// A change that a run of this flow makes belongs to the running entry, so it extends nothing.
-		if (ActiveRun is not null || Change(() => Timeline.BeginAmend(history.List, ResolveGroup(group)?.Content, entry)) is not { } amendment)
+		if (ActiveRun is not null || Change(() => Timeline.BeginAmend(history.List, ResolveGroup(group)?.Content, entry, changes)) is not { } amendment)
 			return false;
 
 		try
@@ -612,7 +613,9 @@ public sealed class UndoTracker
 		{
 			// The change is in the document, whatever became of the entry, so the step stands for it.
 			UndoEntryDescriptor descriptor = Host.Describe(amendment.Change);
-			Change(changes => Timeline.EndAmend(amendment, descriptor, changes));
+
+			Change(() => Timeline.EndAmend(amendment, descriptor, changes));
+			changes.Complete(this);
 		}
 
 		return true;
