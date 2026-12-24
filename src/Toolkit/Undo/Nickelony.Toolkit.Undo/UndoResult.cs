@@ -35,7 +35,7 @@ public sealed record UndoResult(UndoOutcome Outcome, string? Description, string
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// It is so when <see cref="Step"/>, or <see cref="BlockingStep"/> in its way, lies next to a change that no step describes
+	/// It is so when <see cref="Step"/>, or <see cref="BlockingStep"/> in its way, lies under a change that no step describes
 	/// any more, as <see cref="UndoStep.IsPermanentlyRefused"/> tells. <see cref="UndoHistory.UndoHereOnlyAsync"/> can still
 	/// undo the part of it in another history, and <see cref="UndoHistory.Discard"/> gives it up.
 	/// </para>

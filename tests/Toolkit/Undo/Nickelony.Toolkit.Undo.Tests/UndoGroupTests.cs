@@ -488,6 +488,30 @@ public sealed class UndoGroupTests
 	}
 
 	[TestMethod]
+	[DataRow(false, "two")]
+	[DataRow(true, "")]
+	public async Task AnOpenGroup_OfWhichAHistoryIsRemoved_KeepsWhatItDoesAfterward_UnlessThatIsThere(bool recordsThere, string undone)
+	{
+		UndoTracker tracker = new();
+		UndoHistory level = tracker.CreateHistory("level");
+		UndoHistory tree = tracker.CreateHistory("tree");
+		List<string> log = [];
+
+		using (tracker.BeginGroup("Work"))
+		{
+			tree.Record(new RecordingUndoEntry("one"));
+			tracker.RemoveHistory("tree");
+			level.Record(UndoEntryFactory.Create("two", () => log.Add("two"), () => { }));
+
+			if (recordsThere)
+				tree.Record(new RecordingUndoEntry("three"));
+		}
+
+		_ = await level.UndoAsync();
+		Assert.AreEqual(undone, string.Join(", ", log));
+	}
+
+	[TestMethod]
 	public void AGroupThatNobodyEnds_KeepsASaveOut_UntilItsHistoryIsRemoved()
 	{
 		UndoTracker tracker = new();

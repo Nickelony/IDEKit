@@ -271,7 +271,7 @@ public sealed class UndoStep
     public bool CanRedo { get; }                     // false when its undo would leave no redo
     public string? PartWithoutUndo { get; }          // the barriers that its group recorded itself
     public bool IsInProgress { get; }
-    public bool IsPermanentlyRefused { get; }        // next to a change that lost its step
+    public bool IsPermanentlyRefused { get; }        // its undo, under a change without a step
     public UndoStep? FindBlockingStep();
 }
 

@@ -228,7 +228,11 @@ internal sealed class UndoLedger(UndoActivity activity)
 					if (node.IsDone)
 						LeaveBehind(node, list, loss.IsForgotten, changes);
 					else
-						TakeAway(node, list, loss.IsForgotten, changes);
+						TakeAway(node, list);
+
+					// Nothing brings back the state for which these were made, so no redo of them could ever run.
+					if (!node.IsDone && loss.IsForgotten)
+						Drop(list.Undone.Where(other => other.Changes.Any(change => !change.ChecksContent && node.LiesUnder(change, list))), loss.ForOthers());
 
 					continue;
 				}
@@ -332,18 +336,10 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <remarks>
 	/// Nothing stays in the document that a later merge would reach under, so the merges of the done steps go on.
 	/// </remarks>
-	private static void TakeAway(UndoNode node, UndoStepList list, bool isForgotten, UndoChangeSet changes)
+	private static void TakeAway(UndoNode node, UndoStepList list)
 	{
-		foreach (UndoNode other in list.Undone)
-		{
-			foreach (UndoChange over in other.Changes.Where(change => node.LiesUnder(change, list)))
-			{
-				over.DoubtIn([list]);
-
-				if (isForgotten && over.ForgetIn(list))
-					Array.ForEach(other.Lists, changes.MarkChanged);
-			}
-		}
+		foreach (UndoChange over in list.Undone.SelectMany(other => other.Changes).Where(change => node.LiesUnder(change, list)))
+			over.DoubtIn([list]);
 	}
 
 	/// <summary>Lets a history name what its undo list ends at, whatever ended a step in use there before.</summary>

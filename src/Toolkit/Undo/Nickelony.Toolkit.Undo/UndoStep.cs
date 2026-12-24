@@ -106,15 +106,15 @@ public sealed class UndoStep
 	public bool IsInProgress { get; }
 
 	/// <summary>
-	/// Whether the history refuses to run the step from now on, because a change that no step describes any more lies next to
+	/// Whether the history refuses to undo the step from now on, because a change that no step describes any more lies over
 	/// it, which its entries would write over without a look.
 	/// </summary>
 	/// <remarks>
 	/// <see cref="UndoHistory.ClearOwnEntries"/> leaves such a change, as <see cref="IUndoEntry.ChecksContent"/> describes.
 	/// The step stays <see cref="UndoHistory.NextUndo"/> and holds up the steps under it, so a host offers
-	/// <see cref="UndoHistory.UndoHereOnlyAsync"/> for its part in another history, or <see cref="UndoHistory.Discard"/>. An
-	/// undone step can be refused so too, and the next record of its author ends it. It is <see langword="false"/> once the
-	/// step left its history.
+	/// <see cref="UndoHistory.UndoHereOnlyAsync"/> for its part in another history, or <see cref="UndoHistory.Discard"/>. It
+	/// is <see langword="false"/> for an undone step, because one that could never be done again leaves the list, and once
+	/// the step left its history.
 	/// </remarks>
 	public bool IsPermanentlyRefused => History.Tracker.IsPermanentlyRefused(this);
 

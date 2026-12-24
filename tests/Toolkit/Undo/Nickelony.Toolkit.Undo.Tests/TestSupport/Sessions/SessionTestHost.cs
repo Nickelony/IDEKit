@@ -924,6 +924,9 @@ internal sealed class SessionTestHost
 		if (_histories.SelectMany(history => history.List.Done.Concat(history.List.Undone)).Any(node => !node.Lists.Any(list => list.KeepsSteps)))
 			Report("a list holds a step that no history shows");
 
+		if (listed.Any(step => !step.IsDone && step.Step.IsPermanentlyRefused))
+			Report("a redo can never run");
+
 		if (_histories.Any(history => history.List.KeepsSteps && (history.UndoSteps.Count != history.List.Done.Count || history.RedoSteps.Count != history.List.Undone.Count)))
 			Report("a history holds a step that it does not show");
 

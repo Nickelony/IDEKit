@@ -555,10 +555,11 @@ closed document through its entry. `RemoveHistory` alone drops such a step from 
 right when the content is gone, as for a document that closes without a save.
 
 The forgotten changes are still in the document, so an undo of the shared step could write over them. **The
-history refuses that undo with a message,** unless the entry says that its checks compare the content. A redo
-of a shared step that was made after a forgotten one is refused in the same way. `UndoHereOnlyAsync` still
-undoes the part of another document, and `Discard` drops the step. `UndoStep.IsPermanentlyRefused` tells the
-host that only these two [help](#what-ends-a-step-and-what-holds-it-up).
+history refuses that undo with a message,** unless the entry says that its checks compare the content. An
+undone step that was made after a forgotten one leaves with it, because its redo could never run.
+`UndoHereOnlyAsync` still undoes the part of another document, and `Discard` drops the step.
+`UndoStep.IsPermanentlyRefused` tells the host that only these two
+[help](#what-ends-a-step-and-what-holds-it-up).
 
 An entry of `UndoEntryFactory` compares the content when it is given both checks, and an entry class says it
 with `ChecksContent`:
@@ -583,7 +584,7 @@ history.Record(
 ```
 
 The entries of the text editors, the workspace edits and the file operations do this already. A capture holds
-only the state that it puts back, so a capture next to a forgotten step is refused. A host that never calls
+only the state that it puts back, so a capture under a forgotten step is refused. A host that never calls
 `ClearOwnEntries` needs none of this.
 
 ## The saved point
@@ -680,12 +681,13 @@ means that the later step changed a place of the earlier one:
 | What happens | What it drops | What stays |
 | --- | --- | --- |
 | A record | The undone steps of the same author, the undone steps of others that it overlaps, and the undone steps over any of these | The undone steps of others in other places |
-| A step beyond `MaxDepth` or the byte budget, or a `Discard` | That step. With a done one go the older steps that it lies over, with an undone one the undone steps over it | The steps over a done one, and the steps under an undone one |
+| A step beyond `MaxDepth`, or the `Discard` of a done one | That step, and the older steps that it lies over | The steps over it, and the undone steps. The `Discard` of an undone step does nothing |
+| A step beyond the byte budget, which counts the undone ones too | That step. With a done one go the older steps that it lies over, with an undone one the undone steps over it | The steps over a done one, and the steps under an undone one |
 | An undo whose entry has `CanRedo` `false` | That step, and the undone steps over it | Every done step |
 | A barrier, a failed run or a capture that could not be recorded | The steps that overlap its places, the older steps that a dropped done step lies over, and the undone steps over a dropped undone one | The steps in other places, and those that came after it |
 | `Clear` or `RemoveHistory` | Every step of the history, also one that it shares with others, and the older steps that this one lies over there | The other steps of the other histories |
 | An entry that answers `Obsolete` | That entry, and the step when it has no other | The steps over and under it, and the [rest of the step](#groups) |
-| `ClearOwnEntries` | Those steps alone | The steps over and under them, which run only when their entries [compare the content](#several-histories) |
+| `ClearOwnEntries` | Those steps, and the undone steps over an undone one | The steps over and under a done one. Those under it run only when their entries [compare the content](#several-histories), and with such entries an undone step over an undone one stays too |
 
 - **A step leaves as a whole.** A `Discard` of a step that lies over one child of a group drops the group step
   with all of its children, and a spanning step leaves every history that it is on. A group that is still open
@@ -695,14 +697,14 @@ means that the later step changed a place of the earlier one:
   held up for the calls of one author, as [several authors](#several-authors) describes. An entry that answers
   `Blocked` holds up its step alone.
 
-A step beside a change that no step describes any more can be refused for good. A document closed with
+A step under a change that no step describes any more can be refused for good. A document closed with
 `ClearOwnEntries`, so its typing has no step, and the undo of a rename that it shares with another document
 would write over that typing without a word. A host that never calls `ClearOwnEntries` never sees this.
 
 `UndoStep.IsPermanentlyRefused` tells such a step, which stays the next one of the list, and
 `UndoResult.IsPermanent` tells it after a call. No later call helps, so the host offers another way:
 `UndoHereOnlyAsync` for the part in another document, or `Discard`, which drops the step with the older ones
-that it lies over. A redo needs neither, because the next record ends it.
+that it lies over. Only an undo is refused for good.
 
 ```csharp
 UndoResult result = await level.UndoAsync();

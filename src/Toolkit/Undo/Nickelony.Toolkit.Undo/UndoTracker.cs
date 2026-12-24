@@ -224,7 +224,9 @@ public sealed class UndoTracker
 	/// The call does nothing when no history exists under the key. The key is free when the call returns, also while a run is
 	/// in flight on the history: the step that it runs then leaves when the run ends. A host stops recording first, because a
 	/// removed history takes in nothing more: a later entry of its own is disposed at once, and a later spanning entry is a
-	/// step of its other histories, which know nothing of what happens here.
+	/// step of its other histories, which know nothing of what happens here. What an open group did before the
+	/// call leaves as with <see cref="UndoHistory.Clear"/>, and the group commits no step at all once it records an entry of
+	/// this history alone afterward, because that is a part without a step.
 	/// </remarks>
 	public void RemoveHistory(object key)
 	{

@@ -496,7 +496,7 @@ never throws for it.
   history.
 - **A dropped step takes the older steps along that it lies over**, by [rule
   4](UndoAuthorsDesign.md#3-one-list-in-the-order-of-the-changes). Only an obsolete step and `ClearOwnEntries`
-  leave them. Those that lie next to a change that `ClearOwnEntries` left in the document then run only when
+  leave them. Those that lie under a change that `ClearOwnEntries` left in the document then run only when
   their entries compare the content.
 
 ### 2.9 Depth and what a host reads

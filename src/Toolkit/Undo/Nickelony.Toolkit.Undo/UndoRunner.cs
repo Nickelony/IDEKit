@@ -134,15 +134,10 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 		return null;
 	}
 
-	/// <summary>Says why a step next to a forgotten one does not run, for the user who asked for it.</summary>
-	private string ExplainForgotten(UndoNode node, UndoHistory forgetful)
-	{
-		string there = UndoStep.NameHistory(forgetful, from: request.History);
-
-		return node.IsDone
-			? $"'{node.Description}' cannot be undone, because it would write over a later change{there} that has no step any more."
-			: $"'{node.Description}' cannot be redone, because it was made after a change{there} that has no step any more.";
-	}
+	/// <summary>Says why a step under a forgotten one cannot be undone, for the user who asked for it.</summary>
+	private string ExplainForgotten(UndoNode node, UndoHistory forgetful) =>
+		$"'{node.Description}' cannot be undone, because it would write over a later change"
+			+ $"{UndoStep.NameHistory(forgetful, from: request.History)} that has no step any more.";
 
 	/// <summary>Asks the rules again for a run, whose step is the part alone once the part was cut off.</summary>
 	private UndoResult? RefuseLocked(UndoPlayback playback) => playback.Step is { } step ? RefuseLocked(step, playback.Part) : null;

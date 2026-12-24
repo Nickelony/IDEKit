@@ -76,22 +76,34 @@ public sealed class UndoForgottenStepTests
 		Assert.AreEqual("old", _textOfB);
 	}
 
+	/// <summary>No call could ever run such a step, and it would hold up the redo of everything after it.</summary>
 	[TestMethod]
-	public async Task ARedoOverAForgottenStep_IsRefusedWithAMessage_AndDoesNotBringItsChangeBack()
+	public async Task ARedoOverAForgottenStep_LeavesWithIt_AndTheNextOneIsFree()
 	{
 		_a.Record(WriteA("typed"));
-		Rename();
+
+		using (_tracker.BeginGroup("Rename"))
+		{
+			_a.Record(WriteA("new"));
+			_b.Record(new RecordingUndoEntry("b") { Places = UndoPlaces.Of("r1") });
+		}
+
+		_b.Record(new RecordingUndoEntry("over the rename") { Places = UndoPlaces.Of("r1") });
+		_b.Record(new RecordingUndoEntry("elsewhere") { Author = "bob", Places = UndoPlaces.Of("r2") });
+
+		for (int step = 0; step < 3; step++)
+			_ = await _b.UndoAsync(Token);
 
 		_ = await _a.UndoAsync(Token);
-		_ = await _a.UndoAsync(Token);
+
+		List<string> events = [];
+		_b.StepChanged += (_, args) => events.Add($"{args.Kind} {args.Step.Description} {args.DropKind}");
 		_a.ClearOwnEntries();
 
-		UndoResult result = await _b.RedoAsync(Token);
-
-		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
-		Assert.AreEqual("'Rename' cannot be redone, because it was made after a change in 'a.lua' that has no step any more.", result.Message);
+		Assert.AreSequenceEqual(["Dropped Rename Cleared", "Dropped over the rename Cleared"], events);
+		Assert.AreEqual("elsewhere", UndoTestHost.Show(_b.RedoSteps));
+		Assert.AreEqual(UndoOutcome.Applied, (await _b.RedoAsync(Token)).Outcome);
 		Assert.AreEqual("old", _textOfA);
-		Assert.AreEqual("old", _textOfB);
 	}
 
 	[TestMethod]
@@ -204,20 +216,6 @@ public sealed class UndoForgottenStepTests
 		Assert.IsTrue(result.IsPermanent);
 		Assert.AreEqual("Rename", result.BlockingStep?.Description);
 		Assert.AreEqual("Rename", _b.UndoSteps[2].FindBlockingStep()?.Description);
-	}
-
-	[TestMethod]
-	public async Task ARedoNextToAForgottenStep_SaysThatItNeverEnds()
-	{
-		_a.Record(WriteA("typed"));
-		Rename();
-
-		_ = await _a.UndoAsync(Token);
-		_ = await _a.UndoAsync(Token);
-		_a.ClearOwnEntries();
-
-		Assert.IsTrue(_b.NextRedo?.IsPermanentlyRefused);
-		Assert.IsTrue((await _b.RedoAsync(Token)).IsPermanent);
 	}
 
 	[TestMethod]

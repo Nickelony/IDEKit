@@ -104,8 +104,8 @@ public sealed class UndoHistory
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>
 	/// A smaller value drops the oldest steps at once, by the rules of <see cref="UndoHistoryOptions.MaxDepth"/>, and a larger
-	/// one brings none back. Zero drops every step but those that another history shows as well. The history shows these again
-	/// once it has a depth.
+	/// one brings none back. Zero drops every step that no other history shows, with the older ones that it lies over. The
+	/// history hides the others and shows them again once it has a depth.
 	/// </remarks>
 	public int MaxDepth
 	{
@@ -559,10 +559,10 @@ public sealed class UndoHistory
 	/// <remarks>
 	/// <para>
 	/// The steps of the undo list and the redo list that no other history shares are disposed, and no other step leaves with
-	/// them. Their changes stay in the document without a step, so an undo of an older step at the same places would write
-	/// over them. It is refused with a message, and so is the redo of a newer one, unless its entries compare the content
-	/// themselves (<see cref="IUndoEntry.ChecksContent"/>). The part of such a step in another history is still undone with
-	/// <see cref="UndoHereOnlyAsync"/>.
+	/// them, except an undone one that was made over one of them, whose redo could never run. The changes stay in the
+	/// document without a step, so an undo of an older step at the same places would write over them. It is refused with a
+	/// message, and the part of the step in another history is still undone with <see cref="UndoHereOnlyAsync"/>. A step whose
+	/// entries compare the content themselves (<see cref="IUndoEntry.ChecksContent"/>) stays and runs in both cases.
 	/// </para>
 	/// <para>
 	/// The document keeps its state, so a history that is at its saved point stays there, and one that dropped a change

@@ -93,13 +93,14 @@ others behind that still look ready, and running them gives a state that nobody 
   ended its change, such as a trash that was emptied. The change leaves its step, the other entries run, and
   the answer names it ([section 2.3 of the history design](UndoHistoryDesign.md#23-groups)). A step with
   nothing else leaves, and the steps next to it stay, because their own checks know best what still holds.
-- **The steps that `ClearOwnEntries` drops leave alone,** or a document that closes would take the undo of a
-  shared rename from the other documents. Their changes stay, so the steps next to them, the done ones under
-  them and the undone ones over them, no longer know the state that they would write over. The history refuses
-  to run these, unless the entry says that its checks compare the content (`IUndoEntry.ChecksContent`). The
-  refusal is the default, because an entry without such a check would write over the text without a word. The
-  step stays on the lists, so the host can still undo its part in another history with `UndoHereOnlyAsync`, or
-  give it up with `Discard`.
+- **The done steps that `ClearOwnEntries` drops leave alone,** or a document that closes would take the undo
+  of a shared rename from the other documents. Their changes stay, so the done steps under them no longer know
+  the state that they would write over. The history refuses to undo these, unless the entry says that its
+  checks compare the content (`IUndoEntry.ChecksContent`). The refusal is the default, because an entry
+  without such a check would write over the text without a word. The step stays on the lists, so the host can
+  still undo its part in another history with `UndoHereOnlyAsync`, or give it up with `Discard`. An undone
+  step that `ClearOwnEntries` drops takes the undone ones over it along, as rule 4 says, because no redo of
+  them could ever run and they would hold up the redo key. Only those whose entries compare the content stay.
 
 The call chooses the step, and the rules only allow or refuse it:
 
@@ -402,7 +403,7 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
   change in progress to wait for. The message says the same without the word "place", which a host with one
   author never meets.
 - **`UndoStep.IsPermanentlyRefused` and `UndoResult.IsPermanent` tell a refusal that never ends** from one
-  that passes. A step next to a change that no step describes any more stays the next one of its list, so a
+  that passes. A step under a change that no step describes any more stays the next one to undo, so a
   host that could not tell would offer it forever, and an agent would try it again and again.
   `FindBlockingStep` stops at such a step, because what lies over it does not help.
 - **The command set takes an author.** Undo and redo of `UndoCommandSet` act on the whole history or, with
