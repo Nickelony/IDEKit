@@ -582,6 +582,81 @@ public sealed class UndoDepthTests
 		Assert.HasCount(1, faults);
 	}
 
+	[TestMethod]
+	public async Task ABarrier_IsStillNamedAfterTheDepthDroppedAStepOverAnOlderOne()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 1 });
+
+		host.Level.RecordBarrier("import");
+		_ = host.Write("bob", "r2/a", "of bob");
+		_ = host.Write("ada", "r1/a", "first");
+		_ = host.Write("ada", "r1/b", "second");
+
+		Assert.AreEqual("second | of bob", UndoTestHost.Show(host.Level.UndoSteps));
+
+		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("import", host.Level.BarrierDescription);
+	}
+
+	[TestMethod]
+	[DataRow("r1/a", "ada")]
+	[DataRow("r2/a", "bob")]
+	public async Task ARecordInAHistoryWithoutSteps_EndsTheRedoOfItsPlaceAndOfItsAuthorAllTheSame(string place, string author)
+	{
+		UndoTestHost host = new();
+		UndoHistory thumbnails = host.Tracker.CreateHistory("thumbnails", new UndoHistoryOptions { MaxDepth = 0 });
+
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("spanning") { Author = "bob", Places = UndoPlaces.Of("r1/a") }, [host.Level, thumbnails]);
+		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+		Assert.IsTrue(host.Level.CanRedo);
+
+		thumbnails.Record(new RecordingUndoEntry("new") { Author = author, Places = UndoPlaces.Of(place) });
+		Assert.IsFalse(host.Level.CanRedo);
+	}
+
+	[TestMethod]
+	public async Task TheByteBudget_TakesTheUndoneStepThatIsDoneAgainLast()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxEstimatedBytes = 100 });
+
+		_ = host.Write("ada", "r1/a", "first", bytes: 60);
+		_ = host.Write("ada", "r1/b", "second", bytes: 30);
+		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+
+		_ = host.Write("bob", "r2/a", "of bob", bytes: 20);
+
+		Assert.AreEqual("of bob", UndoTestHost.Show(host.Level.UndoSteps));
+		Assert.AreEqual("second", UndoTestHost.Show(host.Level.RedoSteps));
+	}
+
+	[TestMethod]
+	public async Task TheDepth_DropsNoStepWhileAPartOfItIsUndoneAlone()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 1 });
+		string? during = null;
+
+		void RecordBeside()
+		{
+			_ = host.InOwnFlow(() => host.Write("ada", "r1/b", "of ada"));
+			_ = host.InOwnFlow(() => host.Write("bob", "r2/a", "of bob"));
+			during = UndoTestHost.Show(host.Level.UndoSteps);
+		}
+
+		using (host.Tracker.BeginGroup("group", "ada"))
+		{
+			_ = host.Write(null, "r1/a", "in level", onUndo: RecordBeside);
+			_ = host.Write(null, "r1/b", "in tree", history: host.Tree);
+		}
+
+		UndoResult result = await host.Level.UndoHereOnlyAsync(host.Level.NextUndo!, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
+		Assert.AreEqual("of bob | of ada | group", during);
+	}
+
 	private sealed class ThrowingDisposalEntry : IUndoEntry, IDisposable
 	{
 		public string Description => "faulting";

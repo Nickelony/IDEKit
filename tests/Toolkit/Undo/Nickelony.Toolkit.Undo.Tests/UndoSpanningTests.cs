@@ -814,6 +814,59 @@ public sealed class UndoSpanningTests
 		Assert.IsFalse(history.CanRedo);
 	}
 
+	[TestMethod]
+	public async Task UndoHereOnlyAsync_CanceledByItsEntryAfterAnotherPartWasUndone_LeavesThePartsApart()
+	{
+		UndoTestHost host = new();
+		UndoHistory third = host.Tracker.CreateHistory("third");
+		using CancellationTokenSource source = new();
+
+		async ValueTask UndoTreeAndGiveUpAsync(CancellationToken cancellationToken)
+		{
+			_ = await host.InOwnFlow(() => host.Tree.UndoAsync(CancellationToken.None).AsTask());
+			await source.CancelAsync();
+			cancellationToken.ThrowIfCancellationRequested();
+		}
+
+		using (host.Tracker.BeginGroup("group"))
+		{
+			host.Level.Record(UndoEntryFactory.Create("in level", UndoTreeAndGiveUpAsync, _ => ValueTask.CompletedTask, UndoPlaces.Of("r1/a")));
+			_ = host.Write(null, "r1/b", "in tree", history: host.Tree);
+			_ = host.Write(null, "r2/a", "in third", history: third);
+		}
+
+		UndoResult result = await host.Level.UndoHereOnlyAsync(host.Level.NextUndo!, source.Token);
+
+		Assert.AreEqual(UndoOutcome.Canceled, result.Outcome);
+		Assert.AreEqual((true, false, true), (host.Level.CanUndo, host.Tree.CanUndo, third.CanUndo));
+		Assert.AreEqual("- - in third", host.Values);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Tree.RedoAsync(CancellationToken.None)).Outcome);
+		Assert.AreEqual("- in tree in third", host.Values);
+		Assert.IsTrue(host.Level.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task ACaptureAtThePlaceOfASpanningEntryWhileItRuns_IsNoStep()
+	{
+		UndoTestHost host = new();
+		GatedUndoEntry gated = new("spanning") { Places = UndoPlaces.Of("r1/a") };
+
+		host.Tracker.RecordSpanning(gated, [host.Level, host.Tree]);
+
+		Task<UndoResult> run = host.InOwnFlow(() => host.Tree.UndoAsync(CancellationToken.None).AsTask());
+		await gated.UndoStarted.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+
+		UndoCaptureHandle<string[]> capture = host.Capture("capture", "bob", "r1/a");
+		host.Set("r1/a", "mine");
+
+		Assert.AreNotEqual(UndoCaptureOutcome.Recorded, capture.Commit());
+
+		gated.ReleaseUndo();
+		Assert.AreEqual(UndoOutcome.Applied, (await run).Outcome);
+		Assert.IsFalse(host.Level.CanUndo);
+	}
+
 	private static void RecordRename(UndoTracker tracker, UndoHistory a, UndoHistory b, List<string> log)
 	{
 		using (tracker.BeginGroup("Rename symbol"))

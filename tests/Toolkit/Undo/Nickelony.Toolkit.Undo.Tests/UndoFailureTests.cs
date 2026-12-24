@@ -952,6 +952,22 @@ public sealed class UndoFailureTests
 		Assert.IsTrue(raised[1].IsRedo);
 	}
 
+	[TestMethod]
+	public async Task AnEntryThatGivesUpByTheTokenAfterAnotherOneOfTheGroupRan_IsAFailure()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		using CancellationTokenSource source = new();
+
+		using (tracker.BeginGroup("group"))
+		{
+			history.Record(new RecordingUndoEntry("first") { UndoFailure = new OperationCanceledException(source.Token) });
+			history.Record(new RecordingUndoEntry("second") { OnUndo = source.Cancel });
+		}
+
+		Assert.AreEqual(UndoOutcome.Failed, (await history.UndoAsync(source.Token)).Outcome);
+	}
+
 	private sealed class SilentException : Exception
 	{
 		public override string Message => throw new InvalidOperationException("The resources are gone.");

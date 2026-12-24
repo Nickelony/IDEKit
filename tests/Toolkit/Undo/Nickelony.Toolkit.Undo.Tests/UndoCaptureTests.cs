@@ -574,6 +574,68 @@ public sealed class UndoCaptureTests
 		Assert.AreEqual("painted twice - -", host.Values);
 	}
 
+	// Only a change inside the capture is lost to the redo of the capture, which writes the last state at once.
+	[TestMethod]
+	[DataRow("before", true)]
+	[DataRow("inside", false)]
+	[DataRow("after", true)]
+	public async Task AGroupWithACaptureAndAChangeAtOnePlace_HasARedo_UnlessTheChangeLiesInsideTheCapture(string moment, bool hasRedo)
+	{
+		UndoTestHost host = new();
+
+		void Write(string now)
+		{
+			if (now == moment)
+				_ = host.Write(null, "r1/a", now);
+		}
+
+		using (host.Tracker.BeginGroup("group"))
+		{
+			Write("before");
+
+			UndoCaptureHandle<string[]> capture = host.Capture("capture", null, "r1/a");
+			Write("inside");
+			host.Set("r1/a", "captured");
+			_ = capture.Commit();
+
+			Write("after");
+		}
+
+		string end = host.Values;
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync()).Outcome);
+		Assert.AreEqual("- - -", host.Values);
+		Assert.AreEqual(hasRedo, host.Level.CanRedo);
+
+		if (hasRedo)
+		{
+			_ = await host.Level.RedoAsync();
+			Assert.AreEqual(end, host.Values);
+		}
+	}
+
+	[TestMethod]
+	[DataRow(null, "r1/a", true)]
+	[DataRow(null, null, true)]
+	[DataRow("r1", "r1/a", true)]
+	[DataRow("r1/a", "r1", false)]
+	[DataRow("r1/a", null, false)]
+	public void MergeKey_JoinsACaptureToOneThatCoversItsPlaces(string? older, string? newer, bool isJoined)
+	{
+		UndoTestHost host = new();
+
+		foreach (string? place in new[] { older, newer })
+		{
+			UndoCaptureRequest<string[]> request = host.CreateRequest("stroke", "ada", place) with { MergeKey = "stroke" };
+			using UndoCaptureHandle<string[]> stroke = host.Level.BeginCapture(request);
+
+			host.Set("r1/a", $"{host["r1/a"]}x");
+			Assert.AreEqual(UndoCaptureOutcome.Recorded, stroke.Commit());
+		}
+
+		Assert.HasCount(isJoined ? 1 : 2, host.Level.UndoSteps);
+	}
+
 	private sealed class Slider
 	{
 		public int Value { get; set; }
