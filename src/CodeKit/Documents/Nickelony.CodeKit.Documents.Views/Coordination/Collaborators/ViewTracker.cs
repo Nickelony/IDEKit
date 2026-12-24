@@ -625,6 +625,27 @@ internal sealed class ViewTracker
 			_attachedDocuments.ObserveWrite(snapshot, forcedWrite);
 	}
 
+	/// <summary>Notes whose typing a publication put into an attached document.</summary>
+	/// <param name="snapshot">The snapshot that the publication made, which the tracker observed.</param>
+	/// <param name="typing">The typing, or <see langword="null"/> when the view did not say.</param>
+	internal void NoteTyping(DocumentSnapshot snapshot, DocumentTypingContext? typing)
+	{
+		lock (_syncRoot)
+			_attachedDocuments.NoteTyping(snapshot, typing);
+	}
+
+	/// <summary>Finds whose typing the text of a snapshot holds.</summary>
+	/// <param name="snapshot">The snapshot that a view takes over, or <see langword="null"/> for none.</param>
+	/// <returns>The typing, or <see langword="null"/> when no publication made the text.</returns>
+	internal DocumentTypingContext? FindTyping(DocumentSnapshot? snapshot)
+	{
+		if (snapshot is null)
+			return null;
+
+		lock (_syncRoot)
+			return _attachedDocuments.FindTyping(snapshot);
+	}
+
 	/// <summary>Queues the notice that a registered view holds edits it has not published.</summary>
 	/// <param name="view">The view that raised its edit event.</param>
 	/// <remarks>

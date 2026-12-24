@@ -1,3 +1,4 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.CodeKit.Documents.Views.History;
@@ -13,22 +14,42 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// </para>
 /// <para>
 /// The recorders of the editor bindings call it. So does a host view with no editor engine: it records its changes with
-/// <see cref="DocumentHistoryTracker.CreateTextEntry"/> only while <see cref="IsRecording"/> is <see langword="true"/>,
-/// and it disposes the lease when the view closes. A host whose editor has a binding leaves the recording to that
-/// recorder.
+/// <see cref="Record"/> and <see cref="DocumentHistoryTracker.CreateTextEntry"/> only while <see cref="IsRecording"/>
+/// is <see langword="true"/>, and it disposes the lease when the view closes. A host whose editor has a binding leaves
+/// the recording to that recorder.
 /// </para>
 /// </remarks>
 public sealed class DocumentRecordingLease : IDisposable
 {
 	private readonly DocumentHistoryTracker _tracker;
+	private readonly IDocumentView _view;
 	private readonly Action<string?> _granted;
+	private readonly Func<string?>? _resolveAuthor;
+	private readonly Func<DocumentTypingContext> _resolveTyping;
 
-	internal DocumentRecordingLease(DocumentHistoryTracker tracker, UndoHistory history, Action<string?> granted)
+	private DocumentTypingContext? _lastTyping;
+	private bool _isGranting;
+
+	internal DocumentRecordingLease(
+		DocumentHistoryTracker tracker,
+		UndoHistory history,
+		IDocumentView view,
+		Action<string?> granted,
+		Func<string?>? resolveAuthor
+	)
 	{
 		_tracker = tracker;
+		_view = view;
 		_granted = granted;
+		_resolveAuthor = resolveAuthor;
+		_resolveTyping = NoteTyping;
 
 		History = history;
+
+		if (view is DocumentTextViewBase textView)
+			textView.TypingResolver = _resolveTyping;
+		else if (view is IDocumentPublishingView publishingView)
+			publishingView.Edited += HandleEdited;
 	}
 
 	/// <summary>The history of the document that the recorder records when it holds the recording.</summary>
@@ -39,6 +60,32 @@ public sealed class DocumentRecordingLease : IDisposable
 	/// </summary>
 	public bool IsRecording => _tracker.IsHolder(this);
 
+	/// <summary>Records a change that the view shows, as a step of whoever made it.</summary>
+	/// <param name="createEntry">
+	/// Creates the entry for the author that it gets, which is <see langword="null"/> for the author that has no name.
+	/// </param>
+	/// <exception cref="ArgumentNullException"><paramref name="createEntry"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <para>
+	/// Call it while the text changes, inside the call of the coordinator that refreshes the view or in the flow of
+	/// the edit. It asks the author resolver of the view, and the entry joins the group that is open.
+	/// </para>
+	/// <para>
+	/// A text that another view held back is the typing of whoever typed it there, whoever publishes it. The author is
+	/// then the one that the other view noted as the text was typed, and the entry joins the group that was open then,
+	/// or none when that group ended.
+	/// </para>
+	/// </remarks>
+	public void Record(Func<string?, IUndoEntry> createEntry)
+	{
+		ArgumentNullException.ThrowIfNull(createEntry);
+
+		if ((_isGranting ? _lastTyping : DocumentTypingContext.Current) is not { } typing)
+			History.Record(createEntry(_resolveAuthor?.Invoke()));
+		else
+			typing.Flow.Run(() => History.Record(createEntry(typing.Author)));
+	}
+
 	/// <summary>
 	/// Gives the recording to the next recorder in line, or leaves the line when this recorder does not hold it.
 	/// </summary>
@@ -46,10 +93,48 @@ public sealed class DocumentRecordingLease : IDisposable
 	/// The text that the entries of the history left in the document, which the next recorder compares
 	/// its own view with, or <see langword="null"/> when the caller does not say.
 	/// </param>
-	public void Release(string? expectedText = null) => _tracker.Release(this, expectedText);
+	public void Release(string? expectedText = null)
+	{
+		if (_view is DocumentTextViewBase textView)
+		{
+			if (textView.TypingResolver == _resolveTyping)
+				textView.TypingResolver = null;
+		}
+		else if (_view is IDocumentPublishingView publishingView)
+		{
+			publishingView.Edited -= HandleEdited;
+		}
+
+		_tracker.Release(this, expectedText);
+	}
 
 	/// <inheritdoc cref="Release"/>
 	public void Dispose() => Release();
 
-	internal void Grant(string? expectedText) => _granted(expectedText);
+	// The text that the recorder finds beyond the expected one is what its view typed and held back.
+	internal void Grant(string? expectedText)
+	{
+		_isGranting = true;
+
+		try
+		{
+			_granted(expectedText);
+		}
+		finally
+		{
+			_isGranting = false;
+		}
+	}
+
+	private DocumentTypingContext NoteTyping()
+	{
+		string? author = _resolveAuthor?.Invoke();
+
+		if (author is not null)
+			ArgumentException.ThrowIfNullOrWhiteSpace(author);
+
+		return _lastTyping = new DocumentTypingContext(CallbackContext.Capture(), author, _tracker.UndoTracker.CurrentGroup);
+	}
+
+	private void HandleEdited(object? sender, EventArgs e) => DocumentTypingContext.NoteLast(_view, NoteTyping());
 }

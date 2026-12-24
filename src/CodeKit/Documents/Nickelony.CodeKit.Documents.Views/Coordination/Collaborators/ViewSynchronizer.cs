@@ -45,7 +45,7 @@ internal sealed class ViewSynchronizer
 	}
 
 	// Start the call inside a dispatched action. A view that throws, synchronously or through its task, answers with the failed outcome.
-	private static async ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(
+	private async ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(
 		IDocumentView view,
 		DocumentMutationResult result,
 		CancellationToken cancellationToken
@@ -53,7 +53,9 @@ internal sealed class ViewSynchronizer
 	{
 		try
 		{
-			return await view.AcknowledgeApplyAsync(result, cancellationToken).ConfigureAwait(false);
+			return await DocumentTypingContext
+				.FollowAsync(_views.FindTyping(result.Snapshot), () => view.AcknowledgeApplyAsync(result, cancellationToken))
+				.ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{
@@ -64,7 +66,7 @@ internal sealed class ViewSynchronizer
 		}
 	}
 
-	private static async ValueTask<DocumentViewRefreshResult> RefreshAsync(
+	private async ValueTask<DocumentViewRefreshResult> RefreshAsync(
 		IDocumentView view,
 		DocumentSnapshot snapshot,
 		CancellationToken cancellationToken
@@ -72,7 +74,9 @@ internal sealed class ViewSynchronizer
 	{
 		try
 		{
-			return await view.RefreshAsync(snapshot, cancellationToken).ConfigureAwait(false);
+			return await DocumentTypingContext
+				.FollowAsync(_views.FindTyping(snapshot), () => view.RefreshAsync(snapshot, cancellationToken))
+				.ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{
@@ -83,7 +87,7 @@ internal sealed class ViewSynchronizer
 		}
 	}
 
-	private static async ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(
+	private async ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(
 		IDocumentView view,
 		DocumentViewIdentityChange change,
 		CancellationToken cancellationToken
@@ -91,7 +95,9 @@ internal sealed class ViewSynchronizer
 	{
 		try
 		{
-			return await view.AcknowledgeIdentityAsync(change, cancellationToken).ConfigureAwait(false);
+			return await DocumentTypingContext
+				.FollowAsync(_views.FindTyping(change.Snapshot), () => view.AcknowledgeIdentityAsync(change, cancellationToken))
+				.ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{
@@ -239,7 +245,7 @@ internal sealed class ViewSynchronizer
 	}
 
 	// A view that holds unpublished state is skipped, and any other view is refreshed, in one call.
-	private static async ValueTask<ProbedRefreshResult> ProbeAndRefreshAsync(
+	private async ValueTask<ProbedRefreshResult> ProbeAndRefreshAsync(
 		IDocumentView view,
 		DocumentSnapshot snapshot,
 		CancellationToken cancellationToken

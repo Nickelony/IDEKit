@@ -109,6 +109,16 @@ public sealed class UndoTracker
 	/// </remarks>
 	public IUndoEntry? RunningEntry => ActiveRun?.CurrentEntry;
 
+	/// <summary>
+	/// The innermost open group of the calling async flow, which a change that is recorded now joins, or
+	/// <see langword="null"/> when none is open.
+	/// </summary>
+	/// <remarks>
+	/// A recorder that learns of a change later than it was made asks it when the change is made, because another
+	/// group can be open when the change is recorded.
+	/// </remarks>
+	public UndoGroup? CurrentGroup => OpenAmbient();
+
 	internal object Gate { get; } = new();
 
 	/// <summary>Calls the handlers, the entries that nobody runs and the reporter of the faults.</summary>

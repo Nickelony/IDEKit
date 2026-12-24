@@ -138,6 +138,7 @@ Nickelony.Toolkit.Undo.UndoTracker.RecordSpanning(Nickelony.Toolkit.Undo.IUndoEn
 Nickelony.Toolkit.Undo.UndoTracker.Rekey(object! oldKey, object! newKey) -> void
 Nickelony.Toolkit.Undo.UndoTracker.RemoveHistory(object! key) -> void
 Nickelony.Toolkit.Undo.UndoTracker.RunCompleted -> System.EventHandler<Nickelony.Toolkit.Undo.RunCompletedEventArgs!>?
+Nickelony.Toolkit.Undo.UndoTracker.CurrentGroup.get -> Nickelony.Toolkit.Undo.UndoGroup?
 Nickelony.Toolkit.Undo.UndoTracker.RunningEntry.get -> Nickelony.Toolkit.Undo.IUndoEntry?
 Nickelony.Toolkit.Undo.UndoTracker.TryGetHistory(object! key, out Nickelony.Toolkit.Undo.UndoHistory? history) -> bool
 Nickelony.Toolkit.Undo.UndoTracker.UndoTracker(Nickelony.Toolkit.Undo.UndoTrackerOptions? options = null, System.Action<System.Exception!>? reportFault = null) -> void

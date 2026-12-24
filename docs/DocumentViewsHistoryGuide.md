@@ -45,6 +45,13 @@ dispatcher runs on the thread that asked for the undo, also when a view belongs 
   The changes of the editor then belong to that author, and the gesture undoes and redoes the steps of that author. A
   host with [several authors](UndoGuide.md#several-authors) passes the function that it gives to `UndoCommandOptions`,
   so a key and a menu item act on the same step.
+- **Typing belongs to whoever typed it.** A view that holds text back notes the author and the open group as
+  the text changes, whoever publishes it later. A save, a workspace edit or another command that publishes
+  inside its own group therefore leaves that typing a step of its own.
+- **Two who type into one held-back text have a step each.** The view publishes the text that the first one
+  left, then the text of the second one. When it cannot do that, because the document changed meanwhile or an
+  earlier publication is still in flight, the typing is one step of whoever typed last. That also holds for a
+  view that implements `IDocumentPublishingView` without `DocumentTextViewBase`.
 - **One recorder records a document.** The first recorder of a document holds the recording, and the typing in
   another view of the document is recorded when the store refreshes the recording view with it. The other
   recorders only route the gestures, and the next in line takes the recording over when the first is disposed.

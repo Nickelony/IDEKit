@@ -753,11 +753,12 @@ Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.TryGetHistory(N
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.CreateTextEntry(Nickelony.Toolkit.Undo.UndoHistory! history, string! description, string! beforeText, string! afterText, string? author = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.PublishAndReadTextAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.Dispose() -> void
-Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.JoinRecording(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Action<string?>! granted) -> Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease!
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.JoinRecording(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Documents.Views.IDocumentView! view, System.Action<string?>! granted, System.Func<string?>? resolveAuthor = null) -> Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease!
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Dispose() -> void
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.IsRecording.get -> bool
+Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Record(System.Func<string?, Nickelony.Toolkit.Undo.IUndoEntry!>! createEntry) -> void
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Release(string? expectedText = null) -> void
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.HasPendingChanges(Nickelony.Toolkit.Undo.UndoHistory! history) -> bool
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.PublishAsync(Nickelony.Toolkit.Undo.UndoHistory! history, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask

@@ -128,6 +128,25 @@ public sealed class UndoGroupTests
 	}
 
 	[TestMethod]
+	public void CurrentGroup_IsTheInnermostGroupOfTheFlowThatIsStillOpen()
+	{
+		UndoTracker tracker = new();
+		Assert.IsNull(tracker.CurrentGroup);
+
+		using (UndoGroup outer = tracker.BeginGroup("Outer"))
+		{
+			Assert.AreSame(outer, tracker.CurrentGroup);
+
+			using (UndoGroup inner = tracker.BeginGroup("Inner"))
+				Assert.AreSame(inner, tracker.CurrentGroup);
+
+			Assert.AreSame(outer, tracker.CurrentGroup);
+		}
+
+		Assert.IsNull(tracker.CurrentGroup);
+	}
+
+	[TestMethod]
 	public void Record_IntoAClosedGroup_RecordsTheEntryOnItsOwn()
 	{
 		UndoTracker tracker = new();

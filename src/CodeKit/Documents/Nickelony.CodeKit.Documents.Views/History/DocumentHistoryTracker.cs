@@ -253,30 +253,43 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 	/// <summary>Puts a recorder of an editor in the line of the recorders of a document.</summary>
 	/// <param name="documentUri">The URI of the document that the editor shows.</param>
+	/// <param name="view">
+	/// The view of the editor, whose typing is noted under its author while the view holds it back.
+	/// </param>
 	/// <param name="granted">
 	/// Called with the text that the history entries left in the document when the recording comes
 	/// to the recorder from another one. It runs on the thread that calls <see cref="DocumentRecordingLease.Release"/>,
 	/// outside the lock of the tracker. An exception that it throws goes to the fault callback of the tracker
 	/// and never reaches that call.
 	/// </param>
+	/// <param name="resolveAuthor">
+	/// Tells who types in the view, called for every change of its text; defaults to <see langword="null"/>, which leaves
+	/// the typing to the author that has no name.
+	/// </param>
 	/// <returns>The place in the line, which holds the recording when no other recorder does.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/> or <paramref name="granted"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="view"/> or <paramref name="granted"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
 	/// <remarks>
 	/// At most one recorder at a time holds the recording of a history, so a document
 	/// with several views is recorded once, by the view whose recorder joined first. The recorders of the editor
 	/// bindings call this, and so does a host view with no editor engine, which records its changes with
-	/// <see cref="CreateTextEntry"/> only while <see cref="DocumentRecordingLease.IsRecording"/> is
+	/// <see cref="DocumentRecordingLease.Record"/> only while <see cref="DocumentRecordingLease.IsRecording"/> is
 	/// <see langword="true"/> and disposes the lease when it closes. A host whose editor has a binding leaves the
 	/// recording to that recorder.
 	/// </remarks>
-	public DocumentRecordingLease JoinRecording(DocumentUri documentUri, Action<string?> granted)
+	public DocumentRecordingLease JoinRecording(
+		DocumentUri documentUri,
+		IDocumentView view,
+		Action<string?> granted,
+		Func<string?>? resolveAuthor = null
+	)
 	{
+		ArgumentNullException.ThrowIfNull(view);
 		ArgumentNullException.ThrowIfNull(granted);
 
-		var recording = new DocumentRecordingLease(this, GetOrCreateHistory(documentUri), granted);
+		var recording = new DocumentRecordingLease(this, GetOrCreateHistory(documentUri), view, granted, resolveAuthor);
 
 		lock (_syncRoot)
 		{

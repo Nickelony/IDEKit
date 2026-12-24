@@ -173,7 +173,7 @@ internal sealed class PublicationRunner
 
 			// Callers that need the mutation result call ReplaceAsync directly. The replacement registers a coordinator operation, so
 			// a stop still waits for the fire-and-forget call.
-			await ReplaceCoreAsync(eventArgs.Request, sourceView).ConfigureAwait(false);
+			await ReplaceCoreAsync(eventArgs, sourceView).ConfigureAwait(false);
 		}
 		catch (ObjectDisposedException) when (!_views.IsRegisteredAndNotStopping(sourceView))
 		{
@@ -229,20 +229,23 @@ internal sealed class PublicationRunner
 	}
 
 	private Task<DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>> ReplaceCoreAsync(
-		DocumentReplaceRequest request,
-		IDocumentView? sourceView
+		ApplyRequestedEventArgs eventArgs,
+		IDocumentView sourceView
 	)
 	{
 		return _operations.RunAsync(async () =>
 		{
-			if (sourceView is not null && !_views.IsRegisteredAndNotStopping(sourceView))
+			if (!_views.IsRegisteredAndNotStopping(sourceView))
 				throw new InvalidOperationException("A detached view published a document replacement.");
 
 			// The store mutation runs on the caller's context, matching the other coordinator store
 			// calls; the synchronizer carries the view acknowledgment and the peer refreshes in one
 			// dispatched action, so no view access runs outside the dispatcher.
-			DocumentMutationResult result = _store.Replace(request);
+			DocumentMutationResult result = _store.Replace(eventArgs.Request);
 			_views.ObserveSnapshot(result.Snapshot);
+
+			if (result.Outcome == DocumentMutationOutcome.Changed && result.Snapshot is { } published)
+				_views.NoteTyping(published, eventArgs.Typing ?? DocumentTypingContext.FindLast(sourceView));
 
 			List<DocumentViewSynchronizationIssue> failedViewIssues = await _synchronizer
 				.AcknowledgeReplacementAsync(result, sourceView)

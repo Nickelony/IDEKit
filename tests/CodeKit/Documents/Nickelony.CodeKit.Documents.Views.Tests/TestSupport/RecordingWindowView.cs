@@ -1,0 +1,46 @@
+using Nickelony.CodeKit.Documents.Views.History;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+
+namespace Nickelony.CodeKit.Documents.Views.Tests;
+
+/// <summary>
+/// A text view with no editor engine that records its changes through a <see cref="DocumentRecordingLease"/>, on a
+/// dispatcher of its own.
+/// </summary>
+internal sealed class RecordingWindowView(string viewId, IUiDispatcher dispatcher, TimeSpan? publishDebounceDelay = null)
+	: DocumentTextViewBase(viewId, dispatcher, publishDebounceDelay)
+{
+	private DocumentHistoryTracker? _histories;
+	private DocumentRecordingLease? _recording;
+
+	internal string Text { get; private set; } = string.Empty;
+
+	protected override bool IsReadOnly { get; set; }
+
+	/// <summary>Joins the recorders of the document that the view shows.</summary>
+	internal void Join(DocumentHistoryTracker histories, Func<string?>? resolveAuthor = null)
+	{
+		_histories = histories;
+		_recording = histories.JoinRecording(DocumentUri!, view: this, granted: _ => { }, resolveAuthor);
+	}
+
+	/// <summary>Changes the text as a user does; call it on the thread of the view.</summary>
+	internal void Type(string text)
+	{
+		Change(text);
+		HandleTextChanged();
+	}
+
+	protected override string ReadText() => Text;
+
+	protected override void ReplaceText(string text) => Change(text);
+
+	private void Change(string text)
+	{
+		string before = Text;
+		Text = text;
+
+		if (_recording is { IsRecording: true } recording && _histories is { } histories && before != text && histories.UndoTracker.RunningEntry is null)
+			recording.Record(author => histories.CreateTextEntry(recording.History, "Edit", before, text, author));
+	}
+}

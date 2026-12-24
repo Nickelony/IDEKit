@@ -99,12 +99,14 @@ group, so a command that calls another command makes one step, and only the oute
 - **An open group holds what it changed.** An undo or a redo from outside the group that would touch it is refused
   until the group closes. The history is dirty as soon as an open group changed it.
 
-The ambient value is the open group, which the tracker keeps in an `AsyncLocal` and `UndoHistory.Record` reads when it is
-given no group. It reaches the awaits and the pool threads of the flow, and it misses work that was queued
-before the group opened, code that suppressed the flow of the execution context, and input that a nested
-dispatcher frame handles. A recorder that can be in one of these cases takes the `UndoGroup` that `BeginGroup`
-returned from the code that started the work and passes it to `UndoHistory.Record(entry, group)`, or to
-`UndoTracker.RecordSpanning(entry, histories, group)` for an entry over several histories.
+The ambient value is the open group, which the tracker keeps in an `AsyncLocal` and `UndoHistory.Record` reads
+when it is given no group. It reaches the awaits and the pool threads of the flow, and it misses work that was
+queued before the group opened, code that suppressed the flow of the execution context, and input that a
+nested dispatcher frame handles. A recorder that can be in one of these cases takes the `UndoGroup` that
+`BeginGroup` returned from the code that started the work and passes it to `UndoHistory.Record(entry, group)`,
+or to `UndoTracker.RecordSpanning(entry, histories, group)` for an entry over several histories.
+`UndoTracker.CurrentGroup` is that group, for a recorder that notes it when a change is made and records the
+change later.
 
 `UndoGroup.Enter` puts the calling flow into a group until its handle is disposed, for code that records without naming
 the group. The caller of an `async` method that opens a group and returns it needs this too, because what such a method

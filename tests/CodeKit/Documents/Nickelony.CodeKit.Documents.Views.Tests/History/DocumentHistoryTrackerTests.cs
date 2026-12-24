@@ -900,9 +900,9 @@ public sealed class DocumentHistoryTrackerTests
 		var uri = DocumentUri.FromLocalPath(host.DocumentPath);
 		List<string> grants = [];
 
-		DocumentRecordingLease first = histories.JoinRecording(uri, text => grants.Add($"first {text}"));
-		DocumentRecordingLease second = histories.JoinRecording(uri, text => grants.Add($"second {text}"));
-		DocumentRecordingLease third = histories.JoinRecording(uri, text => grants.Add($"third {text}"));
+		DocumentRecordingLease first = histories.JoinRecording(uri, new FakePublishingView("recorder"), text => grants.Add($"first {text}"));
+		DocumentRecordingLease second = histories.JoinRecording(uri, new FakePublishingView("recorder"), text => grants.Add($"second {text}"));
+		DocumentRecordingLease third = histories.JoinRecording(uri, new FakePublishingView("recorder"), text => grants.Add($"third {text}"));
 
 		Assert.AreSame(first.History, histories.GetOrCreateHistory(uri));
 		Assert.AreSame(first.History, third.History);
@@ -943,8 +943,8 @@ public sealed class DocumentHistoryTrackerTests
 		var uri = DocumentUri.FromLocalPath(host.DocumentPath);
 		int grantThread = -1;
 
-		DocumentRecordingLease first = histories.JoinRecording(uri, _ => { });
-		DocumentRecordingLease second = histories.JoinRecording(uri, _ => grantThread = Environment.CurrentManagedThreadId);
+		DocumentRecordingLease first = histories.JoinRecording(uri, new FakePublishingView("recorder"), _ => { });
+		DocumentRecordingLease second = histories.JoinRecording(uri, new FakePublishingView("recorder"), _ => grantThread = Environment.CurrentManagedThreadId);
 
 		int releaseThread = -1;
 
@@ -974,8 +974,8 @@ public sealed class DocumentHistoryTrackerTests
 		var uri = DocumentUri.FromLocalPath(host.DocumentPath);
 		InvalidOperationException failure = new("the recorder failed to start");
 
-		DocumentRecordingLease first = histories.JoinRecording(uri, _ => { });
-		DocumentRecordingLease second = histories.JoinRecording(uri, _ => throw failure);
+		DocumentRecordingLease first = histories.JoinRecording(uri, new FakePublishingView("recorder"), _ => { });
+		DocumentRecordingLease second = histories.JoinRecording(uri, new FakePublishingView("recorder"), _ => throw failure);
 
 		first.Release("text");
 
