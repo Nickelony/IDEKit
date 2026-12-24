@@ -23,11 +23,14 @@ internal sealed class UndoOpenChange(string description, string? author)
 	/// </summary>
 	internal bool IsCapture => Began is not null;
 
-	/// <summary>Whether a capture reads the old state at this moment.</summary>
-	internal bool IsReading { get; set; }
+	/// <summary>
+	/// The thread on which a capture reads the document at this moment, where a record made meanwhile is a part of the
+	/// reading, or <see langword="null"/> while it reads nothing.
+	/// </summary>
+	internal int? Reader { get; set; }
 
-	/// <summary>The thread on which a capture reads the old state, where a record made meanwhile comes before it.</summary>
-	internal int ReadingThread { get; } = Environment.CurrentManagedThreadId;
+	/// <summary>Whether a capture ends, so what it reads is the state after its change and no longer the old one.</summary>
+	internal bool IsEnding { get; set; }
 
 	/// <summary>The places that the change was opened with, each in the history it counts for.</summary>
 	internal List<(UndoStepList List, UndoPlaces Places)> Taken { get; } = [];

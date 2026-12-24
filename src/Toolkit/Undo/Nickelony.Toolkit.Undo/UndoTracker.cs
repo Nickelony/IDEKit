@@ -516,6 +516,13 @@ public sealed class UndoTracker
 			Timeline.EndReading(capture);
 	}
 
+	/// <summary>Notes that a capture reads the state at its end now.</summary>
+	internal void BeginEnd(UndoOpenChange capture)
+	{
+		lock (Gate)
+			UndoTimeline.BeginEnd(capture);
+	}
+
 	/// <summary>Frees the places of a capture whose host changed nothing.</summary>
 	internal void EndUnchanged(UndoOpenChange capture) => Change(changes => Timeline.Close(capture, changes));
 
