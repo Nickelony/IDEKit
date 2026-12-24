@@ -195,8 +195,9 @@ A group, a capture and a run take time, and other authors work during it. Each o
 - **An undo in one history only cuts the step.** `UndoHereOnlyAsync` runs the changes of a group in one history, and
   the rest stays a step of the other histories at its place in the order. The host hands the step over, as it does to
   `Discard`, because the refused step of an author need not be the newest one of the history. The step is cut when the
-  first entry starts, and the parts are one step again when no entry changed anything and no other flow used the rest
-  meanwhile. Every part names all authors of the whole.
+  first entry starts, and the parts are one step again when no entry changed anything and nobody touched one of them
+  meanwhile. Another flow can have used the rest, and `ClearOwnEntries` can have dropped the part alone, which leaves the
+  rest to the other histories. Every part names all authors of the whole.
 - **A merge reaches past the steps of others.** A drag records many entries, and another author can record
   between two of them. The entry merges into the newest step of its own author when no later step overlaps the
   old or the new entry, so the drag stays one step, whose places are those of both. Nothing merges into a step

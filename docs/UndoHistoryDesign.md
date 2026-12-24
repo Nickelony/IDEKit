@@ -338,8 +338,9 @@ The two `Rename symbol` rows are one step. The rules follow from that:
   The host can also undo the step that the result names and try again, until the result names no other one. The part that
   `UndoHereOnlyAsync` cuts is checked first, and the cut comes with the start of its first entry, so a part that is
   blocked, canceled or refused before leaves the step whole. When that entry then refuses, the parts are one step again,
-  unless another flow used the rest meanwhile. An obsolete part is cut and dropped, as any obsolete step is. The rest of
-  the group stays as a step of each other set of tied histories, at the place in the order that the whole had.
+  unless another flow used the rest or a history dropped its own part meanwhile. An obsolete part is cut and dropped, as
+  any obsolete step is. The rest of the group stays as a step of each other set of tied histories, at the place in the
+  order that the whole had.
 
 ### 2.7 The saved point
 
