@@ -103,7 +103,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 		if (request.Author is { } author && node.Authors.Count > 1)
 		{
 			string others = UndoStep.NameAuthors(node.Authors.Where(other => other != author.Name));
-			return Refused(node, $"'{node.Description}' was made together with {others}, so only an undo or a redo for all authors runs it.");
+			return Refused(node, $"'{node.Description}' was made together with {others}, so only an undo or a redo for all authors runs it.") with { IsPermanent = true };
 		}
 
 		if (!request.IsHereOnly || !node.IsSpanning)
@@ -111,20 +111,30 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 
 		// A change on several histories ties them together, so the part of this history is the set of histories that it belongs to.
 		return !node.IsGroup || node.Partition().First(set => set.Contains(request.History.List)).Length > 1
-			? Refused(node, $"'{node.Description}' is one change across several histories, so it cannot be cut.")
+			? Refused(node, $"'{node.Description}' is one change across several histories, so it cannot be cut.") with { IsPermanent = true }
 			: null;
 	}
 
 	/// <summary>Asks the rules whether a step, or the part of it that the call wants, may run now.</summary>
 	private UndoResult? RefuseLocked(UndoNode node, UndoNode part)
 	{
+		// What lies over such a step can go, and the step still does not run.
+		if (part.ForgottenIn is { } forgetful)
+			return Refused(node, ExplainForgotten(node, forgetful)) with { IsPermanent = true };
+
 		if (Timeline.FindBlockingStep(part, _run.Caller, whole: node) is { } blocking)
-			return Refused(node, blocking.ExplainWay(node, request.History)) with { BlockingStep = blocking };
+		{
+			UndoResult refusal = Refused(node, blocking.ExplainWay(node, request.History)) with { BlockingStep = blocking };
+
+			return blocking.Node is { ForgottenIn: { } there } over
+				? refusal with { Message = $"{refusal.Message} {ExplainForgotten(over, there)}", IsPermanent = true }
+				: refusal;
+		}
 
 		if ((node.IsDone ? node.Pin?.IfDone : node.Pin?.IfUndone) is not null)
 			return Refused(node, $"'{node.Description}' left the history while its entries were asked.");
 
-		return part.ForgottenIn is { } forgetful ? Refused(node, ExplainForgotten(node, forgetful)) : null;
+		return null;
 	}
 
 	/// <summary>Says why a step next to a forgotten one does not run, for the user who asked for it.</summary>

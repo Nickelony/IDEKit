@@ -69,3 +69,5 @@ Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingPlaces.get -> string?
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingPlaces.init -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.IsBlockingInProgress.get -> bool
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.IsBlockingInProgress.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.IsPermanent.get -> bool
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.IsPermanent.init -> void

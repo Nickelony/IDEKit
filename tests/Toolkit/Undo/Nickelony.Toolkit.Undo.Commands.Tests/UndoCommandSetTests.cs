@@ -407,6 +407,36 @@ public sealed class UndoCommandSetTests
 	}
 
 	[TestMethod]
+	public async Task ARefusalThatNeverEnds_SaysThatTheSameCommandDoesNotHelp()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		UndoHistory closed = tracker.CreateHistory("script");
+		List<string> log = [];
+
+		using var undoCommands = new UndoCommandSet(tracker);
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		using (tracker.BeginGroup("Rename"))
+		{
+			history.Record(Entry("level", log));
+			closed.Record(Entry("script", log));
+		}
+
+		closed.Record(Entry("typing", log));
+		tracker.ActiveHistory = history;
+
+		Assert.IsFalse((await RunUndoAsync(runner))?.IsPermanent);
+		closed.ClearOwnEntries();
+
+		UndoCommandResult? refused = await RunUndoAsync(runner);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused?.Outcome);
+		Assert.IsTrue(refused?.IsPermanent);
+		Assert.EndsWith("that has no step any more. The same command is refused again.", refused?.Message);
+	}
+
+	[TestMethod]
 	public void TheDescriptions_SayWhoseStepTheCommandsTake()
 	{
 		using var ofAll = new UndoCommandSet(new UndoTracker());

@@ -102,6 +102,19 @@ public sealed class UndoStep
 	public bool IsInProgress { get; }
 
 	/// <summary>
+	/// Whether the history refuses to run the step from now on, because a change that no step describes any more lies next to
+	/// it, which its entries would write over without a look.
+	/// </summary>
+	/// <remarks>
+	/// <see cref="UndoHistory.ClearOwnEntries"/> and an obsolete step leave such a change, as
+	/// <see cref="IUndoEntry.ChecksContent"/> describes. The step stays <see cref="UndoHistory.NextUndo"/> and holds up the
+	/// steps under it, so a host offers <see cref="UndoHistory.UndoHereOnlyAsync"/> for its part in another history, or
+	/// <see cref="UndoHistory.Discard"/>. An undone step can be refused so too, and the next record of its author ends it. It is
+	/// <see langword="false"/> once the step left its history.
+	/// </remarks>
+	public bool IsPermanentlyRefused => History.Tracker.IsPermanentlyRefused(this);
+
+	/// <summary>
 	/// What the lists hold for the step, which the lock of the tracker guards, or <see langword="null"/> for a change in
 	/// progress and once the step left.
 	/// </summary>
@@ -113,7 +126,8 @@ public sealed class UndoStep
 	/// </summary>
 	/// <returns>
 	/// The step to undo or to redo first, in whose way nothing lies itself, or a change in progress to wait for, whose
-	/// <see cref="History"/> says where; <see langword="null"/> when nothing is in the way or the step left its history.
+	/// <see cref="History"/> says where; <see langword="null"/> when nothing is in the way or the step left its history. A
+	/// step in the way that <see cref="IsPermanentlyRefused"/> comes before anything that lies in its own way.
 	/// </returns>
 	/// <remarks>
 	/// The answer can change with the next record, so a menu stays enabled and explains the refusal when it comes.

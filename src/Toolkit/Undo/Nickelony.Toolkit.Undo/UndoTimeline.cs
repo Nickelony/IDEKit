@@ -57,7 +57,7 @@ internal sealed class UndoTimeline
 	/// </summary>
 	/// <remarks>
 	/// What lies in the way can wait for another step itself, also in another history, so the answer is the end of that way:
-	/// a step that nothing keeps from running, or something in progress.
+	/// a step that nothing keeps from running, something in progress, or a step that nothing makes ready again.
 	/// </remarks>
 	/// <param name="node">The step, which is on the lists or stands for changes that no list holds yet.</param>
 	/// <param name="caller">What the call has open itself, whose places are free to it.</param>
@@ -70,7 +70,7 @@ internal sealed class UndoTimeline
 		UndoStep? blocking = FindNextBlockingStep(node, caller, whole);
 		HashSet<UndoNode> passed = [node];
 
-		while (blocking?.Node is { } next && passed.Add(next) && FindNextBlockingStep(next, caller, whole) is { } further)
+		while (blocking?.Node is { ForgottenIn: null } next && passed.Add(next) && FindNextBlockingStep(next, caller, whole) is { } further)
 		{
 			// Two steps can lie over each other while the entries of one are in use, so the way can come around.
 			if (further.Node is { } reached && passed.Contains(reached))
@@ -87,10 +87,10 @@ internal sealed class UndoTimeline
 	{
 		foreach (UndoStepList list in node.Lists)
 		{
-			UndoNode? blocking = list.DoneSince(node.First).FirstOrDefault(other => other != node && other != whole && other.LiesOver(node, list));
+			UndoNode? blocking = Choose(list.DoneSince(node.First).Where(other => other != node && other != whole && other.LiesOver(node, list)));
 
 			if (!node.IsDone)
-				blocking ??= list.Undone.LastOrDefault(other => other != node && node.LiesOver(other, list));
+				blocking ??= Choose(Enumerable.Reverse(list.Undone).Where(other => other != node && node.LiesOver(other, list)));
 
 			if (blocking is not null)
 				return blocking.ShownNear(list);
@@ -100,6 +100,22 @@ internal sealed class UndoTimeline
 		}
 
 		return null;
+
+		// One that never runs again is the news, because the others in the way do not help.
+		static UndoNode? Choose(IEnumerable<UndoNode> steps)
+		{
+			UndoNode? first = null;
+
+			foreach (UndoNode step in steps)
+			{
+				if (step.ForgottenIn is not null)
+					return step;
+
+				first ??= step;
+			}
+
+			return first;
+		}
 	}
 
 	// ---- Changes in progress.

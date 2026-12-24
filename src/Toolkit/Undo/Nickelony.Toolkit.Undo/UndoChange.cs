@@ -136,10 +136,14 @@ internal sealed class UndoChange
 	internal void DoubtIn(IEnumerable<UndoStepList> lists) => UnsureIn = [.. UnsureIn.Union(lists)];
 
 	/// <summary>Notes that a history forgot a step that the change lies next to.</summary>
-	internal void ForgetIn(UndoStepList list)
+	/// <returns>Whether that keeps the entry from running, which it could do before.</returns>
+	internal bool ForgetIn(UndoStepList list)
 	{
-		if (!_checksContent)
-			ForgottenIn ??= list;
+		if (_checksContent || ForgottenIn is not null)
+			return false;
+
+		ForgottenIn = list;
+		return true;
 	}
 
 	/// <summary>Notes that the entry of the change wrote its places in a history.</summary>

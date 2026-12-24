@@ -42,4 +42,10 @@ public sealed record UndoCommandResult(UndoOutcome Outcome, string? Description,
 	/// ended. A finished step in the way has to be undone or redone first instead.
 	/// </summary>
 	public bool IsBlockingInProgress { get; init; }
+
+	/// <summary>
+	/// Whether the same command is refused as long as the step is on the list, as <see cref="UndoResult.IsPermanent"/>
+	/// describes, so nobody tries it again. The message says so as well.
+	/// </summary>
+	public bool IsPermanent { get; init; }
 }

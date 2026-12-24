@@ -395,6 +395,10 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
 - **`UndoResult.Step`** is the step that the call concerned, and `UndoResult.BlockingStep` the one to run first, or the
   change in progress to wait for. The message says the same without the word "place", which a host with one
   author never meets.
+- **`UndoStep.IsPermanentlyRefused` and `UndoResult.IsPermanent` tell a refusal that never ends** from one
+  that passes. A step next to a change that no step describes any more stays the next one of its list, so a
+  host that could not tell would offer it forever, and an agent would try it again and again.
+  `FindBlockingStep` stops at such a step, because what lies over it does not help.
 - **The command set takes an author.** Undo and redo of `UndoCommandSet` act on the whole history or, with
   `UndoCommandOptions.ResolveAuthor`, which names whoever runs the command, on the steps of that author. The titles, the
   availability and the group of a command follow the same function, and it is the only one, so a title never names

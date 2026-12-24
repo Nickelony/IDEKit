@@ -120,6 +120,8 @@ Nickelony.Toolkit.Undo.UndoResult.Description.init -> void
 Nickelony.Toolkit.Undo.UndoResult.Equals(Nickelony.Toolkit.Undo.UndoResult? other) -> bool
 Nickelony.Toolkit.Undo.UndoResult.Exception.get -> System.Exception?
 Nickelony.Toolkit.Undo.UndoResult.Exception.init -> void
+Nickelony.Toolkit.Undo.UndoResult.IsPermanent.get -> bool
+Nickelony.Toolkit.Undo.UndoResult.IsPermanent.init -> void
 Nickelony.Toolkit.Undo.UndoResult.Message.get -> string?
 Nickelony.Toolkit.Undo.UndoResult.Message.init -> void
 Nickelony.Toolkit.Undo.UndoResult.Outcome.get -> Nickelony.Toolkit.Undo.UndoOutcome
@@ -242,6 +244,7 @@ Nickelony.Toolkit.Undo.UndoStep.Description.get -> string!
 Nickelony.Toolkit.Undo.UndoStep.FindBlockingStep() -> Nickelony.Toolkit.Undo.UndoStep?
 Nickelony.Toolkit.Undo.UndoStep.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.Toolkit.Undo.UndoStep.IsInProgress.get -> bool
+Nickelony.Toolkit.Undo.UndoStep.IsPermanentlyRefused.get -> bool
 Nickelony.Toolkit.Undo.UndoStep.PartWithoutUndo.get -> string?
 Nickelony.Toolkit.Undo.UndoStep.Places.get -> Nickelony.Toolkit.Undo.UndoPlaces!
 Nickelony.Toolkit.Undo.UndoStepChangeKind

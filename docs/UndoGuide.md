@@ -511,7 +511,8 @@ right when the content is gone, as for a document that closes without a save.
 The forgotten changes are still in the document, so an undo of the shared step could write over them. **The
 history refuses that undo with a message,** unless the entry says that its checks compare the content. A redo
 of a shared step that was made after a forgotten one is refused in the same way. `UndoHereOnlyAsync` still
-undoes the part of another document, and `Discard` drops the step.
+undoes the part of another document, and `Discard` drops the step. `UndoStep.IsPermanentlyRefused` tells the
+host that only these two [help](#what-ends-a-step-and-what-holds-it-up).
 
 An entry of `UndoEntryFactory` compares the content when it is given both checks, and an entry class says it
 with `ChecksContent`:
@@ -650,8 +651,22 @@ means that the later step changed a place of the earlier one:
 A step beside a change that no step describes any more can be refused for good. An agent made one step that
 deletes a texture into the trash and builds stairs on the floor of the user, and the trash is emptied. The
 step of the agent leaves, the stairs stay, and an undo of the floor would take them away without a word.
-`Discard` gives such a step up. A host whose single author names no places never sees this after an `Obsolete`
-answer.
+A host whose single author names no places never sees this after an `Obsolete` answer.
+
+`UndoStep.IsPermanentlyRefused` tells such a step, which stays the next one of the list, and
+`UndoResult.IsPermanent` tells it after a call. No later call helps, so the host offers another way:
+`UndoHereOnlyAsync` for the part in another document, or `Discard`, which drops the step with the older ones
+that it lies over. A redo needs neither, because the next record ends it.
+
+```csharp
+UndoResult result = await level.UndoAsync();
+
+if (result.IsPermanent && (result.BlockingStep ?? result.Step) is { IsPermanentlyRefused: true } step
+    && await ConfirmAsync($"{result.Message} Give up its undo?"))
+{
+    step.History.Discard(step, $"the undo of '{step.Description}' that was given up");
+}
+```
 
 ## Depth and threads
 
@@ -757,10 +772,11 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
   redo, their titles and their availability then follow the steps of that author, and so does the group of a run. The
   adapters of the text editors and the applier of workspace edits take the same function, so a key, a menu item and an
   edit across files name the same author.
-- **The commands answer in data.** An applied, refused or empty undo comes back as an `UndoCommandResult`. After a
-  refusal it names what lies in the way, its authors and its places, and `IsBlockingInProgress` tells a change that is
-  still going on, for which a caller waits, from a finished step. A canceled run ends as canceled, and a failed run
-  throws, so `CommandRunCompleted` reports it.
+- **The commands answer in data.** An applied, refused or empty undo comes back as an `UndoCommandResult`.
+  After a refusal it names what lies in the way, its authors and its places, and `IsBlockingInProgress` tells
+  a change that is still going on, for which a caller waits, from a finished step. `IsPermanent` tells an
+  agent that the same command is refused again. A canceled run ends as canceled, and a failed run throws, so
+  `CommandRunCompleted` reports it.
 - **The notifications are coalesced.** A history raises `Changed` for every keystroke, so the set tells the runner once for
   each turn of the dispatcher in `UndoCommandOptions`, and the runner then reads the titles again. A set that no
   `Attach` connected to a runner tells nobody, so the titles and the availability never refresh.

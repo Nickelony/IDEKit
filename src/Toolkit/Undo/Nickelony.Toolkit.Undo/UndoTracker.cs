@@ -677,6 +677,12 @@ public sealed class UndoTracker
 			return step.Node is { IsListed: true } node ? Timeline.FindBlockingStep(node, FindCaller()) : null;
 	}
 
+	internal bool IsPermanentlyRefused(UndoStep step)
+	{
+		lock (Gate)
+			return step.Node is { IsListed: true, ForgottenIn: not null };
+	}
+
 	internal bool CanRedo(UndoStep step)
 	{
 		UndoChange[] changes;

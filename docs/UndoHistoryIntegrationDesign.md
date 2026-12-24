@@ -36,9 +36,10 @@ command runner can use the undo package alone:
 - **It can follow one author.** `UndoCommandOptions.ResolveAuthor` names whoever runs a command, and the undo, the
   redo, their titles and the group of a run then belong to that author.
 - **The commands answer in data.** `Applied`, `Refused` and `NothingToApply` come back as the
-  `UndoCommandResult` of the command. It names what blocks a refused step, with its authors and places, and says
-  whether that is still in progress, so an agent knows whether to wait. `Canceled` ends the run as
-  `Canceled`, and `Failed` throws, so the run ends as `Failed` and `CommandRunCompleted` reports it.
+  `UndoCommandResult` of the command. It names what blocks a refused step, with its authors and places, and
+  says whether that is still in progress, so an agent knows whether to wait, and whether the refusal is
+  permanent. `Canceled` ends the run as `Canceled`, and `Failed` throws, so the run ends as `Failed` and
+  `CommandRunCompleted` reports it.
 - **A host can prepare the run, and the set chooses the step.** `UndoCommandOptions.PrepareAsync` runs before
   an undo or a redo, such as `DocumentHistoryTracker.PublishAsync`, which has the views of a document publish
   the typing they hold back. A function that replaced the whole run could undo another step than the title of
@@ -266,6 +267,7 @@ public sealed class UndoStep
     public bool CanRedo { get; }                     // false when its undo would leave no redo
     public string? PartWithoutUndo { get; }          // the barriers that its group recorded itself
     public bool IsInProgress { get; }
+    public bool IsPermanentlyRefused { get; }        // next to a change that lost its step
     public UndoStep? FindBlockingStep();
 }
 
@@ -374,6 +376,7 @@ public sealed record UndoResult(UndoOutcome Outcome, string? Description, string
 {
     public UndoStep? Step { get; init; }
     public UndoStep? BlockingStep { get; init; }
+    public bool IsPermanent { get; init; }           // the same call is refused again
     public Exception? Exception { get; init; }
 }
 

@@ -303,6 +303,107 @@ public sealed class UndoForgottenStepTests
 		Assert.AreEqual(UndoOutcome.Refused, (await _a.RedoAsync(Token)).Outcome);
 	}
 
+	/// <summary>A host has to tell a refusal that never ends from one that passes, before the call and after it.</summary>
+	[TestMethod]
+	public async Task ARefusalNextToAForgottenStep_SaysThatItNeverEnds()
+	{
+		_b.Record(new RecordingUndoEntry("older"));
+		Rename();
+		_a.Record(WriteA("new and typed"));
+
+		Assert.IsFalse(_b.NextUndo?.IsPermanentlyRefused);
+		Assert.IsFalse((await _b.UndoAsync(Token)).IsPermanent, "The typing is only in the way.");
+
+		int changes = 0;
+		_b.Changed += (_, _) => changes++;
+		_a.ClearOwnEntries();
+
+		Assert.AreEqual(1, changes, "The other history tells that its step changed.");
+		Assert.IsTrue(_b.NextUndo?.IsPermanentlyRefused);
+		Assert.IsNull(_b.NextUndo?.FindBlockingStep());
+		Assert.IsTrue((await _b.UndoAsync(Token)).IsPermanent);
+
+		UndoResult older = await _b.UndoAsync(_b.UndoSteps[1], Token);
+
+		Assert.IsTrue(older.IsPermanent);
+		Assert.AreSame(_b.UndoSteps[0], older.BlockingStep);
+		Assert.AreEqual(
+			"Undo 'Rename' first; it came after 'older'. 'Rename' cannot be undone, because it would write over a later change in 'a.lua' that has no step any more.",
+			older.Message
+		);
+
+		UndoStep rename = _b.UndoSteps[0];
+		Assert.IsFalse((await _b.UndoHereOnlyAsync(rename, Token)).IsPermanent);
+		Assert.IsFalse(rename.IsPermanentlyRefused);
+		Assert.IsFalse(_b.NextUndo?.IsPermanentlyRefused);
+	}
+
+	/// <summary>To undo what lies over the step first would not help, so the answer does not send anybody there.</summary>
+	[TestMethod]
+	public async Task AStepUnderANewerOne_NextToAForgottenOne_NamesTheReasonThatStays()
+	{
+		_b.Record(new RecordingUndoEntry("older"));
+		Rename();
+		_a.Record(WriteA("new and typed"));
+		_a.ClearOwnEntries();
+		_b.Record(new RecordingUndoEntry("newer"));
+
+		UndoResult result = await _b.UndoAsync(_b.UndoSteps[1], Token);
+
+		Assert.IsTrue(result.IsPermanent);
+		Assert.IsNull(result.BlockingStep);
+
+		result = await _b.UndoAsync(_b.UndoSteps[2], Token);
+
+		Assert.IsTrue(result.IsPermanent);
+		Assert.AreEqual("Rename", result.BlockingStep?.Description);
+		Assert.AreEqual("Rename", _b.UndoSteps[2].FindBlockingStep()?.Description);
+	}
+
+	[TestMethod]
+	public async Task ARedoNextToAForgottenStep_SaysThatItNeverEnds()
+	{
+		_a.Record(WriteA("typed"));
+		Rename();
+
+		_ = await _a.UndoAsync(Token);
+		_ = await _a.UndoAsync(Token);
+		_a.ClearOwnEntries();
+
+		Assert.IsTrue(_b.NextRedo?.IsPermanentlyRefused);
+		Assert.IsTrue((await _b.RedoAsync(Token)).IsPermanent);
+	}
+
+	[TestMethod]
+	public async Task ACallThatTheStepDoesNotAllow_SaysThatItNeverEnds()
+	{
+		_tracker.RecordSpanning(new RecordingUndoEntry("move"), [_a, _b]);
+		Assert.IsTrue((await _a.UndoHereOnlyAsync(_a.UndoSteps[0], Token)).IsPermanent);
+
+		// The group lies under the step and over it, so the two become one.
+		UndoTestHost host = new();
+		UndoGroup group = host.Open("batch", "bob");
+
+		_ = host.Write("bob", place: null, "1", group);
+		_ = host.Write("ada", place: null, "2");
+		_ = host.Write("bob", place: null, "3", group);
+		group.Dispose();
+
+		Assert.HasCount(2, host.Level.UndoSteps[0].Authors);
+		Assert.IsTrue((await host.Level.ForAuthor("ada").UndoAsync(Token)).IsPermanent);
+		Assert.IsFalse(host.Level.UndoSteps[0].IsPermanentlyRefused, "An undo for all authors runs it.");
+	}
+
+	[TestMethod]
+	public async Task ARefusalThatCanPass_OrThatDroppedTheStep_IsNotPermanent()
+	{
+		_a.Record(new RecordingUndoEntry("blocked") { UndoReadiness = UndoReadiness.Blocked("Not now.") });
+		Assert.IsFalse((await _a.UndoAsync(Token)).IsPermanent);
+
+		_a.Record(Obsolete("gone"));
+		Assert.IsFalse((await _a.UndoAsync(Token)).IsPermanent);
+	}
+
 	private static RecordingUndoEntry Obsolete(string description, string? place = null) => new(description)
 	{
 		Places = PlacesOf(place),
@@ -330,6 +431,7 @@ public sealed class UndoForgottenStepTests
 		UndoResult result = await group.RevertAsync(Token);
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual(!isChecking, result.IsPermanent);
 		Assert.AreEqual("agent and user", _textOfA);
 
 		if (!isChecking)

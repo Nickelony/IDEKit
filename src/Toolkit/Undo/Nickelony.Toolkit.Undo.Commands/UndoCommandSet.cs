@@ -191,7 +191,8 @@ public sealed class UndoCommandSet : IDisposable
 			.WithDescription(
 				$"{verb}es {(_options.ResolveAuthor is null ? "the" : "your")} newest step of the history that has the focus, such as the last edit or a "
 					+ "rename across files, and answers how it ended: Applied, Refused with the reason when the files moved on or another change lies in "
-					+ "the way, or NothingToApply. When the change in the way is still in progress, the same call can succeed once it ended."
+					+ "the way, or NothingToApply. When the change in the way is still in progress, the same call can succeed once it ended. "
+					+ "When the answer is permanent, it never does."
 			)
 			.WithAvailability(() => (HasPendingChanges() ? !redo : FindNext(redo) is not null) ? null : DescribeNothing(redo))
 			.WithAnswerWhenUnavailable()
@@ -234,13 +235,14 @@ public sealed class UndoCommandSet : IDisposable
 			UndoOutcome.Canceled => throw new OperationCanceledException(cancellationToken),
 			UndoOutcome.Failed => throw new InvalidOperationException(result.Message ?? "The undo failed.", result.Exception),
 
-			_ => new UndoCommandResult(result.Outcome, result.Description, result.Message)
+			_ => new UndoCommandResult(result.Outcome, result.Description, result.IsPermanent ? $"{result.Message} The same command is refused again." : result.Message)
 			{
 				Authors = result.Step?.Authors ?? [],
 				BlockingDescription = result.BlockingStep?.Description,
 				BlockingAuthors = result.BlockingStep?.Authors ?? [],
 				BlockingPlaces = result.BlockingStep?.Places.ToString(),
 				IsBlockingInProgress = result.BlockingStep is { IsInProgress: true },
+				IsPermanent = result.IsPermanent,
 			},
 		};
 	}

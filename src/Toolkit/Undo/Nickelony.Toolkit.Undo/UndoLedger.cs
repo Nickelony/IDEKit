@@ -186,9 +186,9 @@ internal sealed class UndoLedger(UndoActivity activity)
 				if (forgotten is not null)
 				{
 					if (node.IsDone)
-						LeaveBehind(node, list, forgotten);
+						LeaveBehind(node, list, forgotten, changes);
 					else
-						TakeAway(node, list, forgotten);
+						TakeAway(node, list, forgotten, changes);
 
 					continue;
 				}
@@ -253,26 +253,33 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// Notes in a history that the changes of a step stay in the document without the step: no entry under them can cover
 	/// more, and none that is left takes in a newer one.
 	/// </summary>
-	private void LeaveBehind(UndoNode node, UndoStepList list, UndoForgottenSet forgotten)
+	private void LeaveBehind(UndoNode node, UndoStepList list, UndoForgottenSet forgotten, UndoChangeSet changes)
 	{
 		foreach (UndoNode other in list.Done)
-			Mark(other.Changes, other.Authors);
+		{
+			if (Mark(other.Changes, other.Authors))
+				Array.ForEach(other.Lists, changes.MarkChanged);
+		}
 
 		foreach (UndoOpenChange open in activity.OpenGroups)
-			Mark(open.Changes, [open.Author]);
+			_ = Mark(open.Changes, [open.Author]);
 
 		list.Seal();
 
-		void Mark(IEnumerable<UndoChange> changes, IReadOnlyList<string?> authors)
+		// Returns whether an entry that could run before cannot run any more.
+		bool Mark(IEnumerable<UndoChange> others, IReadOnlyList<string?> authors)
 		{
-			foreach (UndoChange under in changes.Where(node.LiesOver))
+			bool isRefused = false;
+
+			foreach (UndoChange under in others.Where(node.LiesOver))
 			{
 				under.IsCovered = true;
 				under.DoubtIn([list]);
 
-				if (forgotten.LieOver(under, authors))
-					under.ForgetIn(list);
+				isRefused |= forgotten.LieOver(under, authors) && under.ForgetIn(list);
 			}
+
+			return isRefused;
 		}
 	}
 
@@ -283,7 +290,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <remarks>
 	/// Nothing stays in the document that a later merge would reach under, so the merges of the done steps go on.
 	/// </remarks>
-	private static void TakeAway(UndoNode node, UndoStepList list, UndoForgottenSet forgotten)
+	private static void TakeAway(UndoNode node, UndoStepList list, UndoForgottenSet forgotten, UndoChangeSet changes)
 	{
 		foreach (UndoNode other in list.Undone)
 		{
@@ -291,8 +298,8 @@ internal sealed class UndoLedger(UndoActivity activity)
 			{
 				over.DoubtIn([list]);
 
-				if (forgotten.LieUnder(over, list, other.Authors))
-					over.ForgetIn(list);
+				if (forgotten.LieUnder(over, list, other.Authors) && over.ForgetIn(list))
+					Array.ForEach(other.Lists, changes.MarkChanged);
 			}
 		}
 	}

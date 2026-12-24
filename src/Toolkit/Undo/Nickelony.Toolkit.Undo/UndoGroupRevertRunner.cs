@@ -152,6 +152,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 		)
 		{
 			BlockingStep = blocking,
+			IsPermanent = (playback.Part.ForgottenIn ?? blocking?.Node?.ForgottenIn) is not null,
 		};
 	}
 
