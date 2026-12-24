@@ -51,7 +51,8 @@ documents](UndoAuthorsGuide.md).
   not what their undo will bring back. An entry that compares an exact position, such as a line that a later
   sibling moved, would answer `Obsolete`, and the step would be undone without it. Compare only what no
   sibling changes, or leave the check out. An entry that has to compare such a thing finds the siblings that
-  run before it in `UndoTracker.EntriesAhead` and judges by what they will leave.
+  run before it in `UndoTracker.EntriesAhead` and judges by what they will leave. For files and documents, a
+  [`FileForecast`](LocalPathsGuide.md#what-a-step-will-leave) tells it.
 - **`MarkSaved` says that the file holds the document as it is at the call.** A host that writes the file
   while the user goes on working calls `TryBeginSave` instead, or an edit that the file does not hold counts
   as saved. The section on the [saved point](#the-saved-point) shows it.

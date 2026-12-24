@@ -12,8 +12,8 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The check of a group runs before any child does, so one entry checks
-/// all these changes together and follows each path through the renames that came after the change. An undo answers
+/// The check of a step runs before any entry does, so each change is checked against a <see cref="FileForecast"/> of what the
+/// entries and the changes before it leave. An undo answers
 /// blocked when a file is not as the edit left it, and it runs the changes newest first. A redo checks that the files
 /// are as they were before the edit and runs the changes in the order they were made. Either is also blocked by a file
 /// that another program holds or this process may not change.
@@ -30,7 +30,7 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// only before the first change for the same reason.
 /// </para>
 /// </remarks>
-internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
+internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChange
 {
 	private readonly IDocumentViewCoordinator _coordinator;
 
@@ -84,39 +84,9 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 	/// <inheritdoc/>
 	public ValueTask RedoAsync(CancellationToken cancellationToken) => RunAsync(redo: true, cancellationToken);
 
-	/// <summary>Finds where a run leaves the file of a path, and with which text.</summary>
-	/// <param name="path">Where the file is before the run.</param>
-	/// <param name="foreseen">What is known of the text before the run, or <see langword="null"/> for nothing.</param>
-	/// <param name="redo">Whether the run is a redo.</param>
-	/// <returns>The path after the run, and the text when it is known then.</returns>
-	internal (string Path, DocumentForecast? Foreseen) Foresee(string path, DocumentForecast? foreseen, bool redo)
-	{
-		foreach ((WorkspaceEditAction action, int index) in ListActions(redo))
-		{
-			switch (action)
-			{
-				case TextChangeAction text when IsPath(_files.FindLaterPath(index) ?? text.FilePath):
-					foreseen = new DocumentForecast(text.AfterContent);
-					break;
-
-				case FileCreationAction created when IsPath(created.FilePath):
-					foreseen = new DocumentForecast(created.Content);
-					break;
-
-				case FileDeletionAction deleted when IsPath(deleted.FilePath):
-					foreseen = new DocumentForecast(Text: null);
-					break;
-
-				case FileRenameAction renamed when foreseen is not { Text: null }:
-					path = _files.Move(path, renamed);
-					break;
-			}
-		}
-
-		return (path, foreseen);
-
-		bool IsPath(string changed) => _pathComparison.Comparer.Equals(path, changed);
-	}
+	/// <inheritdoc/>
+	public FileForecast Foresee(FileForecast files, bool isRedo) =>
+		ListActions(isRedo, files).Aggregate(files, (left, located) => Foresee(left, located.Action));
 
 	private async ValueTask<UndoReadiness> CheckAsync(bool redo, CancellationToken cancellationToken)
 	{
@@ -143,12 +113,13 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 		try
 		{
-			foreach ((WorkspaceEditAction action, int index) in ListActions(redo))
+			// The entries before this one ran by now, so nothing is ahead.
+			foreach (LocatedAction located in ListActions(redo, new FileForecast(_pathComparison)))
 			{
 				DocumentOperationFailure? failure = await (
-					action switch
+					located.Action switch
 					{
-						TextChangeAction text => WriteTextAsync(text, _files.FindLaterPath(index) ?? text.FilePath, run),
+						TextChangeAction text => WriteTextAsync(text, run),
 						FileCreationAction created => CreateFileAsync(created, run),
 						FileRenameAction renamed => RenameAsync(renamed, run),
 						FileDeletionAction deleted => DeleteFileAsync(deleted, run),
@@ -169,97 +140,107 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		}
 	}
 
-	// The changes in the order in which a run makes them, each with the index of the change of the edit that it repeats or takes back.
-	private IEnumerable<(WorkspaceEditAction Action, int Index)> ListActions(bool redo)
+	// The changes in the order in which a run makes them. A text goes to its document, which can have moved to another name after the edit.
+	private List<LocatedAction> ListActions(bool redo, FileForecast files)
 	{
-		IEnumerable<(WorkspaceEditAction Action, int Index)> actions = _actions.Select((action, index) => (action, index));
-		return redo ? actions : actions.Reverse().Select(one => (one.Action.Invert(), one.Index));
+		List<LocatedAction> actions = [];
+
+		for (int step = 0; step < _actions.Count; step++)
+		{
+			int index = redo ? step : _actions.Count - 1 - step;
+			string? laterPath = _files.FindLaterPath(index, files);
+			WorkspaceEditAction action = redo ? _actions[index] : _actions[index].Invert();
+
+			actions.Add(new LocatedAction(action is TextChangeAction text && laterPath is not null ? text with { FilePath = laterPath } : action, index, laterPath));
+		}
+
+		return actions;
+	}
+
+	private FileForecast Foresee(FileForecast files, WorkspaceEditAction action)
+	{
+		return action switch
+		{
+			TextChangeAction text => files.AfterWrite(
+				text.FilePath,
+				text.AfterContent,
+				isSaved: SavesText(text, files.Find(text.FilePath)?.DiskPath ?? text.FilePath)
+			),
+
+			FileCreationAction created => files.AfterCreate(created.FilePath, created.Content),
+			FileRenameAction renamed => files.AfterMove(renamed.OldPath, renamed.NewPath),
+			FileDeletionAction deleted => files.AfterDelete(deleted.FilePath),
+			_ => files,
+		};
 	}
 
 	// Returns why the changes cannot run now, or null when each one will find its file as it was made for. Nothing changes.
 	private async Task<string?> FindRefusalAsync(bool redo, OpenedDocumentTracker documents, CancellationToken cancellationToken)
 	{
-		WorkspaceEditForecast files = new(_pathComparison);
+		FileForecast files = _histories.ForeseeFiles(redo);
 		string since = redo ? "since the undo" : "after the edit";
 
-		foreach ((WorkspaceEditAction action, int index) in ListActions(redo))
+		foreach ((WorkspaceEditAction action, int index, string? laterPath) in ListActions(redo, files))
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			if (FindMoveRefusal(index) is { } moved)
-				return moved;
+			// A text follows its document to any name, but a file that the edit created, renamed or deleted has to be where the edit or its undo left it.
+			if (laterPath is not null && (action is not TextChangeAction || _files.IsRenamedByTheEdit(index)))
+				return $"A file of the edit was renamed or saved as '{Path.GetFileName(laterPath)}' later.";
 
-			switch (action)
+			string? refusal = action switch
 			{
-				case TextChangeAction text:
-					string path = _files.FindLaterPath(index) ?? text.FilePath;
+				TextChangeAction text => await FindTextRefusalAsync(text.FilePath, text.BeforeContent, index).ConfigureAwait(false)
+					?? (SavesText(text, text.FilePath) ? await FindHeldAsync(text.FilePath, isRewritten: true).ConfigureAwait(false) : null),
 
-					if (await FindTextRefusalAsync(path, text.BeforeContent, index).ConfigureAwait(false) is { } changed)
-						return changed;
+				FileCreationAction created => FindPlaceRefusal(created.FilePath),
 
-					if (files.Find(path) is { } written)
-					{
-						if (SavesText(text, DocumentUri.FromLocalPath(path)) && await FindHeldAsync(written, isRewritten: true).ConfigureAwait(false) is { } heldText)
-							return heldText;
+				FileRenameAction renamed => await FindRenameRefusalAsync(renamed, index).ConfigureAwait(false),
 
-						written.Text = text.AfterContent;
-					}
+				FileDeletionAction deleted => await FindTextRefusalAsync(deleted.FilePath, deleted.Content, index).ConfigureAwait(false)
+					?? await FindHeldAsync(deleted.FilePath, isRewritten: true).ConfigureAwait(false),
 
-					break;
+				_ => null,
+			};
 
-				case FileCreationAction created:
-					if (FindPlaceRefusal(created.FilePath) is { } taken)
-						return taken;
+			if (refusal is not null)
+				return refusal;
 
-					files.Create(created.FilePath, created.Content);
-					break;
-
-				case FileRenameAction renamed:
-					if (FindFile(renamed.OldPath, index) is not { } movedFile)
-						return Gone(renamed.OldPath);
-
-					if (await FindHeldAsync(movedFile, isRewritten: false).ConfigureAwait(false) is { } heldMove)
-						return heldMove;
-
-					// A rename that only changes the case finds the file itself at its new name.
-					if (!files.IsSame(renamed.OldPath, renamed.NewPath) && FindPlaceRefusal(renamed.NewPath) is { } occupied)
-						return occupied;
-
-					files.Move(renamed);
-					break;
-
-				case FileDeletionAction deleted:
-					if (await FindTextRefusalAsync(deleted.FilePath, deleted.Content, index).ConfigureAwait(false) is { } edited)
-						return edited;
-
-					if (files.Find(deleted.FilePath) is { } last && await FindHeldAsync(last, isRewritten: true).ConfigureAwait(false) is { } heldFile)
-						return heldFile;
-
-					files.Delete(deleted.FilePath);
-					break;
-			}
+			files = Foresee(files, action);
 		}
 
 		return null;
 
 		// A file that another document brought to the path is not the one of the change, however alike they are.
-		WorkspaceEditForecast.FileState? FindFile(string path, int index) =>
-			files.Find(path) is { } file && !(file.DiskPath is { } diskPath && _files.IsTaken(index, diskPath)) ? file : null;
+		ForeseenItem? FindFile(string path, int index) =>
+			files.WillExist(path, Exists) != false && files.Find(path) is { } file && !(file.DiskPath is { } diskPath && _files.IsTaken(index, diskPath))
+				? file
+				: null;
 
 		string Gone(string path) => $"'{Path.GetFileName(path)}' was renamed or deleted {since}.";
 
 		string? FindPlaceRefusal(string path)
 		{
-			if (files.Find(path) is not null)
+			if (files.WillExist(path, Exists) == true)
 				return $"'{Path.GetFileName(path)}' exists {since}.";
 
-			return Path.GetDirectoryName(path) is { Length: > 0 } folder && files.Find(folder) is null ? Gone(folder) : null;
+			return Path.GetDirectoryName(path) is { Length: > 0 } folder && files.WillExist(folder, Exists) == false ? Gone(folder) : null;
+		}
+
+		async Task<string?> FindRenameRefusalAsync(FileRenameAction rename, int index)
+		{
+			if (FindFile(rename.OldPath, index) is null)
+				return Gone(rename.OldPath);
+
+			// A rename that only changes the case finds the file itself at its new name.
+			return await FindHeldAsync(rename.OldPath, isRewritten: false).ConfigureAwait(false)
+				?? (_pathComparison.Comparer.Equals(rename.OldPath, rename.NewPath) ? null : FindPlaceRefusal(rename.NewPath));
 		}
 
 		// The changes before a refused one are made by then, and so are the entries of the step that ran before this one, so the check asks first.
-		async Task<string?> FindHeldAsync(WorkspaceEditForecast.FileState file, bool isRewritten)
+		async Task<string?> FindHeldAsync(string path, bool isRewritten)
 		{
-			if (file.DiskPath is not { } diskPath)
+			if (files.Find(path)?.DiskPath is not { } diskPath)
 				return null;
 
 			string? held = await Task.Run(() => HeldItemProbe.FindHeldItem(diskPath), cancellationToken).ConfigureAwait(false);
@@ -274,21 +255,32 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 			if (FindFile(path, index) is not { } file)
 				return Gone(path);
 
-			if (file is { Text: null, DiskPath: { } diskPath })
-				file.Text = _histories.Foresee(DocumentUri.FromLocalPath(diskPath), redo)?.Text ?? (await ReadCurrentAsync(diskPath, documents, cancellationToken).ConfigureAwait(false))?.Content;
+			string? text = file.Text;
 
-			return file.Text is null ? Gone(path)
-				: file.Text != expected ? Changed(path, since)
+			if (text is null)
+			{
+				// Nobody knows the text of a file before the change that brings it ran, so the run compares it.
+				if (file.DiskPath is not { } diskPath)
+					return null;
+
+				text = (await ReadCurrentAsync(diskPath, documents, cancellationToken).ConfigureAwait(false))?.Content;
+			}
+
+			return text is null ? Gone(path)
+				: text != expected ? Changed(path, since)
 				: null;
 		}
 	}
+
+	private static bool Exists(string path) => File.Exists(path) || Directory.Exists(path);
 
 	// A Unix-like system asks for the right to change the folder only, which the probe looked at.
 	private static bool IsWriteProtected(string path) =>
 		OperatingSystem.IsWindows() && File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0;
 
 	// The user saves a text that a view shows, and a run leaves a text unsaved that the edit left unsaved.
-	private bool SavesText(TextChangeAction change, DocumentUri documentUri) => change.WasSaved && _coordinator.GetAttachedViews(documentUri).Count == 0;
+	private bool SavesText(TextChangeAction change, string path) =>
+		change.WasSaved && _coordinator.GetAttachedViews(DocumentUri.FromLocalPath(path)).Count == 0;
 
 	private static string Changed(string path, string since) => $"'{Path.GetFileName(path)}' changed {since}.";
 
@@ -302,14 +294,15 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 			: (current, null);
 	}
 
-	private async Task<DocumentOperationFailure?> WriteTextAsync(TextChangeAction change, string path, RunState run)
+	private async Task<DocumentOperationFailure?> WriteTextAsync(TextChangeAction change, RunState run)
 	{
-		(DocumentSnapshot? current, DocumentOperationFailure? refused) = await ReadExpectedAsync(path, change.BeforeContent, run).ConfigureAwait(false);
+		(DocumentSnapshot? current, DocumentOperationFailure? refused) = await ReadExpectedAsync(change.FilePath, change.BeforeContent, run)
+			.ConfigureAwait(false);
 
 		if (current is null)
 			return refused;
 
-		return await WriteAsync(current, change.AfterContent, change.AfterFormat, isSaved: SavesText(change, current.DocumentUri), run).ConfigureAwait(false);
+		return await WriteAsync(current, change.AfterContent, change.AfterFormat, isSaved: SavesText(change, change.FilePath), run).ConfigureAwait(false);
 	}
 
 	private async Task<DocumentOperationFailure?> WriteAsync(DocumentSnapshot current, string content, TextFileFormat? format, bool isSaved, RunState run)
@@ -425,17 +418,13 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		return published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Synchronized ? published.Snapshot ?? tracked : null;
 	}
 
-	// Returns why a change does not fit the document it was made to, or null when it does. A text follows its document to any name, but a file that
-	// the edit created, renamed or deleted has to be where the edit or its undo left it.
-	private string? FindMoveRefusal(int index)
-	{
-		if (_files.FindLaterPath(index) is not { } laterPath || (_actions[index] is TextChangeAction && !_files.IsRenamedByTheEdit(index)))
-			return null;
-
-		return $"A file of the edit was renamed or saved as '{Path.GetFileName(laterPath)}' later.";
-	}
-
 	private static DocumentOperationFailure Failure(string message) => new(DocumentViewOperationFailureCodes.UndoFailed, message);
+
+	/// <summary>One change of a run.</summary>
+	/// <param name="Action">The change, with a text at the path that its document has before the run.</param>
+	/// <param name="Index">The index of the change of the edit that it repeats or takes back.</param>
+	/// <param name="LaterPath">The path that the document got after the edit, or <see langword="null"/> when it is where the edit left it.</param>
+	private sealed record LocatedAction(WorkspaceEditAction Action, int Index, string? LaterPath);
 
 	/// <summary>What a run did until now.</summary>
 	private sealed class RunState(OpenedDocumentTracker documents)

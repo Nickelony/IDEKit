@@ -276,6 +276,7 @@ Nickelony.Toolkit.FileOperations.FileTransferMode.Copy = 1 -> Nickelony.Toolkit.
 Nickelony.Toolkit.FileOperations.FileTransferMode.Move = 0 -> Nickelony.Toolkit.FileOperations.FileTransferMode
 Nickelony.Toolkit.FileOperations.FolderFileTrash
 Nickelony.Toolkit.FileOperations.FolderFileTrash.CanRestore(string! token) -> bool
+Nickelony.Toolkit.FileOperations.FolderFileTrash.FindPath(string! token) -> string?
 Nickelony.Toolkit.FileOperations.FolderFileTrash.FolderFileTrash(Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem! fileSystem, string! trashFolderPath) -> void
 Nickelony.Toolkit.FileOperations.FolderFileTrash.MoveToTrash(string! path) -> string!
 Nickelony.Toolkit.FileOperations.FolderFileTrash.Restore(string! token, string! path) -> void
@@ -293,6 +294,7 @@ Nickelony.Toolkit.FileOperations.IFileOperationParticipant.RollbackAsync(Nickelo
 Nickelony.Toolkit.FileOperations.IFileOperationParticipant.PrepareAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
 Nickelony.Toolkit.FileOperations.IFileTrash
 Nickelony.Toolkit.FileOperations.IFileTrash.CanRestore(string! token) -> bool
+Nickelony.Toolkit.FileOperations.IFileTrash.FindPath(string! token) -> string?
 Nickelony.Toolkit.FileOperations.IFileTrash.MoveToTrash(string! path) -> string!
 Nickelony.Toolkit.FileOperations.IFileTrash.Restore(string! token, string! path) -> void
 Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem

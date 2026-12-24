@@ -383,6 +383,33 @@ public sealed class DocumentHistoryTracker : IDisposable
 		return new DocumentTextUndoEntry(histories: this, history, description, beforeText, afterText, author);
 	}
 
+	/// <summary>
+	/// Foresees that an entry sets the text of the document of a history, wherever the changes before it bring the document.
+	/// </summary>
+	/// <param name="files">What the changes before the entry leave.</param>
+	/// <param name="history">The history of the document.</param>
+	/// <param name="text">The text that the entry leaves in the document.</param>
+	/// <returns>What the entry leaves.</returns>
+	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="history"/> belongs to no document.</exception>
+	/// <remarks>
+	/// The checks of a step all run before its first entry does, so an entry that compares the text of a document has to know
+	/// what the entries before it leave there. The entries of <see cref="CreateTextEntry"/> and of the editor bindings tell it.
+	/// A host whose own entry changes the text of a document implements <see cref="IForeseeableFileChange"/> with a call of
+	/// this method when the entry can stand in one group with these.
+	/// </remarks>
+	public FileForecast ForeseeText(FileForecast files, UndoHistory history, string text)
+	{
+		ArgumentNullException.ThrowIfNull(files);
+		ArgumentNullException.ThrowIfNull(history);
+		ArgumentNullException.ThrowIfNull(text);
+
+		// The text of a document that the store does not track goes to its file, and the user saves that of a tracked one.
+		return Follow(files, history) is { } document
+			? files.AfterWrite(document.Path, text, isSaved: IsDisplaced(history) || !IsTracked(LocateDocument(history)))
+			: files;
+	}
+
 	/// <summary>Publishes what every view of the document holds back, then reads its text.</summary>
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <param name="cancellationToken">A token that can cancel the publication before the views' final check.</param>
@@ -532,28 +559,19 @@ public sealed class DocumentHistoryTracker : IDisposable
 		return current.DocumentUri;
 	}
 
-	/// <summary>
-	/// Finds what the entries that run before the checked one will leave of a document, or <see langword="null"/> when none of
-	/// them changes its text.
-	/// </summary>
-	/// <param name="documentUri">Where the document is now.</param>
-	/// <param name="redo">Whether the entries run for a redo.</param>
-	/// <param name="isGone">Whether the file is gone, so what lies there now is another one.</param>
-	internal DocumentForecast? Foresee(DocumentUri documentUri, bool redo, bool isGone = false)
+	/// <summary>Tells what the entries that run before the checked one will leave of the files.</summary>
+	/// <param name="isRedo">Whether the entries run for a redo.</param>
+	internal FileForecast ForeseeFiles(bool isRedo) =>
+		FileForecast.Of(UndoTracker.EntriesAhead, isRedo, _coordinator.Documents.Options.IdentityPolicy.DefaultPathComparison);
+
+	/// <summary>Finds what the changes of a forecast will leave of the document of a history.</summary>
+	/// <returns>
+	/// The document, whose path is its URI when it has no file, or <see langword="null"/> when the changes leave it nowhere.
+	/// </returns>
+	internal ForeseenItem? Follow(FileForecast files, UndoHistory history)
 	{
-		DocumentUriComparer comparer = _coordinator.Documents.Options.IdentityPolicy.Comparer;
-		string? path = documentUri.LocalPath;
-		DocumentForecast? foreseen = isGone ? new DocumentForecast(Text: null) : null;
-
-		foreach (IUndoEntry entry in UndoTracker.EntriesAhead)
-		{
-			if (entry is IDocumentTextChange change && !IsDisplaced(change.History) && comparer.Equals(LocateDocument(change.History), documentUri))
-				foreseen = new DocumentForecast(redo ? change.AfterText : change.BeforeText);
-			else if (entry is WorkspaceFilesUndoEntry files && path is not null)
-				(path, foreseen) = files.Foresee(path, foreseen, redo);
-		}
-
-		return foreseen;
+		DocumentUri documentUri = LocateDocument(history);
+		return files.Follow(documentUri.LocalPath ?? documentUri.ToString(), isLost: IsDisplaced(history));
 	}
 
 	/// <summary>

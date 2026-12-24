@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>
-/// Holds the undo entries whose step has not ended, and tells each one when the history recorded, undid or redid the step.
+/// Holds the undo entries of groups whose step has not ended, and tells each one when the history recorded, undid or redid
+/// the step.
 /// </summary>
 /// <remarks>
 /// A group records its step when it ends, and an undo or a redo of a step runs its entries one after the other, so the
@@ -10,7 +11,7 @@ namespace Nickelony.Toolkit.FileOperations;
 internal sealed class FileOperationEntryTracker
 {
 	private readonly object _syncRoot = new();
-	private readonly List<FileOperationUndoEntry> _waiting = [];
+	private readonly HashSet<FileOperationUndoEntry> _waiting = [];
 
 	/// <summary>Creates a tracker.</summary>
 	/// <param name="history">The history that the entries are recorded in.</param>
@@ -20,10 +21,7 @@ internal sealed class FileOperationEntryTracker
 	internal void Add(FileOperationUndoEntry entry)
 	{
 		lock (_syncRoot)
-		{
-			if (!_waiting.Contains(entry))
-				_waiting.Add(entry);
-		}
+			_ = _waiting.Add(entry);
 	}
 
 	/// <summary>Removes an entry that left the history.</summary>
@@ -42,21 +40,29 @@ internal sealed class FileOperationEntryTracker
 
 		lock (_syncRoot)
 		{
-			ended = [.. _waiting.Where(entry => Covers(e.Step.Places, entry.Places))];
-			_ = _waiting.RemoveAll(entry => ended.Contains(entry));
+			HashSet<string> places = [.. e.Step.Places.Paths];
+
+			// The places of a step are those of all its entries, so a step that does not cover an entry is another one.
+			ended = [.. _waiting.Where(entry => e.Step.Places.IsEverything || (!entry.Places.IsEverything && entry.Places.Paths.All(path => Covers(places, path))))];
+			_waiting.ExceptWith(ended);
 		}
 
 		foreach (FileOperationUndoEntry entry in ended)
 			entry.NoteStepEnd(isUndone: e.Kind == UndoStepChangeKind.Undone);
 	}
 
-	// The places of a step are those of all its entries, so a step that does not cover an entry is another one.
-	private static bool Covers(UndoPlaces step, UndoPlaces entry)
+	private static bool Covers(HashSet<string> places, string path)
 	{
-		return step.IsEverything
-			|| (
-				!entry.IsEverything
-				&& entry.Paths.All(path => step.Paths.Any(covering => path == covering || path.StartsWith(covering + '/', StringComparison.Ordinal)))
-			);
+		while (!places.Contains(path))
+		{
+			int end = path.LastIndexOf('/');
+
+			if (end < 0)
+				return false;
+
+			path = path[..end];
+		}
+
+		return true;
 	}
 }

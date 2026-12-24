@@ -80,6 +80,13 @@ public sealed class FolderFileTrash : IFileTrash
 			RemoveHolder(holder);
 	}
 
+	/// <inheritdoc/>
+	public string? FindPath(string token)
+	{
+		ArgumentNullException.ThrowIfNull(token);
+		return token;
+	}
+
 	// The folder of one delete holds nothing once its item left, so it goes; a folder that is not empty or locked stays as garbage under its own name.
 	private void RemoveHolder(string holder)
 	{

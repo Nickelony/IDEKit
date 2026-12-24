@@ -124,9 +124,8 @@ open. The records are:
   view.
 - **One store entry for the file changes that no recording view carries:** the text of files that are not open
   or whose view records nothing, created files, renamed files or folders, and deleted text files.
-- **The check of that store entry follows each path through later renames.** The check follows each path
-  through the renames that came after it, because the checks of a group run before any child does ([section
-  2.3 of the undo history design](UndoHistoryDesign.md#23-groups)).
+- **The check of that store entry follows each path through later renames,** because the checks of a group run
+  before any child does ([section 2.3 of the undo history design](UndoHistoryDesign.md#23-groups)).
 - **A path names a file only while the edit runs.** Another file can have the path later, so the store entry keeps the
   history of each document and changes a text under the name that the document has now ([section 3.6 of the editor
   adapters](UndoHistoryAdaptersDesign.md#36-the-history-of-a-document-and-the-store)). A file that the edit created or
@@ -145,10 +144,11 @@ open. The records are:
   apply makes the change, and it ends the histories of the files that the change deleted. A file that a rename
   replaced is a deleted one, and a file that an overwriting create emptied is a text change, so their content
   comes back.
-- **The changes of one edit are played one after the other in the check.** Each change knows its file before
-  and after it, so the check follows a forecast of the files and compares only what a change finds on the disk
-  with what the edit left. The undo runs the inverse changes from the last to the first with the same code as
-  the redo.
+- **The changes of one step are played one after the other in the check.** Each change knows its file before
+  and after it, so the check follows a [`FileForecast`](LocalPathsGuide.md#what-a-step-will-leave) and compares
+  only what a change finds on the disk with what the edit left. File operations and text entries tell the same
+  forecast what they do, so they can stand in one group with an edit. The undo runs the inverse changes from the
+  last to the first with the same code as the redo.
 - **The entry closes the documents its run opened.** The check and the run open a file that the store did
   not track so that they can read and replace it. The entry closes the file again when it did not leave it
   dirty or attached to a view, so no result carries a list of opened documents.

@@ -117,7 +117,9 @@ public sealed class UndoTracker
 	/// </summary>
 	/// <remarks>
 	/// The checks of a step all run before its first entry does. An entry that compares what it finds with what it left asks
-	/// here whether another entry will change the same thing first, and then judges by what that entry will leave.
+	/// here whether another entry will change the same thing first, and then judges by what that entry will leave. One check
+	/// of a step has one list, which grows from entry to entry, so a class whose entries are many in a step can keep with the
+	/// list what it made of the entries in it.
 	/// </remarks>
 	public IReadOnlyList<IUndoEntry> EntriesAhead => ActiveRun?.EntriesAhead ?? [];
 

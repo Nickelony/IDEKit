@@ -46,6 +46,40 @@ public sealed class UndoCheckTests
 
 	// An entry that compares what it finds needs to know who changes the same thing before it.
 	[TestMethod]
+	public async Task EntriesAhead_OfOneCheck_AreOneListThatGrows_AndThoseOfTheNextCheckAnother()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		List<IReadOnlyList<IUndoEntry>> seen = [];
+
+		using (tracker.BeginGroup("Rename"))
+		{
+			foreach (string name in new[] { "first", "second" })
+			{
+				history.Record(
+					new RecordingUndoEntry(name)
+					{
+						UndoCheck = () =>
+						{
+							seen.Add(tracker.EntriesAhead);
+							return Task.FromResult(name == "first" ? UndoReadiness.Blocked("Not now.") : UndoReadiness.Ready);
+						},
+					}
+				);
+			}
+		}
+
+		_ = await history.UndoAsync();
+		_ = await history.UndoAsync();
+
+		Assert.HasCount(4, seen);
+		Assert.AreSame(seen[0], seen[1]);
+		Assert.AreSame(seen[2], seen[3]);
+		Assert.AreNotSame(seen[0], seen[2]);
+		Assert.AreEqual("second", seen[1][0].Description);
+	}
+
+	[TestMethod]
 	public async Task EntriesAhead_AreThoseThatRunBeforeTheCheckedOne_AndNoneWhileOneRuns()
 	{
 		UndoTracker tracker = new();

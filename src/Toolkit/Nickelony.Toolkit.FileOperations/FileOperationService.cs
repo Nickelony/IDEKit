@@ -312,11 +312,11 @@ public sealed class FileOperationService
 
 			inverse,
 			runner: _runner,
-			fileSystem: _fileSystem,
-			trash: _trash,
+			probe: new FileStepProbe(_fileSystem, _trash, Planner.NamePolicy.PathComparison, Messages),
+			tracker: History.Tracker,
 			changed: RaiseFoldersChanged,
-			entries: _entries,
-			pathComparer: Planner.NamePolicy.PathComparison.Comparer,
+			groupEntries: History.Tracker.CurrentGroup is null ? null : _entries,
+			pathComparison: Planner.NamePolicy.PathComparison,
 			places,
 			Messages
 		)
@@ -324,7 +324,6 @@ public sealed class FileOperationService
 			Author = author,
 		};
 
-		_entries.Add(entry);
 		History.Record(entry);
 	}
 

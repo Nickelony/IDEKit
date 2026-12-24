@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Views.History;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Undo;
 #if AVALONIA
 using AvaloniaEdit.Document;
@@ -54,7 +55,7 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// </item>
 /// </list>
 /// </remarks>
-internal sealed class EditorUndoMirrorEntry : IDocumentTextChange, IDisposable
+internal sealed class EditorUndoMirrorEntry : IUndoEntry, IForeseeableFileChange, IDisposable
 {
 	private readonly object _gate = new();
 	private readonly DocumentHistoryTracker _histories;
@@ -104,10 +105,6 @@ internal sealed class EditorUndoMirrorEntry : IDocumentTextChange, IDisposable
 	public string? Author { get; }
 
 	public IUiDispatcher? Dispatcher { get; }
-
-	public UndoHistory History => _history;
-
-	public string BeforeText => _before.Text;
 
 	/// <summary>
 	/// The engine plays the entry only while no group lies over its groups, and the text entry compares the text.
@@ -273,6 +270,8 @@ internal sealed class EditorUndoMirrorEntry : IDocumentTextChange, IDisposable
 		}
 	}
 
+	public FileForecast Foresee(FileForecast files, bool isRedo) => _histories.ForeseeText(files, _history, isRedo ? AfterText : BeforeText);
+
 	public void Dispose() => _recorder?.Forget(this);
 
 	private IUndoEntry TextEntry =>
@@ -283,8 +282,10 @@ internal sealed class EditorUndoMirrorEntry : IDocumentTextChange, IDisposable
 			AfterText
 		);
 
+	private string BeforeText => _before.Text;
+
 	// The run of a step can read it on another thread than the merge that changed it last.
-	public string AfterText
+	private string AfterText
 	{
 		get
 		{

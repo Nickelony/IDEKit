@@ -4,9 +4,9 @@
 application agrees on which paths are the same file. It normalizes a path, compares two paths by a case rule the host
 chooses, tests whether a path lies below a folder, finds the casing of a path on disk, and converts a path to a `file:`
 URI and back. It tells a link from the other entries of a folder, finds where a path finally leads through links, and
-names a document that is not a file by URI. This guide owns the case policy, the identity rule, the link test, the final
-target of a path, the URI rules and the document identity. The package references nothing, so a host with no editor can
-use it as it is.
+names a document that is not a file by URI. It also tells where files will be once the changes of a step ran. This guide
+owns the case policy, the identity rule, the link test, that forecast, the final target of a path, the URI rules and the
+document identity. The package references nothing, so a host with no editor can use it as it is.
 
 ## Example
 
@@ -160,6 +160,45 @@ if (HeldItemProbe.FindHeldItem(folder) is { } held)
   deleted there.
 - **`null` is no promise.** The answer is one moment, and the probe names no read-only file, which Windows
   moves but does not delete.
+
+## What a step will leave
+
+The changes of one step are checked before the first one runs, so a change that needs a file cannot ask the disk alone: a
+change before it can move the file, make it or write it. A `FileForecast` tells what such changes will leave while none of
+them ran. It holds the changes only and never reads the disk.
+
+```csharp
+FileForecast files = new FileForecast(LocalPathComparisonPolicy.ForCurrentPlatform)
+    .AfterMove(oldPath: old, newPath: renamed)
+    .AfterWrite(renamed, "new text", isSaved: true);
+
+string? now = files.Find(renamed)?.DiskPath;            // old: the file is still there
+string? later = files.Follow(old)?.Path;                // renamed: where the file will be
+bool? isTaken = files.WillExist(old, File.Exists);      // false: the move leaves the path free
+```
+
+- **A forecast never changes.** Each change gives a new one that shares with the first what stays the same.
+- **`Find` asks for a place and `Follow` for an item.** Another item can take the old path of a moved one, so a caller that
+  knows a file by its path follows it.
+- **A copy and a restored item come with content that nobody knows.** `ForeseenItem.IsUnknown` says so, and `WillExist`
+  answers `null` below such a folder. A caller that needs the content looks when its change runs.
+- **An undo entry tells its part with `IForeseeableFileChange`.** The entries of
+  [file operations](FileOperationsGuide.md#undo), [workspace edits](DocumentViewsEditsGuide.md#undoing-an-edit-across-files)
+  and [documents](DocumentViewsHistoryGuide.md) do. An entry of a host that moves or writes files implements it when
+  it can stand in one group with them:
+
+```csharp
+internal sealed class ExportEntry(string path, string beforeText, string afterText) : IUndoEntry, IForeseeableFileChange
+{
+    public FileForecast Foresee(FileForecast files, bool isRedo) =>
+        files.AfterWrite(path, isRedo ? afterText : beforeText, isSaved: true);
+
+    // The members of IUndoEntry follow.
+}
+```
+
+A check gets the forecast from the entries that run before it: `FileForecast.Of(tracker.EntriesAhead, isRedo, policy)`.
+Each entry of that list is asked once, however many checks the step has.
 
 ## Final paths
 

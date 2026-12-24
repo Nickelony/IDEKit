@@ -153,8 +153,8 @@ internal sealed class UndoStepRunner(
 		UndoReadiness? blocked = null;
 
 		// Each entry sees the part that is filled so far, because a list for each one would grow with the square of the step.
-		IUndoEntry[] ahead = new IUndoEntry[_changes.Length];
-		int count = 0;
+		UndoEntryList ahead = new(_changes.Length);
+		run.EntriesAhead = ahead;
 
 		foreach (UndoChange change in _changes)
 		{
@@ -164,8 +164,6 @@ internal sealed class UndoStepRunner(
 				continue;
 			}
 
-			run.EntriesAhead = new ArraySegment<IUndoEntry>(ahead, 0, count);
-
 			UndoReadiness readiness = await AskAsync(change, cancellationToken).ConfigureAwait(true);
 
 			if (readiness.Kind == UndoReadinessKind.Obsolete)
@@ -174,7 +172,7 @@ internal sealed class UndoStepRunner(
 				continue;
 			}
 
-			ahead[count++] = change.Entry;
+			ahead.Add(change.Entry);
 
 			if (readiness.Kind == UndoReadinessKind.Blocked)
 				blocked ??= readiness with { Reason = Explain(change, readiness) };

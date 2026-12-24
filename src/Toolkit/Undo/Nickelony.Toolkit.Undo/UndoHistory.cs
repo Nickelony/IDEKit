@@ -225,7 +225,10 @@ public sealed class UndoHistory
 		}
 	}
 
-	internal UndoTracker Tracker { get; }
+	/// <summary>
+	/// The tracker that created the history, which an entry asks for <see cref="UndoTracker.EntriesAhead"/> while it is checked.
+	/// </summary>
+	public UndoTracker Tracker { get; }
 
 	/// <summary>The steps of the history and what the file holds of them, which the lock of the tracker guards.</summary>
 	internal UndoStepList List { get; }

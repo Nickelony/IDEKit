@@ -30,7 +30,7 @@ internal sealed class DocumentTextUndoEntry(
 	string beforeText,
 	string afterText,
 	string? author
-) : IDocumentTextChange
+) : IUndoEntry, IForeseeableFileChange
 {
 	/// <inheritdoc/>
 	public string Description { get; } = description;
@@ -40,15 +40,6 @@ internal sealed class DocumentTextUndoEntry(
 
 	/// <inheritdoc/>
 	public bool ChecksContent => true;
-
-	/// <inheritdoc/>
-	public UndoHistory History => history;
-
-	/// <inheritdoc/>
-	public string BeforeText => beforeText;
-
-	/// <inheritdoc/>
-	public string AfterText => afterText;
 
 	/// <inheritdoc/>
 	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => CheckAsync(redo: false, cancellationToken);
@@ -76,6 +67,9 @@ internal sealed class DocumentTextUndoEntry(
 			: histories.ReplaceTextAsync(documentUri, expected: beforeText, afterText, cancellationToken);
 	}
 
+	/// <inheritdoc/>
+	public FileForecast Foresee(FileForecast files, bool isRedo) => histories.ForeseeText(files, history, isRedo ? afterText : beforeText);
+
 	/// <summary>
 	/// Creates the entry that changes the file of the document, or answers <see langword="null"/> while the store tracks
 	/// the document or it has no file.
@@ -92,14 +86,18 @@ internal sealed class DocumentTextUndoEntry(
 		string expected = redo ? beforeText : afterText;
 		DocumentUri documentUri = histories.LocateDocument(history);
 
-		// Another entry of the step changes the document first, so what it holds now is no matter of this one.
-		switch (histories.Foresee(documentUri, redo, isGone: histories.IsDisplaced(history)))
+		// Another entry of the step can change the document first, so what it holds now is no matter of this one.
+		switch (histories.Follow(histories.ForeseeFiles(redo), history))
 		{
-			case { Text: null }:
+			case null:
 				return UndoReadiness.Blocked($"'{documentUri}' was deleted after \"{Description}\".");
 
-			case { Text: var text }:
+			case { Text: { } text }:
 				return text == expected ? UndoReadiness.Ready : Changed(documentUri);
+
+			// Nobody knows the text before the other entry brought the document, so the run compares it.
+			case { DiskPath: null }:
+				return UndoReadiness.Ready;
 		}
 
 		if (FindFileEntry(documentUri) is { } file)

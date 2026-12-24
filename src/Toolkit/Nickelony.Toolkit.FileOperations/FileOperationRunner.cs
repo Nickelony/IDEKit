@@ -376,7 +376,9 @@ internal sealed class FileOperationRunner
 	// The participants can have taken long to prepare the step, so the whole copy is looked at once more before its first file goes.
 	private void DeleteCopy(string path, CopiedContent content)
 	{
-		if ((content.FindForeign(_fileSystem, path, content.SourcePath) ?? content.Delete(_fileSystem, path, content.SourcePath)) is not null)
+		FileForecast nothingAhead = new(LocalPathComparisonPolicy.ForCurrentPlatform);
+
+		if (content.FindForeign(_fileSystem, nothingAhead, path).Any() || content.Delete(_fileSystem, path, content.SourcePath) is not null)
 			throw new IOException(FileOperationMessages.Format(_messages.CopyChangedFormat, Path.GetFileName(path)));
 	}
 

@@ -208,11 +208,14 @@ that command.
   it, the undo is refused, and a later one takes the rest. Only a write in the moment between the last look at a file and
   its delete goes unseen, because no system offers the two as one call.
 - **The undo of a creation can be blocked.** It deletes only an empty item, so the entry blocks it while the file has
-  content or the folder holds something else, and runs once that is gone. What the other entries of the same step left
-  in the item does not block it, because their undo takes it away first.
-- **A step of several operations is checked as a whole.** An operation can build on another one of its group, such as
-  the rename of a file that the group created. Its paths are then checked when its turn comes. A path that nothing in
-  the group explains refuses the undo or the redo before the first operation runs.
+  content or the folder holds something else, and runs once that is gone.
+- **A step is checked as a whole before its first entry runs.** An operation can build on another entry of its group, such
+  as the rename of a file that the group created or edited. So each check judges the disk as the entries before it will
+  leave it, which a [`FileForecast`](LocalPathsGuide.md#what-a-step-will-leave) tells. The operations, the workspace
+  edits and the text entries of documents all tell it what they do, and an entry of a host does when it implements
+  `IForeseeableFileChange`. Beside an entry that tells nothing, only what changed after the step ended blocks the
+  operation, because the rest can be the work of that entry. Each operation is checked again when its turn comes, and an
+  obstacle that only then shows fails the step halfway.
 - **An item in use blocks the undo and the redo that would move or delete it.** The check asks the file system
   through `IWritableFileTreeFileSystem.FindHeldItem`, so a group is refused before its first entry runs. The
   local file system asks [`HeldItemProbe`](LocalPathsGuide.md#items-in-use), and a file system of a host that

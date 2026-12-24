@@ -92,6 +92,10 @@ dispatcher runs on the thread that asked for the undo, also when a view belongs 
 - **A document that the store does not track is undone through its file.** The entry opens the file, writes
   and saves the other text, and closes it again. This applies to a file that the host closed after its
   tab closed.
+- **An entry of the host can stand in a step with text entries.** The checks of a step all run before its first
+  entry does, so a text entry has to know which text the entries before it will leave. A host whose own entry changes the
+  text of a document implements [`IForeseeableFileChange`](LocalPathsGuide.md#what-a-step-will-leave) on it and
+  answers with `DocumentHistoryTracker.ForeseeText`.
 - **Code that bypasses the history ends it.** A call of `UndoStack.Undo()` or `ClearAll()` on the engine
   records a barrier that names it, and an editor that shows another document does the same unless the text
   matches. When the engine replaces the undo stack, the entries of the recorder become text entries without a

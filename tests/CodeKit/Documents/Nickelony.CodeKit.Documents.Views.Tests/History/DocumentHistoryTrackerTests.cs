@@ -850,13 +850,13 @@ public sealed class DocumentHistoryTrackerTests
 
 		await EditAndSaveAsync(host, opened.DocumentUri, "newest");
 
-		var text = (IDocumentTextChange)histories.CreateTextEntry(history, "Edit", beforeText: "initial", afterText: "edited");
-		var over = (IDocumentTextChange)histories.CreateTextEntry(history, "Format", beforeText: "edited", afterText: "newest");
+		IUndoEntry text = histories.CreateTextEntry(history, "Edit", beforeText: "initial", afterText: "edited");
+		IUndoEntry over = histories.CreateTextEntry(history, "Format", beforeText: "edited", afterText: "newest");
 
 		using (histories.UndoTracker.BeginGroup("Clean up"))
 		{
 			history.Record(text);
-			history.Record(new HostTextChange(over));
+			history.Record(new HostTextChange(over, files => histories.ForeseeText(files, history, "edited")));
 		}
 
 		UndoResult undone = await history.UndoAsync(TestContext.CancellationToken);
@@ -1069,18 +1069,14 @@ public sealed class DocumentHistoryTrackerTests
 		second.Dispose();
 	}
 
-	private sealed class HostTextChange(IDocumentTextChange inner) : IDocumentTextChange
+	private sealed class HostTextChange(IUndoEntry inner, Func<FileForecast, FileForecast> foreseeUndo) : IUndoEntry, IForeseeableFileChange
 	{
 		public string Description => inner.Description;
-
-		public UndoHistory History => inner.History;
-
-		public string BeforeText => inner.BeforeText;
-
-		public string AfterText => inner.AfterText;
 
 		public ValueTask UndoAsync(CancellationToken cancellationToken) => inner.UndoAsync(cancellationToken);
 
 		public ValueTask RedoAsync(CancellationToken cancellationToken) => inner.RedoAsync(cancellationToken);
+
+		public FileForecast Foresee(FileForecast files, bool isRedo) => foreseeUndo(files);
 	}
 }

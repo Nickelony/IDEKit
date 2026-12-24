@@ -20,12 +20,31 @@ Nickelony.Toolkit.LocalPaths.DocumentUriComparer.Equals(Nickelony.Toolkit.LocalP
 Nickelony.Toolkit.LocalPaths.DocumentUriComparer.GetHashCode(Nickelony.Toolkit.LocalPaths.DocumentUri! obj) -> int
 Nickelony.Toolkit.LocalPaths.DocumentUriComparer.IsFolderOrDescendant(string! normalizedPath, string! normalizedFolder) -> bool
 Nickelony.Toolkit.LocalPaths.DocumentUriComparer.TryGetRelativePath(string! normalizedPath, string! normalizedFolder, out string! relativePath) -> bool
+Nickelony.Toolkit.LocalPaths.FileForecast
+Nickelony.Toolkit.LocalPaths.FileForecast.AfterReturn(string! path, string? storePath = null) -> Nickelony.Toolkit.LocalPaths.FileForecast!
+Nickelony.Toolkit.LocalPaths.FileForecast.AfterCreate(string! path, string? text) -> Nickelony.Toolkit.LocalPaths.FileForecast!
+Nickelony.Toolkit.LocalPaths.FileForecast.AfterDelete(string! path) -> Nickelony.Toolkit.LocalPaths.FileForecast!
+Nickelony.Toolkit.LocalPaths.FileForecast.FileForecast(Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison) -> void
+Nickelony.Toolkit.LocalPaths.FileForecast.Find(string! path) -> Nickelony.Toolkit.LocalPaths.ForeseenItem?
+Nickelony.Toolkit.LocalPaths.FileForecast.Follow(string! path, bool isLost = false) -> Nickelony.Toolkit.LocalPaths.ForeseenItem?
+Nickelony.Toolkit.LocalPaths.FileForecast.ListEntries(string! folderPath, System.Func<string!, System.Collections.Generic.IReadOnlyList<string!>!>! readEntriesNow) -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.LocalPaths.FileForecast.AfterMove(string! oldPath, string! newPath) -> Nickelony.Toolkit.LocalPaths.FileForecast!
+Nickelony.Toolkit.LocalPaths.FileForecast.WillExist(string! path, System.Func<string!, bool>! existsNow) -> bool?
+Nickelony.Toolkit.LocalPaths.FileForecast.AfterWrite(string! path, string! text, bool isSaved) -> Nickelony.Toolkit.LocalPaths.FileForecast!
 Nickelony.Toolkit.LocalPaths.FileSystemLinkProbe
 Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy
 Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy.AllowRemote = 1 -> Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy
 Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy.LocalOnly = 0 -> Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy
 Nickelony.Toolkit.LocalPaths.FileUriConversion
+Nickelony.Toolkit.LocalPaths.ForeseenItem
+Nickelony.Toolkit.LocalPaths.ForeseenItem.DiskPath.get -> string?
+Nickelony.Toolkit.LocalPaths.ForeseenItem.IsUnknown.get -> bool
+Nickelony.Toolkit.LocalPaths.ForeseenItem.Path.get -> string!
+Nickelony.Toolkit.LocalPaths.ForeseenItem.SavedText.get -> string?
+Nickelony.Toolkit.LocalPaths.ForeseenItem.Text.get -> string?
 Nickelony.Toolkit.LocalPaths.HeldItemProbe
+Nickelony.Toolkit.LocalPaths.IForeseeableFileChange
+Nickelony.Toolkit.LocalPaths.IForeseeableFileChange.Foresee(Nickelony.Toolkit.LocalPaths.FileForecast! files, bool isRedo) -> Nickelony.Toolkit.LocalPaths.FileForecast!
 Nickelony.Toolkit.LocalPaths.LocalPath
 Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.Comparer.get -> System.StringComparer!
@@ -54,6 +73,7 @@ static Nickelony.Toolkit.LocalPaths.DocumentUri.TryParse(string? text, Nickelony
 static Nickelony.Toolkit.LocalPaths.DocumentUri.Untitled(string! name) -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 static Nickelony.Toolkit.LocalPaths.DocumentUri.operator !=(Nickelony.Toolkit.LocalPaths.DocumentUri? left, Nickelony.Toolkit.LocalPaths.DocumentUri? right) -> bool
 static Nickelony.Toolkit.LocalPaths.DocumentUri.operator ==(Nickelony.Toolkit.LocalPaths.DocumentUri? left, Nickelony.Toolkit.LocalPaths.DocumentUri? right) -> bool
+static Nickelony.Toolkit.LocalPaths.FileForecast.Of(System.Collections.Generic.IReadOnlyList<object!>! changes, bool isRedo, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison) -> Nickelony.Toolkit.LocalPaths.FileForecast!
 static Nickelony.Toolkit.LocalPaths.FileSystemLinkProbe.IsLink(ref System.IO.Enumeration.FileSystemEntry entry) -> bool
 static Nickelony.Toolkit.LocalPaths.FileSystemLinkProbe.IsLink(string! path, System.IO.FileAttributes attributes) -> bool
 static Nickelony.Toolkit.LocalPaths.FileUriConversion.FromPath(string! filePath) -> string!

@@ -760,14 +760,11 @@ Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.UndoTracker.get
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.GetOrCreateHistory(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.TryGetHistory(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, out Nickelony.Toolkit.Undo.UndoHistory? history) -> bool
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.CreateTextEntry(Nickelony.Toolkit.Undo.UndoHistory! history, string! description, string! beforeText, string! afterText, string? author = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.ForeseeText(Nickelony.Toolkit.LocalPaths.FileForecast! files, Nickelony.Toolkit.Undo.UndoHistory! history, string! text) -> Nickelony.Toolkit.LocalPaths.FileForecast!
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.PublishAndReadTextAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.Dispose() -> void
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.PendingChangesChanged -> System.EventHandler?
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.JoinRecording(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Documents.Views.IDocumentView! view, System.Action<string?>! granted, System.Func<string?>? resolveAuthor = null) -> Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease!
-Nickelony.CodeKit.Documents.Views.History.IDocumentTextChange
-Nickelony.CodeKit.Documents.Views.History.IDocumentTextChange.AfterText.get -> string!
-Nickelony.CodeKit.Documents.Views.History.IDocumentTextChange.BeforeText.get -> string!
-Nickelony.CodeKit.Documents.Views.History.IDocumentTextChange.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Dispose() -> void
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
