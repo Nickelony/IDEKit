@@ -778,7 +778,7 @@ public sealed class UndoTracker
 	}
 
 	/// <summary>Asks the older entry whether it takes in a record, which is code of the host and runs outside the lock.</summary>
-	/// <returns>Whether the older entry stands for both changes now.</returns>
+	/// <returns>The change that stands for the record now: the older one that took it in, or the newer one itself.</returns>
 	private UndoChange Answer(UndoMergeQuestion question, UndoChangeSet changes)
 	{
 		UndoEntryDescriptor? merged = Host.AskToMerge(question.Older, question.Newer);

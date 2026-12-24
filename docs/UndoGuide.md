@@ -340,6 +340,8 @@ LightRoom(3);
 
 - **Those who wait for a place get it in their order,** before one who asks for it once it is free. One who still waits
   for another place as well is passed over.
+- **An undo that waits for another undo has no place in that order.** A group that waits for the same place can open
+  first, also when it asked later. The undo is then refused, and `UndoResult.BlockingStep` names the group.
 - **Name all places in one call,** or pass a token with a time limit. Two authors who each hold a place and wait for the
   place of the other wait forever, and so does a command that waits for the work of another author who needs a place
   that the group of the command holds.
