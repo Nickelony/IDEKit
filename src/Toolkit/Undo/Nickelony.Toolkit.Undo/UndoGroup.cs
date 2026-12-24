@@ -152,10 +152,11 @@ public sealed class UndoGroup : IDisposable
 	/// changed a place of the group after the group did, such as a step of the user that an undo of the group would
 	/// overwrite. A change in progress that holds such a place refuses the revert too, except a group around the call
 	/// that did not change the place since. <see cref="UndoResult.BlockingStep"/> names what is in the way,
-	/// and the message says so in words. <see cref="UndoOutcome.Canceled"/> means the token was canceled before any entry ran. In both cases nothing was
-	/// taken back, and the group commits what it holds as its disposal would, so a barrier or a clear that lands before
-	/// the commit still drops entries. When a barrier or a clear dropped entries before the call returned, the message
-	/// adds that some or all of the group stays with no step to undo.
+	/// and the message says so in words. <see cref="UndoOutcome.Canceled"/> means the token was canceled before any entry
+	/// ran. In both cases nothing was taken back, and the group commits what it holds as its disposal would, except entries
+	/// that are all obsolete, which make no step. A barrier or a clear that lands before the commit still drops entries. When
+	/// one of them dropped entries before the call returned, the message adds that some or all of the group stays with no step
+	/// to undo.
 	/// </description>
 	/// </item>
 	/// <item>

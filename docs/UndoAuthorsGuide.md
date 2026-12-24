@@ -52,7 +52,9 @@ if (undone.BlockingStep is { } blocking)         // someone changed the same flo
 of one author. The history refuses a step while a later step or an open group changed one of its places, and
 it never undoes the step in the way on its own. The result names the step to undo first, in whose way nothing
 lies itself. `UndoStep.FindBlockingStep` answers the question without a run, and `UndoHistory.UndoAsync(step)`
-undoes an older step that the user picked from a list, when nothing lies in its way.
+undoes an older step that the user picked from a list, when nothing lies in its way. The newest step is the
+one whose change came last. A redo brings a step back to its old place in the list, so the next undo can take
+a later step than the redone one.
 
 Two authors who change one place in turn, each with a group open, make one step that names both of them. Only
 `UndoHistory.UndoAsync` and `UndoHistory.UndoAsync(step)` run it, so a host whose undo command follows one
@@ -281,12 +283,14 @@ if (!TryRaiseEveryFloor())
   after it.
 - **A refusal takes nothing back.** These cases run no entry, and the group commits what it holds as its
   disposal would:
-  - A check answers blocked, every entry is obsolete, or the token was canceled before any entry ran.
+  - A check answers blocked, or the token was canceled before any entry ran.
   - The call comes from inside a run that holds a history of the group, or an undo opened the group.
   - Another flow changed a place of the group after the group did, such as an edit of the user. A step in
     another place does not refuse the revert. The message says which step to undo first, who made it and in
     which history, by its `DisplayName`. Without one, it says "in one of its histories" for a group over
     several.
+- **A group whose entries are all obsolete makes no step.** The answer is `Refused` as well, the changes stay
+  in the document, and no `StepChanged` tells of them, because the group never was a step.
 - **A drop before the commit still counts.** A barrier or a clear that lands before the call returns drops
   entries, and the message names it.
 - **A save inside the group writes what the group did so far.** The history is clean until the group goes on.
@@ -395,9 +399,9 @@ without a save.
 
 The forgotten changes are still in the document, so an undo of the shared step could write over them. **The
 history refuses that undo with a message,** unless the entry says that its checks compare the content. An
-undone step that was made after a forgotten one leaves with it, because its redo could never run. The [refusal
-is permanent](#refusals-that-never-end). `ClearOwnEntries` keeps the saved point while the steps that it drops
-are those the file holds, because it changes no text.
+undone step that was made over a forgotten undone one leaves with it, because its redo could never run. The
+[refusal is permanent](#refusals-that-never-end). `ClearOwnEntries` keeps the saved point while the steps that
+it drops are those the file holds, because it changes no text.
 
 An entry of `UndoEntryFactory` compares the content when it is given both checks, and an entry class says it
 with `ChecksContent`:
@@ -470,7 +474,7 @@ one](UndoGuide.md#what-ends-a-step):
 - **A done step lies in the way of an undo,** and so do an open group, a capture, a run and a
   [block](#blocking-undo-while-a-window-is-open) that hold one of the places. A step of several authors is
   held up for the calls of one author, as [several authors](#several-authors) describes. An entry that answers
-  `Blocked` holds up its step alone.
+  `Blocked` holds up its step alone. The step stays whole then, also with an entry that answers `Obsolete`.
 - **`RecordBarrier` takes the places** of what cannot be reverted, and a call without them covers everything.
 
 ## Following the steps
@@ -482,6 +486,10 @@ dropped, so a journal or a list of activity needs nothing else. The events come 
 the steps changed. Two threads that change a history raise theirs in any order, so a journal gives its lines a
 time of its own, and a view of the steps reads `UndoSteps` and `RedoSteps`. `Changed` says only that the lists
 or `IsDirty` changed, or that a place became free.
+
+A run that leaves out the only entry that a step has in one of its histories takes the step off that history.
+Its `StepChanged` then says `Dropped` with `Obsolete`, and that of the other histories says `Undone` or
+`Redone`.
 
 A handler can call the history itself, such as a validator that undoes a bad step when it is recorded. The
 lists change in that call, and it returns before its own events are raised. They come after those of the
