@@ -4,7 +4,10 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// Covers what a group of thousands of entries costs, as a batch of an agent or a replacement in all files makes it: twice
 /// the entries ask the rules twice as often and not four times, whatever else the history holds.
 /// </summary>
-/// <remarks>The tests count the questions to the rules, because a measured time says little on a busy machine.</remarks>
+/// <remarks>
+/// The tests count the questions to the rules and the bytes that a run asks for, because a measured time says little on a busy
+/// machine.
+/// </remarks>
 [TestClass]
 public sealed class UndoGroupSizeTests
 {
@@ -162,6 +165,28 @@ public sealed class UndoGroupSizeTests
 		long many = await CountAsync(call, Many);
 
 		Assert.IsLessThanOrEqualTo(5 * (few + Few), many, $"{Few} entries: {few} questions, {Many} entries: {many}");
+	}
+
+	// The check tells each entry what runs before it, and a list of its own for each one would grow with the square.
+	[TestMethod]
+	public async Task ARun_AllocatesInALineWithTheSizeOfTheGroup()
+	{
+		_ = await AllocateAsync(Few);
+		long few = await AllocateAsync(Few);
+		long many = await AllocateAsync(Many);
+
+		Assert.IsLessThanOrEqualTo(6 * few, many, $"{Few} entries: {few} bytes, {Many} entries: {many}");
+	}
+
+	private static async Task<long> AllocateAsync(int entries)
+	{
+		Session session = new(entries);
+		session.Step("batch", "ada");
+
+		// The entries answer at once, so the whole run stays on this thread.
+		long before = GC.GetAllocatedBytesForCurrentThread();
+		Assert.AreEqual(UndoOutcome.Applied, (await session.Level.ForAuthor("ada").UndoAsync()).Outcome);
+		return GC.GetAllocatedBytesForCurrentThread() - before;
 	}
 
 	private static async Task<long> CountAsync(string call, int entries)
