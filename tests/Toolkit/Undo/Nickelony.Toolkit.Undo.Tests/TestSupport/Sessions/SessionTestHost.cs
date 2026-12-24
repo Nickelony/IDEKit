@@ -921,6 +921,9 @@ internal sealed class SessionTestHost
 				Report("a step waits for another one that cannot run either");
 		}
 
+		if (_histories.SelectMany(history => history.List.Done.Concat(history.List.Undone)).Any(node => !node.Lists.Any(list => list.KeepsSteps)))
+			Report("a list holds a step that no history shows");
+
 		if (_histories.Any(history => history.List.KeepsSteps && (history.UndoSteps.Count != history.List.Done.Count || history.RedoSteps.Count != history.List.Undone.Count)))
 			Report("a history holds a step that it does not show");
 

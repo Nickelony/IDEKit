@@ -136,7 +136,10 @@ internal static class ScriptedSessionGenerator
 					.Select(_ => CreateCallWithOthers(random, s_acrossHistories))
 					.Select(call => call with { History = random.Next(2), Slot = call.Slot ?? (random.Next(2) == 0 ? Pick(random, "G", "H", "K") : null) }),
 			]
-		);
+		)
+		{
+			IsOtherOff = random.Next(6) == 0,
+		};
 	}
 
 	/// <summary>

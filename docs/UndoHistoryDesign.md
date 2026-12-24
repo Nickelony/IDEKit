@@ -512,9 +512,11 @@ record does. Zero also drops the newest ones, except the steps that another hist
 hides and shows again once it has a depth. `StepChanged` reports the hidden ones as dropped and the shown ones
 as recorded, so a mirror of the lists stays right.
 
-A spanning step over a history with `MaxDepth` zero is a step of the others. The history without depth shows none and
-raises no `StepChanged`. It still knows the order of these steps, because their undo changes its document: its saved
-point follows them, and a record or a barrier there ends the ones that it lies over.
+A spanning step over a history with `MaxDepth` zero is a step of the others. It leaves once none of its
+histories shows it, such as the rest of a step that was undone in the only one that did. The history without
+depth shows none and raises no `StepChanged`. It still knows the order of these steps, because their undo
+changes its document: its saved point follows them, and a record or a barrier there ends the ones that it lies
+over.
 
 The unit is the step and not the byte, because the step is what the user counts. An entry that holds a large
 state estimates its bytes, and a history with `MaxEstimatedBytes` also drops the oldest steps beyond that

@@ -39,8 +39,6 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 internal sealed class UndoTimeline
 {
-	private static readonly UndoLoss s_noSteps = new(UndoDropKind.Barrier, "a history of it keeps no steps");
-
 	private readonly UndoLedger _ledger;
 
 	private long _number;
@@ -249,13 +247,7 @@ internal sealed class UndoTimeline
 		void Enter(UndoNode step, UndoLoss? loss)
 		{
 			_ledger.EndRedo(step, extended: null, changes);
-
-			if (!step.Lists.Any(list => list.KeepsSteps))
-				_ledger.Leave([step], loss ?? s_noSteps, changes);
-			else if (loss is not null)
-				_ledger.Pass(step, loss, changes);
-			else
-				_ledger.Enter(step, changes);
+			_ledger.Enter(step, loss, changes);
 		}
 	}
 
@@ -294,26 +286,23 @@ internal sealed class UndoTimeline
 		Activity.CoverReaders(change);
 		Note(change, changes);
 
-		// The other histories of a group can keep its step, so only the commit knows whether nobody does.
-		if (group is not null && lists.Length > 0)
+		if (lists.Length == 0)
+		{
+			UndoLoss loss = new(UndoDropKind.Cleared, "a history of it was removed");
+
+			group?.Lose(loss, change.Lists);
+			_ledger.Leave([new UndoNode(change)], loss, changes);
+
+			return null;
+		}
+
+		if (group is not null)
 		{
 			group.Collect(change);
 			return null;
 		}
 
 		UndoNode step = new(change);
-
-		if (!lists.Any(list => list.KeepsSteps))
-		{
-			UndoLoss loss = lists.Length > 0 ? s_noSteps : new UndoLoss(UndoDropKind.Cleared, "a history of it was removed");
-
-			group?.Lose(loss, change.Lists);
-			_ledger.EndRedo(step, extended: null, changes);
-			_ledger.Leave([step], loss, changes);
-
-			return null;
-		}
-
 		UndoNode? target = FindMergeTarget(change, out UndoPlaces places);
 
 		_ledger.EndRedo(step, extended: null, changes);
@@ -321,7 +310,7 @@ internal sealed class UndoTimeline
 		if (target is not null)
 			return Ask(target, change, places);
 
-		_ledger.Enter(step, changes);
+		_ledger.Enter(step, loss: null, changes);
 		return null;
 	}
 
@@ -357,7 +346,7 @@ internal sealed class UndoTimeline
 		else if (loss is not null)
 			_ledger.Leave([new UndoNode(newer)], loss, changes);
 		else
-			_ledger.Enter(new UndoNode(newer), changes);
+			_ledger.Enter(new UndoNode(newer), loss: null, changes);
 
 		_ledger.EndUse(step, changes);
 		return merged is null ? newer : question.Older;

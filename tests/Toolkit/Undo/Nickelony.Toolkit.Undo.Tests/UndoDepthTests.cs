@@ -160,6 +160,31 @@ public sealed class UndoDepthTests
 	}
 
 	[TestMethod]
+	public void MaxDepth_SetToZeroWhileAnEntryAnswersARecord_KeepsNothingOfTheRecord()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		RecordingUndoEntry newer = new("newer") { MergesWith = _ => false };
+
+		RecordingUndoEntry older = new("older")
+		{
+			MergesWith = _ =>
+			{
+				history.MaxDepth = 0;
+				return false;
+			},
+		};
+
+		history.Record(older);
+		history.Record(newer);
+		history.MaxDepth = 5;
+
+		Assert.IsEmpty(history.UndoSteps);
+		Assert.AreEqual(1, older.DisposeCount);
+		Assert.AreEqual(1, newer.DisposeCount);
+	}
+
+	[TestMethod]
 	public async Task MaxDepth_SetToZero_KeepsOnlyWhatAnotherHistoryShows_UntilItHasADepthAgain()
 	{
 		UndoTestHost host = new();
@@ -173,7 +198,7 @@ public sealed class UndoDepthTests
 		host.Level.StepChanged += (_, args) => events.Add($"{args.Kind} {args.Step.Description}");
 		host.Level.MaxDepth = 0;
 
-		Assert.AreSequenceEqual(["Dropped own", "Dropped both", "Dropped undone"], events);
+		Assert.AreSequenceEqual(["Dropped both", "Dropped own", "Dropped undone"], events);
 		Assert.IsFalse(host.Level.CanUndo);
 		Assert.IsFalse(host.Level.CanRedo);
 		Assert.IsTrue(host.Level.IsDirty);

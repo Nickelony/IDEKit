@@ -12,24 +12,31 @@ namespace Nickelony.Toolkit.Undo;
 internal sealed class UndoLedger(UndoActivity activity)
 {
 	private static readonly UndoLoss s_limit = new(UndoDropKind.LimitReached, "a later step over it left the history");
+	private static readonly UndoLoss s_noSteps = new(UndoDropKind.Barrier, "a history of it keeps no steps");
 
 	/// <summary>Puts a new step on its lists.</summary>
 	/// <remarks>
 	/// Whoever records a change ends the redo with <see cref="EndRedo"/> in that call, and not here, because an answer of
 	/// the host can lie between the two.
 	/// </remarks>
-	internal void Enter(UndoNode node, UndoChangeSet changes) => Put(Join(node, changes), changes);
-
-	/// <summary>
-	/// Puts a new step on its lists and drops it at once, because a part of it is lost and a step leaves as a whole. It counts
-	/// against no limit.
-	/// </summary>
-	internal void Pass(UndoNode node, UndoLoss loss, UndoChangeSet changes)
+	/// <param name="node">The step.</param>
+	/// <param name="loss">
+	/// What ended a part of the step, so it leaves at once as a whole and counts against no limit, or <see langword="null"/>
+	/// for a step that stays.
+	/// </param>
+	/// <param name="changes">The changes that the caller completes.</param>
+	internal void Enter(UndoNode node, UndoLoss? loss, UndoChangeSet changes)
 	{
-		UndoNode joined = Join(node, changes);
+		if (DropHidden([node], loss ?? s_noSteps, changes))
+			return;
 
+		UndoNode joined = Join(node, changes);
 		List(joined, changes);
-		Leave([joined], loss, changes);
+
+		if (loss is not null)
+			Leave([joined], loss, changes);
+		else
+			KeepLimits(joined.Lists, changes);
 	}
 
 	/// <summary>
@@ -41,9 +48,6 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// </remarks>
 	internal void ChangeDepth(UndoStepList list, int maxDepth, UndoChangeSet changes)
 	{
-		if (maxDepth == 0)
-			Leave([.. list.Done.Concat(list.Undone).Where(node => !node.Lists.Any(other => other != list && other.KeepsSteps))], s_limit, changes);
-
 		bool wasShown = list.KeepsSteps;
 
 		if (wasShown && maxDepth == 0)
@@ -54,6 +58,8 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 		list.MaxDepth = maxDepth;
 		changes.MarkChanged(list);
+
+		_ = DropHidden([.. list.Done, .. list.Undone], s_limit, changes);
 
 		if (!wasShown && maxDepth > 0)
 		{
@@ -185,13 +191,16 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 	/// <summary>
 	/// Brings a step under the rules of the lists again, whatever changed it where it is: it joins the steps that lie over
-	/// it and under it by now, and its histories keep their limits.
+	/// it and under it by now, it leaves when no history shows it any more, and its histories keep their limits.
 	/// </summary>
 	/// <remarks>Nothing happens to a step in use, which comes here at the end of the use.</remarks>
 	internal void Settle(UndoNode node, UndoChangeSet changes)
 	{
+		if (node.IsListed && DropHidden([node], s_noSteps, changes))
+			return;
+
 		if (node is { IsListed: true, IsDone: true, Pin: null } && Join(node, changes) is { } joined && joined != node)
-			Put(joined, changes);
+			List(node = joined, changes);
 
 		KeepLimits(node.Lists, changes);
 	}
@@ -403,12 +412,6 @@ internal sealed class UndoLedger(UndoActivity activity)
 		return UndoNode.Join(members);
 	}
 
-	private void Put(UndoNode node, UndoChangeSet changes)
-	{
-		List(node, changes);
-		KeepLimits(node.Lists, changes);
-	}
-
 	private static void List(UndoNode node, UndoChangeSet changes)
 	{
 		foreach (UndoStepList list in node.Lists)
@@ -420,6 +423,19 @@ internal sealed class UndoLedger(UndoActivity activity)
 		node.IsListed = true;
 
 		changes.Report(node, UndoStepChangeKind.Recorded);
+	}
+
+	/// <summary>
+	/// Drops those of some steps that no history shows, because each history of them keeps no steps. Nobody could run or drop
+	/// such a step.
+	/// </summary>
+	/// <returns>Whether one of them left.</returns>
+	private bool DropHidden(IEnumerable<UndoNode> nodes, UndoLoss loss, UndoChangeSet changes)
+	{
+		UndoNode[] hidden = [.. nodes.Where(node => !node.Lists.Any(list => list.KeepsSteps))];
+		Leave(hidden, loss, changes);
+
+		return hidden.Length > 0;
 	}
 
 	/// <summary>
