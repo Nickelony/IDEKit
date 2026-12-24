@@ -23,6 +23,9 @@ internal sealed class UndoOpenChange(string description, string? author)
 	/// </summary>
 	internal bool IsCapture => Began is not null;
 
+	/// <summary>Whether code of the host extends an entry at this moment, which can write the document before or after.</summary>
+	internal bool IsAmendment { get; init; }
+
 	/// <summary>
 	/// The thread on which a capture reads the document at this moment, where a record made meanwhile is a part of the
 	/// reading, or <see langword="null"/> while it reads nothing.

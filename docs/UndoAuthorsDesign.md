@@ -177,9 +177,10 @@ A group, a capture and a run take time, and other authors work during it. Each o
 - **The events come before the next entry of a run.** What the start of an entry changes on the lists, such as
   a step that it writes over or a part that is cut off, is told before the entry is called. The lists and the
   events so agree while the entry works, however long that takes.
-- **A save in the middle of a change saves nothing for sure.** The file can hold a half of it while an entry of a run
-  works or a capture is open, so `MarkSaved` then loses the saved point, and the history stays dirty until the next
-  save. `TryBeginSave` holds everything while the host reads the document, and answers who keeps it out.
+- **A save in the middle of a change saves nothing for sure.** The file can hold a half of it while an entry
+  of a run works, a capture is open or a recorder extends an entry with `TryAmendNewest`, so `MarkSaved` then
+  loses the saved point, and the history stays dirty until the next save. `TryBeginSave` holds everything
+  while the host reads the document, and answers who keeps it out.
 - **A revert of a group needs nothing of others in its way.** Records in other places do not refuse it, and a refused
   revert keeps the step of the group in the order of its changes, below the later steps of others. A revert ends the
   undone steps that were made over the group, by rule 4.
@@ -338,9 +339,9 @@ them can be undone alone.
   it.
 
 **The saved point is exact or lost.** A save before the first entry of a run starts holds exactly the steps
-that are done. From that moment to the end of the run, or while a capture is open in the history, it loses the
-point at once. The run itself does not touch the point, so one that is refused or canceled by its first entry
-leaves a clean history clean, and `Changed` says so.
+that are done. From that moment to the end of the run, while a capture is open in the history or while an
+entry there is extended, it loses the point at once. The run itself does not touch the point, so one that is
+refused or canceled by its first entry leaves a clean history clean, and `Changed` says so.
 
 - A save that the host has begun is a failed one until the host says that the file was written. Whatever else ends it
   loses the point, because the file can hold a part of it. A host that forgets a call, or an exception that it did not
@@ -348,9 +349,9 @@ leaves a clean history clean, and `Changed` says so.
 - The state of the save is the one at the end of the reading. A record that comes while the document is read can be in
   the file or not, so the save has no point then. The same holds for a capture that was put back meanwhile, because the
   file can hold a half of it. What comes later is an ordinary change after it.
-- A `Clear` leaves the point where it was, for a host that closes a document. It loses the point where `MarkSaved`
-  would: from the first entry of a run to its end, while a capture is open and while a save is on its way. An open group
-  is none of these, because its changes are whole.
+- A `Clear` leaves the point where it was, for a host that closes a document. It loses the point where
+  `MarkSaved` would: from the first entry of a run to its end, while a capture is open, while an entry is
+  extended and while a save is on its way. An open group is none of these, because its changes are whole.
 - A history is dirty while a save is on its way, and one save at a time is on its way, because two writes can reach the
   file in any order.
 

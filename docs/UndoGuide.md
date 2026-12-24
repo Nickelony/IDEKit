@@ -543,9 +543,10 @@ using (save)
   is unsaved. A change that is recorded before it, while the host reads, loses the point.
 - **`IsDirty` is `true` while the save is on its way,** and a second save is kept out until the first one ended.
 
-`MarkSaved` is for a host that hears of a save from someone else, such as a document store that wrote the file. It says
-that the file holds the document as it is at the call. While an entry of an undo works, a capture is open or a save of
-`TryBeginSave` is on its way, nobody can say so, and the call loses the point.
+`MarkSaved` is for a host that hears of a save from someone else, such as a document store that wrote the
+file. It says that the file holds the document as it is at the call. While an entry of an undo works, a
+capture is open, `TryAmendNewest` extends an entry or a save of `TryBeginSave` is on its way, nobody can say
+so, and the call loses the point.
 
 ## Barriers and failures
 

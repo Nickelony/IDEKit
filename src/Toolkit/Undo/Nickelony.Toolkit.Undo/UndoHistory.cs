@@ -473,8 +473,8 @@ public sealed class UndoHistory
 	/// <remarks>
 	/// The saved point stays where it was, so a host that shows another document marks it with <see cref="MarkSaved"/>
 	/// or <see cref="MarkUnsaved"/>. The point is lost where <see cref="MarkSaved"/> would lose it: while an entry of an
-	/// undo or a redo works on the history, while a capture is open there and while a save is on its way. A capture that is
-	/// open leaves no step, because its old state belongs to the document before.
+	/// undo or a redo works on the history, while a capture is open there or an entry is extended, and while a save is on its
+	/// way. A capture that is open leaves no step, because its old state belongs to the document before.
 	/// </remarks>
 	public void Clear() => Tracker.Change(changes => Timeline.Clear(List, changes));
 
@@ -511,8 +511,9 @@ public sealed class UndoHistory
 	/// </para>
 	/// <para>
 	/// A document that is read in the middle of a change can hold a half of it. So a call while an entry of an undo or a redo
-	/// works on the history, while a capture is open there or while another save is on its way loses the saved point, and
-	/// <see cref="IsDirty"/> stays <see langword="true"/> until the next save.
+	/// works on the history, while a capture is open there, while <see cref="TryAmendNewest"/> extends an entry there or while
+	/// another save is on its way loses the saved point, and <see cref="IsDirty"/> stays <see langword="true"/> until the
+	/// next save.
 	/// </para>
 	/// </remarks>
 	public void MarkSaved() => Tracker.Change(changes => Timeline.Save(List, changes));

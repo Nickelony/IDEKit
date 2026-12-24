@@ -380,9 +380,10 @@ which two authors who undo beside each other do not have.
 - **A limit that drops a step of the file keeps the point,** because the undo of the later steps returns to that state.
 - **A group that was saved while it was open** is clean until it goes on. The commit keeps the point, and the undo of
   the group makes the history dirty.
-- **A save in the middle of a change loses the point.** While an entry of a run works, or a capture is open, the file
-  can hold a half of the change, and nothing tells the history which half. [Section 6 of the design for several
-  authors](UndoAuthorsDesign.md#6-how-the-engine-keeps-the-order) has the rule.
+- **A save in the middle of a change loses the point.** While an entry of a run works, a capture is open or an
+  entry is extended, the file can hold a half of the change, and nothing tells the history which half.
+  [Section 6 of the design for several authors](UndoAuthorsDesign.md#6-how-the-engine-keeps-the-order) has the
+  rule.
 - **A history that keeps no steps** is dirty after a record of its own, although no step can say so.
 - **A document history follows the store.** `IsDirty` of the document store compares content and stays the authority for
   a document, because typed text that equals the saved text is clean whichever steps led there. The document history

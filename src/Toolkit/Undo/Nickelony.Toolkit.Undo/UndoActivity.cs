@@ -120,10 +120,10 @@ internal sealed class UndoActivity
 	internal bool IsRunning(UndoStepList list) => _runs.Exists(run => run.HasTurned && run.Part.IsOn(list));
 
 	/// <summary>
-	/// Whether the entries of a run or a capture change the document of a history, which can then hold a half of a change.
+	/// Whether a run, a capture or an amendment changes the document of a history, which can then hold a half of a change.
 	/// </summary>
 	internal bool IsChanging(UndoStepList list) =>
-		IsRunning(list) || _open.Exists(open => open.IsCapture && open.Taken.Exists(taken => taken.List == list));
+		IsRunning(list) || _open.Exists(open => (open.IsCapture || open.IsAmendment) && open.Taken.Exists(taken => taken.List == list));
 
 	/// <summary>
 	/// The steps whose entries are being undone, which the rules see as undone although the list holds them as done until the

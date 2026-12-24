@@ -324,7 +324,7 @@ internal sealed class UndoTimeline
 		if (change is null || !ReferenceEquals(change.Entry, entry) || change.IsExtending || step?.Pin is not null || !CanGrow(change))
 			return null;
 
-		UndoOpenChange open = new(change.Description, change.Author);
+		UndoOpenChange open = new(change.Description, change.Author) { IsAmendment = true };
 
 		foreach (UndoStepList one in change.Lists)
 			Activity.Hold(open, one, change.Places);
