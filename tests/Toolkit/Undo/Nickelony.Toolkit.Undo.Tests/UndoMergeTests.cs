@@ -495,6 +495,29 @@ public sealed class UndoMergeTests
 		Assert.AreEqual("3 | 1", UndoTestHost.Show(host.Level.UndoSteps), "The redo ended what the author did in one go.");
 	}
 
+	/// <summary>The undo ends the run of merges, also when the newest step of the author at that moment leaves afterward.</summary>
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task Record_AfterAnUndoUnderALaterStep_DoesNotMergeOnceThatOneLeft(bool isRedone)
+	{
+		UndoTestHost host = new();
+
+		_ = host.Write("bob", "r1/a", "1", key: "drag");
+		_ = host.Write("bob", "r1/b", "undone");
+		_ = host.Write("bob", "r2/a", "later");
+
+		_ = await host.Level.UndoAsync(host.Level.UndoSteps[1]);
+
+		if (isRedone)
+			_ = await host.Level.RedoAsync();
+
+		host.Level.Discard(host.Level.UndoSteps[0], "a discard");
+		_ = host.Write("bob", "r1/a", "2", key: "drag");
+
+		Assert.AreEqual(isRedone ? "2 | undone | 1" : "2 | 1", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
 	[TestMethod]
 	public void Record_InsideACaptureOfItsPlace_DoesNotMergeUnderTheCapture()
 	{

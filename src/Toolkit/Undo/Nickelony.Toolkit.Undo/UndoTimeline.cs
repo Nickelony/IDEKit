@@ -497,7 +497,6 @@ internal sealed class UndoTimeline
 			run.Step = step = _ledger.Reduce(step, gone, UndoLoss.OfGone(gone), changes);
 
 		step.IsDone = run.IsRedo;
-		step.IsSealed = true;
 
 		TurnChanges(step, changes);
 
@@ -505,12 +504,8 @@ internal sealed class UndoTimeline
 		{
 			list.Move(step);
 
-			// The run ended what the author did in one go, so the next entry of the author starts a step of its own.
-			foreach (string? author in step.Authors)
-			{
-				if (list.Choose(redo: false, new UndoAuthorKey(author)) is { } newest)
-					newest.IsSealed = true;
-			}
+			// The run ended what each author did in one go. A step under the newest one can become the newest later.
+			list.Seal(step.Authors);
 		}
 
 		changes.Report(step, run.IsRedo ? UndoStepChangeKind.Redone : UndoStepChangeKind.Undone);
@@ -943,6 +938,8 @@ internal sealed class UndoTimeline
 	private void Bar(UndoStepList list, UndoPlaces places, string description, UndoLoss loss, UndoChangeSet changes)
 	{
 		_ledger.Leave([new UndoNode(UndoChange.CreateBarrier(list, places, description, NextNumber()))], loss, changes);
+
+		// An entry merged now would reach under the change that stays.
 		list.Seal();
 
 		list.LoseSavedState();

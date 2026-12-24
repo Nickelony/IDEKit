@@ -204,12 +204,11 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 		return ListDone(end + 1).LastOrDefault(node => node.IsBy(author));
 	}
 
-	/// <summary>
-	/// Ends the merges into the steps of the list, because an entry merged now would reach under a change that stays.
-	/// </summary>
-	internal void Seal()
+	/// <summary>Ends the merges into the done steps, so the next entry starts a step of its own.</summary>
+	/// <param name="authors">The authors whose steps take in nothing more, or <see langword="null"/> for those of all.</param>
+	internal void Seal(IReadOnlyList<string?>? authors = null)
 	{
-		foreach (UndoNode node in _done)
+		foreach (UndoNode node in _done.Where(node => authors is null || node.Authors.Any(authors.Contains)))
 			node.IsSealed = true;
 	}
 

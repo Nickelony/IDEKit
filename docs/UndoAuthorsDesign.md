@@ -241,9 +241,9 @@ A group, a capture and a run take time, and other authors work during it. Each o
   between two of them. The entry merges into the newest step of its own author when no later step overlaps the
   old or the new entry, so the drag stays one step, whose places are those of both. Nothing merges into a step
   that the last save holds, whatever became of the saved point, or that was there before a barrier, wherever
-  it is. A run ends the merges into its step and into the newest step of each of its authors, and the steps of
-  others go on. A capture never merges into an entry that was recorded while it was open, because the older
-  state is its own, and an entry that the host recorded over a set of histories stays a step of its own.
+  it is. A run ends the merges into its step and into every step of its authors in its histories, and the
+  steps of others go on. A capture never merges into an entry that was recorded while it was open, because the
+  older state is its own, and an entry that the host recorded over a set of histories stays a step of its own.
 - **One run at a time for each history,** in the order of the calls. An undo of one author waits for the undo
   of another to end, as two calls of one author do. Two runs never wait for each other: a call holds nothing
   while it waits, and a call from inside a run waits only for a history that was created after every history
