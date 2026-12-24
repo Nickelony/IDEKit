@@ -56,8 +56,9 @@ a further run.
   sibling moved, would answer `Obsolete` and lose the whole step. Compare only what no sibling changes, or
   leave the check out.
 - **`CanRedo` is `false`** for a change that cannot be done again, such as the creation of an object that its
-  undo deletes. The undo drops such an entry and every undone step that was made over it, because the undo changed
-  the state for them without a way back.
+  undo deletes. The undo drops such an entry and every undone step that was made over it, because the undo
+  changed the state for them without a way back. `UndoStep.CanRedo` tells a host before the undo, which can
+  then ask the user.
 - **A dispatcher** names the thread that the entry touches. The history runs the check, the undo, the redo and
   the disposal there. An entry that names none uses the dispatcher of its history, and an entry of a history
   without one runs on the caller.

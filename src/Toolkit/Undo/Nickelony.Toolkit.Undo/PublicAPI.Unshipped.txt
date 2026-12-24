@@ -237,6 +237,7 @@ Nickelony.Toolkit.Undo.UndoSaveHandle.Dispose() -> void
 Nickelony.Toolkit.Undo.UndoSaveHandle.EndReading() -> void
 Nickelony.Toolkit.Undo.UndoStep
 Nickelony.Toolkit.Undo.UndoStep.Authors.get -> System.Collections.Generic.IReadOnlyList<string?>!
+Nickelony.Toolkit.Undo.UndoStep.CanRedo.get -> bool
 Nickelony.Toolkit.Undo.UndoStep.Description.get -> string!
 Nickelony.Toolkit.Undo.UndoStep.FindBlockingStep() -> Nickelony.Toolkit.Undo.UndoStep?
 Nickelony.Toolkit.Undo.UndoStep.History.get -> Nickelony.Toolkit.Undo.UndoHistory!

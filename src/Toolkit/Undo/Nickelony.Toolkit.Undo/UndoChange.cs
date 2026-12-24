@@ -119,6 +119,11 @@ internal sealed class UndoChange
 	internal static long EstimateBytes(IUndoEntry entry, long fallback, Action<Exception> reportFault) =>
 		CallbackContainment.RunOrDefault(() => Math.Clamp(entry.EstimatedBytes, 0, MaxBytes), fallback, reportFault);
 
+	/// <summary>
+	/// Asks the entry whether it can be done again. One that cannot answer has no way back that anybody could rely on.
+	/// </summary>
+	internal bool CanRedo(Action<Exception> reportFault) => CallbackContainment.RunOrDefault(() => Entry.CanRedo, fallbackValue: false, reportFault);
+
 	/// <summary>Notes that an entry worked at the places in a history when the change was recorded.</summary>
 	internal void BlindTo(UndoStepList list) => BlindIn = [.. BlindIn, list];
 

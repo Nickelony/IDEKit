@@ -84,6 +84,18 @@ public sealed class UndoStep
 	}
 
 	/// <summary>
+	/// Whether the step can be done again after its undo, as each of its entries says with <see cref="IUndoEntry.CanRedo"/>, so
+	/// a host can warn before an undo that nothing brings back.
+	/// </summary>
+	/// <remarks>
+	/// It is <see langword="false"/> too for a step in which one author recorded inside the open capture of another one,
+	/// because nobody knows the state between the two, for a change in progress and once the step left its history. The
+	/// getter asks the entries on the calling thread. One that throws counts as <see langword="false"/>, and
+	/// <c>reportFault</c> of the tracker receives the exception.
+	/// </remarks>
+	public bool CanRedo => History.Tracker.CanRedo(this);
+
+	/// <summary>
 	/// Whether the change is still going on, as an open group or an open capture is, so it ends by itself and cannot be
 	/// undone yet.
 	/// </summary>

@@ -677,6 +677,17 @@ public sealed class UndoTracker
 			return step.Node is { IsListed: true } node ? Timeline.FindBlockingStep(node, FindCaller()) : null;
 	}
 
+	internal bool CanRedo(UndoStep step)
+	{
+		UndoChange[] changes;
+
+		lock (Gate)
+			changes = step.Node is { IsListed: true, HasWayBack: true } node ? [.. node.Changes] : [];
+
+		// The entries are code of the host, which runs outside the lock.
+		return changes.Length > 0 && Array.TrueForAll(changes, change => change.CanRedo(Host.ReportFault));
+	}
+
 	internal void CloseGroup(UndoGroup group)
 	{
 		Change(changes =>
