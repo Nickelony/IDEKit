@@ -321,7 +321,8 @@ overlap:
 | Move object 17 from room 3 to room 4 | `rooms/3/objects/17`, `rooms/4/objects/17` | Other changes of that object, and of either room as a whole |
 | Join rooms 3 and 4 with a portal | `rooms/3/portals`, `rooms/4/portals` | Other changes of the portals of either room |
 | Create room 3 | `rooms/3` | Everything in room 3 |
-| Paint room 3 with the texture `grass` | `rooms/3/geometry`, `textures/grass` | Other changes of that geometry, and each step that adds, changes or uses the texture |
+| Paint room 3 with the texture `grass` | `rooms/3/geometry`, `textures/grass/used-by/room3` | Other changes of that geometry, and each step that adds, changes or removes the texture |
+| Remove the texture `grass`, which no room uses | `textures/grass` | Other changes of the texture, and each step of a room that uses or used it |
 | Change the settings of the whole level | none, which is `UndoPlaces.Everything` | Every step |
 
 A change that touches two rooms names both, as a portal does. An entry with a class of its own names them there:
@@ -357,25 +358,32 @@ sealed class AddPortalEntry(Level level, Portal portal, string? author) : IUndoE
 - **A step without places changes everything,** so it lies in the way of every older step. Name the places in nearly
   all common entries, or the authors keep refusing each other.
 
-A paint does not change the texture, but it needs it. **A change that uses a shared thing names that thing
-too,** such as a texture, the target of a link or the object that a trigger starts:
+A paint does not change the texture, but it needs it. **A change that uses a shared thing names a place of its
+own below that thing,** such as below a texture, the target of a link or the object that a trigger starts:
 
 ```csharp
-// "Add texture 'grass'" names textures/grass, and so does everything that uses the texture.
+// "Add texture 'grass'" names textures/grass, which covers the places of all who use it.
 level.Record(
     UndoEntryFactory.Create(
         "Paint room 3",
         undo: () => room.Texture = before,
         redo: () => room.Texture = "grass",
         author: "bob",
-        places: UndoPlaces.Of("rooms/3/geometry", "textures/grass")
+        places: UndoPlaces.Of("rooms/3/geometry", "textures/grass/used-by/room3")
     )
 );
 ```
 
 - **The undo of the texture is then refused** while a done step uses it, and `BlockingStep` names the paint to
-  undo first. The rule refuses more often than needed: two paints with one texture overlap as well, so an
-  author waits for the later paint of someone else in another room.
+  undo first.
+- **Each user has a place of its own,** so two of them do not overlap. With `textures/grass` for both, the
+  paint of room 3 waits for the later paint of someone else in room 4, and a new paint ends the undone paints
+  of others.
+- **Whoever adds, changes or removes the thing names the thing itself.** The name covers every user, so none
+  of them can come back to a thing that is gone. A change that uses the thing and changes it as well does the
+  same.
+- **A change names what it leaves as well as what it takes.** Its undo puts the old texture back, so a paint
+  over `stone` also names `textures/stone/used-by/room3`. The deletion of a room names all that the room used.
 - **Without the place, the undo is applied.** The texture is gone, room 3 still refers to it, and nothing says
   so.
 - **An answer of the texture's entry does not replace the place.** The checks of a step all run before its

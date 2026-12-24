@@ -11,6 +11,11 @@ namespace Nickelony.Toolkit.Undo;
 /// entry that names nothing changes <see cref="Everything"/>, which is safe and makes it depend on every other step.
 /// </para>
 /// <para>
+/// A change that only uses a thing names a place of its own below it, such as <c>textures/grass/used-by/room3</c>, and
+/// whoever changes or removes the thing names <c>textures/grass</c>. The thing then stays while a step uses it, and two that
+/// use it do not wait for each other.
+/// </para>
+/// <para>
 /// A place names an identity and not a position: a slot that another object took is another place. The names compare as
 /// ordinal strings, so a host whose names ignore case folds them before it names a place.
 /// </para>

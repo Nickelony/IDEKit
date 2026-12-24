@@ -462,11 +462,11 @@ because it holds code and objects of its own process. What can be sent is the ne
   the lists hear of them, and a rule that asks only one of them is wrong. A step in use that is pinned needs one order.
 - **A mode for several authors.** Two sets of rules would have to agree, and a host with one author is already the
   simple case of the one set.
-- **Places that are read as well as changed.** Two steps that only refer to the same object would no longer
-  overlap. It allows more, needs a second promise from every entry, and can be added later without a break.
-  The case is a paint that uses a texture. It names the texture as a changed place today, which is safe: the
-  texture stays while a done step uses it. The cost is that all paints with one texture lie over each other,
-  so an author cannot take back a paint once someone painted another room with the same texture.
+- **Places that are read as well as changed.** The case is a paint that uses a texture: the texture has to
+  stay while a done step uses it, and two paints with it must not wait for each other. The tree of the places
+  says both already. Each user names a place of its own below the thing, such as
+  `textures/grass/used-by/room3`, and whoever changes or removes the thing names `textures/grass`, which
+  covers them all. A second kind of place would be a second promise from every entry for the same answer.
 - **Refusing steps that lie over each other for good.** Nobody could undo below them, and dropping them would take
   every older step along that they lie over.
 - **Separate undo inside one text file.** The offsets of an edit move with every edit before it, so a text edit
