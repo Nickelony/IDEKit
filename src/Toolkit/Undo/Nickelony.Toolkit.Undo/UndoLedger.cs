@@ -134,9 +134,10 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 				if (loss.IsAlone)
 				{
-					// What an undone step changed is not in the document, so nothing stays there that a later merge would reach under.
 					if (node.IsDone)
 						StayAlone(node, list);
+					else
+						StayAwayAlone(node, list);
 
 					continue;
 				}
@@ -210,6 +211,19 @@ internal sealed class UndoLedger(UndoActivity activity)
 		}
 
 		list.Seal();
+	}
+
+	/// <summary>
+	/// Notes in a history that the changes of an undone step stay out of the document. An undone step over them was made for
+	/// a state that holds them, so its undo after a redo does not lead back to the state of now.
+	/// </summary>
+	/// <remarks>
+	/// Nothing stays in the document that a later merge would reach under, so the merges of the done steps go on.
+	/// </remarks>
+	private static void StayAwayAlone(UndoNode node, UndoStepList list)
+	{
+		foreach (UndoChange over in list.Undone.SelectMany(other => other.Changes).Where(change => node.LiesUnder(change, list)))
+			over.DoubtIn([list]);
 	}
 
 	/// <summary>Lets a history name what its undo list ends at, whatever ended a step in use there before.</summary>
