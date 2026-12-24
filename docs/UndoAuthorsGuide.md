@@ -269,8 +269,10 @@ if (!TryRaiseEveryFloor())
     UndoResult result = await group.RevertAsync();
 
     // Applied: nothing of the action is left. Any other outcome kept what the group held as its disposal
-    would, set a // barrier, or left part of it with no step, and says why. if (result.Outcome !=
-    UndoOutcome.Applied) ShowWarning(result.Message); }
+    // would, set a barrier, or left part of it with no step, and says why.
+    if (result.Outcome != UndoOutcome.Applied)
+        ShowWarning(result.Message);
+}
 ```
 
 - **The `using` stays,** because a body that throws must end the group as well, which then commits what was
@@ -353,8 +355,11 @@ in b.lua first". The message of the result does so with `UndoHistory.DisplayName
 as the name of the file. Without one, it says "in another history". The history never undoes that step on its
 own.
 
-A step that is refused this way offers three ways out, and the host chooses. The last two take
-`UndoResult.Step`, which is the refused step:
+A refused step offers up to three ways out, and the host chooses. The first needs a step that the result
+names. A check that refuses, such as the one of a closed file that another program changed, names none, and
+the undo key can stay stuck on that step. Offer the last two after any refusal, therefore. They take
+`UndoResult.Step`, which is the refused step, and the [`RefusalCommands`](UndoGuide.md#the-command-bridge) of
+the command bridge are both of them:
 
 - **Undo the step that the result names** on its own history, with
   `await blocking.History.UndoAsync(blocking)`, and try again until the result names no other one. That always
@@ -422,14 +427,18 @@ only the state that it puts back, so a capture under a forgotten step is refused
 
 A step under a forgotten change stays the next one of its list, and its undo is refused for good.
 `UndoStep.IsPermanentlyRefused` tells it before a call and `UndoResult.IsPermanent` after one. No later call
-helps, so the host offers another way: `UndoHereOnlyAsync` for the part in another document, or `Discard`,
-which drops the step with the older ones that it lies over. A redo is never refused for good.
+helps, so the last two [ways out](#several-histories) are the only ones: `UndoHereOnlyAsync` for the part in
+another document, or `Discard`, which drops the step with the older ones that it lies over. A redo is never
+refused for good.
+
+A host without the command bridge offers the discard itself. It does so after each refusal, because a check
+can refuse the same step every time as well, and `IsPermanent` cannot know that:
 
 ```csharp
 UndoResult result = await level.UndoAsync();
 
-if (result.IsPermanent && (result.BlockingStep ?? result.Step) is { IsPermanentlyRefused: true } step
-    && await ConfirmAsync($"{result.Message} Give up its undo?"))
+if (result is { Outcome: UndoOutcome.Refused, Step: { } step }
+    && await ConfirmAsync($"{result.Message} Give up the undo of '{step.Description}'?"))
 {
     step.History.Discard(step, $"the undo of '{step.Description}' that was given up");
 }
@@ -565,8 +574,8 @@ async Task<CommandRunResult> RunForAsync(string author, CommandRunRequest reques
     return await authorRunner.RunAsync(request);
 }
 
-await RunForAsync("assistant", new CommandRunRequest(UndoCommandSet.UndoCommandId)); // the newest step of the
-assistant
+// Undoes the newest step of the assistant.
+await RunForAsync("assistant", new CommandRunRequest(UndoCommandSet.UndoCommandId));
 ```
 
 A menu that the person opens runs outside such a call, so it reads the author that has no name and shows the
@@ -581,8 +590,8 @@ own.
 - **`HasPendingChanges` knows no author,** so the undo can be offered for the typing of somebody else and then
   answer that there is nothing to undo.
 - **A batch inside a group of someone else** is a step of its own.
-- **The host offers the ways out of a refusal** on commands of its own, such as `UndoHereOnlyAsync` and
-  `Discard`, because the choice is the host's.
+- **`RefusalCommands` follow the author too,** so they are for a refused step of whoever runs them. The older
+  steps that a discarded step lies over leave with it, also the ones of others.
 
 The reasons for these rules are in [undo with several authors](UndoAuthorsDesign.md), and the [undo history
 design](UndoHistoryDesign.md) records the decisions behind the model.

@@ -166,7 +166,7 @@ public sealed class SampleWorkspaceEditUndoTests
 
 				Assert.Contains("refused", blocked.Value?.GetRawText()!);
 
-				CommandRunResult here = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.UndoHereOnly));
+				CommandRunResult here = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoHereOnlyCommandId));
 
 				Assert.AreEqual(CommandRunOutcome.Completed, here.Outcome, here.Message);
 				Assert.Contains("function util.shout(text)", module.Editor.Text);
@@ -203,7 +203,7 @@ public sealed class SampleWorkspaceEditUndoTests
 
 				await workbench.Commands.Runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId));
 
-				CommandRunResult discarded = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.DiscardStep));
+				CommandRunResult discarded = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(UndoCommandSet.DiscardStepCommandId));
 
 				Assert.AreEqual(CommandRunOutcome.Completed, discarded.Outcome, discarded.Message);
 				Assert.Contains("function util.yell(text)", module.Editor.Text);
@@ -228,28 +228,69 @@ public sealed class SampleWorkspaceEditUndoTests
 
 				CommandRunner runner = workbench.Commands.Runner;
 
-				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.UndoHereOnly), "No step exists yet.");
-				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.DiscardStep), "No step exists yet.");
+				Assert.IsNotNull(runner.GetUnavailableReason(UndoCommandSet.UndoHereOnlyCommandId), "No step exists yet.");
+				Assert.IsNotNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId), "No step exists yet.");
 
 				module.Editor.CaretOffset = module.Editor.Text.IndexOf("function util.shout", StringComparison.Ordinal) + "function util.sh".Length;
 
 				await workbench.Commands.RenameSymbolAsync("yell");
 				workbench.Tabs.ActivePane = module;
 
-				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.UndoHereOnly), "Nothing is in the way of the step.");
-				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.DiscardStep), "Nothing is in the way of the step.");
+				Assert.IsNotNull(runner.GetUnavailableReason(UndoCommandSet.UndoHereOnlyCommandId), "Nothing is in the way of the step.");
+				Assert.IsNotNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId), "Nothing is in the way of the step.");
 
 				script.Editor.Document.Insert(script.Editor.Document.TextLength, "\n-- typed after the rename");
 
 				await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId));
 
-				Assert.IsNull(runner.GetUnavailableReason(SampleCommandIds.UndoHereOnly), "The typing is in the way of the rename.");
-				Assert.IsNull(runner.GetUnavailableReason(SampleCommandIds.DiscardStep), "The typing is in the way of the rename.");
+				Assert.IsNull(runner.GetUnavailableReason(UndoCommandSet.UndoHereOnlyCommandId), "The typing is in the way of the rename.");
+				Assert.IsNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId), "The typing is in the way of the rename.");
 
-				await runner.RunAsync(new CommandRunRequest(SampleCommandIds.UndoHereOnly));
+				await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoHereOnlyCommandId));
 
-				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.UndoHereOnly), "The step left the history.");
-				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.DiscardStep), "The step left the history.");
+				Assert.IsNotNull(runner.GetUnavailableReason(UndoCommandSet.UndoHereOnlyCommandId), "The step left the history.");
+				Assert.IsNotNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId), "The step left the history.");
+			}
+		);
+	}
+
+	// No step is in the way then, and the undo would refuse the same step for as long as the file stays as it is.
+	[TestMethod]
+	[DataRow("edit.undoHereOnly", true)]
+	[DataRow("edit.discardStep", false)]
+	public async Task AStepWhoseClosedFileChanged_CanBeUndoneInTheTabAloneOrDiscarded(string command, bool isUndone)
+	{
+		using var directory = new TemporaryFolder("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane script = workbench.LuaPane();
+				CommandRunner runner = workbench.Commands.Runner;
+
+				workbench.Tabs.ActivePane = script;
+
+				string closed = Path.Combine(workbench.Files.RootFolderPath, "lib", "util.lua");
+				string before = script.Editor.Text;
+
+				var replace = new ReplaceInFilesArguments(new SampleSearchOptions("shout", MatchCase: true), ReplacementText: "yell");
+				CommandRunResult replaced = await runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.ReplaceInFiles, replace));
+
+				Assert.AreEqual(CommandRunOutcome.Completed, replaced.Outcome, replaced.Message);
+				Assert.AreNotEqual(before, script.Editor.Text);
+				Assert.IsNotNull(runner.GetUnavailableReason(command), "Nothing refused the step yet.");
+
+				File.AppendAllText(closed, "-- changed later");
+				await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId));
+
+				Assert.IsNull(runner.GetUnavailableReason(command));
+				Assert.AreEqual(CommandRunOutcome.Completed, (await runner.RunAsync(new CommandRunRequest(command))).Outcome);
+
+				Assert.AreEqual(isUndone, script.Editor.Text == before);
+				Assert.IsFalse(workbench.Undo.GetOrCreateHistory(SampleDocuments.UriOf(script.FilePath)).CanUndo);
+				Assert.IsNotNull(runner.GetUnavailableReason(command), "The step left the history.");
 			}
 		);
 	}

@@ -142,8 +142,6 @@ internal static class SampleCommandIds
 	internal const string AcceptOutsideChanges = "edit.acceptOutsideChanges";
 	internal const string RejectOutsideChanges = "edit.rejectOutsideChanges";
 	internal const string UndoDocument = "edit.undoDocument";
-	internal const string UndoHereOnly = "edit.undoHereOnly";
-	internal const string DiscardStep = "edit.discardStep";
 	internal const string SetSelection = "selection.set";
 	internal const string StreamAnswer = "chat.streamAnswer";
 	internal const string StartAgentBridge = "agent.startBridge";

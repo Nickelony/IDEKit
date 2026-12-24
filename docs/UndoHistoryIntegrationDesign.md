@@ -47,10 +47,11 @@ command runner can use the undo package alone:
   availability count it. The undo then has no name in its title and the redo is not offered, because the
   typing becomes the newest step before the set chooses. The history raises no event for it either, so the
   host calls `RaiseCommandStateChanged` when the answer changes.
-- **The escapes of a refusal belong to the host.** The set answers a refusal as data and offers no command
-  that cuts the step. A host that wants "undo in this file only" or "discard the blocked step" calls
-  `UndoHereOnlyAsync` and `Discard` from commands of its own, because it decides whether the choice is a menu item, a
-  dialog or a status line.
+- **The set makes the escapes of a refusal, and the host decides whether to offer them.** A step that its own
+  check refuses each time leaves the undo key stuck, and no answer can tell that it will. So the condition is
+  the refusal and not its reason: `RefusalCommands` cut or discard the next step to undo while its last undo
+  was refused. They are a list of their own, because a discard gives up steps for good. A host that wants a
+  dialog calls `UndoHereOnlyAsync` and `Discard` from commands of its own.
 
 `Nickelony.Toolkit.Commands` keeps the seam and takes no reference to the undo package. The seam opens a
 group, so it is named for the undo group, because a history is the list of one context and no word of the

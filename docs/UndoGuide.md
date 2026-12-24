@@ -89,8 +89,9 @@ because an `OperationCanceledException` counts as a cancellation only when the t
 and as a failure otherwise.
 
 A check changes nothing, so one that throws loses no step: the exception goes to the `reportFault` of the
-tracker and counts as `Blocked` with its message. When the check of a done step throws every time,
-`UndoHistory.Discard` gives the step up.
+tracker and counts as `Blocked` with its message. A step whose check answers `Blocked` or throws every time
+holds up all that it lies over, and `UndoHistory.Discard` gives it up. The [command
+bridge](#the-command-bridge) has a command for that.
 
 ## Groups
 
@@ -364,6 +365,11 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
   a change that is still going on, for which a caller waits, from a finished step. `IsPermanent` tells an
   agent that the same command is refused again. A canceled run ends as canceled, and a failed run throws, so
   `CommandRunCompleted` reports it.
+- **`RefusalCommands` are the two ways past a refused step.** Add them to the catalog beside `Commands`, and a
+  user is never stuck behind a step that is refused each time. `edit.undoHereOnly` calls `UndoHereOnlyAsync`
+  and `edit.discardStep` calls `Discard`. Both are available while the last undo of the next step was refused,
+  whatever the reason was and whoever asked. A host that asks for a confirmation runs the discard from a
+  command of its own.
 - **The notifications are coalesced.** A history raises `Changed` for every keystroke, so the set tells the
   runner once for each turn of the dispatcher in `UndoCommandOptions`, and the runner then reads the titles
   again. A set that no `Attach` connected to a runner tells nobody, so the titles and the availability never
