@@ -223,10 +223,20 @@ document and asks it for the URI at each check and each run. The coordinator rai
 shows. For any other document, the tracker keeps the `DocumentKey` of the store, which stays through a rename and a
 save-as, and finds the document by it before it hands out a history or runs an entry.
 
+A document that is closed and opened again gets a new `DocumentKey`, as one does whose file an undo writes
+back. So whatever moves a file for a workspace edit or its undo tells the tracker, which then looks for no
+event and no key.
+
+A rename can bring a document to a name whose history is that of a file that is gone, such as the undo of a
+rename after the undo of a creation at the old name. The steps of that history are the way back to its file,
+so the tracker keeps the history beside the others, where no document finds it, and gives it its name back
+once the moved document leaves the name. Until then a step of it touches no file at that name.
+
 The tracker drops the entries that sit on the history alone when the last view closes, and it removes the
-history when nothing is left. A view that reopens a file finds the history under its key and compares the text
-it opened with the text the history held when the last view closed. A file that changed while it was closed
-ends the history with a barrier that says so, if the history still holds entries.
+history when nothing is left. An undo or a redo that deletes the file closes the document too, and drops
+nothing, because the steps around it bring the file back. A view that reopens a file finds the history under
+its key and compares the text it opened with the text the history held when the last view closed. A file that
+changed while it was closed ends the history with a barrier that says so, if the history still holds entries.
 
 The tracker remembers the text that an entry of the history left in a document, so an undo or a redo that ran
 while the document was closed does not end the history when the document opens again.

@@ -12,8 +12,8 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 public sealed record ResourceOperationResult(ResourceOperation Operation, ResourceOperationOutcome Outcome, DocumentOperationFailure? Failure = null)
 {
 	/// <summary>
-	/// The snapshot of the file before a delete removed it or an overwriting create emptied it, which the undo
-	/// of the edit writes back.
+	/// The snapshot of the file before a delete or an overwriting rename removed it, or an overwriting create emptied it,
+	/// which the undo of the edit writes back.
 	/// </summary>
 	internal DocumentSnapshot? Previous { get; init; }
 }

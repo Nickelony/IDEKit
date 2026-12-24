@@ -193,6 +193,8 @@ internal sealed class ResourceOperationRunner
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> moved = await MoveAsync(snapshot, destinationPath, cancellationToken)
 			.ConfigureAwait(false);
 
+		DocumentSnapshot? replaced = null;
+
 		if (moved.StoreResult.Outcome is DocumentRenameOutcome.DestinationExists or DocumentRenameOutcome.DestinationTracked)
 		{
 			if (!rename.Overwrite)
@@ -202,7 +204,9 @@ internal sealed class ResourceOperationRunner
 					: Failed(rename, DocumentViewOperationFailureCodes.ResourceExists, $"'{destinationPath}' exists.");
 			}
 
-			if (await DeleteDestinationAsync(rename, destinationPath, cancellationToken).ConfigureAwait(false) is { } refused)
+			(replaced, ResourceOperationResult? refused) = await DeleteDestinationAsync(rename, destinationPath, cancellationToken).ConfigureAwait(false);
+
+			if (refused is not null)
 				return refused;
 
 			moved = await MoveAsync(snapshot, destinationPath, cancellationToken).ConfigureAwait(false);
@@ -211,8 +215,11 @@ internal sealed class ResourceOperationRunner
 		DocumentRenameResult result = moved.StoreResult;
 
 		return result.Succeeded
-			? new ResourceOperationResult(rename, ResourceOperationOutcome.Applied)
-			: Failed(rename, result.Failure ?? new DocumentOperationFailure(result.Outcome.ToString(), $"'{sourcePath}' was not renamed."));
+			? new ResourceOperationResult(rename, ResourceOperationOutcome.Applied) { Previous = replaced }
+			: Failed(rename, result.Failure ?? new DocumentOperationFailure(result.Outcome.ToString(), $"'{sourcePath}' was not renamed.")) with
+			{
+				Previous = replaced,
+			};
 	}
 
 	private Task<DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>> MoveAsync(
@@ -225,7 +232,7 @@ internal sealed class ResourceOperationRunner
 	}
 
 	// A rename that overwrites replaces a file and never a folder. The destination is opened to delete it, so the delete reaches its views too.
-	private async Task<ResourceOperationResult?> DeleteDestinationAsync(
+	private async Task<(DocumentSnapshot? Replaced, ResourceOperationResult? Refused)> DeleteDestinationAsync(
 		RenameFile rename,
 		string destinationPath,
 		CancellationToken cancellationToken
@@ -235,7 +242,7 @@ internal sealed class ResourceOperationRunner
 
 		if (destination.Snapshot is not { } existing)
 		{
-			return destination.Kind switch
+			ResourceOperationResult? refused = destination.Kind switch
 			{
 				ProbeKind.Missing => null,
 
@@ -247,16 +254,21 @@ internal sealed class ResourceOperationRunner
 
 				_ => Failed(rename, destination.FailureOrUnknown(destinationPath)),
 			};
+
+			return (null, refused);
 		}
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await _coordinator
 			.DeleteWhenFreeAsync(new DocumentDeleteRequest(existing.Identity, existing.OnDiskStamp), cancellationToken)
 			.ConfigureAwait(false);
 
-		return deleted.StoreResult is { Outcome: DocumentDeleteOutcome.Deleted } ? null
+		return deleted.StoreResult is { Outcome: DocumentDeleteOutcome.Deleted } ? (existing, null)
 			: deleted.StoreResult is { } failed
-				? Failed(rename, failed.Failure ?? new DocumentOperationFailure(failed.Outcome.ToString(), $"'{destinationPath}' was not replaced."))
-			: Refused(rename, deleted, "replaced");
+				? (
+					null,
+					Failed(rename, failed.Failure ?? new DocumentOperationFailure(failed.Outcome.ToString(), $"'{destinationPath}' was not replaced."))
+				)
+			: (null, Refused(rename, deleted, "replaced"));
 	}
 
 	private async Task<ResourceOperationResult> RenameFolderAsync(

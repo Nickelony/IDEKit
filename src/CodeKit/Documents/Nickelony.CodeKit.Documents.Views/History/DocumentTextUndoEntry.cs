@@ -13,8 +13,9 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// document has now, so a rename or a save-as takes the entry along and never leaves it with the old file.
 /// </para>
 /// <para>
-/// The check reads the text of the document after its views published what they hold back, and it answers blocked
-/// when the text is not what the change left, because replacing it would overwrite a later change.
+/// The check reads the text of the document after its views published what they hold back, or takes the text that an
+/// earlier entry of the same run will leave, and it answers blocked when that is not what the change left, because
+/// replacing it would overwrite a later change.
 /// </para>
 /// <para>
 /// A document that the store does not track and that has a file goes through the file,
@@ -29,7 +30,7 @@ internal sealed class DocumentTextUndoEntry(
 	string beforeText,
 	string afterText,
 	string? author
-) : IUndoEntry
+) : IDocumentTextChange
 {
 	/// <inheritdoc/>
 	public string Description { get; } = description;
@@ -41,22 +42,19 @@ internal sealed class DocumentTextUndoEntry(
 	public bool ChecksContent => true;
 
 	/// <inheritdoc/>
-	public async ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken)
-	{
-		DocumentUri documentUri = histories.LocateDocument(history);
-
-		return await CheckFileAsync(documentUri, redo: false, cancellationToken).ConfigureAwait(false)
-			?? await CheckAsync(documentUri, expected: afterText, cancellationToken).ConfigureAwait(false);
-	}
+	public UndoHistory History => history;
 
 	/// <inheritdoc/>
-	public async ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken)
-	{
-		DocumentUri documentUri = histories.LocateDocument(history);
+	public string BeforeText => beforeText;
 
-		return await CheckFileAsync(documentUri, redo: true, cancellationToken).ConfigureAwait(false)
-			?? await CheckAsync(documentUri, expected: beforeText, cancellationToken).ConfigureAwait(false);
-	}
+	/// <inheritdoc/>
+	public string AfterText => afterText;
+
+	/// <inheritdoc/>
+	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => CheckAsync(redo: false, cancellationToken);
+
+	/// <inheritdoc/>
+	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => CheckAsync(redo: true, cancellationToken);
 
 	/// <inheritdoc/>
 	public ValueTask UndoAsync(CancellationToken cancellationToken)
@@ -89,22 +87,32 @@ internal sealed class DocumentTextUndoEntry(
 			: null;
 	}
 
-	// Checks the file of an untracked document, or answers null for a document that the store tracks. A file that is gone cannot return.
-	private async ValueTask<UndoReadiness?> CheckFileAsync(DocumentUri documentUri, bool redo, CancellationToken cancellationToken)
+	private async ValueTask<UndoReadiness> CheckAsync(bool redo, CancellationToken cancellationToken)
 	{
-		if (FindFileEntry(documentUri) is not { } file)
-			return null;
+		string expected = redo ? beforeText : afterText;
+		DocumentUri documentUri = histories.LocateDocument(history);
 
-		if (!File.Exists(documentUri.LocalPath))
-			return UndoReadiness.Obsolete($"'{documentUri}' is not open in the store and has no file.");
+		// Another entry of the step changes the document first, so what it holds now is no matter of this one.
+		switch (histories.Foresee(documentUri, redo, isGone: histories.IsDisplaced(history)))
+		{
+			case { Text: null }:
+				return UndoReadiness.Blocked($"'{documentUri}' was deleted after \"{Description}\".");
 
-		return redo
-			? await file.CheckRedoAsync(cancellationToken).ConfigureAwait(false)
-			: await file.CheckUndoAsync(cancellationToken).ConfigureAwait(false);
-	}
+			case { Text: var text }:
+				return text == expected ? UndoReadiness.Ready : Changed(documentUri);
+		}
 
-	private async ValueTask<UndoReadiness> CheckAsync(DocumentUri documentUri, string expected, CancellationToken cancellationToken)
-	{
+		if (FindFileEntry(documentUri) is { } file)
+		{
+			// A file that is gone cannot return.
+			if (!File.Exists(documentUri.LocalPath))
+				return UndoReadiness.Obsolete($"'{documentUri}' is not open in the store and has no file.");
+
+			return redo
+				? await file.CheckRedoAsync(cancellationToken).ConfigureAwait(false)
+				: await file.CheckUndoAsync(cancellationToken).ConfigureAwait(false);
+		}
+
 		string? current = await histories.PublishAndReadTextAsync(documentUri, cancellationToken).ConfigureAwait(false);
 
 		if (current is null)
@@ -114,8 +122,8 @@ internal sealed class DocumentTextUndoEntry(
 				: UndoReadiness.Obsolete($"'{documentUri}' is not open in the store.");
 		}
 
-		return string.Equals(current, expected, StringComparison.Ordinal)
-			? UndoReadiness.Ready
-			: UndoReadiness.Blocked($"'{documentUri}' changed after \"{Description}\".");
+		return current == expected ? UndoReadiness.Ready : Changed(documentUri);
 	}
+
+	private UndoReadiness Changed(DocumentUri documentUri) => UndoReadiness.Blocked($"'{documentUri}' changed after \"{Description}\".");
 }

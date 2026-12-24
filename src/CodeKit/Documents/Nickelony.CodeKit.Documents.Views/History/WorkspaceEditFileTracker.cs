@@ -18,6 +18,9 @@ internal sealed class WorkspaceEditFileTracker
 	private readonly DocumentHistoryTracker _histories;
 	private readonly Dictionary<string, UndoHistory> _historiesByFinalPath;
 
+	// The paths that the edit and its undo bring the file of each history to.
+	private readonly Dictionary<UndoHistory, HashSet<string>> _knownPaths = [];
+
 	/// <param name="histories">The tracker of the histories that follow the documents.</param>
 	/// <param name="pathComparison">The policy that compares the paths.</param>
 	/// <param name="actions">The changes of the edit, in the order they were made.</param>
@@ -35,7 +38,14 @@ internal sealed class WorkspaceEditFileTracker
 		for (int index = 0; index < actions.Count; index++)
 		{
 			string finalPath = FinalPath(PathAfter(actions[index]), index);
-			_historiesByFinalPath[finalPath] = histories.GetOrCreateHistory(DocumentUri.FromLocalPath(finalPath));
+			UndoHistory history = histories.GetOrCreateHistory(DocumentUri.FromLocalPath(finalPath));
+
+			_historiesByFinalPath[finalPath] = history;
+
+			if (!_knownPaths.TryGetValue(history, out HashSet<string>? known))
+				_knownPaths[history] = known = new HashSet<string>(pathComparison.Comparer);
+
+			known.UnionWith([finalPath, FirstPath(index), PathBefore(actions[index]), PathAfter(actions[index])]);
 		}
 	}
 
@@ -50,7 +60,7 @@ internal sealed class WorkspaceEditFileTracker
 		for (int next = index + 1; next < _actions.Count; next++)
 		{
 			if (_actions[next] is FileRenameAction renamed)
-				path = Move(path, from: renamed.OldPath, to: renamed.NewPath, renamed.IsFolder);
+				path = Move(path, renamed);
 		}
 
 		return path;
@@ -63,15 +73,19 @@ internal sealed class WorkspaceEditFileTracker
 	/// <returns>The path; <see langword="null"/> when the document is where the edit or its undo left it.</returns>
 	internal string? FindLaterPath(int index)
 	{
-		string finalPath = FinalPath(PathAfter(_actions[index]), index);
-		string? current = _histories.LocateDocument(_historiesByFinalPath[finalPath]).LocalPath;
+		UndoHistory history = HistoryOf(index);
 
-		return
-			current is null
-			|| _pathComparison.Comparer.Equals(current, finalPath)
-			|| _pathComparison.Comparer.Equals(current, FirstPath(index))
-			? null
-			: current;
+		return _histories.LocateDocument(history).LocalPath is { } current && !_knownPaths[history].Contains(current) ? current : null;
+	}
+
+	/// <summary>Whether another file took the place of the file of an action after the edit or its undo.</summary>
+	/// <param name="index">The index of the action.</param>
+	/// <param name="path">A path that the document of another file can have now.</param>
+	internal bool IsTaken(int index, string path)
+	{
+		UndoHistory history = HistoryOf(index);
+
+		return _histories.IsDisplaced(history) && _pathComparison.Comparer.Equals(_histories.LocateDocument(history).LocalPath, path);
 	}
 
 	/// <summary>
@@ -80,6 +94,8 @@ internal sealed class WorkspaceEditFileTracker
 	/// <param name="index">The index of the action.</param>
 	internal bool IsRenamedByTheEdit(int index) =>
 		!_pathComparison.Comparer.Equals(FirstPath(index), FinalPath(PathAfter(_actions[index]), index));
+
+	private UndoHistory HistoryOf(int index) => _historiesByFinalPath[FinalPath(PathAfter(_actions[index]), index)];
 
 	private static string PathAfter(WorkspaceEditAction action) => action is FileRenameAction renamed ? renamed.NewPath : PathBefore(action);
 
@@ -103,14 +119,17 @@ internal sealed class WorkspaceEditFileTracker
 		for (int previous = index - 1; previous >= 0; previous--)
 		{
 			if (_actions[previous] is FileRenameAction renamed)
-				path = Move(path, from: renamed.NewPath, to: renamed.OldPath, renamed.IsFolder);
+				path = Move(path, new FileRenameAction(renamed.NewPath, renamed.OldPath, renamed.IsFolder));
 		}
 
 		return path;
 	}
 
-	private string Move(string path, string from, string to, bool isFolder)
+	/// <summary>Finds the path of a file after a rename, which can be that of a folder above it.</summary>
+	internal string Move(string path, FileRenameAction rename)
 	{
+		(string from, string to, bool isFolder) = rename;
+
 		if (!isFolder)
 			return _pathComparison.Comparer.Equals(path, from) ? to : path;
 

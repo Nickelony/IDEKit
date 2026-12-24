@@ -805,24 +805,85 @@ public sealed class DocumentHistoryTrackerTests
 		Assert.IsTrue(history.CanUndo);
 	}
 
+	// The file of the history is gone, and what lies at its name now is another one until that leaves again.
 	[TestMethod]
-	public async Task ARenameOverADocumentWithAHistory_ForgetsTheHistoryOfTheOverwrittenOne()
+	public async Task ARenameToTheNameOfAFileThatIsGone_TakesTheNameFromItsHistoryUntilTheRenameIsTakenBack()
 	{
 		await using var host = new CoordinatorTestHost();
 		using var histories = new DocumentHistoryTracker(host.Coordinator);
 
 		string otherPath = Path.Combine(host.FolderPath, "other.lua");
-		UndoHistory overwritten = histories.GetOrCreateHistory(DocumentUri.FromLocalPath(otherPath));
+		var otherUri = DocumentUri.FromLocalPath(otherPath);
+		UndoHistory gone = histories.GetOrCreateHistory(otherUri);
 
-		overwritten.Record(Entry("Edit of the other file"));
+		gone.Record(histories.CreateTextEntry(gone, "Edit", beforeText: "before", afterText: "initial"));
 
 		DocumentSnapshot opened = await host.OpenViewAsync();
 		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
 
 		await MoveAsync(host, opened.DocumentUri, otherPath, isSaveAs: false);
 
-		Assert.IsFalse(overwritten.CanUndo);
-		Assert.AreSequenceEqual([history], histories.GetHistoriesUnder(host.FolderPath));
+		Assert.AreSame(history, histories.GetOrCreateHistory(otherUri));
+
+		// The moved file happens to hold the text that the change of the other one left.
+		UndoResult refused = await gone.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.AreEqual("initial", File.ReadAllText(otherPath));
+
+		await MoveAsync(host, otherUri, opened.DocumentUri.LocalPath!, isSaveAs: false);
+
+		Assert.AreSame(gone, histories.GetOrCreateHistory(otherUri));
+		Assert.AreSame(history, histories.GetOrCreateHistory(opened.DocumentUri));
+		Assert.AreEqual(1, gone.UndoSteps.Count);
+	}
+
+	// The view of a host with no editor engine records an entry for each change, and the host can add one of its own.
+	[TestMethod]
+	public async Task AStepWithAChangeOfTheHostOverATextEntry_IsCheckedByWhatTheChangeWillLeave()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+
+		await EditAndSaveAsync(host, opened.DocumentUri, "newest");
+
+		var text = (IDocumentTextChange)histories.CreateTextEntry(history, "Edit", beforeText: "initial", afterText: "edited");
+		var over = (IDocumentTextChange)histories.CreateTextEntry(history, "Format", beforeText: "edited", afterText: "newest");
+
+		using (histories.UndoTracker.BeginGroup("Clean up"))
+		{
+			history.Record(text);
+			history.Record(new HostTextChange(over));
+		}
+
+		UndoResult undone = await history.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.IsTrue(host.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current));
+		Assert.AreEqual("initial", current.Content);
+	}
+
+	[TestMethod]
+	public async Task AClosedView_KeepsTheHistoryThatAnOpenGroupChanged()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+
+		using (histories.UndoTracker.BeginGroup("Clean up"))
+		{
+			history.Record(histories.CreateTextEntry(history, "Edit", beforeText: "initial", afterText: "edited"));
+			host.Coordinator.DetachView(host.View);
+		}
+
+		Assert.IsTrue(histories.TryGetHistory(opened.DocumentUri, out UndoHistory? kept));
+		Assert.AreSame(history, kept);
+		Assert.AreEqual("Clean up", history.NextUndo?.Description);
 	}
 
 	private async Task EditAndSaveAsync(CoordinatorTestHost host, DocumentUri uri, string text)
@@ -1006,5 +1067,20 @@ public sealed class DocumentHistoryTrackerTests
 		Assert.IsTrue(second.IsRecording, "The line moved on although the grant failed.");
 
 		second.Dispose();
+	}
+
+	private sealed class HostTextChange(IDocumentTextChange inner) : IDocumentTextChange
+	{
+		public string Description => inner.Description;
+
+		public UndoHistory History => inner.History;
+
+		public string BeforeText => inner.BeforeText;
+
+		public string AfterText => inner.AfterText;
+
+		public ValueTask UndoAsync(CancellationToken cancellationToken) => inner.UndoAsync(cancellationToken);
+
+		public ValueTask RedoAsync(CancellationToken cancellationToken) => inner.RedoAsync(cancellationToken);
 	}
 }

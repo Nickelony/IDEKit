@@ -54,7 +54,7 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// </item>
 /// </list>
 /// </remarks>
-internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
+internal sealed class EditorUndoMirrorEntry : IDocumentTextChange, IDisposable
 {
 	private readonly object _gate = new();
 	private readonly DocumentHistoryTracker _histories;
@@ -104,6 +104,10 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 	public string? Author { get; }
 
 	public IUiDispatcher? Dispatcher { get; }
+
+	public UndoHistory History => _history;
+
+	public string BeforeText => _before.Text;
 
 	/// <summary>
 	/// The engine plays the entry only while no group lies over its groups, and the text entry compares the text.
@@ -275,12 +279,12 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 		_textEntry ??= _histories.CreateTextEntry(
 			history: _history,
 			Description,
-			beforeText: _before.Text,
-			afterText: AfterText
+			BeforeText,
+			AfterText
 		);
 
 	// The run of a step can read it on another thread than the merge that changed it last.
-	private string AfterText
+	public string AfterText
 	{
 		get
 		{

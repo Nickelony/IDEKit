@@ -303,9 +303,13 @@ authors](UndoAuthorsGuide.md#several-authors) passes the function that it gives 
   that the apply wrote to its file is written again. The run closes the documents it opened to read when it
   leaves them clean and shown by no view.
 - **A deleted text file comes back.** The entry keeps its text up to
-  `WorkspaceEditApplierOptions.MaxKeptContentBytes`, one megabyte by default. A deleted file above the limit,
-  a deleted folder and a file that a rename replaced record a barrier in the histories of the files they
-  deleted or overwrote, because no undo can bring their content back, and those histories end there.
+  `WorkspaceEditApplierOptions.MaxKeptContentBytes`, one megabyte by default, and so it does for a file that a
+  rename replaced. A file above the limit and a deleted folder record a barrier in the histories of the files
+  that went, because no undo can bring their content back, and those histories end there.
+- **Each change expects the text that the one before it left.** An edit can change, rename and delete one
+  file, and its undo and its redo compare the file with the first text that they will find. Each change looks
+  again when it runs, so a text that another program wrote meanwhile stays: the run is refused when it changed
+  nothing yet, and it fails with a barrier afterwards.
 - **A failure after the first change sets a barrier.** The files are then in no state that an entry describes.
 - **A cancellation counts before the first change only.** The entry checks the token once, and the changes
   after it run to their end, because files that a canceled run left half changed match no step.

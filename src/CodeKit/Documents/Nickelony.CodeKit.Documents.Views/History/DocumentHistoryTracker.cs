@@ -59,6 +59,9 @@ public sealed class DocumentHistoryTracker : IDisposable
 	private readonly HashSet<UndoHistory> _pending = [];
 	private readonly DocumentSavedPointTracker _savedPoints;
 
+	// The histories whose place went to the document of another file, each with the place that it gets back once that document leaves it. The newest is last.
+	private readonly List<(UndoHistory History, DocumentUri Place)> _displaced = [];
+
 	private bool _isDisposed;
 
 	/// <param name="coordinator">
@@ -512,7 +515,9 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <param name="history">The history of a document.</param>
 	internal DocumentUri LocateDocument(UndoHistory history)
 	{
-		var documentUri = (DocumentUri)history.Key;
+		if (history.Key is not DocumentUri documentUri)
+			return FindPlace(history);
+
 		DocumentKey document;
 
 		lock (_syncRoot)
@@ -534,6 +539,95 @@ public sealed class DocumentHistoryTracker : IDisposable
 		return moved.DocumentUri;
 	}
 
+	/// <summary>
+	/// Finds what the entries that run before the checked one will leave of a document, or <see langword="null"/> when none of
+	/// them changes its text.
+	/// </summary>
+	/// <param name="documentUri">Where the document is now.</param>
+	/// <param name="redo">Whether the entries run for a redo.</param>
+	/// <param name="isGone">Whether the file is gone, so what lies there now is another one.</param>
+	internal DocumentForecast? Foresee(DocumentUri documentUri, bool redo, bool isGone = false)
+	{
+		DocumentUriComparer comparer = _coordinator.Documents.Options.IdentityPolicy.Comparer;
+		string? path = documentUri.LocalPath;
+		DocumentForecast? foreseen = isGone ? new DocumentForecast(Text: null) : null;
+
+		foreach (IUndoEntry entry in UndoTracker.EntriesAhead)
+		{
+			if (entry is IDocumentTextChange change && !IsDisplaced(change.History) && comparer.Equals(LocateDocument(change.History), documentUri))
+				foreseen = new DocumentForecast(redo ? change.AfterText : change.BeforeText);
+			else if (entry is WorkspaceFilesUndoEntry files && path is not null)
+				(path, foreseen) = files.Foresee(path, foreseen, redo);
+		}
+
+		return foreseen;
+	}
+
+	/// <summary>
+	/// Whether the file of a history is gone and the document of another file has its place, so what lies there is not the
+	/// file that the entries of the history know.
+	/// </summary>
+	internal bool IsDisplaced(UndoHistory history) => history.Key is not DocumentUri;
+
+	/// <summary>Follows a file that a rename moved, whether or not the coordinator told of it.</summary>
+	/// <remarks>
+	/// The coordinator tells of the documents that a view shows. Any other one can close and open again with a new key, so a
+	/// caller that moved the file says so itself.
+	/// </remarks>
+	/// <param name="oldDocumentUri">Where the file was.</param>
+	/// <param name="newDocumentUri">Where it is now.</param>
+	/// <param name="own">
+	/// The histories of the entry that moved the file, which stand for every file of the edit at their places, so one of them
+	/// takes in a file that has no history.
+	/// </param>
+	internal void FollowMove(DocumentUri oldDocumentUri, DocumentUri newDocumentUri, UndoHistory[]? own = null)
+	{
+		if (UndoTracker.TryGetHistory(oldDocumentUri, out UndoHistory? present))
+			_ = LocateDocument(present);
+
+		_ = _coordinator.Documents.TryGetSnapshot(newDocumentUri, out DocumentSnapshot? moved);
+
+		if (moved is null || !IsHistoryOf(newDocumentUri, moved.DocumentKey))
+			FollowRename(oldDocumentUri, newDocumentUri, own);
+
+		NoteDocument(newDocumentUri);
+	}
+
+	/// <summary>Follows the file, or every file of the folder, that a change of a workspace edit moved.</summary>
+	internal void FollowMove(FileRenameAction rename, UndoHistory[]? own = null)
+	{
+		if (!rename.IsFolder)
+		{
+			FollowMove(DocumentUri.FromLocalPath(rename.OldPath), DocumentUri.FromLocalPath(rename.NewPath), own);
+			return;
+		}
+
+		LocalPathComparisonPolicy pathComparison = _coordinator.Documents.Options.IdentityPolicy.DefaultPathComparison;
+
+		foreach (UndoHistory history in GetHistoriesUnder(rename.OldPath))
+		{
+			if (history.Key is not DocumentUri { LocalPath: { } path } place)
+				continue;
+
+			FollowMove(place, DocumentUri.FromLocalPath(LocalPath.Rebase(path, rename.OldPath, rename.NewPath, pathComparison)), own);
+		}
+	}
+
+	/// <summary>Notes which document has the place of a history now, so a later move of it is followed.</summary>
+	internal void NoteDocument(DocumentUri documentUri)
+	{
+		if (
+			!UndoTracker.TryGetHistory(documentUri, out UndoHistory? history)
+			|| !_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot)
+		)
+		{
+			return;
+		}
+
+		lock (_syncRoot)
+			_documents[history] = snapshot.DocumentKey;
+	}
+
 	internal bool IsTracked(DocumentUri documentUri) => _coordinator.Documents.TryGetSnapshot(documentUri, out _);
 
 	/// <summary>
@@ -547,7 +641,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 			histories: this,
 			openOptions: _openOptions,
 			description,
-			actions: [new TextChangeAction(filePath, BeforeContent: beforeText, AfterContent: afterText, BeforeFormat: null, WasSaved: true)]
+			actions: [new TextChangeAction(filePath, BeforeContent: beforeText, AfterContent: afterText, BeforeFormat: null, AfterFormat: null, WasSaved: true)]
 		);
 	}
 
@@ -555,7 +649,11 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// Records the text that an entry of a history left in a document, which a view that opens the document later
 	/// is compared with.
 	/// </summary>
-	internal void NoteText(DocumentUri documentUri, string text) => Remember(documentUri, text);
+	internal void NoteText(DocumentUri documentUri, string text)
+	{
+		NoteDocument(documentUri);
+		Remember(documentUri, text);
+	}
 
 	/// <inheritdoc/>
 	public void Dispose()
@@ -606,9 +704,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 				break;
 
 			case AttachedDocumentChangeKind.Renamed when e.OldDocumentUri is { } oldDocumentUri:
-				if (!IsHistoryOf(documentUri, e.Snapshot.DocumentKey))
-					FollowRename(oldDocumentUri, documentUri);
-
+				FollowMove(oldDocumentUri, documentUri);
 				FollowStore(documentUri, e.Snapshot);
 				break;
 
@@ -706,23 +802,70 @@ public sealed class DocumentHistoryTracker : IDisposable
 			FollowRename((DocumentUri)moved.Key, documentUri);
 	}
 
-	private void FollowRename(DocumentUri oldDocumentUri, DocumentUri newDocumentUri)
+	private void FollowRename(DocumentUri oldDocumentUri, DocumentUri newDocumentUri, UndoHistory[]? own = null)
 	{
-		if (!UndoTracker.TryGetHistory(oldDocumentUri, out UndoHistory? history))
-			return;
+		_ = UndoTracker.TryGetHistory(oldDocumentUri, out UndoHistory? history);
 
-		// A rename over another document ends the history of the overwritten one, because its entries describe a file that is gone.
-		if (UndoTracker.TryGetHistory(newDocumentUri, out UndoHistory? overwritten) && !ReferenceEquals(overwritten, history))
+		if (
+			UndoTracker.TryGetHistory(newDocumentUri, out UndoHistory? present)
+			&& !ReferenceEquals(present, history)
+			&& (history is not null || own?.Contains(present) != true)
+		)
 		{
-			overwritten.RecordBarrier("the file was overwritten");
-			Forget(overwritten);
+			Displace(present, newDocumentUri);
 		}
 
-		if (!UndoTracker.TryGetHistory(newDocumentUri, out UndoHistory? current) || !ReferenceEquals(current, history))
+		if (history is not null)
+		{
 			UndoTracker.Rekey(history.Key, newDocumentUri);
 
-		if (history.DisplayName == NameOf(oldDocumentUri))
-			history.DisplayName = NameOf(newDocumentUri);
+			if (history.DisplayName == NameOf(oldDocumentUri))
+				history.DisplayName = NameOf(newDocumentUri);
+		}
+
+		if (!UndoTracker.TryGetHistory(oldDocumentUri, out _))
+			GiveBack(oldDocumentUri);
+	}
+
+	// The store moves a document only to a free place, so the file of the history there is gone. Its steps can still bring the file back once the place
+	// is free again, such as after the undo of the move, so the history waits for that beside the keys of the documents.
+	private void Displace(UndoHistory history, DocumentUri place)
+	{
+		if (TryForget(history))
+			return;
+
+		lock (_syncRoot)
+		{
+			_displaced.Add((history, place));
+			_ = _documents.Remove(history);
+		}
+
+		UndoTracker.Rekey(place, new DisplacedKey(place));
+	}
+
+	private void GiveBack(DocumentUri place)
+	{
+		UndoHistory? history;
+
+		lock (_syncRoot)
+		{
+			int index = _displaced.FindLastIndex(displaced => _coordinator.Documents.Options.IdentityPolicy.Comparer.Equals(displaced.Place, place));
+
+			if (index < 0)
+				return;
+
+			history = _displaced[index].History;
+			_displaced.RemoveAt(index);
+		}
+
+		UndoTracker.Rekey(history.Key, place);
+	}
+
+	private DocumentUri FindPlace(UndoHistory history)
+	{
+		return history.Key is DisplacedKey displaced
+			? displaced.Place
+			: throw new ArgumentException("The history belongs to no document.", nameof(history));
 	}
 
 	private static string NameOf(DocumentUri documentUri) =>
@@ -736,16 +879,19 @@ public sealed class DocumentHistoryTracker : IDisposable
 		lock (_syncRoot)
 			_lastTexts[history] = content;
 
-		history.ClearOwnEntries();
+		// An undo or a redo that deletes the file closes the document as well, and the steps around it bring the file back.
+		if (UndoTracker.RunningEntry is null)
+			history.ClearOwnEntries();
 
-		if (history.NextUndo is not null || history.NextRedo is not null)
-			return;
-
-		Forget(history);
+		_ = TryForget(history);
 	}
 
-	private void Forget(UndoHistory history)
+	// Forgets a history that holds nothing, which a change of an open group counts against.
+	private bool TryForget(UndoHistory history)
 	{
+		if (!UndoTracker.TryRemoveEmptyHistory(history.Key))
+			return false;
+
 		lock (_syncRoot)
 		{
 			_ = _lastTexts.Remove(history);
@@ -756,7 +902,13 @@ public sealed class DocumentHistoryTracker : IDisposable
 		}
 
 		_savedPoints.Forget(history);
-		UndoTracker.RemoveHistory(history.Key);
+		return true;
+	}
+
+	/// <summary>The key of a history while another document has its place; each one is a key of its own.</summary>
+	private sealed class DisplacedKey(DocumentUri place)
+	{
+		internal DocumentUri Place => place;
 	}
 
 	private sealed class DocumentKeyComparer(IEqualityComparer<DocumentUri> documents) : IEqualityComparer<object>

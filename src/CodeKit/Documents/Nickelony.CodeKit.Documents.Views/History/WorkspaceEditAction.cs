@@ -2,20 +2,54 @@ using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.History;
 
-// One change of a workspace edit that an undo takes back, in the form the undo needs: what the text was before, where a file was created or moved.
-// Every path is the local path of a file or folder, because the undo reaches nothing else.
+/// <summary>
+/// One change of a workspace edit that can be taken back, with the state of its file before and after it.
+/// </summary>
+/// <remarks>
+/// Every path is the local path of a file or folder at the time of the change, because the undo reaches nothing else.
+/// </remarks>
 internal abstract record WorkspaceEditAction
 {
 	private protected WorkspaceEditAction() { }
+
+	/// <summary>Makes the change that takes this one back, so an undo runs like a redo of the inverse changes.</summary>
+	internal abstract WorkspaceEditAction Invert();
 }
 
-// A document whose text the edit replaced. WasSaved says the apply wrote the document to its file, so the undo writes it again.
-internal sealed record TextChangeAction(string FilePath, string BeforeContent, string AfterContent, TextFileFormat? BeforeFormat, bool WasSaved)
-	: WorkspaceEditAction;
+/// <summary>A document whose text the edit replaced.</summary>
+/// <param name="WasSaved">Whether the apply wrote the document to its file, so the undo writes it again.</param>
+internal sealed record TextChangeAction(
+	string FilePath,
+	string BeforeContent,
+	string AfterContent,
+	TextFileFormat? BeforeFormat,
+	TextFileFormat? AfterFormat,
+	bool WasSaved
+) : WorkspaceEditAction
+{
+	internal override WorkspaceEditAction Invert() => this with
+	{
+		BeforeContent = AfterContent,
+		AfterContent = BeforeContent,
+		BeforeFormat = AfterFormat,
+		AfterFormat = BeforeFormat,
+	};
+}
 
-internal sealed record FileCreationAction(string FilePath) : WorkspaceEditAction;
+/// <summary>A text file that a change made, which is empty when the edit created it.</summary>
+/// <param name="Format">The format of the file, or <see langword="null"/> for that of a new file.</param>
+internal sealed record FileCreationAction(string FilePath, string Content, TextFileFormat? Format) : WorkspaceEditAction
+{
+	internal override WorkspaceEditAction Invert() => new FileDeletionAction(FilePath, Content, Format);
+}
 
-internal sealed record FileRenameAction(string OldPath, string NewPath, bool IsFolder) : WorkspaceEditAction;
+internal sealed record FileRenameAction(string OldPath, string NewPath, bool IsFolder) : WorkspaceEditAction
+{
+	internal override WorkspaceEditAction Invert() => new FileRenameAction(NewPath, OldPath, IsFolder);
+}
 
-// A text file that the edit deleted, with the text and the format it held, so the undo can write it again.
-internal sealed record FileDeletionAction(string FilePath, string Content, TextFileFormat Format) : WorkspaceEditAction;
+/// <summary>A text file that a change deleted, with the text and the format it held, so it can be written again.</summary>
+internal sealed record FileDeletionAction(string FilePath, string Content, TextFileFormat? Format) : WorkspaceEditAction
+{
+	internal override WorkspaceEditAction Invert() => new FileCreationAction(FilePath, Content, Format);
+}

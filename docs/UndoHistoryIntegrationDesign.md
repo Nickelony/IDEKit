@@ -106,12 +106,11 @@ stopped after a step is a failure that sets a barrier.
 The barrier stays for what cannot be reverted: a permanent delete, a move or a copy that replaces an item, and
 a copy that cannot be snapshotted for its undo. A tree with a trash deletes into it, and that delete undoes.
 
-The barrier lands in the history of the tree only, described by the label of the operation. It names the paths that
-the operation touched, so the steps of other files stay. An entry names its paths too, as the file system of the tree
-compares them. A document that
-the operation deleted or overwrote ends its own history through the history tracker ([section 3.6 of the
-editor adapters](UndoHistoryAdaptersDesign.md#36-the-history-of-a-document-and-the-store)): the history of an
-overwritten document records a barrier, and the close of a deleted one drops its own entries.
+The barrier lands in the history of the tree only, described by the label of the operation. It names the paths
+that the operation touched, so the steps of other files stay. An entry names its paths too, as the file system
+of the tree compares them. A document that the operation deleted or overwrote drops its own entries through
+the history tracker when its view closes ([section 3.6 of the editor
+adapters](UndoHistoryAdaptersDesign.md#36-the-history-of-a-document-and-the-store)).
 
 ### 6.2 Workspace edits
 
@@ -142,9 +141,14 @@ open. The records are:
   this file only" is refused for any of them, and it still cuts the view of a document out of the step.
 - **The content of a deleted text file is kept** under `MaxKeptContentBytes` of the options of the applier,
   which is 1 MB for each file by default. The undo writes the file again through the store.
-- **A deleted folder, a deleted file above the cap and a file that a rename replaced are barriers.** The group
-  records the barrier when the apply makes the change, and it ends the histories of the files that the change
-  deleted or overwrote. A file that an overwriting create emptied is a text change, so its content comes back.
+- **A deleted folder and a deleted file above the cap are barriers.** The group records the barrier when the
+  apply makes the change, and it ends the histories of the files that the change deleted. A file that a rename
+  replaced is a deleted one, and a file that an overwriting create emptied is a text change, so their content
+  comes back.
+- **The changes of one edit are played one after the other in the check.** Each change knows its file before
+  and after it, so the check follows a forecast of the files and compares only what a change finds on the disk
+  with what the edit left. The undo runs the inverse changes from the last to the first with the same code as
+  the redo.
 - **The entry closes the documents its run opened.** The check and the run open a file that the store did
   not track so that they can read and replace it. The entry closes the file again when it did not leave it
   dirty or attached to a view, so no result carries a list of opened documents.

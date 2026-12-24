@@ -583,6 +583,75 @@ public sealed class WorkspaceEditRecordingTests
 		Assert.IsEmpty(host.Store.GetSnapshots());
 	}
 
+	// The check of the step is old once the run waited, whether the change writes a text or deletes the file.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task AStepThatWaitsForAReload_WithNewerText_KeepsTheFile(bool isDeletion)
+	{
+		ScriptedDocumentFileSystem fileSystem = new(new LocalDocumentFileSystem());
+		using var host = new TestHost(fileSystem: fileSystem);
+
+		await host.ApplyAsync(
+			new WorkspaceEdit([isDeletion ? new DeleteFile(TestDocumentUris.Of(host.First)) : InsertInto(host.First, "-- a\n")]),
+			TestContext.CancellationToken
+		);
+
+		UndoHistory history = host.HistoryOf(host.First);
+
+		// The deletion runs again as a redo.
+		if (isDeletion)
+			await history.UndoAsync(TestContext.CancellationToken);
+
+		UndoResult result = await RunDuringAReloadAsync(
+			host,
+			fileSystem,
+			host.First,
+			() => (isDeletion ? history.RedoAsync(TestContext.CancellationToken) : history.UndoAsync(TestContext.CancellationToken)).AsTask(),
+			newText: "newer text"
+		);
+
+		// The reload lets the document take a text, whose save then finds the newer file.
+		Assert.AreEqual(isDeletion ? UndoOutcome.Refused : UndoOutcome.Failed, result.Outcome, result.Message);
+		Assert.AreEqual("newer text", File.ReadAllText(host.First));
+	}
+
+	[TestMethod]
+	public async Task TheRedoOfADeletion_OfAFileWithAnotherText_IsRefusedAndKeepsTheFile()
+	{
+		using var host = new TestHost();
+
+		await host.ApplyAsync(new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(host.First))]), TestContext.CancellationToken);
+
+		UndoHistory history = host.HistoryOf(host.First);
+		await history.UndoAsync(TestContext.CancellationToken);
+
+		File.WriteAllText(host.First, "newer text");
+
+		UndoResult redone = await history.RedoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, redone.Outcome);
+		Assert.AreEqual("newer text", File.ReadAllText(host.First));
+	}
+
+	// The history remembers what its entries left in the file, and a later edit leaves something else there.
+	[TestMethod]
+	public async Task AnEditAfterARedo_IsNoForeignChangeForAViewThatOpensLater()
+	{
+		using var host = new TestHost();
+
+		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n")]), TestContext.CancellationToken);
+
+		UndoHistory history = host.HistoryOf(host.First);
+
+		await history.UndoAsync(TestContext.CancellationToken);
+		await history.RedoAsync(TestContext.CancellationToken);
+		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- b\n")]), TestContext.CancellationToken);
+		await host.Coordinator.OpenWithViewAsync(host.First, new FakePublishingView("editor"), s_openOptions, TestContext.CancellationToken);
+
+		Assert.HasCount(2, history.UndoSteps, history.BarrierDescription);
+	}
+
 	// Two entries of one group wait one after the other, so the check of the second is old by the time it runs.
 	[TestMethod]
 	public async Task ATextEntry_WhoseDocumentGetsNewerTextWhileTheStepRuns_KeepsTheNewerText()

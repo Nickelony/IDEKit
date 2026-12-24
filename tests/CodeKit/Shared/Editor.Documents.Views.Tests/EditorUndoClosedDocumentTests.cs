@@ -69,6 +69,41 @@ public sealed class EditorUndoClosedDocumentTests
 		Assert.AreEqual("ALPHA", File.ReadAllText(pathA));
 	}
 
+	// Each entry of the closed document compares the whole text, which the later one of them changes back first.
+	[TestMethod]
+	public async Task AStepWithTwoChangesOfAClosedDocument_UndoesAndRedoes()
+	{
+		await using EditorUndoTestHost host = new();
+
+		EditorUndoTestHost.Pane a = await host.OpenAsync(s_noMerge, host.NewDocument("alpha"));
+		EditorUndoTestHost.Pane b = await host.OpenAsync(s_noMerge, host.NewDocument("beta"));
+
+		using (host.Histories.UndoTracker.BeginGroup("Rename symbol"))
+		{
+			a.Editor.Document.Insert(0, "1 ");
+			b.Editor.Document.Insert(0, "1 ");
+			a.Editor.Document.Insert(0, "2 ");
+		}
+
+		_ = await host.Coordinator.PublishPendingEditsAsync(a.Uri, TestContext.CancellationToken);
+		_ = await host.Coordinator.PublishPendingEditsAsync(b.Uri, TestContext.CancellationToken);
+
+		host.Close(a);
+
+		UndoResult undone = await host.Histories.UndoAsync(b.History, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual("alpha", ReadText(a));
+		Assert.AreEqual("beta", b.Editor.Text);
+
+		UndoResult redone = await host.Histories.RedoAsync(b.History, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, redone.Outcome, redone.Message);
+		Assert.AreEqual("2 1 alpha", ReadText(a));
+
+		string? ReadText(EditorUndoTestHost.Pane pane) => host.Store.TryGetSnapshot(pane.Uri, out DocumentSnapshot? snapshot) ? snapshot.Content : null;
+	}
+
 	[TestMethod]
 	public async Task ARenameOfAFileThatChangedAfterItWasReleased_RefusesAndLeavesEveryFile()
 	{
