@@ -185,10 +185,12 @@ An add or a remove is no swap, so it records an entry of its own.
 
 ## The saved point
 
-A save records the state that the file holds, and `IsDirty` tells whether the history is anywhere else. The
-saved point is the set of the steps that are done, so an undo back to the saved step reports no unsaved
-changes, and a redo past it reports some. A new history starts at its saved point, and `MarkUnsaved` is for a
-document that has no file yet.
+A save records the state that the file holds, and `IsDirty` tells whether the history is anywhere else. An
+open [capture](#capture) is not in the history yet and does not count, because a text box can hold one while
+nobody changes anything. A host that asks before it closes a document therefore ends the capture first, with
+`Commit` or its disposal, and reads `IsDirty` then. The saved point is the set of the steps that are done, so
+an undo back to the saved step reports no unsaved changes, and a redo past it reports some. A new history
+starts at its saved point, and `MarkUnsaved` is for a document that has no file yet.
 
 `TryBeginSave` is the call for a host that writes the file itself:
 

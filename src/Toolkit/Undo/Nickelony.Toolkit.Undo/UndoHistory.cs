@@ -169,6 +169,10 @@ public sealed class UndoHistory
 	/// after. A run that is refused or canceled leaves it as it was.
 	/// </para>
 	/// <para>
+	/// An open capture does not count, because nothing tells whether its host changed anything until it ends. A host that
+	/// asks before it closes a document ends the capture first.
+	/// </para>
+	/// <para>
 	/// A document history follows the store, whose content comparison stays the authority for a document.
 	/// </para>
 	/// <para>
