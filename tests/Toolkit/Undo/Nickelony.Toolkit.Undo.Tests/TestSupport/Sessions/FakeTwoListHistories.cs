@@ -14,6 +14,10 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 
 	private string? _openGroup;
 
+	// Where the open group lost a part whose document is still shown, and what it did before a history was cleared under it.
+	private readonly HashSet<PlainLists> _brokenIn = [];
+	private readonly HashSet<PlainStep> _leaving = [];
+
 	private int _entryCount;
 
 	public override Task<string?> CompareAsync(SessionTestHost world, ScriptedCall call, UndoResult? result)
@@ -42,7 +46,7 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 				PlainStep step = new($"#{++_entryCount}", call.Kind == ScriptedCallKind.Record ? [own] : _histories) { Call = call };
 
 				if (_openGroup is null)
-					Record(step);
+					_ = Record(step);
 				else
 					_collected.Add(step);
 
@@ -50,6 +54,7 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 				return null;
 
 			case ScriptedCallKind.Barrier:
+				BreakGroup(own);
 				End([own]);
 				return null;
 
@@ -68,6 +73,7 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 				return null;
 
 			case ScriptedCallKind.Clear:
+				ClearGroup(own);
 				Forget([own]);
 
 				if (call.StepIndex % 2 == 0)
@@ -80,12 +86,20 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 				return null;
 
 			case ScriptedCallKind.CloseGroup when _openGroup is { } name:
-				PlainStep[] collected = [.. _collected];
+				PlainStep[] broken = [.. _collected.Where(one => _brokenIn.Count > 0 || _leaving.Contains(one))];
+				PlainStep[] whole = [.. _collected.Except(broken)];
+
 				_collected.Clear();
+				_brokenIn.Clear();
+				_leaving.Clear();
 				_openGroup = null;
 
-				if (collected.Length > 0)
-					Record(new PlainStep(name, [.. collected.SelectMany(one => one.Histories).Distinct()]) { Parts = collected });
+				// A step leaves as a whole, so what is left of a broken group leaves when it would become a step.
+				if (broken.Length > 0)
+					Drop(Record(MakeStep(name, broken), isLeaving: true));
+
+				if (whole.Length > 0)
+					_ = Record(MakeStep(name, whole));
 
 				return null;
 
@@ -108,7 +122,22 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 	private static string Show(IEnumerable<string> undo, IEnumerable<string> redo, bool isDirty) =>
 		$"undo [{string.Join(' ', undo)}], redo [{string.Join(' ', redo)}]{(isDirty ? ", dirty" : string.Empty)}";
 
-	private void Record(PlainStep step)
+	private static PlainStep MakeStep(string name, PlainStep[] parts) =>
+		new(name, [.. parts.SelectMany(one => one.Histories).Distinct()]) { Parts = parts };
+
+	/// <summary>
+	/// Notes that a history shows another document from now on: what the open group lost there is gone, and what it did until
+	/// now does not belong to what it does next.
+	/// </summary>
+	private void ClearGroup(PlainLists lists)
+	{
+		bool isMended = _brokenIn.Remove(lists) && _brokenIn.Count == 0;
+
+		if (isMended || _collected.Exists(one => one.Histories.Contains(lists)))
+			_leaving.UnionWith(_collected);
+	}
+
+	private PlainStep Record(PlainStep step, bool isLeaving = false)
 	{
 		foreach (PlainLists lists in step.Histories)
 		{
@@ -119,14 +148,16 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 		if (step.Histories is [PlainLists only] && only.Done is [.., PlainStep newest] && newest.TakesIn(step))
 		{
 			newest.Merged.Add(step);
-			return;
+			return newest;
 		}
 
 		foreach (PlainLists lists in step.Histories)
 			lists.Done.Add(step);
 
-		foreach (PlainLists lists in step.Histories.Where(lists => lists.Done.Count > maxDepth))
+		foreach (PlainLists lists in step.Histories.Where(lists => !isLeaving && lists.Done.Count > maxDepth))
 			Drop(lists.Done[0]);
+
+		return step;
 	}
 
 	private UndoOutcome Run(List<PlainStep> steps, Func<PlainLists, (List<PlainStep> From, List<PlainStep> To)> choose, bool redo)
@@ -172,6 +203,18 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 			Drop(step);
 
 		return UndoOutcome.Applied;
+	}
+
+	/// <summary>Notes where the open group has a part without a way back, once a barrier took it with all under it.</summary>
+	private void BreakGroup(PlainLists lists)
+	{
+		HashSet<PlainLists> reached = [lists];
+
+		foreach (PlainStep one in _collected.AsEnumerable().Reverse().Where(one => one.Histories.Any(reached.Contains)))
+		{
+			reached.UnionWith(one.Histories);
+			_brokenIn.UnionWith(one.Histories);
+		}
 	}
 
 	/// <summary>Ends histories at a change without a way back.</summary>

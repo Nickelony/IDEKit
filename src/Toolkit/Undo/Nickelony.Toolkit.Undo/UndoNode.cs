@@ -11,11 +11,18 @@ internal sealed class UndoNode
 	internal UndoNode(UndoChange change)
 		: this(change.Description, [change.Author], [change], isGroup: false) { }
 
-	internal UndoNode(string description, IReadOnlyList<string?> authors, IEnumerable<UndoChange> changes, bool isGroup)
+	internal UndoNode(
+		string description,
+		IReadOnlyList<string?> authors,
+		IEnumerable<UndoChange> changes,
+		bool isGroup,
+		IReadOnlyList<UndoBarrierDescriptor>? barriers = null
+	)
 	{
 		Description = description;
 		Authors = authors;
 		IsGroup = isGroup;
+		Barriers = barriers ?? [];
 
 		Changes = [.. changes.OrderBy(change => change.First)];
 		Last = Changes.Max(change => change.Last);
@@ -26,7 +33,7 @@ internal sealed class UndoNode
 			.GroupBy(change => change.List, change => change.Places)
 			.ToDictionary(
 				places => places.Key,
-				places => new UndoStep(places.Key, node: this, description, authors, UndoPlaces.Union([.. places]))
+				places => new UndoStep(places.Key, node: this, description, authors, UndoPlaces.Union([.. places])) { PartWithoutUndo = PartWithoutUndo }
 			);
 
 		Lists = [.. _steps.Keys.OrderBy(list => list.Sequence)];
@@ -38,6 +45,16 @@ internal sealed class UndoNode
 
 	/// <summary>Whether the step keeps other entries out, as a group and a joined step do.</summary>
 	internal bool IsGroup { get; }
+
+	/// <summary>
+	/// The changes without an undo that belong to the action of the step, which so takes back only a part of it.
+	/// </summary>
+	internal IReadOnlyList<UndoBarrierDescriptor> Barriers { get; }
+
+	/// <summary>
+	/// The texts of <see cref="Barriers"/> with a comma between them, each once, or <see langword="null"/> for none.
+	/// </summary>
+	internal string? PartWithoutUndo => Barriers.Count == 0 ? null : string.Join(", ", Barriers.Select(barrier => barrier.Description).Distinct());
 
 	/// <summary>The changes of the step in the order they began.</summary>
 	internal IReadOnlyList<UndoChange> Changes { get; }
@@ -176,19 +193,39 @@ internal sealed class UndoNode
 			string.Join(", ", ordered.Select(member => member.Description).Distinct()),
 			[.. ordered.SelectMany(member => member.Authors).Distinct()],
 			ordered.SelectMany(member => member.Changes),
-			isGroup: true
+			isGroup: true,
+			[.. ordered.SelectMany(member => member.Barriers).Distinct()]
 		);
 	}
 
 	/// <summary>Makes the part of the step that holds its changes of some of the lists.</summary>
-	internal UndoNode PartOn(IReadOnlyCollection<UndoStepList> lists) =>
-		new(Description, Authors, Changes.Where(change => change.Lists.Any(lists.Contains)), IsGroup) { IsDone = IsDone };
+	/// <remarks>A barrier of a history that the step has no change in belongs to each part.</remarks>
+	internal UndoNode PartOn(IReadOnlyCollection<UndoStepList> lists) => new(
+		Description,
+		Authors,
+		Changes.Where(change => change.Lists.Any(lists.Contains)),
+		IsGroup,
+		[.. Barriers.Where(barrier => lists.Contains(barrier.List) || !IsOn(barrier.List))]
+	)
+	{
+		IsDone = IsDone,
+	};
 
 	/// <summary>Makes the step whose parts were cut from it.</summary>
 	internal static UndoNode Whole(IReadOnlyList<UndoNode> parts)
 	{
 		UndoNode first = parts[0];
-		return new UndoNode(first.Description, first.Authors, parts.SelectMany(part => part.Changes), first.IsGroup) { IsDone = first.IsDone };
+
+		return new UndoNode(
+			first.Description,
+			first.Authors,
+			parts.SelectMany(part => part.Changes),
+			first.IsGroup,
+			[.. parts.SelectMany(part => part.Barriers).Distinct()]
+		)
+		{
+			IsDone = first.IsDone,
+		};
 	}
 
 	/// <summary>
@@ -200,6 +237,7 @@ internal sealed class UndoNode
 		{
 			_steps[list] = other.StepIn(list);
 			_steps[list].Node = this;
+			_steps[list].PartWithoutUndo = PartWithoutUndo;
 		}
 	}
 

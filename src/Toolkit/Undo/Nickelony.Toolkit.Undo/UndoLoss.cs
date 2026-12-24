@@ -32,6 +32,14 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 	internal bool IsWrittenOver { get; init; }
 
 	/// <summary>
+	/// Whether a history forgot the changes because it shows another document from now on, so the document holds nothing of them.
+	/// </summary>
+	internal bool IsCleared { get; init; }
+
+	/// <summary>Whether the document still holds the changes, which then leave something to repair.</summary>
+	internal bool IsInDocument => !IsWrittenOver && !IsCleared;
+
+	/// <summary>
 	/// What each history in which the loss happened says where its list then ends, or <see langword="null"/> when it forgot
 	/// its barriers there. A history that only shares a step with one of them is not here, because it says nothing.
 	/// </summary>
@@ -50,7 +58,16 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 	/// <summary>
 	/// The loss for a change that goes along with the step. It ends whatever becomes of that change later, and it takes along
 	/// what the change lies over, even when the step itself left alone. The document still holds that change, also where a
-	/// run wrote over the step.
+	/// run wrote over the step or a history forgot it.
 	/// </summary>
-	internal UndoLoss ForOthers() => this with { IsAlone = false, IsOwn = false, IsWrittenOver = false };
+	internal UndoLoss ForOthers() => this with { IsAlone = false, IsOwn = false, IsWrittenOver = false, IsCleared = false };
+
+	/// <summary>Creates the result of an undo that took back everything but the part that was lost.</summary>
+	internal UndoResult ToIncomplete(string description) => new(
+		UndoOutcome.Incomplete,
+		description,
+		$"Part of \"{description}\" could not be taken back, because {Cause}, "
+			+ (IsWrittenOver ? "which wrote over that part. " : IsCleared ? "which forgot that part. " : "so the document still holds that part. ")
+			+ "The rest was taken back."
+	);
 }

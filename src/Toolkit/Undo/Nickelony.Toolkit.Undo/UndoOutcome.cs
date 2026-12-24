@@ -37,11 +37,12 @@ public enum UndoOutcome
 	Canceled = 5,
 
 	/// <summary>
-	/// A group revert took back only a part of what was done in the group, or nothing, and the document keeps the rest.
+	/// An undo or a group revert took back only a part of the action, or a revert nothing, and no step undoes the rest.
 	/// </summary>
 	/// <remarks>
-	/// Only <see cref="UndoGroup.RevertAsync"/> returns it, and its remarks say what the document can keep. No step undoes
-	/// that part, and the message says whether the revert took back the others.
+	/// An undo returns it for a step with a <see cref="UndoStep.PartWithoutUndo"/>. The step ran and moved to the redo list as
+	/// with <see cref="Applied"/>, and the message names the part that the document keeps. A redo never returns it. The
+	/// remarks of <see cref="UndoGroup.RevertAsync"/> say when a revert does.
 	/// </remarks>
 	Incomplete = 6,
 }

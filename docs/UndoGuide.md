@@ -165,13 +165,13 @@ if (!TryRaiseEveryFloor())
   - An entry that a barrier, such as a failed undo of another flow, or a clear dropped at its places.
   - An entry under a later step that left the history for good, by `Discard` or beyond a limit.
   - An entry whose place an undo or a redo of another flow wrote over.
-  - A change of a history with a `MaxDepth` of zero, which keeps no entry.
   - A change in a capture that could not be recorded.
   - A barrier that the flow of the group recorded itself, such as one for a permanent delete.
 
   The revert then takes back the entries that remain and answers `Incomplete`, never `Applied` or
-  `NothingToApply`, and the message says what became of the rest: a run wrote over all of it, or the document
-  still holds some of it. One that is refused or fails answers `Refused` or `Failed`.
+  `NothingToApply`, and the message says what became of the rest: a run wrote over all of it, a cleared
+  history forgot it, or the document still holds some of it. One that is refused or fails answers `Refused` or
+  `Failed`.
 - **A capture belongs to the group once it ended.** One that is still open makes a step of its own later, so end it
   before the revert.
 - **Only the outermost group reverts.** One that joined another (`UndoGroup.IsNested`) throws, because an
@@ -195,6 +195,21 @@ if (!TryRaiseEveryFloor())
 
 The run then ends as failed. A batch takes back all of its runs when one of them fails, so this one needs
 nothing more there.
+
+### A group that lost a part
+
+A step leaves a history as a whole, and so does a group that is still open. When one of its changes left for
+good for a reason of the list above, an undo of the rest would be half of the action. The group therefore
+leaves no step: at its commit, `StepChanged` reports it as recorded and then as dropped, with the reason of
+the lost part, and the older steps under it leave too. Until then, `RevertAsync` can still take back the rest.
+
+Two cases keep a step:
+
+- **The group recorded the barrier itself.** An action that moves nine files and deletes one for good says so
+  with `RecordBarrier`, and the nine moves stay a step. `UndoStep.PartWithoutUndo` has the text of the
+  barrier, which a host shows beside the step, and the undo answers `Incomplete` with a message that names it.
+- **The history was cleared.** What the group did before the `Clear` belongs to a document that is gone, and
+  what it does afterward is a step of the new one.
 
 ## Capture
 
@@ -579,7 +594,7 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | `Refused` | A check said blocked or obsolete, an entry refused before it changed anything, a later step or a change in progress is in the way, one author asked for a step that is the work of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except an obsolete one, which is dropped. A call from inside a run changes nothing. |
 | `Failed` | An entry threw, a check threw, or a child threw after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
-| `Incomplete` | Only a group revert answers it: a part of what was done in the group [left it for good](#taking-a-group-back), and the revert ran the rest. | The entries that remained are undone, and no step takes back the other part. |
+| `Incomplete` | An undo or a group revert took back only a part of the action: the group recorded a [barrier itself](#a-group-that-lost-a-part), or a part [left the group](#taking-a-group-back) before its revert. The message names the part. | The entries ran, and the step of an undo moved to the redo list. No step takes back the other part. |
 
 A run that changed state is never canceled halfway: once a child of a group has completed, the later children
 receive a token that is never canceled. `UndoTracker.RunCompleted` reports the result of every undo and redo
@@ -602,7 +617,8 @@ means that the later step changed a place of the earlier one:
 | `ClearOwnEntries` | Those steps alone | The steps over and under them, which run only when their entries [compare the content](#several-histories) |
 
 - **A step leaves as a whole.** A `Discard` of a step that lies over one child of a group drops the group step
-  with all of its children, and a spanning step leaves every history that it is on.
+  with all of its children, and a spanning step leaves every history that it is on. A group that is still open
+  leaves [when it commits](#a-group-that-lost-a-part).
 - **A done step lies in the way of an undo,** and so do an open group, a capture and a run that hold one of
   the places. A step of several authors is held up for the calls of one author, as [several
   authors](#several-authors) describes. An entry that answers `Blocked` holds up its step alone.

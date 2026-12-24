@@ -39,6 +39,8 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 internal sealed class UndoTimeline
 {
+	private static readonly UndoLoss s_noSteps = new(UndoDropKind.Barrier, "a history of it keeps no steps");
+
 	private readonly UndoLedger _ledger;
 
 	private long _number;
@@ -166,7 +168,7 @@ internal sealed class UndoTimeline
 		foreach ((UndoStepList list, UndoPlaces places) in capture.Taken)
 			Bar(list, places, capture.Description, loss, changes);
 
-		group?.Lose(loss);
+		group?.Lose(loss, capture.Taken.Select(taken => taken.List));
 		Close(capture, changes);
 	}
 
@@ -182,20 +184,33 @@ internal sealed class UndoTimeline
 			ChangesSince(taken.List.DoneSince(began), taken.List, taken.Places, began).Any() || Activity.HasCaptureSince(taken.List, taken.Places, began)
 		);
 
-	/// <summary>Makes a group that closed one step of the histories that it touched.</summary>
+	/// <summary>
+	/// Makes a group that closed one step of the histories that it touched. A step leaves as a whole, so what a group still
+	/// holds of an action that lost a part leaves here as well.
+	/// </summary>
 	internal void Commit(UndoOpenChange group, UndoChangeSet changes)
 	{
 		Close(group, changes);
 
-		if (group.Changes.Count > 0)
-		{
-			UndoNode step = group.ToNode();
+		if (group.TakeOutBroken() is { } broken)
+			Enter(broken.Step, broken.Loss);
 
-			_ledger.EndRedo(step, extended: null, changes);
-			_ledger.Enter(step, changes);
-		}
+		if (group.Changes.Count > 0)
+			Enter(group.ToNode(), loss: null);
 
 		group.Release();
+
+		void Enter(UndoNode step, UndoLoss? loss)
+		{
+			_ledger.EndRedo(step, extended: null, changes);
+
+			if (!step.Lists.Any(list => list.KeepsSteps))
+				_ledger.Leave([step], loss ?? s_noSteps, changes);
+			else if (loss is not null)
+				_ledger.Pass(step, loss, changes);
+			else
+				_ledger.Enter(step, changes);
+		}
 	}
 
 	// ---- New changes.
@@ -233,25 +248,26 @@ internal sealed class UndoTimeline
 		Activity.CoverReaders(change);
 		Note(change, changes);
 
-		if (!lists.Any(list => list.KeepsSteps))
-		{
-			UndoLoss loss = new(UndoDropKind.Barrier, "a history of it keeps no steps");
-			UndoNode lost = new(change.Description, [group is null ? change.Author : group.Author], [change], isGroup: false);
-
-			group?.Lose(loss);
-			_ledger.EndRedo(lost, extended: null, changes);
-			_ledger.Leave([lost], loss, changes);
-
-			return null;
-		}
-
-		if (group is not null)
+		// The other histories of a group can keep its step, so only the commit knows whether nobody does.
+		if (group is not null && lists.Length > 0)
 		{
 			group.Changes.Add(change);
 			return null;
 		}
 
 		UndoNode step = new(change);
+
+		if (!lists.Any(list => list.KeepsSteps))
+		{
+			UndoLoss loss = lists.Length > 0 ? s_noSteps : new UndoLoss(UndoDropKind.Cleared, "a history of it was removed");
+
+			group?.Lose(loss, change.Lists);
+			_ledger.EndRedo(step, extended: null, changes);
+			_ledger.Leave([step], loss, changes);
+
+			return null;
+		}
+
 		UndoNode? target = FindMergeTarget(change, out UndoPlaces places);
 
 		_ledger.EndRedo(step, extended: null, changes);
@@ -519,7 +535,7 @@ internal sealed class UndoTimeline
 			TurnChanges(run.Part, changes);
 		}
 		else
-			group.Lose(loss);
+			group.Lose(loss, run.Part.Lists);
 
 		_ledger.Leave([run.Part], loss, changes);
 		group.Release();
@@ -553,9 +569,12 @@ internal sealed class UndoTimeline
 	internal void Bar(UndoStepList list, UndoPlaces places, string description, UndoOpenChange? group, UndoChangeSet changes)
 	{
 		UndoLoss loss = EndAt([list], description, UndoDropKind.Barrier);
+		UndoNode? own = group?.Bar(new UndoBarrierDescriptor(list, description), loss, change => change.IsOn(list) && change.Places.Overlaps(places));
+
+		if (own is not null)
+			_ledger.Leave([own], loss, changes);
 
 		Bar(list, places, description, loss, changes);
-		group?.Lose(loss);
 	}
 
 	/// <summary>
@@ -564,9 +583,9 @@ internal sealed class UndoTimeline
 	/// </summary>
 	internal void Clear(UndoStepList list, UndoChangeSet changes)
 	{
-		UndoLoss loss = new UndoLoss(UndoDropKind.Cleared, "a history was cleared").At([list], description: null);
+		UndoLoss loss = new UndoLoss(UndoDropKind.Cleared, "a history was cleared") { IsCleared = true }.At([list], description: null);
 
-		_ledger.Leave([.. list.Done, .. list.Undone, .. Activity.TakeOut(change => change.IsOn(list), loss)], loss, changes);
+		_ledger.Leave([.. list.Done, .. list.Undone, .. Activity.TakeOutCleared(list, loss)], loss, changes);
 		Activity.Cover(list, UndoPlaces.Everything, before: long.MaxValue, loss);
 
 		if (list.PendingSave is not null || Activity.IsChanging(list))

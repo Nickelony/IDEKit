@@ -56,11 +56,11 @@ public sealed class UndoDepthTests
 	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
-	public void AnOpenGroupInAHistoryWithoutSteps_HoldsOnlyThePlacesThatItTook(bool takesPlaces)
+	public void AnOpenGroupInAHistoryWithoutSteps_HoldsWhatItChanged_AsAnywhereElse(bool takesPlaces)
 	{
 		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 0 });
 
-		using UndoGroup? group = host.InOwnFlow(() =>
+		UndoGroup? group = host.InOwnFlow(() =>
 			takesPlaces
 				? host.Level.TryBeginGroup("Script", UndoPlaces.Of("r1"), out UndoGroup? taken, out _) ? taken : null
 				: host.Tracker.BeginGroup("Script")
@@ -68,32 +68,56 @@ public sealed class UndoDepthTests
 
 		_ = host.Write(null, "r1/a", "1", group);
 
-		Assert.AreEqual(!takesPlaces, host.Level.TryBeginSave("Save", out UndoSaveHandle? save, out UndoStep? holder));
-		Assert.AreEqual(takesPlaces ? "Script" : null, holder?.Description);
+		Assert.IsFalse(host.Level.TryBeginSave("Save", out _, out UndoStep? holder));
+		Assert.AreEqual("Script", holder?.Description);
 
-		save?.Dispose();
+		group?.Dispose();
+
+		Assert.IsTrue(host.Level.TryBeginSave("Save", out UndoSaveHandle? save, out _));
+		save.Dispose();
 	}
 
 	[TestMethod]
-	public void MaxDepthZero_DropsTheChildrenOfAGroupThatTouchThatHistory()
+	public async Task AGroupOverAHistoryWithoutSteps_IsAWholeStepOfTheOthers()
 	{
 		UndoTracker tracker = new();
 
 		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
 		UndoHistory on = tracker.CreateHistory("on");
 
-		RecordingUndoEntry droppedChild = new("dropped");
+		RecordingUndoEntry child = new("child");
 
 		using (tracker.BeginGroup("Step"))
 		{
-			off.Record(droppedChild);
-			on.Record(new RecordingUndoEntry("kept"));
+			off.Record(child);
+			on.Record(new RecordingUndoEntry("other"));
 		}
 
-		Assert.AreEqual(1, droppedChild.DisposeCount);
 		Assert.IsFalse(off.CanUndo);
-
 		Assert.AreSequenceEqual(["Step"], [.. on.UndoSteps.Select(step => step.Description)]);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await on.UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.Contains("undo child", child.Log, "A step runs as a whole.");
+		Assert.IsFalse(off.IsDirty);
+	}
+
+	[TestMethod]
+	public void AGroupOverHistoriesWithoutSteps_DisposesItsEntriesOnceItCommits()
+	{
+		UndoTracker tracker = new();
+		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
+		RecordingUndoEntry child = new("child");
+
+		off.StepChanged += (_, _) => Assert.Fail("The history shows no steps.");
+
+		using (tracker.BeginGroup("Step"))
+		{
+			off.Record(child);
+			Assert.AreEqual(0, child.DisposeCount);
+		}
+
+		Assert.AreEqual(1, child.DisposeCount);
+		Assert.IsTrue(off.IsDirty);
 	}
 
 	[TestMethod]

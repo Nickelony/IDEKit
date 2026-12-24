@@ -59,18 +59,12 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 
 		return result.Outcome switch
 		{
-			UndoOutcome.Applied => new UndoResult(
-				UndoOutcome.Incomplete,
-				group.Description,
-				$"Part of {name} could not be taken back, because {loss.Cause}, "
-					+ (loss.IsWrittenOver ? "which wrote over that part. " : "so the document still holds that part. ")
-					+ "The rest was taken back."
-			),
+			UndoOutcome.Applied => loss.ToIncomplete(group.Description),
 			UndoOutcome.NothingToApply => new UndoResult(
 				UndoOutcome.Incomplete,
 				group.Description,
 				$"{name} could not be taken back, because {loss.Cause}, "
-					+ (loss.IsWrittenOver ? "which wrote over its changes." : "so the document still holds its changes.")
+					+ (loss.IsWrittenOver ? "which wrote over its changes." : loss.IsCleared ? "which forgot its changes." : "so the document still holds its changes.")
 			),
 			UndoOutcome.Failed => result,
 
@@ -79,8 +73,8 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			_ => result with
 			{
 				Message = $"{result.Message} Some or all of {name} "
-					+ (loss.IsWrittenOver ? "was written over" : "stays in the document")
-					+ $" with no step to undo, because {loss.Cause}.",
+					+ (loss.IsWrittenOver ? "was written over with" : loss.IsCleared ? "has" : "stays in the document with")
+					+ $" no step to undo, because {loss.Cause}.",
 			},
 		};
 	}

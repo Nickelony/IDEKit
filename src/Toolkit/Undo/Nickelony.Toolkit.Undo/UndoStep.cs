@@ -20,6 +20,7 @@ public sealed class UndoStep
 	private readonly UndoStepList _list;
 	private string _description;
 	private UndoPlaces _places;
+	private string? _partWithoutUndo;
 
 	internal UndoStep(UndoStepList list, UndoNode? node, string description, IReadOnlyList<string?> authors, UndoPlaces places)
 	{
@@ -66,6 +67,20 @@ public sealed class UndoStep
 	{
 		get => Volatile.Read(ref _places);
 		internal set => Volatile.Write(ref _places, value);
+	}
+
+	/// <summary>
+	/// What the action of the step also did that no undo takes back, as <see cref="UndoHistory.RecordBarrier(string)"/> in
+	/// its group described it, such as "a permanent delete"; <see langword="null"/> when the undo takes back everything.
+	/// </summary>
+	/// <remarks>
+	/// The undo of such a step ends as <see cref="UndoOutcome.Incomplete"/>. A host can say so before it, next to the text of
+	/// the step. Several barriers have a comma between their texts.
+	/// </remarks>
+	public string? PartWithoutUndo
+	{
+		get => Volatile.Read(ref _partWithoutUndo);
+		internal set => Volatile.Write(ref _partWithoutUndo, value);
 	}
 
 	/// <summary>

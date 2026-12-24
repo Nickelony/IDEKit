@@ -49,7 +49,9 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 			UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(playback), request.Author?.Name);
 			UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 
-			return tracker.Change(() => EndLocked(runner, playback, result)) with { Step = step };
+			UndoResult ended = tracker.Change(() => EndLocked(runner, playback, result));
+
+			return (ended.Outcome == UndoOutcome.Applied && !IsRedo && playback.Part.PartWithoutUndo is { } kept ? Incomplete(playback.Part, kept) : ended) with { Step = step };
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -168,6 +170,10 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 
 		return result;
 	}
+
+	/// <summary>Says that an undo took back everything but what a barrier inside the group of the step said has none.</summary>
+	private static UndoResult Incomplete(UndoNode part, string kept) =>
+		new UndoLoss(UndoDropKind.Barrier, $"nothing undoes {kept}").ToIncomplete(part.Description);
 
 	/// <summary>The step as the history that received the call shows it.</summary>
 	private UndoStep? StepOf(UndoNode? node) => node?.StepIn(request.History.List);

@@ -179,8 +179,16 @@ step:
   would run under a change that is not finished ([section 4 of the design for several
   authors](UndoAuthorsDesign.md#4-a-change-in-progress-holds-its-places)).
 - **A barrier inside an open group** ends the history it was recorded in. The entries already on that history
-  are cleared, and the children of the open group that touch it are dropped with them. The children that do
-  not touch it stay, and a group left with no child adds nothing. A barrier that names places does so at those places.
+  are cleared, and the children of the open group that touch it are dropped with them. A barrier that names
+  places does so at those places. What becomes of the other children depends on who recorded it:
+  - **The flow of the group itself.** The host knows that a part of its action has no undo, so the others stay
+    a step. `UndoStep.PartWithoutUndo` has the text of the barrier, and the undo of the step answers
+    `Incomplete`.
+  - **Anybody else.** Nobody said that half of the action is worth an undo, and "Applied" would claim that all
+    of it is gone. So the others leave when the group commits, as a listed step leaves as a whole. A discard,
+    a limit, a run that wrote over a change and a capture that could not be recorded do the same.
+- **A clear cuts an open group in two.** What it did before belongs to a document that is gone and leaves at
+  the commit, in every history. What it does afterward is a step of the new document.
 
 `Obsolete` wins over `Blocked`, because a group that can never run again gains nothing from waiting. Every
 check runs before any child does, so a child whose precondition an earlier child makes cannot be checked on
@@ -403,7 +411,7 @@ never throws for it.
 | `Refused` | A check said `Blocked` or `Obsolete`, an entry threw `UndoRefusedException` before it changed anything, a step or a change in progress is in the way, one author asked for the joint step of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except an `Obsolete` one, which is dropped from every history that holds it. A call from inside a run changes nothing. |
 | `Failed` | An entry or a check threw an exception other than `UndoRefusedException` or the cancellation that the token asked for, or a child of a group refused or was canceled after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
-| `Incomplete` | Only a revert of a group answers it: a barrier or a clear dropped entries of the group, a step over them left for good, a run of another flow wrote over them, a history of it keeps no steps, a capture in it could not be recorded, or its own flow recorded a barrier, and the revert ran the rest. | The document keeps what no entry takes back. |
+| `Incomplete` | A part of the action has no undo. An undo answers it for a step whose group recorded a barrier itself, and the step moves to the redo list. A revert of a group also answers it when a barrier or a clear dropped entries of the group, a step over them left for good, a run of another flow wrote over them or a capture in it could not be recorded. | The entries that remained are undone, and the document keeps what no entry takes back. |
 
 - **One run lane per history.** A run waits for the run before it on the same history, so a slow explorer undo
   does not hold back the typing undo of a document.
@@ -482,9 +490,9 @@ never throws for it.
 
 Each history keeps at most `MaxDepth` steps of each author and drops the oldest first. A group counts as one.
 The default is 100, and a negative value throws. Zero keeps nothing: every record is disposed at once and
-`CanUndo` stays `false`, which is how a host turns off the history of one context. An open group there holds
-only the places that it took with `TryBeginGroup` or `BeginGroupAsync`, because nothing keeps what its
-children changed, so a save can begin in the middle of it.
+`CanUndo` stays `false`, which is how a host turns off the history of one context. An open group keeps its
+entries there until it closes, because another history can keep its step, and a step without them would be
+half of the action.
 
 A spanning step over a history with `MaxDepth` zero is a step of the others. The history without depth shows none and
 raises no `StepChanged`. It still knows the order of these steps, because their undo changes its document: its saved

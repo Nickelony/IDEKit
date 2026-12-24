@@ -129,14 +129,16 @@ public sealed class UndoChangeInProgressTests
 	}
 
 	[TestMethod]
-	public void ABarrierOnOnePlace_TakesTheOlderChangesOfTheGroupThatLieUnderTheLostOne()
+	public void ABarrierOfTheGroupOnOnePlace_TakesItsOlderChangesThatLieUnderTheLostOne()
 	{
 		UndoGroup group = _host.Open("batch", "linus");
 		_ = _host.Write("linus", "r1/a", "1", group);
 		_ = _host.Write("linus", "r1", "2", group);
 		_ = _host.Write("linus", "r2/a", "3", group);
 
-		Level.RecordBarrier("a purge of b", UndoPlaces.Of("r1/b"));
+		using (group.Enter())
+			Level.RecordBarrier("a purge of b", UndoPlaces.Of("r1/b"));
+
 		group.Dispose();
 
 		Assert.AreEqual("r2/a", Level.UndoSteps.Single().Places.ToString());

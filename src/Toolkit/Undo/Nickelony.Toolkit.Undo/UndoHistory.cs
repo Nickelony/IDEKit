@@ -436,7 +436,8 @@ public sealed class UndoHistory
 	/// Both lists are emptied and the saved point is lost, because an undo of an older step
 	/// would act on a state that is gone. A spanning step leaves every history it was on, and takes the older steps along
 	/// that it lies over there. What an open group holds of this history is dropped with the steps, including a child that
-	/// touches other histories too, and its other children stay.
+	/// touches other histories too. The remarks of <see cref="RecordBarrier(string, UndoPlaces)"/> say what becomes of the
+	/// rest of the group.
 	/// </remarks>
 	public void RecordBarrier(string description) => RecordBarrier(description, UndoPlaces.Everything);
 
@@ -455,8 +456,12 @@ public sealed class UndoHistory
 	/// <remarks>
 	/// The steps that a dropped step lies over leave with it, and so does what an open group or an open capture holds of
 	/// the places. The saved point is lost, and nothing merges into a step from before the barrier, whatever its places. As
-	/// every record, it is never refused. A step that an undo or a redo runs at that moment leaves when the run ends. A
-	/// group that is open in the flow of the caller counts the change as its own, which no revert of the group takes back.
+	/// every record, it is never refused. A step that an undo or a redo runs at that moment leaves when the run ends.
+	/// <para>
+	/// A group that is open in the flow of the caller counts the change as its own. What it holds of other places stays a
+	/// step, whose <see cref="UndoStep.PartWithoutUndo"/> names the barrier. Any other open group that loses a change is no
+	/// whole action any more, so the rest of it leaves as well when it commits.
+	/// </para>
 	/// </remarks>
 	public void RecordBarrier(string description, UndoPlaces places)
 	{
@@ -474,7 +479,8 @@ public sealed class UndoHistory
 	/// The saved point stays where it was, so a host that shows another document marks it with <see cref="MarkSaved"/>
 	/// or <see cref="MarkUnsaved"/>. The point is lost where <see cref="MarkSaved"/> would lose it: while an entry of an
 	/// undo or a redo works on the history, while a capture is open there or an entry is extended, and while a save is on its
-	/// way. A capture that is open leaves no step, because its old state belongs to the document before.
+	/// way. A capture that is open leaves no step, because its old state belongs to the document before. An open group with a
+	/// change of the history keeps only what it does afterward.
 	/// </remarks>
 	public void Clear() => Tracker.Change(changes => Timeline.Clear(List, changes));
 

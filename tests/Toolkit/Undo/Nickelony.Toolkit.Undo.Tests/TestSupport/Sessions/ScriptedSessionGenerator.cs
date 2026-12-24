@@ -158,7 +158,7 @@ internal static class ScriptedSessionGenerator
 		{
 			ScriptedCall call = CreateCall(random, kinds);
 			bool isRecord = call.Kind is ScriptedCallKind.Record or ScriptedCallKind.RecordSpanning;
-			bool canBeInGroup = isRecord || IsRun(call.Kind) || call.Kind == ScriptedCallKind.BeginSave;
+			bool canBeInGroup = isRecord || IsRun(call.Kind) || call.Kind is ScriptedCallKind.BeginSave or ScriptedCallKind.Barrier;
 
 			return call with
 			{

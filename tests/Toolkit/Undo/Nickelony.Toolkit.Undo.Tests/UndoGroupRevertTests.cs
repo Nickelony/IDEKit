@@ -434,7 +434,7 @@ public sealed class UndoGroupRevertTests
 
 		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
 		Assert.AreEqual(
-			"\"Batch\" could not be taken back, because a history was cleared, so the document still holds its changes.",
+			"\"Batch\" could not be taken back, because a history was cleared, which forgot its changes.",
 			result.Message
 		);
 
@@ -680,7 +680,7 @@ public sealed class UndoGroupRevertTests
 
 		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
 		Assert.AreEqual(
-			"\"Batch\" could not be taken back, because a history was cleared, so the document still holds its changes.",
+			"\"Batch\" could not be taken back, because a history was cleared, which forgot its changes.",
 			result.Message
 		);
 
@@ -795,7 +795,7 @@ public sealed class UndoGroupRevertTests
 	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
-	public async Task RevertAsync_OverAHistoryWithoutSteps_AnswersIncomplete(bool hasOtherHistory)
+	public async Task RevertAsync_OverAHistoryWithoutSteps_TakesBackEverything(bool hasOtherHistory)
 	{
 		UndoTracker tracker = new();
 		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
@@ -810,10 +810,10 @@ public sealed class UndoGroupRevertTests
 
 		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
 
-		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome, "The document still holds the change.");
-		Assert.Contains("because a history of it keeps no steps, so the document still holds", result.Message!);
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
+		Assert.Contains("undo set 5", edit.Log);
 		Assert.AreEqual(1, edit.DisposeCount);
-		Assert.IsTrue(off.IsDirty);
+		Assert.IsFalse(off.IsDirty);
 		Assert.IsFalse(on.CanUndo);
 	}
 
@@ -908,7 +908,15 @@ public sealed class UndoGroupRevertTests
 		}
 
 		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome, result.Message);
-		Assert.Contains(change.EndsWith("writes over", StringComparison.Ordinal) ? "which wrote over" : "so the document still holds", result.Message!);
+
+		string becauseOf = change switch
+		{
+			"a change that the undo of another flow writes over" => "which wrote over",
+			"a change that is cleared" or "a change of a history that is removed" => "because a history was cleared, which forgot",
+			_ => "so the document still holds",
+		};
+
+		Assert.Contains(becauseOf, result.Message!);
 	}
 
 	[TestMethod]

@@ -71,10 +71,11 @@ their places overlap. Six rules run the list:
 3. **A record ends the redo that it contradicts.** The undone steps of the same author leave the list, and so do
    the undone steps of others that the new step overlaps, in the histories it is on. When an entry of a step takes in a
    later change, only the places of that entry count.
-4. **A step that leaves takes its dependents along.** When a done step leaves the list, it stays done for good, so
-   the steps that it lies over can never run again and leave with it, and so does what an open group changed below it.
-   The undone steps that were made over it stay, because the document still holds what they were made on. When an
-   undone step leaves, the undone steps that lie over it leave with it.
+4. **A step that leaves takes its dependents along.** When a done step leaves the list, it stays done for
+   good, so the steps that it lies over can never run again and leave with it, and so does what an open group
+   changed below it. An open group that lost a change this way is no whole step any more, so the rest leaves
+   by this rule once it commits. The undone steps that were made over it stay, because the document still
+   holds what they were made on. When an undone step leaves, the undone steps that lie over it leave with it.
 5. **Steps that lie over each other become one step.** Two flows that change one place in turn cannot be separated
    afterward. When the last of them enters the list, they join, and the joined step names all of its authors. This
    goes over any number of steps: three that lie over each other in a circle join as well.
@@ -131,7 +132,7 @@ A group, a capture and a run take time, and other authors work during it. Each o
 
 | In progress | It holds |
 | --- | --- |
-| An open group | What its children have changed, unless `MaxDepth` is zero, and the places it was opened with |
+| An open group | What its children have changed, and the places it was opened with |
 | An open capture | The places it was opened with, because its old state is already taken |
 | An undo or a redo that runs | The places of its step |
 | A group that is taken back | What the group held, until the revert ends |

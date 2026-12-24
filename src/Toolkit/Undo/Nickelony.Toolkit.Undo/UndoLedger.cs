@@ -18,6 +18,18 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// </remarks>
 	internal void Enter(UndoNode node, UndoChangeSet changes) => Put(Join(node, changes), changes);
 
+	/// <summary>
+	/// Puts a new step on its lists and drops it at once, because a part of it is lost and a step leaves as a whole. It counts
+	/// against no limit.
+	/// </summary>
+	internal void Pass(UndoNode node, UndoLoss loss, UndoChangeSet changes)
+	{
+		UndoNode joined = Join(node, changes);
+
+		List(joined, changes);
+		Leave([joined], loss, changes);
+	}
+
 	/// <summary>Drops the undone steps that a record contradicts.</summary>
 	/// <param name="node">The step that holds what was recorded.</param>
 	/// <param name="extended">
@@ -302,6 +314,12 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 	private void Put(UndoNode node, UndoChangeSet changes)
 	{
+		List(node, changes);
+		KeepLimits(node.Lists, changes);
+	}
+
+	private static void List(UndoNode node, UndoChangeSet changes)
+	{
 		foreach (UndoStepList list in node.Lists)
 		{
 			list.Add(node);
@@ -311,7 +329,6 @@ internal sealed class UndoLedger(UndoActivity activity)
 		node.IsListed = true;
 
 		changes.Report(node, UndoStepChangeKind.Recorded);
-		KeepLimits(node.Lists, changes);
 	}
 
 	/// <summary>
@@ -324,7 +341,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 		foreach (UndoStepList list in lists)
 		{
-			while (!activity.UsesStepOf(list) && list.FindStepBeyondLimits(activity.OpenChanges) is { } oldest)
+			while (!activity.UsesStepOf(list) && list.FindStepBeyondLimits(activity.OpenGroups) is { } oldest)
 				Leave([oldest], loss, changes);
 		}
 	}

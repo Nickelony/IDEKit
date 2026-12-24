@@ -142,19 +142,19 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// one that changed last. When several authors have too many, the newest of their oldest steps leaves first, because it
 	/// can be a step of them all.
 	/// </remarks>
-	/// <param name="openChanges">The changes of the open groups, through which a step can take another one along.</param>
+	/// <param name="openGroups">The open groups, through which a step can take another one along.</param>
 	/// <returns>
 	/// The step that leaves next, or <see langword="null"/> while the list keeps to its options and while the oldest step
 	/// would take one of the newest along.
 	/// </returns>
-	internal UndoNode? FindStepBeyondLimits(IEnumerable<UndoChange> openChanges)
+	internal UndoNode? FindStepBeyondLimits(IEnumerable<UndoOpenChange> openGroups)
 	{
 		// The steps here are those of another history, whose limits count them.
 		if (!KeepsSteps)
 			return null;
 
-		return Authors.Where(author => DepthOf(author) > Options.MaxDepth).Select(author => FindOldest(author, openChanges)).MaxBy(node => node?.Last)
-			?? (Bytes > Options.MaxEstimatedBytes ? FindOldest(openChanges) : null);
+		return Authors.Where(author => DepthOf(author) > Options.MaxDepth).Select(author => FindOldest(author, openGroups)).MaxBy(node => node?.Last)
+			?? (Bytes > Options.MaxEstimatedBytes ? FindOldest(openGroups) : null);
 	}
 
 	/// <summary>
@@ -224,16 +224,16 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	}
 
 	/// <summary>Finds the oldest done step of an author, unless one of the newest steps would leave with it.</summary>
-	private UndoNode? FindOldest(UndoAuthorKey author, IEnumerable<UndoChange> openChanges) =>
+	private UndoNode? FindOldest(UndoAuthorKey author, IEnumerable<UndoOpenChange> openGroups) =>
 		_done.Find(node => node.IsBy(author)) is { } oldest
-		&& IsApart(oldest, [.. ListNewest(author: null), .. ListNewest(author)], openChanges)
+		&& IsApart(oldest, [.. ListNewest(author: null), .. ListNewest(author)], openGroups)
 			? oldest
 			: null;
 
 	/// <summary>Finds the oldest step of all, done or undone, unless one of the newest steps would leave with it.</summary>
-	private UndoNode? FindOldest(IEnumerable<UndoChange> openChanges) =>
+	private UndoNode? FindOldest(IEnumerable<UndoOpenChange> openGroups) =>
 		_done.Take(1).Concat(_undone).MinBy(node => node.Last) is { } oldest
-		&& IsApart(oldest, [.. ListNewest(author: null), _done.TakeLast(1).Concat(_undone).MaxBy(node => node.Last)], openChanges)
+		&& IsApart(oldest, [.. ListNewest(author: null), _done.TakeLast(1).Concat(_undone).MaxBy(node => node.Last)], openGroups)
 			? oldest
 			: null;
 
@@ -241,8 +241,8 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	private IEnumerable<UndoNode?> ListNewest(UndoAuthorKey? author) => [Choose(redo: false, author), _done.FindLast(node => node.IsBy(author))];
 
 	/// <summary>Whether a step is none of the newest ones and takes none of them along when it leaves.</summary>
-	private static bool IsApart(UndoNode oldest, UndoNode?[] newest, IEnumerable<UndoChange> openChanges) =>
-		newest.OfType<UndoNode>().Distinct().All(node => node != oldest && !UndoStepWalker.FindHolders(node, openChanges).Contains(oldest));
+	private static bool IsApart(UndoNode oldest, UndoNode?[] newest, IEnumerable<UndoOpenChange> openGroups) =>
+		newest.OfType<UndoNode>().Distinct().All(node => node != oldest && !UndoStepWalker.FindHolders(node, openGroups).Contains(oldest));
 
 	private void Insert(UndoNode node)
 	{

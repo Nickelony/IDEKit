@@ -96,6 +96,9 @@ internal sealed class UndoActivity
 		}
 	}
 
+	/// <summary>The open groups and undecided merges that hold a change.</summary>
+	internal IEnumerable<UndoOpenChange> OpenGroups => _open.Where(open => open.Changes.Count > 0);
+
 	/// <summary>The changes that open groups and undecided merges hold, which no list holds yet.</summary>
 	internal IEnumerable<UndoChange> OpenChanges => _open.SelectMany(open => open.Changes);
 
@@ -191,8 +194,11 @@ internal sealed class UndoActivity
 	/// <summary>Notes what a history names where its list ends, for the steps and groups in use that leave later.</summary>
 	internal void EndAt(UndoStepList list, string? description)
 	{
-		foreach (UndoPin? pin in _pinned.Select(node => node.Pin).Concat(_open.Select(open => open.Pin)))
-			pin?.EndAt(list, description);
+		foreach (UndoNode node in _pinned)
+			node.Pin?.EndAt(list, description);
+
+		foreach (UndoOpenChange open in _open)
+			open.EndAt(list, description);
 	}
 
 	/// <summary>Takes changes out of the open groups, because they stay in the document for good.</summary>
@@ -202,6 +208,10 @@ internal sealed class UndoActivity
 	/// <returns>What each group lost, as a step that leaves at once.</returns>
 	internal UndoNode[] TakeOut(Func<UndoChange, bool> isLost, UndoLoss loss, UndoOpenChange? except = null) =>
 		[.. _open.Where(open => open != except).Select(open => open.TakeOut(isLost, loss)).OfType<UndoNode>()];
+
+	/// <summary>Takes the changes of a history that is cleared out of the open groups.</summary>
+	/// <returns>What each group lost, as a step that leaves at once.</returns>
+	internal UndoNode[] TakeOutCleared(UndoStepList list, UndoLoss loss) => [.. _open.Select(open => open.Clear(list, loss)).OfType<UndoNode>()];
 
 	/// <summary>
 	/// Marks the open captures at some places whose old state is older than a change that stays there for good.

@@ -612,7 +612,7 @@ internal sealed partial class SampleCommands : IDisposable
 		UndoStep newest = RequireNewestStep();
 		UndoResult result = await newest.History.UndoHereOnlyAsync(newest);
 
-		if (result.Outcome != UndoOutcome.Applied)
+		if (result.Outcome is not (UndoOutcome.Applied or UndoOutcome.Incomplete))
 			throw new CommandUnavailableException(result.Message ?? "The step cannot be cut.");
 	}
 

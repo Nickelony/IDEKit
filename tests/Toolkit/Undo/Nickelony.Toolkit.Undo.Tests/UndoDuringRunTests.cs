@@ -360,7 +360,7 @@ public sealed class UndoDuringRunTests
 	}
 
 	[TestMethod]
-	public async Task AChangeOfAnOpenGroupBetweenTwoEntriesOfAStep_LeavesTheGroup()
+	public async Task AChangeOfAnOpenGroupBetweenTwoEntriesOfAStep_LeavesNoStepOfTheRest()
 	{
 		GatedUndoEntry second = new("second") { Places = UndoPlaces.Of("r1/b") };
 		UndoGroup group = _host.Open("batch", "linus");
@@ -382,7 +382,7 @@ public sealed class UndoDuringRunTests
 		group.Dispose();
 
 		Assert.AreEqual("- - beside", _host.Values);
-		Assert.AreEqual("r2/a", Level.NextUndo?.Places.ToString(), "The entry wrote over the other change, so the step holds it no more.");
+		Assert.IsEmpty(Level.UndoSteps, "The entry wrote over one change of the group, so an undo of the other one would be half of the action.");
 	}
 
 	// The step is undone when the run ends, and what is undone has nothing left to discard.
@@ -435,12 +435,11 @@ public sealed class UndoDuringRunTests
 		_host.Set("r1/a", "2");
 
 		Assert.AreEqual(UndoCaptureOutcome.Recorded, drag.Commit());
-		Assert.AreEqual("drag | batch", UndoTestHost.Show(Level.UndoSteps));
+		Assert.AreEqual("drag", UndoTestHost.Show(Level.UndoSteps), "The barrier took a part of the group, so the rest is no step.");
 
 		_ = await Level.UndoAsync(TestContext.CancellationToken);
-		_ = await Level.UndoAsync(TestContext.CancellationToken);
 
-		Assert.AreEqual("- 0 -", _host.Values, "The change before the barrier stays.");
+		Assert.AreEqual("- 1 -", _host.Values);
 	}
 
 	[TestMethod]

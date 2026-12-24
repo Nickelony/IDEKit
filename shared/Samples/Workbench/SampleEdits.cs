@@ -298,7 +298,7 @@ internal sealed class SampleEdits
 
 		UndoResult undone = await _documents.Undo.UndoAsync(history);
 
-		if (undone.Outcome != UndoOutcome.Applied)
+		if (undone.Outcome is not (UndoOutcome.Applied or UndoOutcome.Incomplete))
 			throw new CommandUnavailableException($"{pane.Title} cannot undo: {undone.Message}");
 
 		return await PublishChangeAsync(pane);

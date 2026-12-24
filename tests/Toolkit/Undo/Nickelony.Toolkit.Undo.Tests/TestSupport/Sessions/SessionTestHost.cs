@@ -52,6 +52,9 @@ internal sealed class SessionTestHost
 	private readonly HashSet<(UndoHistory History, UndoDropKind? Kind)> _drops = [];
 	private readonly (long OfSteps, long Here)[] _lastChanges = new (long, long)[HistoryCount];
 
+	// Whether a group ended during the call that a limit had taken a part of. The rest leaves then, however new it is.
+	private bool _hasEndedBrokenGroup;
+
 	// The done steps that a limit took during the call.
 	private readonly HashSet<UndoStep> _taken = [];
 
@@ -436,7 +439,10 @@ internal sealed class SessionTestHost
 				LetGo(slot);
 				_reverted.Add([.. reverted.Group.Content.Changes]);
 
-				return await reverted.Group.RevertAsync().ConfigureAwait(false);
+				UndoResult result = await reverted.Group.RevertAsync().ConfigureAwait(false);
+				_hasEndedBrokenGroup |= reverted.Group.Content.Loss is not null;
+
+				return result;
 
 			case ScriptedCallKind.BeginCapture when call.Slot is { } slot && !_captures.ContainsKey(slot) && !_reading.Contains(slot):
 				BeginCapture(call, history, slot);
@@ -719,6 +725,7 @@ internal sealed class SessionTestHost
 			}
 		}
 
+		_hasEndedBrokenGroup |= group.Content.Loss is not null;
 		group.Dispose();
 	}
 
@@ -888,6 +895,7 @@ internal sealed class SessionTestHost
 
 		_drops.Clear();
 		_taken.Clear();
+		_hasEndedBrokenGroup = false;
 		CheckEntries();
 
 		if (_hasQueuedRuns)
@@ -950,7 +958,7 @@ internal sealed class SessionTestHost
 		bool isNewestGone = last < _lastChanges[index].OfSteps && lastHere < _lastChanges[index].Here;
 
 		// A step of both histories leaves them together, so the limit of one can take the last step of the other.
-		if (list.KeepsSteps && isNewestGone && _drops.SetEquals([(_histories[index], UndoDropKind.LimitReached)]))
+		if (!_hasEndedBrokenGroup && list.KeepsSteps && isNewestGone && _drops.SetEquals([(_histories[index], UndoDropKind.LimitReached)]))
 			Report("a limit took the step with the last change");
 
 		_lastChanges[index] = (last, lastHere);
@@ -961,7 +969,7 @@ internal sealed class SessionTestHost
 		UndoHistory history = _histories[index];
 		(UndoStep? next, UndoNode? node) = _nextSteps[index];
 
-		if (node is not null && next is not null && _taken.Contains(next) && _drops.SetEquals([(history, UndoDropKind.LimitReached)]))
+		if (!_hasEndedBrokenGroup && node is not null && next is not null && _taken.Contains(next) && _drops.SetEquals([(history, UndoDropKind.LimitReached)]))
 		{
 			// The call can have made a step that an undo takes before that one, or taken back what lay over such a step. A call
 			// with others inside can have done both, and the limit counted the new step before it was undone.
@@ -988,14 +996,14 @@ internal sealed class SessionTestHost
 	}
 
 	/// <summary>
-	/// Finds what leaves with a step: the done steps and the changes of open groups under a done one, and the undone steps
+	/// Finds what leaves with a step: the done steps and the open groups with a change under a done one, and the undone steps
 	/// over an undone one.
 	/// </summary>
 	private HashSet<UndoNode> LeavingWith(UndoNode node)
 	{
 		HashSet<UndoNode> leaving = [node];
 		Queue<UndoNode> queue = new([node]);
-		UndoNode[] open = [.. _groups.Values.SelectMany(group => group.Group.Content.Changes).Select(change => new UndoNode(change))];
+		UndoNode[] open = [.. _groups.Values.Select(group => group.Group.Content).Where(content => content.Changes.Count > 0).Select(content => content.ToNode())];
 
 		while (queue.TryDequeue(out UndoNode? next))
 		{

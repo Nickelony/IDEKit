@@ -262,6 +262,7 @@ public sealed class UndoStep
     public string Description { get; }
     public IReadOnlyList<string?> Authors { get; }
     public UndoPlaces Places { get; }
+    public string? PartWithoutUndo { get; }          // the barriers that its group recorded itself
     public bool IsInProgress { get; }
     public UndoStep? FindBlockingStep();
 }

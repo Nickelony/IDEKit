@@ -395,11 +395,11 @@ public sealed class UndoCommandSetBatchTests
 			Assert.AreEqual(
 				CommandBatchRevertOutcome.Incomplete,
 				result.Revert,
-				"The clear left the change in the level, so nothing was taken back."
+				"The clear left nothing to take back, and the change stays in the level."
 			);
 			StringAssert.EndsWith(
 				result.Message,
-				"\"Fade out\" could not be taken back, because a history was cleared, so the document still holds its changes."
+				"\"Fade out\" could not be taken back, because a history was cleared, which forgot its changes."
 			);
 
 			Assert.AreEqual(5, level.Volume);
