@@ -5,6 +5,7 @@ using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.TextFiles;
 #if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Documents.Views.Avalonia;
@@ -137,6 +138,70 @@ public sealed class SampleDocumentsTests
 			Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, saved?.Outcome);
 			Assert.AreEqual("local typed = 1", File.ReadAllText(target));
 			Assert.AreEqual("changed by another program", File.ReadAllText(path));
+		});
+	}
+
+	[TestMethod]
+	[DataRow("close")]
+	[DataRow("reopen")]
+	[DataRow("revert")]
+	[DataRow("save in another encoding")]
+	public async Task ACallInTheMomentOfAReloadOrASave_WaitsForIt(string call)
+	{
+		using var directory = new TemporaryFolder("sample-");
+		string path = Path.Combine(directory.Path, "open.lua");
+
+		// A reload or a save of a large file lasts long enough for a call to meet it.
+		string text = new('-', 4_000_000);
+		File.WriteAllText(path, text);
+
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var dispatcher = UiDispatcher.FromCurrent();
+			await using var documents = new SampleDocuments($"{directory.Path}.Trash", dispatcher, action => dispatcher.Post(action));
+
+			_ = await documents.OpenAsync(path);
+			Assert.IsTrue(documents.Coordinator.Documents.TryGetSnapshot(DocumentUri.FromLocalPath(path), out DocumentSnapshot? snapshot));
+
+			Task holder;
+
+			if (call is "close" or "reopen")
+			{
+				// The reload brings a newer text, which these calls have nothing against.
+				File.WriteAllText(path, $"{text}-");
+				holder = ((IDocumentStore)documents.Coordinator.Documents).ReloadAsync(new DocumentReloadRequest(snapshot.Identity));
+			}
+			else
+			{
+				var typed = new DocumentReplaceRequest(snapshot.Identity, $"{text}+", snapshot.FileFormat);
+				_ = await documents.Coordinator.ReplaceAsync(typed);
+				holder = documents.SaveAsync(path);
+			}
+
+			switch (call)
+			{
+				case "close":
+					await documents.CloseAsync(path);
+					Assert.IsFalse(documents.TryGetVersion(path, out _), "The document is not tracked any more.");
+					break;
+
+				case "reopen":
+					DocumentReloadResult? reopened = await documents.ReopenAsync(path, TextEncoding.Utf8);
+					Assert.IsTrue(reopened is { Outcome: DocumentReloadOutcome.Reloaded or DocumentReloadOutcome.Unchanged }, $"{reopened?.Outcome}");
+					break;
+
+				case "revert":
+					Assert.IsTrue(await documents.RevertAsync(path));
+					break;
+
+				default:
+					TextFileFormat utf16 = snapshot.FileFormat with { Encoding = TextEncoding.Utf16LittleEndian, HasBom = true };
+					DocumentSaveResult? saved = await documents.SaveAsync(path, utf16);
+					Assert.AreEqual(DocumentSaveOutcome.Saved, saved?.Outcome);
+					break;
+			}
+
+			await holder;
 		});
 	}
 

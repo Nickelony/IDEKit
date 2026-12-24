@@ -427,19 +427,23 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		{
 			var target = previous with { Encoding = chosen.Encoding, HasBom = chosen.HasBom };
 
-			DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await _coordinator.ReplaceAsync(
-				new DocumentReplaceRequest(current.Identity, current.Content, target)
-			);
+			DocumentMutationResult? replaced = await ReplaceAsync(new DocumentReplaceRequest(current.Identity, current.Content, target));
 
-			if (replaced.StoreResult is not { Applied: true, Snapshot: { } changed })
+			if (replaced is not { Applied: true, Snapshot: { } changed })
 				return null;
 
 			current = changed;
 		}
 
-		// The reload of the file watcher can hold the document at this moment, so the save waits for it.
+		// The reload of the file watcher or another save can hold the document at this moment, so the save waits for it. Another save of the
+		// same version leaves the text as it is and the file with a new stamp.
 		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await DocumentOperationRetry.WhileInProgressAsync(
-			token => _coordinator.SaveAsync(new DocumentSaveRequest(current.Identity, current.OnDiskStamp), token),
+			token =>
+			{
+				DocumentSnapshot known = _store.TryGetSnapshot(UriOf(path), out DocumentSnapshot? latest) && latest.Identity == current.Identity ? latest : current;
+				return _coordinator.SaveAsync(new DocumentSaveRequest(current.Identity, known.OnDiskStamp), token);
+			},
+
 			result => result.StoreResult is { Outcome: DocumentSaveOutcome.OperationInProgress }
 		);
 
@@ -449,7 +453,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			&& (saved.StoreResult?.Snapshot ?? saved.BlockedSnapshot) is { } kept
 		)
 		{
-			await _coordinator.ReplaceAsync(new DocumentReplaceRequest(kept.Identity, kept.Content, previous));
+			_ = await ReplaceAsync(new DocumentReplaceRequest(kept.Identity, kept.Content, previous));
 		}
 
 		return saved.StoreResult;
@@ -475,23 +479,28 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		if (published.Snapshot is not { } current)
 			return null;
 
-		DocumentSaveAsResult saved = (
-			await DocumentOperationRetry.WhileInProgressAsync(
-				token => _coordinator.SaveAsAsync(new DocumentSaveAsRequest(current.Identity, current.OnDiskStamp, newPath), token),
-				result => result.StoreResult.Outcome == DocumentSaveAsOutcome.OperationInProgress
-			)
-		).StoreResult;
+		DocumentSaveAsResult saved = await SaveAsAsync(current.OnDiskStamp);
 
 		// A file that changed on disk before the watcher reloaded it is a conflict for the stamp of the request, although the save-as only reads the
 		// text of the document and leaves that file alone. The stamp the store observed is the file as it is now, so one retry writes the text.
 		if (saved is { Outcome: DocumentSaveAsOutcome.ExternalFileConflict, ObservedOnDiskStamp: { } observed })
-			saved = (await _coordinator.SaveAsAsync(new DocumentSaveAsRequest(current.Identity, observed, newPath))).StoreResult;
+			saved = await SaveAsAsync(observed);
 
 		// The new file is in the folder before the watcher reports it, so the explorer can show and select it at once.
 		if (saved.Outcome == DocumentSaveAsOutcome.SavedAs)
 			FilesChanged?.Invoke(this, EventArgs.Empty);
 
 		return saved;
+
+		async Task<DocumentSaveAsResult> SaveAsAsync(FileStamp expected)
+		{
+			DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult> result = await DocumentOperationRetry.WhileInProgressAsync(
+				token => _coordinator.SaveAsAsync(new DocumentSaveAsRequest(current.Identity, expected, newPath), token),
+				result => result.StoreResult.Outcome == DocumentSaveAsOutcome.OperationInProgress
+			);
+
+			return result.StoreResult;
+		}
 	}
 
 	/// <summary>
@@ -511,7 +520,13 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		if (published.Snapshot is not { } current)
 			return null;
 
-		return (await _coordinator.ReloadAsync(new DocumentReloadRequest(current.Identity, encoding))).StoreResult;
+		// A document without unsaved changes has its text in the file, so the reload takes whatever version another reload brought.
+		DocumentViewCoordinatorDocumentResult<DocumentReloadResult> reloaded = await DocumentOperationRetry.WhileInProgressAsync(
+			token => _coordinator.ReloadAsync(new DocumentReloadRequest(FindLatest(current).Identity, encoding), token),
+			result => result.StoreResult is { Outcome: DocumentReloadOutcome.OperationInProgress or DocumentReloadOutcome.StaleVersion }
+		);
+
+		return reloaded.StoreResult;
 	}
 
 	/// <summary>
@@ -532,8 +547,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		if (!_store.TryGetSnapshot(UriOf(path), out DocumentSnapshot? current))
 			return false;
 
-		DocumentViewCoordinatorUnblockedResult<DocumentMutationResult> discarded = await _coordinator.DiscardAsync(
-			new DocumentDiscardRequest(current.Identity)
+		DocumentViewCoordinatorUnblockedResult<DocumentMutationResult> discarded = await DocumentOperationRetry.WhileInProgressAsync(
+			token => _coordinator.DiscardAsync(new DocumentDiscardRequest(current.Identity), token),
+			result => result.StoreResult.Outcome == DocumentMutationOutcome.OperationInProgress
 		);
 
 		return discarded.StoreResult.Applied;
@@ -605,26 +621,14 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// </remarks>
 	internal async Task CloseAsync(string documentId)
 	{
-		if (_store.TryGetSnapshot(UriOf(documentId), out DocumentSnapshot? current))
-			await _coordinator.CloseAsync(new DocumentCloseRequest(current.Identity));
-	}
+		if (!_store.TryGetSnapshot(UriOf(documentId), out DocumentSnapshot? current))
+			return;
 
-	/// <summary>
-	/// Renames a file's document, and every view of it follows; a file the store does not track yet is opened first,
-	/// because the store renames documents.
-	/// </summary>
-	internal async Task<string> RenameFileAsync(string path, string newPath)
-	{
-		await OpenAsync(path);
-
-		if (!_store.TryGetSnapshot(UriOf(path), out DocumentSnapshot? current))
-			return "DocumentNotFound";
-
-		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await _coordinator.RenameAsync(
-			new DocumentRenameRequest(current.Identity, current.OnDiskStamp, newPath)
+		// The store closes no document with unsaved changes, so the close takes whatever version a reload brought.
+		_ = await DocumentOperationRetry.WhileInProgressAsync(
+			token => _coordinator.CloseAsync(new DocumentCloseRequest(FindLatest(current).Identity), token),
+			result => result.StoreResult is { Outcome: DocumentCloseOutcome.OperationInProgress or DocumentCloseOutcome.StaleVersion }
 		);
-
-		return renamed.StoreResult.Outcome.ToString();
 	}
 
 	/// <summary>Takes the place in the trash of the file or folder that a delete moved from a path.</summary>
@@ -636,16 +640,6 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <see langword="false"/> when no delete of the path is on record, or its place was taken already.
 	/// </returns>
 	internal bool TryTakeTrashedPath(string path, [NotNullWhen(true)] out string? trashedPath) => _trash.TryTakeTrashedPath(path, out trashedPath);
-
-	/// <summary>Renames a folder, and every view of a document inside it follows.</summary>
-	internal async Task<string> RenameFolderAsync(string path, string newPath)
-	{
-		DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> renamed = await _coordinator.RenameFolderAsync(
-			new DocumentFolderRenameRequest(path, newPath)
-		);
-
-		return renamed.StoreResult?.Outcome.ToString() ?? $"Blocked by {Describe(renamed.ViewSynchronization)}";
-	}
 
 	/// <summary>
 	/// Moves a file into the trash; a view with unpublished edits blocks it, and the coordinator closes the views
@@ -691,6 +685,19 @@ internal sealed class SampleDocuments : IAsyncDisposable
 
 		await _coordinator.DisposeAsync();
 		await _store.DisposeAsync();
+	}
+
+	private DocumentSnapshot FindLatest(DocumentSnapshot document) =>
+		_store.GetSnapshots().FirstOrDefault(latest => latest.DocumentKey == document.DocumentKey) ?? document;
+
+	private async Task<DocumentMutationResult?> ReplaceAsync(DocumentReplaceRequest request)
+	{
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await DocumentOperationRetry.WhileInProgressAsync(
+			token => _coordinator.ReplaceAsync(request, token),
+			result => result.StoreResult is { Outcome: DocumentMutationOutcome.OperationInProgress }
+		);
+
+		return replaced.StoreResult;
 	}
 
 	private static string Describe(DocumentViewSynchronizationResult synchronization) =>
