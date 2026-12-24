@@ -613,10 +613,12 @@ history without depth cannot be taken back, so it ends such a step where it chan
 - **`Changed` is raised on the thread that changed the lists**, outside the lock, so a handler that touches
   the UI marshals. `ActiveHistoryChanged` is raised on the thread that set `ActiveHistory` or removed the history,
   and `RunCompleted` on the thread that finished the run.
-- **A handler runs for itself.** The events, the disposals, the questions to `TryMerge` and the `reportFault` of the
-  tracker run in the execution context that the tracker was made in. They read no `AsyncLocal` of the flow that changed
-  the history, such as the name of its author, they join no group of it, and what they open stays out of it. The checks,
-  the undo and the redo of an entry run in the flow of the call that asked for them.
+- **A handler runs for itself.** The events, the disposals, the questions to `TryMerge` and the `reportFault`
+  of the tracker run in the execution context that the tracker was made in. They read no `AsyncLocal` of the
+  flow that changed the history, such as the name of its author, they join no group of it, and what they open
+  stays out of it. What they record is a step also in the middle of a run, because it is no part of the
+  running entry. The checks, the undo and the redo of an entry run in the flow of the call that asked for
+  them.
 - **An event can come in the middle of a run,** before an entry that writes over a later step or that makes a
   saved history unsaved. A handler that waits there for an undo of the same history waits forever.
 - **A handler of `Changed` records nothing.** An undo raises it too, so a handler that records what it derives

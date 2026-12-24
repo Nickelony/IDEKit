@@ -116,6 +116,10 @@ merge is contained and reaches the `reportFault` that the host gave the tracker,
 so the result of a failed run names the type of an exception whose message throws. What `reportFault` throws itself is
 dropped, because the call would otherwise end between the change of the document and the change of the lists.
 
+These calls come in the order of the changes, across all histories of the tracker. A handler or a disposal
+that changes a history on its thread gets its answer at once, and what that change owes comes after the rest
+of what the first one owes. Two threads wait for each other in none of this, so their events have no order.
+
 An entry is reusable: the same object undoes, redoes and undoes again. Tomb Editor builds a twin entry for the
 opposite direction before it runs the undo, which costs an allocation and splits one change over two types.
 Section 2.4 shows why the twin is not needed.
@@ -515,7 +519,8 @@ them, and undoes as many as the user picked. `NextUndo` and `NextRedo` serve a m
   so a group that a recorder creates in that flow, such as the engine group of a replacement, belongs to that
   entry and records no new step.
 - **`UndoTracker.RunningEntry` names the entry that a run moves.** A recorder asks it before it records a
-  change.
+  change. A handler of the history finds none there, because it is no part of the entry that made the event
+  come.
 - **The marker belongs to the run, not to the flow.** A flow that the run forked and that outlives it, and a
   dispatcher thread that the run called, see no running entry once the run ended, so their records are steps
   again.

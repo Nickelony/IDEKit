@@ -247,13 +247,15 @@ reporter of faults, the events and the disposals run outside it. So does the syn
 which an `await` posts when it goes on: whoever waits for a place or behind a run first leaves the lock under which the
 wait ended.
 
-**The code of the host runs for itself.** Handlers, `TryMerge` and what is read after it, disposals and the reporter of
-faults run in the execution context that the tracker was made in, also when a dispatcher runs them later. In the flow of
-the author who caused them, a menu would show the steps of that author to somebody else, a record of a handler would
-join the group of that author, and a group that a handler opens would collect what the author does next. The context of
-whoever subscribed is no better one, because an author can open the view that subscribes. Only the mark of the run goes
-along, so a handler that asks for an undo that would wait for itself is refused. What the caller asked for by the call
-runs in its own flow: the members that a record reads, and the checks, the undo and the redo of an entry.
+**The code of the host runs for itself.** Handlers, `TryMerge` and what is read after it, disposals and the
+reporter of faults run in the execution context that the tracker was made in, also when a dispatcher runs them
+later. In the flow of the author who caused them, a menu would show the steps of that author to somebody else,
+a record of a handler would join the group of that author, and a group that a handler opens would collect what
+the author does next. The context of whoever subscribed is no better one, because an author can open the view
+that subscribes. Only the mark of the run goes along, so a handler that asks for an undo that would wait for
+itself is refused. The mark says as well that the call is no part of the running entry, so a record, a group
+and a capture of a handler make steps in the middle of a run too. What the caller asked for by the call runs
+in its own flow: the members that a record reads, and the checks, the undo and the redo of an entry.
 
 **A group ends with its own handle.** Every call that opens a group holds the places that it took until its own handle
 is disposed or reverted, so nobody loses a place in the middle of the work.

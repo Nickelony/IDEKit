@@ -233,7 +233,8 @@ public sealed class UndoHistory
 	/// passes the group it took from the code that started the work. A closed group collects nothing, so the entry then goes
 	/// to the group that the closed one had joined, or is recorded on its own when that one is closed too. A call made while
 	/// an undo or a redo runs in the same async flow records nothing, because what the playback of an entry does belongs to
-	/// that entry. No record is ever refused, because the change was made.
+	/// that entry. A handler that the history calls meanwhile makes a step, as at any other time. No record is ever refused,
+	/// because the change was made.
 	/// </remarks>
 	public void Record(IUndoEntry entry, UndoGroup? group = null)
 	{

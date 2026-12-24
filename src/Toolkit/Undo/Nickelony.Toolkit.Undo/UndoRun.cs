@@ -12,10 +12,10 @@ namespace Nickelony.Toolkit.Undo;
 /// the call for one that is busy.
 /// </para>
 /// <para>
-/// A recorder in the marked flow knows that a change belongs to the running entry. The same mark tells a call that an entry,
-/// a check or a handler makes from inside the run that the run, or a run that this run started inside of, holds the lane of
-/// its history, or of a history that the step of the call spans, so the call is refused instead of waiting for a run that
-/// waits for it.
+/// A recorder in the marked flow knows that a change belongs to the running entry, unless a handler makes it. The same mark
+/// tells a call that an entry, a check or a handler makes from inside the run that the run, or a run that this run started
+/// inside of, holds the lane of its history, or of a history that the step of the call spans, so the call is refused instead
+/// of waiting for a run that waits for it.
 /// </para>
 /// <para>
 /// The trackers of a process share the mark and the order of their histories, because an entry of one tracker can undo in
@@ -41,10 +41,10 @@ internal sealed class UndoRun(UndoTracker tracker, UndoCallContext caller)
 	private bool _isEnded;
 
 	/// <summary>
-	/// The run that the calling flow belongs to, whichever tracker it is of, or <see langword="null"/> for none. A flow that
+	/// The run that the calling flow stands in, whichever tracker it is of, or <see langword="null"/> for none. A flow that
 	/// was started inside a run keeps the run after its end.
 	/// </summary>
-	internal static ReentryMark<UndoRun> OfFlow { get; } = new();
+	internal static ReentryMark<UndoRunMark> OfFlow { get; } = new();
 
 	/// <summary>
 	/// The run whose flow started this one, which keeps its histories until this run ends, or <see langword="null"/> for none.
@@ -53,7 +53,7 @@ internal sealed class UndoRun(UndoTracker tracker, UndoCallContext caller)
 	/// A flow that an inner run left behind carries the mark of that run, so the run that started the inner one is the outer
 	/// run while it lasts.
 	/// </remarks>
-	internal UndoRun? Outer { get; } = OfFlow.Value?.FirstLiveRun();
+	internal UndoRun? Outer { get; } = OfFlow.Value?.Run.FirstLiveRun();
 
 	internal UndoCallContext Caller => caller;
 
@@ -66,6 +66,15 @@ internal sealed class UndoRun(UndoTracker tracker, UndoCallContext caller)
 	private UndoTracker Tracker => tracker;
 
 	internal void Enter(IUndoEntry entry) => Volatile.Write(ref _currentEntry, entry);
+
+	/// <summary>
+	/// Notes that the calling flow runs code of the host beside the entry of its run, whose changes are its own.
+	/// </summary>
+	internal static void LeaveEntry()
+	{
+		if (OfFlow.Value is { IsHostCall: false } mark)
+			OfFlow.Value = mark with { IsHostCall = true };
+	}
 
 	/// <summary>
 	/// Whether the run started inside a run that holds one of the histories, so it would wait for the run that waits for it.

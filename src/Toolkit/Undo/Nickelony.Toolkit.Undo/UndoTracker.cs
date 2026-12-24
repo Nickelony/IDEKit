@@ -105,7 +105,9 @@ public sealed class UndoTracker
 	/// <remarks>
 	/// A recorder that sees a change while a run is in flight asks it, because a change that the run
 	/// makes belongs to the running entry and is no step of its own. For a group, it is the child that is running.
-	/// A flow that the run forked answers <see langword="null"/> once the run ended.
+	/// A flow that the run forked answers <see langword="null"/> once the run ended. So does a handler of an event of the
+	/// tracker or a history, because what it changes is no part of the entry, and its records are steps also while a run
+	/// is in flight.
 	/// </remarks>
 	public IUndoEntry? RunningEntry => ActiveRun?.CurrentEntry;
 
@@ -131,9 +133,11 @@ public sealed class UndoTracker
 	internal UndoLaneGate Lanes { get; } = new();
 
 	/// <summary>
-	/// The run of this tracker that the async flow belongs to while it is in flight, or <see langword="null"/> once it ended.
+	/// The run of this tracker whose entry the async flow belongs to while it is in flight, or <see langword="null"/> once it
+	/// ended and in a handler, which belongs to no entry.
 	/// </summary>
-	internal UndoRun? ActiveRun => UndoRun.OfFlow.Value?.FindOf(this) is { IsEnded: false } run ? run : null;
+	internal UndoRun? ActiveRun =>
+		UndoRun.OfFlow.Value is { IsHostCall: false } mark && mark.Run.FindOf(this) is { IsEnded: false } run ? run : null;
 
 	/// <summary>Creates the history of one context.</summary>
 	/// <param name="key">What the host knows the context by, compared with the comparer of the options.</param>
