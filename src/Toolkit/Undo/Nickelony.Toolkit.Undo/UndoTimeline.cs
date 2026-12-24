@@ -876,8 +876,9 @@ internal sealed class UndoTimeline
 
 		UndoChange older = newest.Changes[0];
 
-		// A capture that began before the older entry holds the older state of the two, which the merge would throw away.
-		if (!older.CanMerge || newer.First < older.Last)
+		// A merge into an entry under a change that stays without a step would reach under that change. A capture that began before the older
+		// entry holds the older state of the two, which the merge would throw away.
+		if (!older.CanMerge || older.IsCovered || newer.First < older.Last)
 			return null;
 
 		places = UndoPlaces.Union([older.Places, newer.Places]);

@@ -420,6 +420,31 @@ public sealed class UndoObsoleteEntryTests
 		Assert.AreEqual("flat", _document["room3"]);
 	}
 
+	/// <summary>
+	/// The change of a gone entry stays in the document, and an entry that merged into a step under it would reach under it.
+	/// </summary>
+	[TestMethod]
+	[DataRow("textures", 1, DisplayName = "at another place")]
+	[DataRow("room3", 2, DisplayName = "at the same place")]
+	public async Task AGoneEntry_EndsTheMergesIntoTheStepsUnderItAlone(string place, int steps)
+	{
+		RecordingUndoEntry Drag(string description) => new(description) { Author = "ada", Places = UndoPlaces.Of("room3"), MergesWith = _ => true };
+
+		_a.Record(Drag("drag"));
+		_a.Record(new RecordingUndoEntry("delete a texture")
+		{
+			Author = "bob",
+			Places = UndoPlaces.Of(place),
+			UndoReadiness = UndoReadiness.Obsolete("The trash was emptied."),
+		});
+
+		Assert.AreEqual(UndoOutcome.Refused, (await _a.ForAuthor("bob").UndoAsync(Token)).Outcome);
+		Assert.IsEmpty(_a.ForAuthor("bob").UndoSteps);
+
+		_a.Record(Drag("drag on"));
+		Assert.HasCount(steps, _a.UndoSteps);
+	}
+
 	/// <summary>What nothing takes back is still in the document, so only a file without the whole step differs from it.</summary>
 	[TestMethod]
 	public async Task TheSavedPoint_CountsThePartThatStays()

@@ -296,8 +296,8 @@ internal sealed class UndoLedger(UndoActivity activity)
 	}
 
 	/// <summary>
-	/// Notes in a history that the changes of a step can stay in the document without the step: no entry under them can cover
-	/// more, and none that is left takes in a newer one. Under forgotten changes, no entry runs without a look either.
+	/// Notes in a history that the changes of a step can stay in the document without the step, so no entry under them can
+	/// cover more or take in a newer one. Under forgotten changes, no entry runs without a look either.
 	/// </summary>
 	private void LeaveBehind(UndoNode node, UndoStepList list, bool isForgotten, UndoChangeSet changes)
 	{
@@ -309,8 +309,6 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 		foreach (UndoOpenChange open in activity.OpenGroups)
 			_ = Mark(open.Changes);
-
-		list.Seal();
 
 		// Returns whether an entry that could run before cannot run any more.
 		bool Mark(IEnumerable<UndoChange> others)

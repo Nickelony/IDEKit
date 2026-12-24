@@ -566,8 +566,8 @@ public sealed class UndoHistory
 	/// </para>
 	/// <para>
 	/// The document keeps its state, so a history that is at its saved point stays there, and one that dropped a change
-	/// which the file does not hold loses the point. Nothing merges into a step that stays. A capture during
-	/// which a step was recorded that left commits no step, because its old state is older than that step.
+	/// which the file does not hold loses the point. Nothing merges into an entry under a change that lost its step. A
+	/// capture during which a step was recorded that left commits no step, because its old state is older than that step.
 	/// </para>
 	/// </remarks>
 	public void ClearOwnEntries() => Tracker.Change(changes => Timeline.ClearOwnEntries(List, changes));
