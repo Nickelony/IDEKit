@@ -847,6 +847,25 @@ public sealed class UndoSpanningTests
 	}
 
 	[TestMethod]
+	public async Task AStepThatAHostHolds_StandsForThePartThatRemains_AfterAnotherPartWasUndone()
+	{
+		UndoTestHost host = new();
+
+		using (host.Tracker.BeginGroup("group"))
+		{
+			_ = host.Write(null, "r1/a", "in level");
+			_ = host.Write(null, "r1/b", "in tree", history: host.Tree);
+		}
+
+		UndoStep held = host.Level.UndoSteps[0];
+		_ = await host.Tree.UndoHereOnlyAsync(host.Tree.UndoSteps[0]);
+
+		Assert.AreSame(held, host.Level.UndoSteps[0]);
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync(held)).Outcome);
+		Assert.AreEqual("- - -", host.Values);
+	}
+
+	[TestMethod]
 	public async Task ACaptureAtThePlaceOfASpanningEntryWhileItRuns_IsNoStep()
 	{
 		UndoTestHost host = new();

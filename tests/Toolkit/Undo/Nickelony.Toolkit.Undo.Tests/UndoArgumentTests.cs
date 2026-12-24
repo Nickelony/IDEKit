@@ -93,6 +93,21 @@ public sealed class UndoArgumentTests
 	[DynamicData(nameof(Wrong))]
 	public void ABlankOrForeignArgument_IsRefusedAtTheCall(string call) => Check<ArgumentException>(s_wrong[call]);
 
+	[TestMethod]
+	public void AnEntryOfAFactoryThatNamesNoPlaces_ChangesEverything()
+	{
+		IUndoEntry[] entries =
+		[
+			UndoEntryFactory.Create("x", s_do, s_do),
+			UndoEntryFactory.Create("x", s_doAsync, s_doAsync),
+			UndoEntryFactory.CreateWithoutRedo("x", s_do),
+			UndoEntryFactory.CreateWithoutRedo("x", s_doAsync),
+		];
+
+		foreach (IUndoEntry entry in entries)
+			Assert.AreSame(UndoPlaces.Everything, entry.Places);
+	}
+
 	private static UndoCaptureRequest<string[]> Capture(UndoTestHost host) => host.CreateRequest("x", null, "r1/a");
 
 	private static void Check<TException>(Action<UndoTestHost> call)

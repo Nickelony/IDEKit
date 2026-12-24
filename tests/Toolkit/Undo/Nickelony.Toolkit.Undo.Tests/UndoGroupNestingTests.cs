@@ -420,7 +420,12 @@ public sealed class UndoGroupNestingTests
 	public void AHandle_LeavesTheFlowInAGroupThatItEnteredLater_AndMeansNothingToAFlowThatNeverCameFromIt()
 	{
 		UndoGroup outer = _host.Open("outer", "ada");
-		UndoGroup inner = _host.Open("inner", "bob");
+
+		UndoGroup inner = _host.InOwnFlow(() =>
+		{
+			using (outer.Enter())
+				return _host.Tracker.BeginGroup("inner", "ada");
+		});
 
 		IDisposable ofOuter = outer.Enter();
 		IDisposable ofInner = inner.Enter();
