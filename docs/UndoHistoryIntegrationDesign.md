@@ -208,8 +208,8 @@ public sealed class UndoHistory
     public bool TryBeginGroup(string description, UndoPlaces places, out UndoGroup? group, out UndoStep? holder, string? author = null);
     public bool TryBeginCapture<TState>(UndoCaptureRequest<TState> request, out UndoCaptureHandle<TState>? capture, out UndoStep? holder);
 
-    // Waits until nothing holds one of the places. public Task<UndoGroup> BeginGroupAsync(string description,
-    UndoPlaces places, string? author = null, CancellationToken cancellationToken = default);
+    // Waits until nothing holds one of the places.
+    public Task<UndoGroup> BeginGroupAsync(string description, UndoPlaces places, string? author = null, CancellationToken cancellationToken = default);
 
     public void RecordBarrier(string description);
     public void RecordBarrier(string description, UndoPlaces places);
@@ -319,6 +319,12 @@ public sealed record UndoCaptureRequest<TState>
     public UndoGroup? Group { get; init; }
     public IUiDispatcher? Dispatcher { get; init; }
     public Func<TState, long>? EstimateBytes { get; init; }
+}
+
+public sealed class UndoCaptureHandle<TState> : IDisposable
+{
+    public UndoCaptureOutcome Commit();
+    public void EndUnchanged();
 }
 
 public enum UndoCaptureOutcome { Unknown = 0, Unchanged = 1, Recorded = 2, NoStep = 3 }

@@ -54,6 +54,27 @@ public sealed class UndoDepthTests
 	}
 
 	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void AnOpenGroupInAHistoryWithoutSteps_HoldsOnlyThePlacesThatItTook(bool takesPlaces)
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 0 });
+
+		using UndoGroup? group = host.InOwnFlow(() =>
+			takesPlaces
+				? host.Level.TryBeginGroup("Script", UndoPlaces.Of("r1"), out UndoGroup? taken, out _) ? taken : null
+				: host.Tracker.BeginGroup("Script")
+		);
+
+		_ = host.Write(null, "r1/a", "1", group);
+
+		Assert.AreEqual(!takesPlaces, host.Level.TryBeginSave("Save", out UndoSaveHandle? save, out UndoStep? holder));
+		Assert.AreEqual(takesPlaces ? "Script" : null, holder?.Description);
+
+		save?.Dispose();
+	}
+
+	[TestMethod]
 	public void MaxDepthZero_DropsTheChildrenOfAGroupThatTouchThatHistory()
 	{
 		UndoTracker tracker = new();

@@ -61,7 +61,7 @@ public sealed record UndoHistoryOptions
 	/// and the one that changed last, done or undone, even when that step alone is larger. While an undo or a redo runs, all
 	/// steps stay, and the end of the run brings the budget back. While the oldest step cannot leave without one of the
 	/// steps that stay, as <see cref="MaxDepth"/> describes, the history is above the budget. The estimates are read at the
-	/// record.
+	/// record and after a merge or an amend.
 	/// </remarks>
 	public long? MaxEstimatedBytes
 	{

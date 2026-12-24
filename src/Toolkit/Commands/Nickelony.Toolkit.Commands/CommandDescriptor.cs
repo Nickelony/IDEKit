@@ -542,13 +542,14 @@ public sealed class CommandDescriptor
 	}
 
 	/// <summary>
-	/// Returns a copy of the descriptor whose handler runs also while its <see cref="WithAvailability"/> check names a reason.
+	/// Returns a copy of the descriptor whose handler runs also while its <see cref="WithAvailability"/> check names a
+	/// reason.
 	/// </summary>
 	/// <returns>The copy.</returns>
 	/// <remarks>
 	/// The surfaces still show the command dimmed with the reason, and <see cref="CommandRunner.CanRun"/> is
-	/// <see langword="false"/>. A run skips the check, because its handler can tell more, such as an undo that finds what an
-	/// editor held back until then, or answers in data that there is nothing to do.
+	/// <see langword="false"/>. A run skips the check, because its handler can tell more, such as an undo that finds what
+	/// an editor held back until then, or answers in data that there is nothing to do.
 	/// </remarks>
 	public CommandDescriptor WithAnswerWhenUnavailable() => Copy(_state with { AnswersWhenUnavailable = true });
 

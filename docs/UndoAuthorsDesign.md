@@ -124,7 +124,7 @@ A group, a capture and a run take time, and other authors work during it. Each o
 
 | In progress | It holds |
 | --- | --- |
-| An open group | What its children have changed, and the places it was opened with |
+| An open group | What its children have changed, unless `MaxDepth` is zero, and the places it was opened with |
 | An open capture | The places it was opened with, because its old state is already taken |
 | An undo or a redo that runs | The places of its step |
 | A group that is taken back | What the group held, until the revert ends |

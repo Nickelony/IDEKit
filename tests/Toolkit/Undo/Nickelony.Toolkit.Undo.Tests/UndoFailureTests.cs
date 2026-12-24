@@ -905,7 +905,7 @@ public sealed class UndoFailureTests
 	}
 
 	[TestMethod]
-	public async Task RunCompleted_ReportsEveryResultIncludingARefusal()
+	public async Task RunCompleted_ReportsEveryUndoAndRedoWithItsResult_AndNoRevert()
 	{
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("document");
@@ -917,6 +917,12 @@ public sealed class UndoFailureTests
 
 		_ = await history.UndoAsync();
 		_ = await history.RedoAsync();
+
+		using (UndoGroup group = tracker.BeginGroup("Script"))
+		{
+			history.Record(new RecordingUndoEntry("move"));
+			_ = await group.RevertAsync();
+		}
 
 		Assert.HasCount(2, raised);
 		Assert.AreEqual(UndoOutcome.Refused, raised[0].Result.Outcome);

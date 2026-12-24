@@ -117,8 +117,8 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>
-	/// Notes that a capture reads the state at its end now. It holds its places until <see cref="Close"/>, so a change that is
-	/// put back in between cannot pass as one that it did not see.
+	/// Notes that a capture reads the state at its end now. It holds its places until <see cref="Close"/>, so a change
+	/// that is put back in between cannot pass as one that it did not see.
 	/// </summary>
 	internal static void BeginEnd(UndoOpenChange capture)
 	{
@@ -671,8 +671,8 @@ internal sealed class UndoTimeline
 		new UndoLoss(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime").At(run.Part.Lists, $"the {run.Name}");
 
 	/// <summary>
-	/// Notes in the histories of a change that the document holds it now. An entry that works at its places can write before
-	/// or after it, so nothing tells what the document holds there.
+	/// Notes in the histories of a change that the document holds it now. An entry that works at its places can write
+	/// before or after it, so nothing tells what the document holds there.
 	/// </summary>
 	private void Note(UndoChange change, UndoChangeSet changes)
 	{

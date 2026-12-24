@@ -7,8 +7,8 @@ namespace Nickelony.Toolkit.Undo;
 /// <para>
 /// The object stands for the step as long as a list holds it, so a host compares two steps by reference and hands one
 /// back to <see cref="UndoHistory.UndoAsync(UndoStep, CancellationToken)"/> or
-/// <see cref="UndoHistory.RedoAsync(UndoStep, CancellationToken)"/>. A step that sits on several histories is one object
-/// in each of them.
+/// <see cref="UndoHistory.RedoAsync(UndoStep, CancellationToken)"/>. A step that sits on several histories has an
+/// object of its own in each of them, whose <see cref="History"/> names that history.
 /// </para>
 /// <para>
 /// A group or a capture that is still open is no step of a list yet, and <see cref="IsInProgress"/> tells it apart where
@@ -38,7 +38,7 @@ public sealed class UndoStep
 
 	/// <summary>
 	/// The text of the step, such as "Rename symbol", which a host shows as "Undo Rename symbol"; for steps that joined,
-	/// their texts with a comma between them.
+	/// their texts with a comma between them, each text once.
 	/// </summary>
 	/// <remarks>An entry that merges into the step can change the text of the older one.</remarks>
 	public string Description

@@ -4,8 +4,8 @@ namespace Nickelony.Toolkit.Undo;
 /// <param name="Open">
 /// The groups that the flow works in and that the author of the call opened, and the group that the call names. A group
 /// of another author around them holds its places against the call as that of any other flow does. A save and a revert
-/// have all groups of the flow here, because the flow stands still in them and neither changes what they did. A call from
-/// inside a run has here what was free to the call that started the run, and the group that the run takes back.
+/// have all groups of the flow here, because the flow stands still in them and neither changes what they did. A call
+/// from inside a run has here what was free to the call that started the run, and the group that the run takes back.
 /// </param>
 /// <param name="Run">The run whose entry made the call, or <see langword="null"/> outside a run.</param>
 internal sealed record UndoCallContext(IReadOnlyCollection<UndoOpenChange> Open, UndoRun? Run)

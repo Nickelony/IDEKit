@@ -62,8 +62,8 @@ a further run.
   the disposal there. An entry that names none uses the dispatcher of its history, and an entry of a history
   without one runs on the caller.
 - **`TryMerge`** lets the newest entry absorb the entry recorded next, so a run of typing is one step. Nothing
-  merges across an undo, a redo, a barrier or a save, and a group never merges. The step then takes the
-  `Description` that the entry has after the merge, so it can say "Move 3 objects".
+  merges across an undo or a redo of the author, a barrier or a save, and a group never merges. The step then
+  takes the `Description` that the entry has after the merge, so it can say "Move 3 objects".
 - **`UndoHistory.TryAmendNewest`** lets a recorder extend the newest entry over a change that continued it, so
   the change adds no step. The recorder passes the action that extends the entry. The history calls it only
   when it agrees, and reads the `Description` and the size of the entry again afterwards. The call returns
@@ -94,7 +94,8 @@ group, so a command that calls another command makes one step, and only the oute
   one, what comes later goes to the nested one, as a step of its own.
 - **Every handle is disposed,** also a nested one, because each holds what it took until its own end. No other
   call ends a group, so one whose handle is lost refuses each undo and save at its places until
-  `RemoveHistory` removes the history.
+  `RemoveHistory` removes the history. After a `Clear` it still holds the places that it took with
+  `TryBeginGroup` or `BeginGroupAsync`.
 - **An open group holds what it changed.** An undo or a redo from outside the group that would touch it is refused
   until the group closes. The history is dirty as soon as an open group changed it.
 
@@ -524,9 +525,9 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | `Incomplete` | Only a group revert answers it: a part of what was done in the group [left it for good](#taking-a-group-back), and the revert ran the rest. | The entries that remained are undone, and no step takes back the other part. |
 
 A run that changed state is never canceled halfway: once a child of a group has completed, the later children
-receive a token that is never canceled. `UndoTracker.RunCompleted` reports every result as a
-`RunCompletedEventArgs`, so a key press that reaches a history without a command run still tells the host
-about a refusal.
+receive a token that is never canceled. `UndoTracker.RunCompleted` reports the result of every undo and redo
+as a `RunCompletedEventArgs`, so a key press that reaches a history without a command run still tells the host
+about a refusal. The revert of a group raises none, because its caller has the answer.
 
 ### What ends a step and what holds it up
 
@@ -536,7 +537,7 @@ means that the later step changed a place of the earlier one:
 | What happens | What it drops | What stays |
 | --- | --- | --- |
 | A record | The undone steps of the same author, the undone steps of others that it overlaps, and the undone steps over any of these | The undone steps of others in other places |
-| A step beyond `MaxDepth` or the byte budget, or a `Discard` | That step, and the older steps that it lies over | The steps over it, done and undone |
+| A step beyond `MaxDepth` or the byte budget, or a `Discard` | That step. With a done one go the older steps that it lies over, with an undone one the undone steps over it | The steps over a done one, and the steps under an undone one |
 | An undo whose entry has `CanRedo` `false` | That step, and the undone steps over it | Every done step |
 | A barrier, a failed run or a capture that could not be recorded | The steps that overlap its places, the older steps that a dropped done step lies over, and the undone steps over a dropped undone one | The steps in other places, and those that came after it |
 | `Clear` or `RemoveHistory` | Every step of the history, also one that it shares with others, and the older steps that this one lies over there | The other steps of the other histories |

@@ -94,17 +94,19 @@ already exists and for a copy that changed, and `Obsolete` for an item that is g
 
 A history hops to the dispatcher of an entry for the entry's check, run and disposal. An entry that names none
 uses the dispatcher of its history, and an entry of a history without one runs on the caller. A synchronous
-entry from `UndoEntryFactory` runs on the calling thread unless its history names a dispatcher.
+entry from `UndoEntryFactory` runs on the calling thread unless its history names a dispatcher. A spanning
+entry that names none uses the dispatcher of the oldest of its histories that has one. A dispatcher that
+rejects or loses the call of an entry refuses the undo or the redo, and the step stays.
 
 The undo of an entry that has no redo drops it and every undone step that was made over it, because those were made
 for a state that the undo changed without a way back. A group has no redo when one child has none,
 because a redo of only some children would reach a state that never was.
 
-The history disposes an entry when its step leaves for good or an older entry absorbs it in a merge: the step is
-beyond a limit, a barrier ends it, a record ends its redo, a failure or an `Obsolete` answer drops it, its undo has no
-redo, or its history is removed. An entry is disposed once, whichever of these comes first, also when its step joined
-with others, and never while an undo, a merge or an amend works with it. An entry that holds a detached object
-releases it there ([section 5 of the integration
+The history disposes an entry when its step leaves for good or an older entry absorbs it in a merge: the step
+is beyond a limit, a barrier ends it, a record ends its redo, a failure or an `Obsolete` answer drops it, its
+undo has no redo, the host drops it with `Discard`, or its history is removed. An entry is disposed once,
+whichever of these comes first, also when its step joined with others, and never while an undo, a merge or an
+amend works with it. An entry that holds a detached object releases it there ([section 5 of the integration
 design](UndoHistoryIntegrationDesign.md#5-undoing-a-deletion-in-an-object-graph)).
 
 Entries that leave together are disposed from the far end of their list, the oldest done one first. An entry that
@@ -138,7 +140,8 @@ level. The tracker holds the histories, so a spanning entry can find its members
   `ActiveHistoryChanged`. The commands of the command set act on it ([section 4 of the integration
   design](UndoHistoryIntegrationDesign.md#4-the-command-bridge)).
 - **`RunCompleted` reports every undo and redo with its result**, so a key press that reaches a history
-  without a command run still tells the host about a refusal.
+  without a command run still tells the host about a refusal. The revert of a group raises none, because its
+  caller has the answer.
 
 A history holds the two lists, the saved point, its options and its run lane, and it raises `Changed` when the
 lists or `IsDirty` change. `StepChanged` says what happened to each step.
@@ -469,9 +472,11 @@ never throws for it.
 
 ### 2.9 Depth and what a host reads
 
-Each history keeps at most `MaxDepth` steps of each author and drops the oldest first. A group counts as one. The
-default is 100, and a negative value throws. Zero keeps nothing: every record is disposed at once and `CanUndo` stays
-`false`, which is how a host turns off the history of one context.
+Each history keeps at most `MaxDepth` steps of each author and drops the oldest first. A group counts as one.
+The default is 100, and a negative value throws. Zero keeps nothing: every record is disposed at once and
+`CanUndo` stays `false`, which is how a host turns off the history of one context. An open group there holds
+only the places that it took with `TryBeginGroup` or `BeginGroupAsync`, because nothing keeps what its
+children changed, so a save can begin in the middle of it.
 
 A spanning step over a history with `MaxDepth` zero is a step of the others. The history without depth shows none and
 raises no `StepChanged`. It still knows the order of these steps, because their undo changes its document: its saved
