@@ -1031,6 +1031,27 @@ public sealed class UndoGroupRevertTests
 		Assert.AreEqual("- - over", host.Values);
 	}
 
+	[TestMethod]
+	public async Task ADisposalWhileTheRevertRuns_CommitsNothing()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		GatedUndoEntry gated = new("move");
+
+		UndoGroup group = tracker.BeginGroup("group");
+		history.Record(gated);
+
+		Task<UndoResult> revert = group.RevertAsync(TestContext.CancellationToken).AsTask();
+		await gated.UndoStarted.WaitAsync(s_timeout, TestContext.CancellationToken);
+
+		group.Dispose();
+		Assert.IsEmpty(history.UndoSteps);
+
+		gated.ReleaseUndo();
+		Assert.AreEqual(UndoOutcome.Applied, (await revert.WaitAsync(s_timeout, TestContext.CancellationToken)).Outcome);
+		Assert.IsFalse(history.CanUndo || history.CanRedo);
+	}
+
 	/// <summary>Changes <c>r1/b</c> in the group of the flow, and then in another flow over it.</summary>
 	private static void WriteBothOver(UndoTestHost host)
 	{

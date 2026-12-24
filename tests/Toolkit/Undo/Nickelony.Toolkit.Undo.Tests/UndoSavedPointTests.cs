@@ -581,4 +581,19 @@ public sealed class UndoSavedPointTests
 		Assert.AreEqual(UndoOutcome.Refused, (await history.UndoAsync()).Outcome);
 		Assert.IsFalse(wasDirty || history.IsDirty);
 	}
+
+	[TestMethod]
+	public void ASaveAndItsLoss_AreAlreadyVisibleWhenChangedIsRaised()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		history.Record(new RecordingUndoEntry("move"));
+
+		List<bool> seen = [];
+		history.Changed += (_, _) => seen.Add(history.IsDirty);
+
+		history.MarkSaved();
+		history.MarkUnsaved();
+
+		Assert.AreSequenceEqual([false, true], seen);
+	}
 }
