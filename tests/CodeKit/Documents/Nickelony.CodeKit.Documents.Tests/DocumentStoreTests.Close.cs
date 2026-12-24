@@ -415,4 +415,29 @@ public sealed partial class DocumentStoreTests
 			store.GetSnapshots().Select(snapshot => snapshot.DocumentUri.LocalPath)
 		);
 	}
+
+	[TestMethod]
+	public async Task TryGetSnapshot_OfAKey_FindsTheDocumentUnderItsNewNameAndNotOnceItIsClosed()
+	{
+		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot other = await OpenSnapshotAsync(store, TestPath("other.lua"));
+		DocumentSnapshot opened = await OpenSnapshotAsync(store, TestPath("folder", "old.lua"));
+
+		_ = await store.RenameAsync(
+			new DocumentRenameRequest(opened.Identity, opened.OnDiskStamp, TestPath("folder", "new.lua")),
+			TestContext.CancellationToken
+		);
+
+		_ = await store.RenameFolderAsync(new DocumentFolderRenameRequest(TestPath("folder"), TestPath("moved")), TestContext.CancellationToken);
+
+		Assert.IsTrue(store.TryGetSnapshot(opened.DocumentKey, out DocumentSnapshot? moved));
+		Assert.AreEqual(TestPath("moved", "new.lua"), moved.DocumentUri.LocalPath);
+
+		store.Close(CloseOf(moved));
+
+		Assert.IsFalse(store.TryGetSnapshot(opened.DocumentKey, out _));
+		Assert.IsTrue(store.TryGetSnapshot(other.DocumentKey, out _));
+	}
 }

@@ -625,5 +625,8 @@ public sealed partial class FileReloadCoordinatorTests
 			snapshot = documentUri is not null && documentUri.LocalPath != untracked ? TestSnapshots.Create(documentUri, string.Empty) : null;
 			return snapshot is not null;
 		}
+
+		public bool TryGetSnapshot(DocumentKey documentKey, [NotNullWhen(true)] out DocumentSnapshot? snapshot) =>
+			throw new NotSupportedException();
 	}
 }

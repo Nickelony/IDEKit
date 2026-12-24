@@ -509,5 +509,8 @@ public sealed class DocumentDraftStoreTests
 			snapshot = null;
 			return false;
 		}
+
+		public bool TryGetSnapshot(DocumentKey documentKey, [NotNullWhen(true)] out DocumentSnapshot? snapshot) =>
+			throw new NotSupportedException();
 	}
 }

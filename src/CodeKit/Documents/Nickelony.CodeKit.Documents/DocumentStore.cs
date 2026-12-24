@@ -263,6 +263,10 @@ public sealed class DocumentStore : IDocumentStore
 		_reader.TryGetSnapshot(documentUri, out snapshot);
 
 	/// <inheritdoc/>
+	public bool TryGetSnapshot(DocumentKey documentKey, [NotNullWhen(true)] out DocumentSnapshot? snapshot) =>
+		_reader.TryGetSnapshot(documentKey, out snapshot);
+
+	/// <inheritdoc/>
 	public IReadOnlyList<DocumentSnapshot> GetSnapshots() => _reader.GetSnapshots();
 
 	/// <inheritdoc/>

@@ -65,6 +65,24 @@ internal sealed class DocumentSnapshotReader
 		return false;
 	}
 
+	/// <summary>Looks up the snapshot of a tracked document by its key.</summary>
+	/// <param name="documentKey">The key of the document.</param>
+	/// <param name="snapshot">
+	/// Receives the snapshot of the tracked document; <see langword="null"/> when it is not tracked.
+	/// </param>
+	/// <returns><see langword="true"/> when the document is tracked; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
+	internal bool TryGetSnapshot(DocumentKey documentKey, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
+	{
+		lock (_syncRoot)
+		{
+			_operationGate.ThrowIfStopping();
+
+			snapshot = _tracker.TryGetDocument(documentKey, out LogicalDocument? document) ? CreateSnapshot(document) : null;
+			return snapshot is not null;
+		}
+	}
+
 	/// <summary>Collects the snapshots of every tracked document.</summary>
 	/// <returns>The snapshots sorted by URI under the identity policy.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>

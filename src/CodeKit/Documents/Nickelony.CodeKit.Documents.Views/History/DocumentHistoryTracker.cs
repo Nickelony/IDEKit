@@ -526,17 +526,14 @@ public sealed class DocumentHistoryTracker : IDisposable
 				return documentUri;
 		}
 
-		IDocumentReader documents = _coordinator.Documents;
+		DocumentUriComparer comparer = _coordinator.Documents.Options.IdentityPolicy.Comparer;
 
-		if (documents.TryGetSnapshot(documentUri, out DocumentSnapshot? current) && current.DocumentKey == document)
+		if (!_coordinator.Documents.TryGetSnapshot(document, out DocumentSnapshot? current) || comparer.Equals(current.DocumentUri, documentUri))
 			return documentUri;
 
-		if (documents.GetSnapshots().FirstOrDefault(snapshot => snapshot.DocumentKey == document) is not { } moved)
-			return documentUri;
+		FollowRename(documentUri, current.DocumentUri);
 
-		FollowRename(documentUri, moved.DocumentUri);
-
-		return moved.DocumentUri;
+		return current.DocumentUri;
 	}
 
 	/// <summary>

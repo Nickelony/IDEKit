@@ -422,8 +422,8 @@ that another operation is replacing.
 a smaller contract than the full store. The store composes the reader with its logical-mutation and
 disk-persistence members, which stay together because they share the store's version, disk gate, and conflict
 state. The reader lists every tracked document with `GetSnapshots`. `GetSnapshotsUnderFolder` lists the
-documents under one folder, and `TryGetSnapshot` returns one document by its `DocumentUri`. The store checks
-arguments and disposal, then hands each member to an internal collaborator ([concurrency
+documents under one folder, and `TryGetSnapshot` returns one document by its `DocumentUri`, or by its `DocumentKey`, which a
+rename and a save-as keep. The store checks arguments and disposal, then hands each member to an internal collaborator ([concurrency
 guide](DocumentStoreConcurrencyGuide.md#store-collaborators)).
 
 ### Deletion policy

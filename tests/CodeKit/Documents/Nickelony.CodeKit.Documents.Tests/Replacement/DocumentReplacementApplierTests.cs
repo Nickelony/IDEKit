@@ -1109,5 +1109,8 @@ public sealed class DocumentReplacementApplierTests
 			snapshot = null;
 			return false;
 		}
+
+		public bool TryGetSnapshot(DocumentKey documentKey, [NotNullWhen(true)] out DocumentSnapshot? snapshot) =>
+			throw new NotSupportedException();
 	}
 }

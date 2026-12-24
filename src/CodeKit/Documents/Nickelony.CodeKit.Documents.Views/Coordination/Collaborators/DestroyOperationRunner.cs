@@ -390,7 +390,7 @@ internal sealed class DestroyOperationRunner
 		});
 	}
 
-	private bool IsTracked(DocumentKey documentKey) => _store.GetSnapshots().Any(snapshot => snapshot.DocumentKey == documentKey);
+	private bool IsTracked(DocumentKey documentKey) => _store.TryGetSnapshot(documentKey, out _);
 
 	private DocumentSnapshot? GetCurrentSnapshot(DocumentUri documentUri) =>
 		_store.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot) ? snapshot : null;

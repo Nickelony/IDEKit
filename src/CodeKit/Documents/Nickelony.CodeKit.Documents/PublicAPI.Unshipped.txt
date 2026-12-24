@@ -498,6 +498,7 @@ Nickelony.CodeKit.Documents.DocumentStore.RenameFolderAsync(Nickelony.CodeKit.Do
 Nickelony.CodeKit.Documents.DocumentStore.Replace(Nickelony.CodeKit.Documents.DocumentReplaceRequest! request) -> Nickelony.CodeKit.Documents.DocumentMutationResult!
 Nickelony.CodeKit.Documents.DocumentStore.ResolveExternalConflictAsync(Nickelony.CodeKit.Documents.DocumentConflictResolutionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentConflictResolutionResult!>!
 Nickelony.CodeKit.Documents.DocumentStore.SaveAsAsync(Nickelony.CodeKit.Documents.DocumentSaveAsRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentSaveAsResult!>!
+Nickelony.CodeKit.Documents.DocumentStore.TryGetSnapshot(Nickelony.CodeKit.Documents.DocumentKey documentKey, out Nickelony.CodeKit.Documents.DocumentSnapshot? snapshot) -> bool
 Nickelony.CodeKit.Documents.DocumentStore.TryGetSnapshot(Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri, out Nickelony.CodeKit.Documents.DocumentSnapshot? snapshot) -> bool
 Nickelony.CodeKit.Documents.DocumentStoreOptions
 Nickelony.CodeKit.Documents.DocumentStoreOptions.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentStoreOptions!
@@ -686,6 +687,7 @@ Nickelony.CodeKit.Documents.IDocumentReader
 Nickelony.CodeKit.Documents.IDocumentReader.GetSnapshots() -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
 Nickelony.CodeKit.Documents.IDocumentReader.GetSnapshotsUnderFolder(string? folderPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
 Nickelony.CodeKit.Documents.IDocumentReader.Options.get -> Nickelony.CodeKit.Documents.DocumentStoreOptions!
+Nickelony.CodeKit.Documents.IDocumentReader.TryGetSnapshot(Nickelony.CodeKit.Documents.DocumentKey documentKey, out Nickelony.CodeKit.Documents.DocumentSnapshot? snapshot) -> bool
 Nickelony.CodeKit.Documents.IDocumentReader.TryGetSnapshot(Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri, out Nickelony.CodeKit.Documents.DocumentSnapshot? snapshot) -> bool
 Nickelony.CodeKit.Documents.IDocumentStore
 Nickelony.CodeKit.Documents.IDocumentStore.SaveAsync(Nickelony.CodeKit.Documents.DocumentSaveRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentSaveResult!>!
