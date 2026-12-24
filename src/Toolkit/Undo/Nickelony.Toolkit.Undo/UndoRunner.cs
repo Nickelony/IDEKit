@@ -12,10 +12,7 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, UndoChangeSet changes)
 {
-	private readonly UndoRun _run = new(tracker);
-
-	// Read here, because the thread of an entry does not see the groups of the caller.
-	private readonly UndoCallContext _caller = tracker.FindCaller();
+	private readonly UndoRun _run = new(tracker, tracker.FindCaller());
 
 	private UndoPlayback? _playback;
 
@@ -98,7 +95,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 	/// <summary>Asks the rules whether a step, or the part of it that the call wants, may run now.</summary>
 	private UndoResult? RefuseLocked(UndoNode node, UndoNode part)
 	{
-		if (Timeline.FindBlockingStep(part, _caller, whole: node) is { } blocking)
+		if (Timeline.FindBlockingStep(part, _run.Caller, whole: node) is { } blocking)
 			return Refused(node, blocking.ExplainWay(node, request.History)) with { BlockingStep = blocking };
 
 		return (node.IsDone ? node.Pin?.IfDone : node.Pin?.IfUndone) is null

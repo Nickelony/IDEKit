@@ -22,7 +22,12 @@ namespace Nickelony.Toolkit.Undo;
 /// another one. Each tracker guards its lanes with its own lock, and a run of another one is only read.
 /// </para>
 /// </remarks>
-internal sealed class UndoRun(UndoTracker tracker)
+/// <param name="tracker">The tracker of the histories.</param>
+/// <param name="caller">
+/// What the call has open that started the run, with the group that the run takes back. Its places are free to the entries
+/// too, because the flow stands still until the run ends.
+/// </param>
+internal sealed class UndoRun(UndoTracker tracker, UndoCallContext caller)
 {
 	// What a call made from inside a run is told, because the call would wait for the lane of the run that waits for it.
 	internal const string ReentryMessage =
@@ -49,6 +54,8 @@ internal sealed class UndoRun(UndoTracker tracker)
 	/// run while it lasts.
 	/// </remarks>
 	internal UndoRun? Outer { get; } = OfFlow.Value?.FirstLiveRun();
+
+	internal UndoCallContext Caller => caller;
 
 	/// <summary>The entry that is checked or runs now, which for a group is one of its children.</summary>
 	internal IUndoEntry? CurrentEntry => Volatile.Read(ref _currentEntry);

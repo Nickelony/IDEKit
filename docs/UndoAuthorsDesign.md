@@ -127,6 +127,7 @@ A group, a capture and a run take time, and other authors work during it. Each o
 | An open group | What its children have changed, and the places it was opened with |
 | An open capture | The places it was opened with, because its old state is already taken |
 | An undo or a redo that runs | The places of its step |
+| A group that is taken back | What the group held, until the revert ends |
 
 - **An undo, a redo and a revert are refused** while a change in progress holds one of their places. The author does
   not matter, because one author can have two flows.
@@ -265,8 +266,10 @@ is disposed or reverted, so nobody loses a place in the middle of the work.
   nothing and the flow stands still around it, so no group of the flow keeps it out, whoever opened the group.
   A revert takes back only what its own group did, so a group around it keeps it out only where that one
   changed the place since.
-- A call from inside a run asks and holds like any other. Only the places of the runs that it comes from are free to it.
-  What its group records while the run lasts belongs to the running entry.
+- A call from inside an undo, a redo or a revert asks and holds like any other. Free to it are the places of the runs
+  that it comes from, those of a group that such a run takes back, and what was free to the call that started the run,
+  because that call waits for the entry. This holds on whichever thread the entry goes on. What its group records while
+  the run lasts belongs to the running entry.
 - A single record joins the group of its flow whoever its entry names, because a step has the author of its group. An
   author whose work starts inside the group of another one therefore opens a group.
 - A group that waits gets its places in the moment in which the last of them becomes free, under the lock. Whoever asks

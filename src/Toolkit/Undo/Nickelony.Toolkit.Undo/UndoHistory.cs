@@ -272,7 +272,7 @@ public sealed class UndoHistory
 	/// does. It holds its places until its own group is disposed, whatever becomes of the outer one, so an action takes
 	/// places in several histories with a call for each. The places that the flow holds with groups of the same author are
 	/// free to it. Those of a group of another author around it are not, and neither are those of a nested group in another
-	/// flow.
+	/// flow. To an entry of an undo, a redo or a revert, the places of its own run are free as well.
 	/// </para>
 	/// <para>
 	/// An <c>async</c> method that opens the group and returns it leaves its caller outside, so the caller enters it with
@@ -322,8 +322,9 @@ public sealed class UndoHistory
 	/// </para>
 	/// <para>
 	/// Two callers can wait for each other for good when each of them holds a place already, and so can a group and the
-	/// work that it waits for when another author does that work. An action therefore names all of its places in one
-	/// call, or it passes a token with a time limit.
+	/// work that it waits for when another author does that work. An entry that waits here keeps the history of its run, so
+	/// a holder of the place that undoes or reverts there waits for the entry in turn. An action therefore names all of its
+	/// places in one call, or it passes a token with a time limit.
 	/// </para>
 	/// <para>
 	/// A method of the host that passes the call on returns the task and is not <c>async</c> itself. The caller of an
