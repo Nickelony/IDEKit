@@ -748,14 +748,11 @@ public sealed class UndoTracker
 		}
 	}
 
-	internal async ValueTask<UndoResult> RunAsync(UndoRunRequest request, CancellationToken cancellationToken)
-	{
-		UndoResult result = await new UndoRunner(tracker: this, request).RunAsync(cancellationToken).ConfigureAwait(true);
+	internal ValueTask<UndoResult> RunAsync(UndoRunRequest request, CancellationToken cancellationToken) =>
+		new UndoRunner(tracker: this, request).RunAsync(cancellationToken);
 
-		Host.Announce(() => Host.Raise(RunCompleted, sender: this, new RunCompletedEventArgs(request.History, request.IsRedo, result)));
-
-		return result;
-	}
+	/// <summary>Reports the end of a run, which <see cref="UndoChangeSet"/> owes together with what the run changed.</summary>
+	internal void RaiseRunCompleted(RunCompletedEventArgs args) => Host.Raise(RunCompleted, sender: this, args);
 
 	private UndoHistory GetOrAdd(object key, UndoHistoryOptions? options, out bool isNew)
 	{

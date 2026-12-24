@@ -16,6 +16,9 @@ internal sealed class UndoChangeSet
 	/// </summary>
 	internal string? RequestedBy { get; set; }
 
+	/// <summary>The end of the undo or the redo behind the changes, or <see langword="null"/> for none.</summary>
+	internal RunCompletedEventArgs? CompletedRun { get; set; }
+
 	internal void MarkChanged(UndoStepList list) => _changed.Add(list);
 
 	/// <summary>Queues what happened to a step, for each history that shows it.</summary>
@@ -49,8 +52,8 @@ internal sealed class UndoChangeSet
 	internal bool Disposes(UndoChange change) => _disposals.Exists(disposal => ReferenceEquals(disposal.Entry, change.Entry));
 
 	/// <summary>
-	/// Disposes the entries that left, then raises <c>StepChanged</c> for each step and <c>Changed</c> of each history that
-	/// changed; the caller holds no lock.
+	/// Disposes the entries that left, then raises <c>StepChanged</c> for each step, <c>Changed</c> of each history that
+	/// changed and <c>RunCompleted</c> for the run; the caller holds no lock.
 	/// </summary>
 	/// <remarks>
 	/// In code of the host that an earlier change called, all of it comes after what that change still owes, so nobody adds
@@ -58,7 +61,7 @@ internal sealed class UndoChangeSet
 	/// </remarks>
 	internal void Complete(UndoTracker tracker)
 	{
-		if (_disposals.Count + _steps.Count + _changed.Count > 0)
+		if (_disposals.Count + _steps.Count + _changed.Count > 0 || CompletedRun is not null)
 			tracker.Host.Announce(() => CallHost(tracker));
 	}
 
@@ -72,5 +75,8 @@ internal sealed class UndoChangeSet
 
 		foreach (UndoStepList list in _changed)
 			list.History.RaiseChanged();
+
+		if (CompletedRun is { } run)
+			tracker.RaiseRunCompleted(run);
 	}
 }

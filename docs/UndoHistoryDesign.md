@@ -116,9 +116,10 @@ merge is contained and reaches the `reportFault` that the host gave the tracker,
 so the result of a failed run names the type of an exception whose message throws. What `reportFault` throws itself is
 dropped, because the call would otherwise end between the change of the document and the change of the lists.
 
-These calls come in the order of the changes, across all histories of the tracker. A handler or a disposal
-that changes a history on its thread gets its answer at once, and what that change owes comes after the rest
-of what the first one owes. Two threads wait for each other in none of this, so their events have no order.
+These calls come in the order of the changes, across all histories of the tracker, and `RunCompleted` comes
+last of what its run owes. A handler or a disposal that changes a history on its thread gets its answer at
+once, and what that change owes comes after the rest of what the first one owes. Two threads wait for each
+other in none of this, so their events have no order.
 
 An entry is reusable: the same object undoes, redoes and undoes again. Tomb Editor builds a twin entry for the
 opposite direction before it runs the undo, which costs an allocation and splits one change over two types.

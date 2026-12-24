@@ -44,6 +44,30 @@ public sealed class UndoEventOrderTests
 		Assert.AreSequenceEqual(["undo returned", "Recorded bad", "Changed", "Undone bad", "Changed", "run Applied"], _log);
 	}
 
+	/// <summary>A status bar shows the last result that it hears of, so that has to be the one of the later undo.</summary>
+	[TestMethod]
+	public void AnUndoInAHandlerOfAnotherUndo_ReportsItsResultAfterTheOneOfThatUndo()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+
+		history.Record(new RecordingUndoEntry("one"));
+		history.Record(new RecordingUndoEntry("two"));
+
+		history.StepChanged += (_, args) =>
+		{
+			if (args.Step.Description == "two")
+				Assert.IsTrue(history.UndoAsync(Token).IsCompletedSuccessfully);
+		};
+
+		history.StepChanged += (_, args) => _log.Add($"{args.Kind} {args.Step.Description}");
+		tracker.RunCompleted += (_, args) => _log.Add($"run {args.Result.Description}");
+
+		_ = history.UndoAsync(Token);
+
+		Assert.AreSequenceEqual(["Undone two", "run two", "Undone one", "run one"], _log);
+	}
+
 	[TestMethod]
 	public void AnUndoInAHandler_IsReportedInOrder_ToTheOtherHistoriesOfTheStep()
 	{
@@ -207,12 +231,18 @@ public sealed class UndoEventOrderTests
 
 		window.RunAll();
 		int raisedCount = 0;
+		int completedCount = 0;
+
 		history.Changed += (_, _) => raisedCount++;
+		tracker.RunCompleted += (_, _) => completedCount++;
 
 		gate.SetResult();
 
 		while (window.RunOne())
+		{
 			Assert.AreEqual(IsEnded(), raisedCount > 0, "The lists changed, and the window went on before the events.");
+			Assert.AreEqual(IsEnded() && kind == "undo", completedCount > 0, "The lists changed, and the window went on before the result.");
+		}
 
 		Assert.IsTrue(IsEnded());
 		Assert.AreEqual(UndoOutcome.Applied, run?.Result.Outcome);

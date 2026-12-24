@@ -37,10 +37,10 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 			);
 
 			if (await _run.TakeLanesAsync(lanes).ConfigureAwait(true) is { } refusal)
-				return Reentry(refusal);
+				return Complete(Reentry(refusal));
 
 			if (_early is { } early)
-				return early;
+				return Complete(early);
 
 			if (_playback is not { Step: { } node } playback)
 				throw new InvalidOperationException("The run holds its histories without a step.");
@@ -51,11 +51,14 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 
 			UndoResult ended = tracker.Change(() => EndLocked(runner, playback, result));
 
-			return (ended.Outcome == UndoOutcome.Applied && !IsRedo && playback.Part.PartWithoutUndo is { } kept ? Incomplete(playback.Part, kept) : ended) with { Step = step };
+			if (ended.Outcome == UndoOutcome.Applied && !IsRedo && playback.Part.PartWithoutUndo is { } kept)
+				ended = Incomplete(playback.Part, kept);
+
+			return Complete(ended with { Step = step });
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
-			return new UndoResult(UndoOutcome.Canceled, Description: null, "The operation was canceled.");
+			return Complete(new UndoResult(UndoOutcome.Canceled, Description: null, "The operation was canceled."));
 		}
 		finally
 		{
@@ -63,6 +66,16 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 			_run.End();
 			_changes.Complete(tracker);
 		}
+	}
+
+	/// <summary>
+	/// Lets the changes report the result, so everybody hears of it right after what the run changed and before what others
+	/// change next.
+	/// </summary>
+	private UndoResult Complete(UndoResult result)
+	{
+		_changes.CompletedRun = new RunCompletedEventArgs(request.History, IsRedo, result);
+		return result;
 	}
 
 	/// <summary>Chooses the step in the moment in which the run gets its histories, and marks the step as running.</summary>
