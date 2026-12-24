@@ -465,9 +465,15 @@ internal sealed class UndoTimeline
 		End(run, changes, own: step.IsDone || (canRedo && step.HasWayBack) ? null : new UndoLoss(UndoDropKind.RedoEnded, "a step under it cannot be done again"));
 	}
 
-	/// <summary>Drops the step of a run whose entry answered that it can never run again, and nothing with it.</summary>
-	internal void Forget(UndoPlayback run, UndoChangeSet changes)
+	/// <summary>Drops the step of a run whose entries answered that they can never run again, and nothing with it.</summary>
+	/// <param name="run">The run.</param>
+	/// <param name="obsolete">The changes of these entries.</param>
+	/// <param name="changes">The changes that the caller completes.</param>
+	internal void Forget(UndoPlayback run, IEnumerable<UndoChange> obsolete, UndoChangeSet changes)
 	{
+		foreach (UndoChange change in obsolete)
+			change.IsObsolete = true;
+
 		Cut(run, changes);
 		End(run, changes, own: new UndoLoss(UndoDropKind.Obsolete, "its entry cannot run again") { IsAlone = true });
 	}

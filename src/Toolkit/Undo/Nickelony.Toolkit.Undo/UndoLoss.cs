@@ -16,12 +16,6 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 	internal bool IsAlone { get; init; }
 
 	/// <summary>
-	/// Whether the document holds what the steps changed although no step says so any more. An obsolete step leaves with a
-	/// refusal that says why, and one lost object must not end every step under it, so it does not count.
-	/// </summary>
-	internal bool IsForgotten => IsAlone && Kind == UndoDropKind.Cleared;
-
-	/// <summary>
 	/// Whether the loss is for the steps that something chose to end, and not for one that only goes along with them.
 	/// </summary>
 	internal bool IsOwn { get; init; } = true;

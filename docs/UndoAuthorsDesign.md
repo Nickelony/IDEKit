@@ -89,15 +89,20 @@ undone one. Rule 2 names the case all the same, so that a redo is safe on its ow
 Rule 4 is the one that is easy to miss. Without it, a step that was dropped for its age or by a new record leaves
 others behind that still look ready, and running them gives a state that nobody made. It has two exceptions:
 
-- **A step whose check answers that it is obsolete leaves alone.** The document changed outside the history
-  there, and the refused run gave the reason. One lost object must not end the whole list, so the older steps
-  still run, and only their own checks can tell what still holds.
+- **A step with an obsolete entry leaves alone.** Something outside the history ended the change of that
+  entry, such as a trash that was emptied, and the refused run gave the reason. The change counts as gone, so
+  the older steps at its places still run. The other entries of the step are another case: the document still
+  holds what they changed, and no step says so. A step under them is refused as one next to a forgotten step
+  is, or the undo of one author takes the work of another one away without a word. An overlap says nothing
+  about two steps of one author when one of them names no places, so there every older step runs. A host that
+  names none would otherwise lose the whole list to one lost object.
 - **The steps that `ClearOwnEntries` drops leave alone,** or a document that closes would take the undo of a
   shared rename from the other documents. Their changes stay, so the steps next to them, the done ones under
   them and the undone ones over them, no longer know the state that they would write over. The history refuses
   to run these, unless the entry says that its checks compare the content (`IUndoEntry.ChecksContent`). The
   refusal is the default, because an entry without such a check would write over the text without a word. The
-  step stays on the lists, so the host can still undo its part in another history.
+  step stays on the lists, so the host can still undo its part in another history with `UndoHereOnlyAsync`, or
+  give it up with `Discard`.
 
 The call chooses the step, and the rules only allow or refuse it:
 

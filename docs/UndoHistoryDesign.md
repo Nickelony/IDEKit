@@ -174,8 +174,9 @@ step:
   a step of that history. A child of a group can touch several histories itself: `RecordSpanning` called
   while a group is open, or given a group, adds the entry to the group as one child over those histories.
 - **A group combines the checks of its children.** It asks each child in the order that the children would
-  run, and it stops at the first `Obsolete`. Otherwise the first `Blocked` decides, and a group with neither
-  is `Ready`. The reason names the child.
+  run. The first `Obsolete` decides, or else the first `Blocked`, and a group with neither is `Ready`. The
+  reason names the child. The children after an obsolete one are asked too, because the history treats the
+  changes of the obsolete ones as gone and those of the others as still in the document.
 - **An open group holds what it changed.** An undo from outside the group that would touch it is refused, because it
   would run under a change that is not finished ([section 4 of the design for several
   authors](UndoAuthorsDesign.md#4-a-change-in-progress-holds-its-places)).
@@ -486,8 +487,9 @@ never throws for it.
   or a save is on its way (section 2.7). An open capture leaves no step then. `UndoTracker.Clear()` does it for every
   history.
 - **A dropped step takes the older steps along that it lies over**, by [rule
-  4](UndoAuthorsDesign.md#3-one-list-in-the-order-of-the-changes). Only an obsolete step and `ClearOwnEntries` leave
-  them, and after `ClearOwnEntries` those run only when their entries compare the content.
+  4](UndoAuthorsDesign.md#3-one-list-in-the-order-of-the-changes). Only an obsolete step and `ClearOwnEntries`
+  leave them. Those that lie next to a change that the document keeps then run only when their entries compare
+  the content.
 
 ### 2.9 Depth and what a host reads
 

@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.Undo;
 /// <remarks>
 /// <para>
 /// The changes undo in reverse order and redo in the order they were made. The check asks each entry in the order in which
-/// they would run and stops at the first obsolete answer; otherwise, the first blocked answer decides.
+/// they would run. The first obsolete answer decides, or else the first blocked one.
 /// </para>
 /// <para>
 /// The rules are asked again right before the first entry, on the thread of that entry, so nothing that was recorded while
@@ -31,17 +31,22 @@ internal sealed class UndoStepRunner(
 {
 	private readonly UndoChange[] _changes = playback.IsRedo ? [.. playback.Part.Changes] : [.. playback.Part.Changes.Reverse()];
 
-	/// <summary>Whether an entry answered that it can never run again.</summary>
-	internal bool IsObsolete { get; private set; }
+	/// <summary>
+	/// The changes whose entries answered that they can never run again, so something else put an end to what they did.
+	/// </summary>
+	internal IReadOnlyCollection<UndoChange> Obsolete => _obsolete;
 
 	/// <summary>Whether every entry that was undone can be done again.</summary>
 	internal bool CanRedo { get; private set; } = true;
+
+	private readonly List<UndoChange> _obsolete = [];
 
 	private string Description => playback.Part.Description;
 
 	internal async ValueTask<UndoResult> RunAsync(CancellationToken cancellationToken)
 	{
 		bool isChanged = false;
+		UndoChange? turning = null;
 
 		try
 		{
@@ -52,6 +57,8 @@ internal sealed class UndoStepRunner(
 
 			foreach (UndoChange change in _changes)
 			{
+				turning = change;
+
 				if (await TurnAsync(change, isChanged ? CancellationToken.None : cancellationToken).ConfigureAwait(true) is { } refusal)
 					return refusal;
 
@@ -62,6 +69,9 @@ internal sealed class UndoStepRunner(
 		}
 		catch (UndoRefusedException refused) when (!isChanged)
 		{
+			if (refused.Readiness.Kind == UndoReadinessKind.Obsolete && turning is not null)
+				_obsolete.Add(turning);
+
 			return Refuse(refused.Readiness);
 		}
 		catch (OperationCanceledException) when (!isChanged && cancellationToken.IsCancellationRequested)
@@ -82,31 +92,51 @@ internal sealed class UndoStepRunner(
 		}
 	}
 
+	/// <summary>Asks every entry whether it can run, so the history also knows which ones never can again.</summary>
 	private async ValueTask<UndoReadiness> CheckAsync(CancellationToken cancellationToken)
 	{
 		UndoReadiness? blocked = null;
+		UndoReadiness? obsolete = null;
 
 		foreach (UndoChange change in _changes)
 		{
-			IUndoEntry entry = change.Entry;
+			UndoReadiness readiness;
 
-			UndoReadiness readiness = await UndoEntryInvoker
-				.InvokeAsync(
-					tracker,
-					run,
-					change,
-					() => playback.IsRedo ? entry.CheckRedoAsync(cancellationToken) : entry.CheckUndoAsync(cancellationToken)
-				)
-				.ConfigureAwait(true);
+			try
+			{
+				readiness = await AskAsync(change, cancellationToken).ConfigureAwait(true);
+			}
+			catch (Exception exception) when (obsolete is not null)
+			{
+				// The step leaves without a run, so the check of another entry cannot make that a failure.
+				if (exception is not OperationCanceledException)
+					tracker.Host.ReportFault(exception);
+
+				continue;
+			}
 
 			if (readiness.Kind == UndoReadinessKind.Obsolete)
-				return Describe(change, readiness);
-
-			if (readiness.Kind == UndoReadinessKind.Blocked && blocked is null)
-				blocked = Describe(change, readiness);
+			{
+				_obsolete.Add(change);
+				obsolete ??= Describe(change, readiness);
+			}
+			else if (readiness.Kind == UndoReadinessKind.Blocked)
+				blocked ??= Describe(change, readiness);
 		}
 
-		return blocked ?? UndoReadiness.Ready;
+		return obsolete ?? blocked ?? UndoReadiness.Ready;
+	}
+
+	private ValueTask<UndoReadiness> AskAsync(UndoChange change, CancellationToken cancellationToken)
+	{
+		IUndoEntry entry = change.Entry;
+
+		return UndoEntryInvoker.InvokeAsync(
+			tracker,
+			run,
+			change,
+			() => playback.IsRedo ? entry.CheckRedoAsync(cancellationToken) : entry.CheckUndoAsync(cancellationToken)
+		);
 	}
 
 	/// <summary>Runs one entry, whose turn begins and ends on the thread of the entry.</summary>
@@ -169,11 +199,7 @@ internal sealed class UndoStepRunner(
 		return null;
 	}
 
-	private UndoResult Refuse(UndoReadiness readiness)
-	{
-		IsObsolete = readiness.Kind == UndoReadinessKind.Obsolete;
-		return new UndoResult(UndoOutcome.Refused, Description, readiness.Reason);
-	}
+	private UndoResult Refuse(UndoReadiness readiness) => new(UndoOutcome.Refused, Description, readiness.Reason);
 
 	private UndoResult Cancel() => new(UndoOutcome.Canceled, Description, "The operation was canceled.");
 

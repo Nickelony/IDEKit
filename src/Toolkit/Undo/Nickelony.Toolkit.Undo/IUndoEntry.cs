@@ -87,9 +87,10 @@ public interface IUndoEntry
 	/// write over a change that no step describes.
 	/// </summary>
 	/// <remarks>
-	/// Only <see cref="UndoHistory.ClearOwnEntries"/> leaves such a change behind. The history then refuses to undo a step
-	/// that was made before the forgotten one at the same places, and to redo one that was made after it, unless the entry
-	/// says <see langword="true"/> here. The history reads it once, at the record.
+	/// <see cref="UndoHistory.ClearOwnEntries"/> leaves such a change behind, and so does a step that leaves because one of its
+	/// entries is obsolete, whose other entries stay in the document. The history then refuses to undo a step that was made
+	/// before the forgotten change at the same places, and to redo one that was made after it, unless the entry says
+	/// <see langword="true"/> here. The history reads it once, at the record.
 	/// </remarks>
 	bool ChecksContent => false;
 

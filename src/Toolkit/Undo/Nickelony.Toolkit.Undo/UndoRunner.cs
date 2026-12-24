@@ -166,7 +166,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 	/// <returns>The result of the run.</returns>
 	private UndoResult EndLocked(UndoStepRunner runner, UndoPlayback playback, UndoResult result)
 	{
-		bool isObsolete = runner.IsObsolete;
+		bool isObsolete = runner.Obsolete.Count > 0;
 
 		// What came over the step meanwhile can be the reason, and its undo then brings back what the entry needs.
 		if (isObsolete && RefuseLocked(playback) is { } covered)
@@ -177,7 +177,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 		else if (result.Outcome == UndoOutcome.Failed)
 			Timeline.Fail(playback, _changes);
 		else if (isObsolete)
-			Timeline.Forget(playback, _changes);
+			Timeline.Forget(playback, runner.Obsolete, _changes);
 		else
 			Timeline.Abandon(playback, _changes);
 

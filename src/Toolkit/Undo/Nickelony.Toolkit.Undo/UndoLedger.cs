@@ -176,17 +176,19 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 		while (leaving.TryDequeue(out UndoNode? node))
 		{
+			UndoForgottenSet? forgotten = loss.IsAlone ? new UndoForgottenSet(node, loss) : null;
+
 			foreach (UndoStepList list in node.Lists)
 			{
 				foreach (UndoChange change in node.Changes.Where(change => node.IsDone && change.IsOn(list)))
 					activity.Cover(list, change.Places, before: change.Last, loss);
 
-				if (loss.IsAlone)
+				if (forgotten is not null)
 				{
 					if (node.IsDone)
-						LeaveBehind(node, list, loss);
+						LeaveBehind(node, list, forgotten);
 					else
-						TakeAway(node, list, loss);
+						TakeAway(node, list, forgotten);
 
 					continue;
 				}
@@ -251,18 +253,27 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// Notes in a history that the changes of a step stay in the document without the step: no entry under them can cover
 	/// more, and none that is left takes in a newer one.
 	/// </summary>
-	private void LeaveBehind(UndoNode node, UndoStepList list, UndoLoss loss)
+	private void LeaveBehind(UndoNode node, UndoStepList list, UndoForgottenSet forgotten)
 	{
-		foreach (UndoChange under in list.Done.SelectMany(other => other.Changes).Concat(activity.OpenChanges).Where(node.LiesOver))
-		{
-			under.IsCovered = true;
-			under.DoubtIn([list]);
+		foreach (UndoNode other in list.Done)
+			Mark(other.Changes, other.Authors);
 
-			if (loss.IsForgotten)
-				under.ForgetIn(list);
-		}
+		foreach (UndoOpenChange open in activity.OpenGroups)
+			Mark(open.Changes, [open.Author]);
 
 		list.Seal();
+
+		void Mark(IEnumerable<UndoChange> changes, IReadOnlyList<string?> authors)
+		{
+			foreach (UndoChange under in changes.Where(node.LiesOver))
+			{
+				under.IsCovered = true;
+				under.DoubtIn([list]);
+
+				if (forgotten.LieOver(under, authors))
+					under.ForgetIn(list);
+			}
+		}
 	}
 
 	/// <summary>
@@ -272,14 +283,17 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <remarks>
 	/// Nothing stays in the document that a later merge would reach under, so the merges of the done steps go on.
 	/// </remarks>
-	private static void TakeAway(UndoNode node, UndoStepList list, UndoLoss loss)
+	private static void TakeAway(UndoNode node, UndoStepList list, UndoForgottenSet forgotten)
 	{
-		foreach (UndoChange over in list.Undone.SelectMany(other => other.Changes).Where(change => node.LiesUnder(change, list)))
+		foreach (UndoNode other in list.Undone)
 		{
-			over.DoubtIn([list]);
+			foreach (UndoChange over in other.Changes.Where(change => node.LiesUnder(change, list)))
+			{
+				over.DoubtIn([list]);
 
-			if (loss.IsForgotten)
-				over.ForgetIn(list);
+				if (forgotten.LieUnder(over, list, other.Authors))
+					over.ForgetIn(list);
+			}
 		}
 	}
 

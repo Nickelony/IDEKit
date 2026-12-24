@@ -88,6 +88,11 @@ internal sealed class UndoChange
 	internal UndoStepList? ForgottenIn { get; private set; }
 
 	/// <summary>
+	/// Whether the entry answered that it can never run again, because something outside the history ended what it did.
+	/// </summary>
+	internal bool IsObsolete { get; set; }
+
+	/// <summary>
 	/// Whether code of the host extends the entry at this moment. An entry that leaves meanwhile is disposed after that.
 	/// </summary>
 	internal bool IsExtending { get; set; }

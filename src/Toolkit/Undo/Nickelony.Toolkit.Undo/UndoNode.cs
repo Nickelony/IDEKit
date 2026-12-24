@@ -218,6 +218,14 @@ internal sealed class UndoNode
 		IsDone = IsDone,
 	};
 
+	/// <summary>Makes the part of the step that holds some of its changes.</summary>
+	/// <returns>The part, or <see langword="null"/> when the step has none of these changes.</returns>
+	internal UndoNode? PartOf(Func<UndoChange, bool> isIn)
+	{
+		UndoChange[] changes = [.. Changes.Where(isIn)];
+		return changes.Length == 0 ? null : new UndoNode(Description, Authors, changes, IsGroup) { IsDone = IsDone };
+	}
+
 	/// <summary>Makes the step whose parts were cut from it.</summary>
 	internal static UndoNode Whole(IReadOnlyList<UndoNode> parts)
 	{

@@ -637,7 +637,7 @@ means that the later step changed a place of the earlier one:
 | An undo whose entry has `CanRedo` `false` | That step, and the undone steps over it | Every done step |
 | A barrier, a failed run or a capture that could not be recorded | The steps that overlap its places, the older steps that a dropped done step lies over, and the undone steps over a dropped undone one | The steps in other places, and those that came after it |
 | `Clear` or `RemoveHistory` | Every step of the history, also one that it shares with others, and the older steps that this one lies over there | The other steps of the other histories |
-| An entry that answers `Obsolete` | That step alone | The steps over and under it, which their own checks answer for |
+| An entry that answers `Obsolete` | That step alone | The steps over and under it. A step under what its other entries left in the document runs only when its own entries [compare the content](#several-histories) |
 | `ClearOwnEntries` | Those steps alone | The steps over and under them, which run only when their entries [compare the content](#several-histories) |
 
 - **A step leaves as a whole.** A `Discard` of a step that lies over one child of a group drops the group step
@@ -646,6 +646,12 @@ means that the later step changed a place of the earlier one:
 - **A done step lies in the way of an undo,** and so do an open group, a capture and a run that hold one of
   the places. A step of several authors is held up for the calls of one author, as [several
   authors](#several-authors) describes. An entry that answers `Blocked` holds up its step alone.
+
+A step beside a change that no step describes any more can be refused for good. An agent made one step that
+deletes a texture into the trash and builds stairs on the floor of the user, and the trash is emptied. The
+step of the agent leaves, the stairs stay, and an undo of the floor would take them away without a word.
+`Discard` gives such a step up. A host whose single author names no places never sees this after an `Obsolete`
+answer.
 
 ## Depth and threads
 

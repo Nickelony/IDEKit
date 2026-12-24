@@ -284,7 +284,7 @@ public interface IUndoEntry
     UndoPlaces Places => UndoPlaces.Everything;
     IUiDispatcher? Dispatcher => null;
     bool CanRedo => true;
-    bool ChecksContent => false;                     // read only next to a step that ClearOwnEntries dropped
+    bool ChecksContent => false;                     // read only next to a change that lost its step
     long EstimatedBytes => 0;
     ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(UndoReadiness.Ready);
     ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => new(UndoReadiness.Ready);
