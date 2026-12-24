@@ -67,7 +67,9 @@ a menu item and `UndoAsync` give the same answer.
   matches. When the engine replaces the undo stack, the entries of the recorder become text entries without a
   barrier, because the engine clears the old stack when it replaces it, so the entries cannot play their
   groups.
-- **The history follows the document.** A rename moves it to the new URI. A save, a save-as, a reload from disk or a
+- **The history follows the document.** A rename and a save-as move it to the new URI, and its entries with it: an undo
+  changes the document under the name that it has now, and never the file that a save-as left behind or another file
+  that took the old name. That holds for a document that no view shows too, as long as the store tracks it. A save, a save-as, a reload from disk or a
   discard marks its saved point, because the store reports the document clean with the text of its file. When a person
   typed on while the file was written, the history has unsaved changes until the next save, because the file lacks that
   typing. A text that an undo puts back marks none, because the history knows whether that state is the saved one. The

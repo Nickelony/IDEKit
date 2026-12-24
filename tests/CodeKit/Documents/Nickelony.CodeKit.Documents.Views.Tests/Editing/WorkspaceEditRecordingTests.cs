@@ -92,6 +92,79 @@ public sealed class WorkspaceEditRecordingTests
 	}
 
 	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task AnEditOverTwoFiles_FollowsAFileToItsNewNameAndLeavesTheOldFile(bool isSaveAs)
+	{
+		using var host = new TestHost();
+		string moved = host.PathOf("moved.lua");
+
+		await host.ApplyAsync(
+			new WorkspaceEdit([InsertInto(host.First, "-- a\n"), InsertInto(host.Second, "-- b\n")]),
+			TestContext.CancellationToken
+		);
+
+		await host.MoveAsync(host.First, moved, isSaveAs);
+		File.WriteAllText(host.First, "-- a\n" + FirstText);
+
+		UndoResult undone = await host.Histories.UndoAsync(host.HistoryOf(host.Second), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual(FirstText, File.ReadAllText(moved));
+		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
+		Assert.AreEqual("-- a\n" + FirstText, File.ReadAllText(host.First), "The file that has the old name now is another one.");
+
+		UndoResult redone = await host.Histories.RedoAsync(host.HistoryOf(moved), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, redone.Outcome, redone.Message);
+		Assert.AreEqual("-- a\n" + FirstText, File.ReadAllText(moved));
+		Assert.AreEqual("-- a\n" + FirstText, File.ReadAllText(host.First));
+	}
+
+	[TestMethod]
+	public async Task AFileThatTheEditCreated_IsNotDeletedUnderItsOldNameOnceItsDocumentWasSavedAsAnotherFile()
+	{
+		using var host = new TestHost();
+		string created = host.PathOf("created.lua");
+		string moved = host.PathOf("moved.lua");
+
+		await host.ApplyAsync(
+			new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(created)), InsertInto(created, "return 1"), InsertInto(host.Second, "-- b\n")]),
+			TestContext.CancellationToken
+		);
+
+		await host.MoveAsync(created, moved, isSaveAs: true);
+
+		UndoResult refused = await host.Histories.UndoAsync(host.HistoryOf(host.Second), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.IsTrue(host.HistoryOf(host.Second).CanUndo);
+		Assert.AreEqual("return 1", File.ReadAllText(created));
+		Assert.AreEqual("return 1", File.ReadAllText(moved));
+	}
+
+	[TestMethod]
+	public async Task AFileThatTheEditRenamed_CountsAsMovedOnlyWhenItHasAThirdName()
+	{
+		using var host = new TestHost();
+		string renamed = host.PathOf("renamed.lua");
+		string moved = host.PathOf("moved.lua");
+
+		await host.ApplyAsync(
+			new WorkspaceEdit([InsertInto(host.First, "-- a\n"), new RenameFile(TestDocumentUris.Of(host.First), TestDocumentUris.Of(renamed))]),
+			TestContext.CancellationToken
+		);
+
+		await host.MoveAsync(renamed, moved, isSaveAs: true);
+
+		UndoResult refused = await host.Histories.UndoAsync(host.HistoryOf(moved), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.AreEqual("-- a\n" + FirstText, File.ReadAllText(renamed));
+		Assert.IsFalse(File.Exists(host.First));
+	}
+
+	[TestMethod]
 	public async Task ARenameFollowedByAnEditOfTheNewName_MovesTheFileBackAndRestoresItsText()
 	{
 		using var host = new TestHost();
@@ -111,7 +184,7 @@ public sealed class WorkspaceEditRecordingTests
 		Assert.IsFalse(File.Exists(renamed));
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
 
-		UndoResult redone = await host.Histories.RedoAsync(host.HistoryOf(renamed), TestContext.CancellationToken);
+		UndoResult redone = await host.Histories.RedoAsync(host.HistoryOf(host.First), TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Applied, redone.Outcome, redone.Message);
 		Assert.IsFalse(File.Exists(host.First));
@@ -491,6 +564,20 @@ public sealed class WorkspaceEditRecordingTests
 
 		internal Task<WorkspaceEditApplyResult> ApplyAsync(WorkspaceEdit edit, CancellationToken cancellationToken) =>
 			_applier.ApplyAsync(edit, cancellationToken);
+
+		// Renames the document of a file or saves it as another one, as a user does after the edit.
+		internal async Task MoveAsync(string path, string newPath, bool isSaveAs)
+		{
+			DocumentSnapshot snapshot = (await Coordinator.OpenAsync(path, s_openOptions)).Snapshot!;
+
+			bool moved = isSaveAs
+				? (await Coordinator.SaveAsAsync(new DocumentSaveAsRequest(snapshot.Identity, snapshot.OnDiskStamp, newPath))).StoreResult.Outcome
+					== DocumentSaveAsOutcome.SavedAs
+				: (await Coordinator.RenameAsync(new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, newPath))).StoreResult.Outcome
+					== DocumentRenameOutcome.Renamed;
+
+			Assert.IsTrue(moved);
+		}
 
 		// Types into a document the store tracks and writes it, as a user who typed and saved does.
 		internal async Task TypeAsync(string path, string text)

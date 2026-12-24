@@ -273,7 +273,7 @@ public sealed class EditorUndoOwnershipTests
 		EditorUndoTestHost.Pane pane = await host.OpenAsync(s_noMerge);
 
 		pane.Editor.Document.Insert(0, "ab");
-		pane.History.Record(host.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
+		pane.History.Record(host.Histories.CreateTextEntry(pane.History, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
 
 		Continue(pane, () => pane.Editor.Document.Replace(0, 2, "AB"));
 
@@ -298,8 +298,8 @@ public sealed class EditorUndoOwnershipTests
 		pane.Editor.Document.Insert(0, "ab");
 
 		// The owner leaves the history through the depth before the continuation arrives, so no step holds its group.
-		pane.History.Record(host.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
-		pane.History.Record(host.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
+		pane.History.Record(host.Histories.CreateTextEntry(pane.History, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
+		pane.History.Record(host.Histories.CreateTextEntry(pane.History, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
 
 		Assert.AreSequenceEqual(["Other", "Other"], [.. pane.History.UndoSteps.Select(step => step.Description)]);
 

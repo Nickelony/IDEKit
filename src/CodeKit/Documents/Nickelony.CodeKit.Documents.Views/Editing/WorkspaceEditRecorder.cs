@@ -32,7 +32,6 @@ internal sealed class WorkspaceEditRecorder(
 ) : IWorkspaceEditObserver
 {
 	private readonly List<WorkspaceEditAction> _actions = [];
-	private readonly List<DocumentUri> _touched = [];
 	private readonly DocumentUriComparer _comparer = coordinator.Documents.Options.IdentityPolicy.Comparer;
 
 	/// <inheritdoc/>
@@ -54,9 +53,7 @@ internal sealed class WorkspaceEditRecorder(
 				continue;
 			}
 
-			Keep(
-				change.DocumentUri,
-
+			_actions.Add(
 				new TextChangeAction(
 					filePath,
 					BeforeContent: change.BeforeContent,
@@ -79,9 +76,7 @@ internal sealed class WorkspaceEditRecorder(
 			case CreateFile { Overwrite: true, DocumentUri: { LocalPath: { } emptiedPath } emptiedUri } when result.Previous is { } previous:
 				if (!histories.IsRecorded(histories.GetOrCreateHistory(emptiedUri)))
 				{
-					Keep(
-						emptiedUri,
-
+					_actions.Add(
 						new TextChangeAction(
 							FilePath: emptiedPath,
 							BeforeContent: previous.Content,
@@ -98,21 +93,21 @@ internal sealed class WorkspaceEditRecorder(
 				histories.GetOrCreateHistory(overwritten).RecordBarrier("a file that the edit overwrote");
 				break;
 
-			case CreateFile { DocumentUri: { LocalPath: { } createdPath } createdUri }:
-				Keep(createdUri, new FileCreationAction(createdPath));
+			case CreateFile { DocumentUri.LocalPath: { } createdPath }:
+				_actions.Add(new FileCreationAction(createdPath));
 				break;
 
 			case RenameFile { Overwrite: true, NewDocumentUri: var replaced }:
 				histories.GetOrCreateHistory(replaced).RecordBarrier("a file that a rename of the edit replaced");
 				break;
 
-			case RenameFile { OldDocumentUri.LocalPath: { } oldPath, NewDocumentUri: { LocalPath: { } newPath } newUri }:
-				Keep(newUri, new FileRenameAction(oldPath, newPath, IsFolder: Directory.Exists(newPath)));
+			case RenameFile { OldDocumentUri.LocalPath: { } oldPath, NewDocumentUri.LocalPath: { } newPath }:
+				_actions.Add(new FileRenameAction(oldPath, newPath, IsFolder: Directory.Exists(newPath)));
 				break;
 
-			case DeleteFile { DocumentUri: { LocalPath: { } deletedPath } deletedUri }
+			case DeleteFile { DocumentUri.LocalPath: { } deletedPath }
 				when result.Previous is { } kept && Encoding.UTF8.GetByteCount(kept.Content) <= options.MaxKeptContentBytes:
-				Keep(deletedUri, new FileDeletionAction(deletedPath, kept.Content, kept.FileFormat));
+				_actions.Add(new FileDeletionAction(deletedPath, kept.Content, kept.FileFormat));
 				break;
 
 			case DeleteFile { DocumentUri: { LocalPath: { } deletedFolder } deleted } when result.Previous is null && !File.Exists(deletedFolder):
@@ -137,19 +132,13 @@ internal sealed class WorkspaceEditRecorder(
 
 		var entry = new WorkspaceFilesUndoEntry(
 			coordinator,
+			histories,
 			openOptions: options.OpenOptions,
 			description: options.UndoDescription,
-			actions: [.. _actions],
-			textWritten: histories.NoteText
+			actions: [.. _actions]
 		);
 
-		histories.UndoTracker.RecordSpanning(entry, [.. _touched.Distinct(_comparer).Select(histories.GetOrCreateHistory)]);
-	}
-
-	private void Keep(DocumentUri documentUri, WorkspaceEditAction action)
-	{
-		_actions.Add(action);
-		_touched.Add(documentUri);
+		histories.UndoTracker.RecordSpanning(entry, entry.Histories);
 	}
 
 	private void RecordFolderBarrier(string folderPath, string description)

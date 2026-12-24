@@ -120,6 +120,18 @@ internal sealed class EditorUndoTestHost : IAsyncDisposable
 		Assert.IsTrue(saved.StoreResult?.Succeeded, "The document is saved.");
 	}
 
+	/// <summary>Renames the document of a pane, or saves it as another file, which leaves the old one behind.</summary>
+	internal async Task MoveAsync(Pane pane, string newPath, bool isSaveAs)
+	{
+		Assert.IsTrue(Store.TryGetSnapshot((DocumentUri)pane.History.Key, out DocumentSnapshot? current));
+
+		bool moved = isSaveAs
+			? (await Coordinator.SaveAsAsync(new DocumentSaveAsRequest(current.Identity, current.OnDiskStamp, newPath))).StoreResult.Succeeded
+			: (await Coordinator.RenameAsync(new DocumentRenameRequest(current.Identity, current.OnDiskStamp, newPath))).StoreResult.Succeeded;
+
+		Assert.IsTrue(moved, "The document has its new name.");
+	}
+
 	/// <summary>
 	/// Saves a document, closes its pane and has the store stop tracking it, as a host does that keeps no closed file.
 	/// </summary>

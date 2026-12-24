@@ -82,6 +82,50 @@ public sealed class EditorUndoHandOverTests
 	}
 
 	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task TheStepsThatAClosedViewLeft_FollowTheDocumentToTheNewNameAndLeaveTheOldFile(bool isSaveAs)
+	{
+		using var directory = new TemporaryFolder("undo-hand-over-");
+
+		string oldPath = Path.Combine(directory.Path, "a.txt");
+		string newPath = Path.Combine(directory.Path, "b.txt");
+
+		File.WriteAllText(oldPath, "one");
+
+		await using EditorUndoTestHost host = new();
+
+		EditorUndoTestHost.Pane first = await host.OpenFileAsync(oldPath, s_noMerge);
+		first.Editor.Document.Insert(3, " two");
+		await host.SaveAsync(first);
+
+		EditorUndoTestHost.Pane second = await host.OpenFileAsync(oldPath, s_noMerge);
+		second.Editor.Document.Insert(7, " three");
+		host.Close(first);
+
+		// A run before the move must not tie the entries to the old name.
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(second.History, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.RedoAsync(second.History, TestContext.CancellationToken)).Outcome);
+
+		await host.SaveAsync(second);
+		await host.MoveAsync(second, newPath, isSaveAs);
+
+		// Another file has the old name now, as a save-as leaves it.
+		File.WriteAllText(oldPath, "one two three");
+
+		UndoResult typed = await host.Histories.UndoAsync(second.History, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, typed.Outcome, typed.Message);
+		Assert.AreEqual("one two", second.Editor.Text);
+
+		UndoResult earlier = await host.Histories.UndoAsync(second.History, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, earlier.Outcome, earlier.Message);
+		Assert.AreEqual("one", second.Editor.Text);
+		Assert.AreEqual("one two three", File.ReadAllText(oldPath));
+	}
+
+	[TestMethod]
 	public async Task AViewWithNothingUnpublished_RecordsNoStepWhenItTakesTheRecordingOver()
 	{
 		await using EditorUndoTestHost host = new();

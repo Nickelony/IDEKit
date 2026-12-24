@@ -58,13 +58,13 @@ public sealed class DocumentSavedPointTests
 		DocumentSnapshot opened = await host.OpenViewAsync();
 		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
 
-		history.Record(histories.CreateTextEntry(opened.DocumentUri, "first", beforeText: "initial", afterText: "first"));
+		history.Record(histories.CreateTextEntry(history, "first", beforeText: "initial", afterText: "first"));
 		DocumentSnapshot edited = await ReplaceAsync(host, opened, "first");
 
 		Task save = SaveAsync(host, edited);
 		await files.WriteEntered.WaitAsync(s_timeout, TestContext.CancellationToken);
 
-		history.Record(histories.CreateTextEntry(opened.DocumentUri, "second", beforeText: "first", afterText: "second"));
+		history.Record(histories.CreateTextEntry(history, "second", beforeText: "first", afterText: "second"));
 		_ = await ReplaceAsync(host, edited, "second");
 
 		files.ReleaseWrite();

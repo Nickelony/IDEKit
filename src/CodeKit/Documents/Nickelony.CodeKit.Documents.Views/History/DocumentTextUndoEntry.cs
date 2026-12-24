@@ -9,6 +9,10 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// </summary>
 /// <remarks>
 /// <para>
+/// The entry belongs to a document and not to a name: each check and each run asks the history for the name that the
+/// document has now, so a rename or a save-as takes the entry along and never leaves it with the old file.
+/// </para>
+/// <para>
 /// The check reads the text of the document after its views published what they hold back, and it answers blocked
 /// when the text is not what the change left, because replacing it would overwrite a later change.
 /// </para>
@@ -20,15 +24,13 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// </remarks>
 internal sealed class DocumentTextUndoEntry(
 	DocumentHistoryTracker histories,
-	DocumentUri documentUri,
+	UndoHistory history,
 	string description,
 	string beforeText,
 	string afterText,
 	string? author
 ) : IUndoEntry
 {
-	private IUndoEntry? _fileEntry;
-
 	/// <inheritdoc/>
 	public string Description { get; } = description;
 
@@ -38,40 +40,56 @@ internal sealed class DocumentTextUndoEntry(
 	/// <inheritdoc/>
 	public async ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken)
 	{
-		return await CheckFileAsync(redo: false, cancellationToken).ConfigureAwait(false)
-			?? await CheckAsync(expected: afterText, cancellationToken).ConfigureAwait(false);
+		DocumentUri documentUri = histories.LocateDocument(history);
+
+		return await CheckFileAsync(documentUri, redo: false, cancellationToken).ConfigureAwait(false)
+			?? await CheckAsync(documentUri, expected: afterText, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
 	public async ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken)
 	{
-		return await CheckFileAsync(redo: true, cancellationToken).ConfigureAwait(false)
-			?? await CheckAsync(expected: beforeText, cancellationToken).ConfigureAwait(false);
+		DocumentUri documentUri = histories.LocateDocument(history);
+
+		return await CheckFileAsync(documentUri, redo: true, cancellationToken).ConfigureAwait(false)
+			?? await CheckAsync(documentUri, expected: beforeText, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
-	public ValueTask UndoAsync(CancellationToken cancellationToken) =>
-		FindFileEntry() is { } file ? file.UndoAsync(cancellationToken) : histories.ReplaceTextAsync(documentUri, beforeText, cancellationToken);
+	public ValueTask UndoAsync(CancellationToken cancellationToken)
+	{
+		DocumentUri documentUri = histories.LocateDocument(history);
+
+		return FindFileEntry(documentUri) is { } file
+			? file.UndoAsync(cancellationToken)
+			: histories.ReplaceTextAsync(documentUri, beforeText, cancellationToken);
+	}
 
 	/// <inheritdoc/>
-	public ValueTask RedoAsync(CancellationToken cancellationToken) =>
-		FindFileEntry() is { } file ? file.RedoAsync(cancellationToken) : histories.ReplaceTextAsync(documentUri, afterText, cancellationToken);
+	public ValueTask RedoAsync(CancellationToken cancellationToken)
+	{
+		DocumentUri documentUri = histories.LocateDocument(history);
+
+		return FindFileEntry(documentUri) is { } file
+			? file.RedoAsync(cancellationToken)
+			: histories.ReplaceTextAsync(documentUri, afterText, cancellationToken);
+	}
 
 	/// <summary>
-	/// Finds the entry that changes the file of the document, or <see langword="null"/> while the store tracks
+	/// Creates the entry that changes the file of the document, or answers <see langword="null"/> while the store tracks
 	/// the document or it has no file.
 	/// </summary>
-	private IUndoEntry? FindFileEntry()
+	private IUndoEntry? FindFileEntry(DocumentUri documentUri)
 	{
 		return documentUri.LocalPath is { } path && !histories.IsTracked(documentUri)
-			? _fileEntry ??= histories.CreateFileTextEntry(filePath: path, Description, beforeText, afterText)
+			? histories.CreateFileTextEntry(filePath: path, Description, beforeText, afterText)
 			: null;
 	}
 
 	// Checks the file of an untracked document, or answers null for a document that the store tracks. A file that is gone cannot return.
-	private async ValueTask<UndoReadiness?> CheckFileAsync(bool redo, CancellationToken cancellationToken)
+	private async ValueTask<UndoReadiness?> CheckFileAsync(DocumentUri documentUri, bool redo, CancellationToken cancellationToken)
 	{
-		if (FindFileEntry() is not { } file)
+		if (FindFileEntry(documentUri) is not { } file)
 			return null;
 
 		if (!File.Exists(documentUri.LocalPath))
@@ -82,7 +100,7 @@ internal sealed class DocumentTextUndoEntry(
 			: await file.CheckUndoAsync(cancellationToken).ConfigureAwait(false);
 	}
 
-	private async ValueTask<UndoReadiness> CheckAsync(string expected, CancellationToken cancellationToken)
+	private async ValueTask<UndoReadiness> CheckAsync(DocumentUri documentUri, string expected, CancellationToken cancellationToken)
 	{
 		string? current = await histories.PublishAndReadTextAsync(documentUri, cancellationToken).ConfigureAwait(false);
 

@@ -123,6 +123,10 @@ open. The records are:
 - **The check of that store entry follows each path through later renames.** The check follows each path
   through the renames that came after it, because the checks of a group run before any child does ([section
   2.3 of the undo history design](UndoHistoryDesign.md#23-groups)).
+- **A path names a file only while the edit runs.** Another file can have the path later, so the store entry keeps the
+  history of each document and changes a text under the name that the document has now ([section 3.6 of the editor
+  adapters](UndoHistoryAdaptersDesign.md#36-the-history-of-a-document-and-the-store)). A file that the edit created or
+  renamed is deleted or moved back only while it has the name that the edit gave it.
 - **The check compares each text with the store.** It compares each text with the document as the store holds
   it after the views published. A file whose text changed since is `Blocked`, and a redo checks the files as
   they were before the edit, in the order of the changes.

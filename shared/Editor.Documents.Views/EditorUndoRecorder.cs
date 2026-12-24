@@ -453,7 +453,7 @@ public sealed class EditorUndoRecorder : IDisposable
 	}
 
 	private IUndoEntry CreateTextEntry(string beforeText, string afterText) =>
-		_histories.CreateTextEntry(documentUri: Uri, description: "Edit", beforeText, afterText, author: _options.ResolveAuthor?.Invoke());
+		_histories.CreateTextEntry(History, description: "Edit", beforeText, afterText, author: _options.ResolveAuthor?.Invoke());
 
 	// A continued update puts its marker into the engine group before it, so one playback plays both and only the entry that owns that group can own the marker.
 	private void RecordContinuation(EditorUndoMirrorEntry? owner, EditorUndoStep marker, ITextSource before, ITextSource after)

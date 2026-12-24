@@ -206,6 +206,12 @@ outlives the tracking of the store while it holds an entry that spans histories.
 `Nickelony.CodeKit.Documents.Views` creates the history for the first view of a document and rekeys it with
 the document. It marks the saved point when the document is saved.
 
+An entry of a text belongs to a document and not to a URI, because another file can have the URI later: a save-as leaves
+the old file behind, and a new file can take the name that a rename freed. The entry therefore holds the history of the
+document and asks it for the URI at each check and each run. The coordinator raises an event for a document that a view
+shows. For any other document, the tracker keeps the `DocumentKey` of the store, which stays through a rename and a
+save-as, and finds the document by it before it hands out a history or runs an entry.
+
 The tracker drops the entries that sit on the history alone when the last view closes, and it removes the
 history when nothing is left. A view that reopens a file finds the history under its key and compares the text
 it opened with the text the history held when the last view closed. A file that changed while it was closed

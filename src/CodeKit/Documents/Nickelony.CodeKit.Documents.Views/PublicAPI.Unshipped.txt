@@ -750,7 +750,7 @@ static Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.operato
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.UndoTracker.get -> Nickelony.Toolkit.Undo.UndoTracker!
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.GetOrCreateHistory(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.TryGetHistory(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, out Nickelony.Toolkit.Undo.UndoHistory? history) -> bool
-Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.CreateTextEntry(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! description, string! beforeText, string! afterText, string? author = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.CreateTextEntry(Nickelony.Toolkit.Undo.UndoHistory! history, string! description, string! beforeText, string! afterText, string? author = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.PublishAndReadTextAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.Dispose() -> void
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.JoinRecording(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Action<string?>! granted) -> Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease!

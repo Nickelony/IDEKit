@@ -18,6 +18,11 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// are as they were before the edit and runs the changes in the order they were made.
 /// </para>
 /// <para>
+/// The text of a document that was renamed or saved as another file after the edit changes under its new name,
+/// and the file that has the old name then is never touched. An undo or a redo that would create, rename or delete such
+/// a document answers blocked until the document has its name back.
+/// </para>
+/// <para>
 /// The entry reads and changes files through the store, and it closes the documents its run opened when it left
 /// them clean and shown by no view, so no result carries a list of opened documents. A failure after the first
 /// change sets a barrier, because the files are then in no state that an entry describes, and a cancellation counts
@@ -33,14 +38,15 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 	private readonly LocalPathComparisonPolicy _pathComparison;
 	private readonly IReadOnlyList<WorkspaceEditAction> _actions;
-	private readonly Action<DocumentUri, string>? _textWritten;
+	private readonly WorkspaceEditFileTracker _files;
+	private readonly DocumentHistoryTracker _histories;
 
 	internal WorkspaceFilesUndoEntry(
 		IDocumentViewCoordinator coordinator,
+		DocumentHistoryTracker histories,
 		DocumentOpenOptions? openOptions,
 		string description,
-		IReadOnlyList<WorkspaceEditAction> actions,
-		Action<DocumentUri, string>? textWritten = null
+		IReadOnlyList<WorkspaceEditAction> actions
 	)
 	{
 		DocumentOpenOptions options = openOptions ?? DocumentOpenOptions.Default;
@@ -50,13 +56,17 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		_creating = options with { CreateIfMissing = true };
 		_pathComparison = coordinator.Documents.Options.IdentityPolicy.DefaultPathComparison;
 		_actions = actions;
-		_textWritten = textWritten;
+		_files = new WorkspaceEditFileTracker(histories, _pathComparison, actions);
+		_histories = histories;
 
 		Description = description;
 	}
 
 	/// <inheritdoc/>
 	public string Description { get; }
+
+	/// <summary>The histories of the files that the entry changes, which the entry spans.</summary>
+	internal IReadOnlyList<UndoHistory> Histories => _files.Histories;
 
 	/// <inheritdoc/>
 	public async ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken)
@@ -107,7 +117,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 				DocumentOperationFailure? failure = _actions[index] switch
 				{
 					TextChangeAction text => await WriteTextAsync(
-							path: text.FilePath,
+							path: _files.FindLaterPath(index) ?? text.FilePath,
 							content: text.BeforeContent,
 							format: text.BeforeFormat,
 							save: text.WasSaved,
@@ -158,12 +168,12 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 		try
 		{
-			foreach (WorkspaceEditAction action in _actions)
+			for (int index = 0; index < _actions.Count; index++)
 			{
-				DocumentOperationFailure? failure = action switch
+				DocumentOperationFailure? failure = _actions[index] switch
 				{
 					TextChangeAction text => await WriteTextAsync(
-							path: text.FilePath,
+							path: _files.FindLaterPath(index) ?? text.FilePath,
 							content: text.AfterContent,
 							format: null,
 							save: text.WasSaved,
@@ -214,24 +224,27 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 		for (int index = 0; index < _actions.Count; index++)
 		{
+			if (FindMoveRefusal(index) is { } moved)
+				return moved;
+
 			switch (_actions[index])
 			{
 				case TextChangeAction text:
-					expectedText[FinalPath(text.FilePath, index)] = text.AfterContent;
+					expectedText[_files.FindLaterPath(index) ?? _files.FinalPath(text.FilePath, index)] = text.AfterContent;
 					break;
 
 				case FileCreationAction created:
-					_ = expectedText.TryAdd(FinalPath(created.FilePath, index), string.Empty);
+					_ = expectedText.TryAdd(_files.FinalPath(created.FilePath, index), string.Empty);
 					break;
 
 				case FileRenameAction renamed:
-					expectedPresent.Add(FinalPath(renamed.NewPath, index));
-					expectedAbsent.Add(FinalPath(renamed.OldPath, index));
+					expectedPresent.Add(_files.FinalPath(renamed.NewPath, index));
+					expectedAbsent.Add(_files.FinalPath(renamed.OldPath, index));
 
 					break;
 
 				case FileDeletionAction deleted:
-					expectedAbsent.Add(FinalPath(deleted.FilePath, index));
+					expectedAbsent.Add(_files.FinalPath(deleted.FilePath, index));
 					break;
 			}
 		}
@@ -273,23 +286,28 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 		bool Exists(string path) => made.Contains(path) || (!removed.Contains(path) && (File.Exists(path) || Directory.Exists(path)));
 
-		foreach (WorkspaceEditAction action in _actions)
+		for (int index = 0; index < _actions.Count; index++)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			switch (action)
+			if (FindMoveRefusal(index) is { } moved)
+				return moved;
+
+			switch (_actions[index])
 			{
 				case TextChangeAction text:
-					if (!Exists(text.FilePath))
-						return $"'{Path.GetFileName(text.FilePath)}' was renamed or deleted since the undo.";
+					string path = _files.FindLaterPath(index) ?? text.FilePath;
+
+					if (!Exists(path))
+						return $"'{Path.GetFileName(path)}' was renamed or deleted since the undo.";
 
 					if (
-						!made.Contains(text.FilePath)
-						&& await ReadCurrentAsync(text.FilePath, opened, cancellationToken).ConfigureAwait(false) is { } current
+						!made.Contains(path)
+						&& await ReadCurrentAsync(path, opened, cancellationToken).ConfigureAwait(false) is { } current
 						&& current.Content != text.BeforeContent
 					)
 					{
-						return $"'{Path.GetFileName(text.FilePath)}' changed since the undo.";
+						return $"'{Path.GetFileName(path)}' changed since the undo.";
 					}
 
 					break;
@@ -352,7 +370,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		if (replaced.StoreResult is not { Applied: true, Snapshot: { } written })
 			return Failure($"'{current.DisplayName}' could not change its text.");
 
-		_textWritten?.Invoke(written.DocumentUri, written.Content);
+		_histories.NoteText(written.DocumentUri, written.Content);
 
 		return save && _coordinator.GetAttachedViews(written.DocumentUri).Count == 0
 			? await SaveAsync(written, cancellationToken).ConfigureAwait(false)
@@ -394,7 +412,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		if (replaced.StoreResult is not { Applied: true, Snapshot: { } written })
 			return Failure($"'{snapshot.DisplayName}' could not take its text.");
 
-		_textWritten?.Invoke(written.DocumentUri, written.Content);
+		_histories.NoteText(written.DocumentUri, written.Content);
 
 		return await SaveAsync(written, cancellationToken).ConfigureAwait(false);
 	}
@@ -489,35 +507,14 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		}
 	}
 
-	// Follows a path through the renames that came after the change, so the check reads the file where it lives now.
-	private string FinalPath(string filePath, int afterIndex)
+	// Returns why a change does not fit the document it was made to, or null when it does. A text follows its document to any name, but a file that
+	// the edit created, renamed or deleted has to be where the edit or its undo left it.
+	private string? FindMoveRefusal(int index)
 	{
-		string path = filePath;
+		if (_files.FindLaterPath(index) is not { } laterPath || (_actions[index] is TextChangeAction && !_files.IsRenamedByTheEdit(index)))
+			return null;
 
-		for (int index = afterIndex + 1; index < _actions.Count; index++)
-		{
-			if (_actions[index] is not FileRenameAction renamed)
-				continue;
-
-			if (renamed.IsFolder)
-			{
-				if (LocalPath.IsFolderOrDescendant(path, renamed.OldPath, _pathComparison))
-				{
-					path = LocalPath.Rebase(
-						normalizedPath: path,
-						normalizedSourceFolder: renamed.OldPath,
-						destinationFolder: renamed.NewPath,
-						pathComparison: _pathComparison
-					);
-				}
-			}
-			else if (_pathComparison.Comparer.Equals(path, renamed.OldPath))
-			{
-				path = renamed.NewPath;
-			}
-		}
-
-		return path;
+		return $"A file of the edit was renamed or saved as '{Path.GetFileName(laterPath)}' later.";
 	}
 
 	private static DocumentOperationFailure Failure(string message) => new(DocumentViewOperationFailureCodes.UndoFailed, message);

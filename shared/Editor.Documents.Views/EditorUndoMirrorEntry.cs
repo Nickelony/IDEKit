@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Views.History;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Undo;
 #if AVALONIA
 using AvaloniaEdit.Document;
@@ -269,7 +268,7 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 
 	private IUndoEntry TextEntry =>
 		_textEntry ??= _histories.CreateTextEntry(
-			documentUri: (DocumentUri)_history.Key,
+			history: _history,
 			Description,
 			beforeText: _before.Text,
 			afterText: AfterText

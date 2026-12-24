@@ -55,6 +55,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	private readonly Dictionary<UndoHistory, string> _lastTexts = [];
 	private readonly Dictionary<UndoHistory, List<DocumentRecordingLease>> _recordings = [];
 	private readonly HashSet<UndoHistory> _known = [];
+	private readonly Dictionary<UndoHistory, DocumentKey> _documents = [];
 	private readonly DocumentSavedPointTracker _savedPoints;
 
 	private bool _isDisposed;
@@ -121,6 +122,8 @@ public sealed class DocumentHistoryTracker : IDisposable
 		ArgumentNullException.ThrowIfNull(documentUri);
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
+		FollowUnseenMoves(documentUri);
+
 		bool exists = UndoTracker.TryGetHistory(documentUri, out _);
 		UndoHistory history = UndoTracker.GetOrCreateHistory(documentUri, _historyOptions);
 
@@ -133,8 +136,15 @@ public sealed class DocumentHistoryTracker : IDisposable
 				history.MarkUnsaved();
 		}
 
+		_ = _coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot);
+
 		lock (_syncRoot)
+		{
 			_ = _known.Add(history);
+
+			if (snapshot is not null)
+				_documents[history] = snapshot.DocumentKey;
+		}
 
 		return history;
 	}
@@ -147,6 +157,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 	public bool TryGetHistory(DocumentUri documentUri, [NotNullWhen(true)] out UndoHistory? history)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
+
+		if (!_isDisposed)
+			FollowUnseenMoves(documentUri);
+
 		return UndoTracker.TryGetHistory(documentUri, out history);
 	}
 
@@ -278,7 +292,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <summary>
 	/// Creates the entry that undoes and redoes a text change of a document by replacing its text through the store.
 	/// </summary>
-	/// <param name="documentUri">The URI of the document.</param>
+	/// <param name="history">
+	/// The history of the document, which <see cref="GetOrCreateHistory"/> finds; the entry changes the document
+	/// that this history belongs to when it runs.
+	/// </param>
 	/// <param name="description">The text of the change, such as "Rename symbol".</param>
 	/// <param name="beforeText">The text of the document before the change.</param>
 	/// <param name="afterText">The text of the document after the change.</param>
@@ -286,24 +303,31 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// Who made the change, or <see langword="null"/> for the author that has no name. An entry of a group belongs to the
 	/// author of the group.
 	/// </param>
-	/// <returns>The entry, which the caller records in the history of the document or in a group.</returns>
+	/// <returns>The entry, which the caller records in <paramref name="history"/>, in a group or outside one.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// An argument other than <paramref name="author"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="description"/> or <paramref name="author"/> is empty or whitespace-only.
+	/// <paramref name="description"/> or <paramref name="author"/> is empty or whitespace-only,
+	/// or <paramref name="history"/> belongs to no document.
 	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// The entry checks that the text of the document
 	/// is what the change left and answers blocked otherwise, and it restores no caret. A host uses it for a document
 	/// that no editor engine records, and the recorder of an editor degrades its entries to it when the editor closes.
 	/// A document that the store does not track, such as a file whose document the host closed, is opened from its file,
 	/// written and saved, and closed again, as the entry of a workspace edit does for the files
 	/// that no view shows.
+	/// </para>
+	/// <para>
+	/// The entry follows the document through a rename and a save-as. A save-as leaves the old file behind,
+	/// which is no longer the file of the document, so the entry never writes there.
+	/// </para>
 	/// </remarks>
-	public IUndoEntry CreateTextEntry(DocumentUri documentUri, string description, string beforeText, string afterText, string? author = null)
+	public IUndoEntry CreateTextEntry(UndoHistory history, string description, string beforeText, string afterText, string? author = null)
 	{
-		ArgumentNullException.ThrowIfNull(documentUri);
+		ArgumentNullException.ThrowIfNull(history);
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
 
 		ArgumentNullException.ThrowIfNull(beforeText);
@@ -312,7 +336,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 		if (author is not null)
 			ArgumentException.ThrowIfNullOrWhiteSpace(author);
 
-		return new DocumentTextUndoEntry(histories: this, documentUri, description, beforeText, afterText, author);
+		if (history.Key is not DocumentUri)
+			throw new ArgumentException("The history belongs to no document.", nameof(history));
+
+		return new DocumentTextUndoEntry(histories: this, history, description, beforeText, afterText, author);
 	}
 
 	/// <summary>Publishes what every view of the document holds back, then reads its text.</summary>
@@ -432,6 +459,32 @@ public sealed class DocumentHistoryTracker : IDisposable
 		}
 	}
 
+	/// <summary>Finds where the document of a history is now, whatever name it had when an entry was recorded.</summary>
+	/// <param name="history">The history of a document.</param>
+	internal DocumentUri LocateDocument(UndoHistory history)
+	{
+		var documentUri = (DocumentUri)history.Key;
+		DocumentKey document;
+
+		lock (_syncRoot)
+		{
+			if (!_documents.TryGetValue(history, out document))
+				return documentUri;
+		}
+
+		IDocumentReader documents = _coordinator.Documents;
+
+		if (documents.TryGetSnapshot(documentUri, out DocumentSnapshot? current) && current.DocumentKey == document)
+			return documentUri;
+
+		if (documents.GetSnapshots().FirstOrDefault(snapshot => snapshot.DocumentKey == document) is not { } moved)
+			return documentUri;
+
+		FollowRename(documentUri, moved.DocumentUri);
+
+		return moved.DocumentUri;
+	}
+
 	internal bool IsTracked(DocumentUri documentUri) => _coordinator.Documents.TryGetSnapshot(documentUri, out _);
 
 	/// <summary>
@@ -442,10 +495,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 	{
 		return new WorkspaceFilesUndoEntry(
 			coordinator: _coordinator,
+			histories: this,
 			openOptions: _openOptions,
 			description,
-			actions: [new TextChangeAction(filePath, BeforeContent: beforeText, AfterContent: afterText, BeforeFormat: null, WasSaved: true)],
-			textWritten: NoteText
+			actions: [new TextChangeAction(filePath, BeforeContent: beforeText, AfterContent: afterText, BeforeFormat: null, WasSaved: true)]
 		);
 	}
 
@@ -503,7 +556,9 @@ public sealed class DocumentHistoryTracker : IDisposable
 				break;
 
 			case AttachedDocumentChangeKind.Renamed when e.OldDocumentUri is { } oldDocumentUri:
-				FollowRename(oldDocumentUri, documentUri);
+				if (!IsHistoryOf(documentUri, e.Snapshot.DocumentKey))
+					FollowRename(oldDocumentUri, documentUri);
+
 				FollowStore(documentUri, e.Snapshot);
 				break;
 
@@ -531,6 +586,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		{
 			_ = _lastTexts.TryGetValue(history, out expected);
 			_lastTexts[history] = content;
+			_documents[history] = snapshot.DocumentKey;
 		}
 
 		// A history that outlived the last view holds only spanning entries, and they restore text that the file does not hold.
@@ -549,6 +605,35 @@ public sealed class DocumentHistoryTracker : IDisposable
 			_lastTexts[history] = content;
 	}
 
+	// Whether the document already has its history under a URI, because a lookup followed the move before the event of it came.
+	private bool IsHistoryOf(DocumentUri documentUri, DocumentKey document)
+	{
+		if (!UndoTracker.TryGetHistory(documentUri, out UndoHistory? history))
+			return false;
+
+		lock (_syncRoot)
+			return _documents.TryGetValue(history, out DocumentKey known) && known == document;
+	}
+
+	// A document that no view shows moves without an event of the coordinator. The store keeps the key of a document through a rename and a save-as,
+	// so the key tells which history belongs to the document at a URI, and that the document of the history there went elsewhere.
+	private void FollowUnseenMoves(DocumentUri documentUri)
+	{
+		if (UndoTracker.TryGetHistory(documentUri, out UndoHistory? present))
+			_ = LocateDocument(present);
+
+		if (!_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
+			return;
+
+		UndoHistory? moved;
+
+		lock (_syncRoot)
+			moved = _documents.FirstOrDefault(pair => pair.Value == snapshot.DocumentKey).Key;
+
+		if (moved is not null)
+			FollowRename((DocumentUri)moved.Key, documentUri);
+	}
+
 	private void FollowRename(DocumentUri oldDocumentUri, DocumentUri newDocumentUri)
 	{
 		if (!UndoTracker.TryGetHistory(oldDocumentUri, out UndoHistory? history))
@@ -558,8 +643,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		if (UndoTracker.TryGetHistory(newDocumentUri, out UndoHistory? overwritten) && !ReferenceEquals(overwritten, history))
 		{
 			overwritten.RecordBarrier("the file was overwritten");
-			_savedPoints.Forget(overwritten);
-			UndoTracker.RemoveHistory(newDocumentUri);
+			Forget(overwritten);
 		}
 
 		if (!UndoTracker.TryGetHistory(newDocumentUri, out UndoHistory? current) || !ReferenceEquals(current, history))
@@ -585,15 +669,21 @@ public sealed class DocumentHistoryTracker : IDisposable
 		if (history.CanUndo || history.CanRedo)
 			return;
 
+		Forget(history);
+	}
+
+	private void Forget(UndoHistory history)
+	{
 		lock (_syncRoot)
 		{
 			_ = _lastTexts.Remove(history);
 			_ = _recordings.Remove(history);
 			_ = _known.Remove(history);
+			_ = _documents.Remove(history);
 		}
 
 		_savedPoints.Forget(history);
-		UndoTracker.RemoveHistory(documentUri);
+		UndoTracker.RemoveHistory(history.Key);
 	}
 
 	private sealed class DocumentKeyComparer(IEqualityComparer<DocumentUri> documents) : IEqualityComparer<object>

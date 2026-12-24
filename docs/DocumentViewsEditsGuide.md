@@ -290,8 +290,10 @@ A host with [several authors](UndoGuide.md#several-authors) passes the function 
 - **One entry carries the other files.** The text of a file that no recording view shows, a created file, a
   renamed file or folder, and a deleted text file are kept in one entry, because the checks of a group run
   before any child does. The check follows each path through the renames that came after the change. It
-  answers blocked when a file is not as the edit left it: typed in, saved with other text, renamed, deleted or
-  created again since.
+  answers blocked when a file is not as the edit left it: typed in, saved with other text, deleted or created again
+  since. The text of a document that was renamed or saved as another file since then changes under its new name. A
+  file that the edit itself created or renamed has to have the name that the edit gave it, so the undo is blocked while
+  it has another one.
 - **The group spans every file it changed.** The entry that carries the other files spans their histories, so
   typing in any of those files lands above the group, and the undo of the edit is refused until that typing is
   undone. `UndoResult.BlockingStep` names the step in the way and its history. Those files are one change, so
