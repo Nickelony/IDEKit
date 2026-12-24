@@ -281,10 +281,10 @@ the links that it cut.
 when the newest absorbed it, in which case nothing is pushed and the absorbed entry is disposed:
 
 - **Only a plain entry merges.** A group is never merged into or from, because its children are one decision.
-- **Nothing merges across an undo, a redo, a barrier or a save.** An undo or a redo ends the run, and a merge
-  into the entry that the file holds would make the saved state unreachable, so a save seals the newest entry.
-  The entry stays sealed when the save failed or its point is lost later, so what one undo takes back does not
-  depend on that.
+- **Nothing merges across an undo or a redo of a step of the same author, nor across a barrier or a save.** An
+  undo or a redo ends the run of its author and leaves those of others. A merge into the entry that the file
+  holds would make the saved state unreachable, so a save seals the newest entry. The entry stays sealed when
+  the save failed or its point is lost later, so what one undo takes back does not depend on that.
 - **Nothing merges past a change of the same place,** by whoever made it. A step of another author in another place
   does not end the run.
 - **A swap entry merges by key.** A capture request takes an optional merge key, and entries with equal keys

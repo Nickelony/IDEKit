@@ -126,6 +126,22 @@ public sealed class UndoMergeTests
 	}
 
 	[TestMethod]
+	public async Task Record_AfterAnUndoAndARedoOfAnotherAuthorAtAnotherPlace_StillMerges()
+	{
+		UndoTestHost host = new();
+
+		_ = host.Write("ada", "r1/a", "older", key: "drag");
+		_ = host.Write("grace", "r2/a", "elsewhere");
+
+		_ = await host.Level.ForAuthor("grace").UndoAsync();
+		_ = host.Write("ada", "r1/a", "between", key: "drag");
+		_ = await host.Level.ForAuthor("grace").RedoAsync();
+		_ = host.Write("ada", "r1/a", "newer", key: "drag");
+
+		Assert.HasCount(1, host.Level.ForAuthor("ada").UndoSteps);
+	}
+
+	[TestMethod]
 	public void Record_AfterAChangeOfAnOpenGroup_DoesNotMergeUnderIt()
 	{
 		UndoTestHost host = new();

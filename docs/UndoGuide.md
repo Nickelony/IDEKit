@@ -77,8 +77,9 @@ a further run.
   the disposal there. An entry that names none uses the dispatcher of its history, and an entry of a history
   without one runs on the caller.
 - **`TryMerge`** lets the newest entry absorb the entry recorded next, so a run of typing is one step. Nothing
-  merges across an undo or a redo, a barrier or a save, and a group never merges. The step then takes the
-  `Description` that the entry has after the merge, so it can say "Move 3 objects".
+  merges across an undo or a redo of a step of the same author, nor across a barrier or a save by anyone, and
+  a group never merges. The step then takes the `Description` that the entry has after the merge, so it can
+  say "Move 3 objects".
 - **`UndoHistory.TryAmendNewest`** lets a recorder extend the newest entry over a change that continued it, so
   the change adds no step. The history calls the action that extends the entry only when it agrees, and reads
   the `Description` and the size of the entry again afterwards. The call returns `false` for an entry that the
