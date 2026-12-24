@@ -101,10 +101,16 @@ public interface IUndoEntry
 	long EstimatedBytes => 0;
 
 	/// <summary>Tells whether <see cref="UndoAsync"/> can run now.</summary>
+	/// <remarks>
+	/// A check changes nothing, so one that throws loses no step: the exception is reported and counts as
+	/// <see cref="UndoReadiness.Blocked"/> with its message.
+	/// </remarks>
 	/// <param name="cancellationToken">A token that can cancel the check.</param>
 	ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(UndoReadiness.Ready);
 
-	/// <summary>Tells whether <see cref="RedoAsync"/> can run now.</summary>
+	/// <summary>
+	/// Tells whether <see cref="RedoAsync"/> can run now. An exception counts as in <see cref="CheckUndoAsync"/>.
+	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the check.</param>
 	ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => new(UndoReadiness.Ready);
 

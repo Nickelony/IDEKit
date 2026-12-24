@@ -100,20 +100,7 @@ internal sealed class UndoStepRunner(
 
 		foreach (UndoChange change in _changes)
 		{
-			UndoReadiness readiness;
-
-			try
-			{
-				readiness = await AskAsync(change, cancellationToken).ConfigureAwait(true);
-			}
-			catch (Exception exception) when (obsolete is not null)
-			{
-				// The step leaves without a run, so the check of another entry cannot make that a failure.
-				if (exception is not OperationCanceledException)
-					tracker.Host.ReportFault(exception);
-
-				continue;
-			}
+			UndoReadiness readiness = await AskAsync(change, cancellationToken).ConfigureAwait(true);
 
 			if (readiness.Kind == UndoReadinessKind.Obsolete)
 			{
@@ -127,16 +114,26 @@ internal sealed class UndoStepRunner(
 		return obsolete ?? blocked ?? UndoReadiness.Ready;
 	}
 
-	private ValueTask<UndoReadiness> AskAsync(UndoChange change, CancellationToken cancellationToken)
+	/// <summary>Asks one entry, where one that throws cannot run now: nothing ran, so nothing is damaged.</summary>
+	private async ValueTask<UndoReadiness> AskAsync(UndoChange change, CancellationToken cancellationToken)
 	{
 		IUndoEntry entry = change.Entry;
 
-		return UndoEntryInvoker.InvokeAsync(
-			tracker,
-			run,
-			change,
-			() => playback.IsRedo ? entry.CheckRedoAsync(cancellationToken) : entry.CheckUndoAsync(cancellationToken)
-		);
+		try
+		{
+			return await UndoEntryInvoker
+				.InvokeAsync(tracker, run, change, () => playback.IsRedo ? entry.CheckRedoAsync(cancellationToken) : entry.CheckUndoAsync(cancellationToken))
+				.ConfigureAwait(true);
+		}
+		catch (UndoRefusedException refused)
+		{
+			return refused.Readiness;
+		}
+		catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+		{
+			tracker.Host.ReportFault(exception);
+			return UndoReadiness.Blocked(tracker.Host.ReadMessage(exception));
+		}
 	}
 
 	/// <summary>Runs one entry, whose turn begins and ends on the thread of the entry.</summary>

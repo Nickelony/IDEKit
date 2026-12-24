@@ -128,7 +128,7 @@ internal sealed class UndoHostCalls(Action<Exception>? reportFault)
 	internal string ReadMessage(Exception exception)
 	{
 		string message = exception.GetType().Name;
-		Run(() => message = exception.Message);
+		Run(() => message = string.IsNullOrWhiteSpace(exception.Message) ? message : exception.Message);
 
 		return message;
 	}

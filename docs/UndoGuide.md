@@ -77,6 +77,10 @@ ends as a refusal and sets no barrier. An entry that gives up at a time limit of
 `OperationCanceledException` counts as a cancellation only when the token of the call was canceled, and as a failure
 otherwise.
 
+A check changes nothing, so one that throws loses no step: the exception goes to the `reportFault` of the tracker and
+counts as `Blocked` with its message. When the check of a done step throws every time, `UndoHistory.Discard` gives
+the step up.
+
 ## Groups
 
 `UndoTracker.BeginGroup` opens an `UndoGroup` for the async flow of the caller. A nested call joins the open
@@ -160,7 +164,7 @@ if (!TryRaiseEveryFloor())
   the message names it.
 - **A save inside the group writes what the group did so far.** The history is clean until the group goes on. The commit
   keeps that saved point, and a revert that ran the entries loses it, because the file holds a state that is gone.
-- **A failure sets a barrier.** A check or an entry that throws drops the entries and sets a barrier at their places
+- **A failure sets a barrier.** An entry that throws drops the entries and sets a barrier at their places
   in every history they touch, as a failed undo does.
 - **What left the group for good makes the revert `Incomplete`.** No revert takes these changes back:
   - An entry that a barrier, such as a failed undo of another flow, or a clear dropped at its places.
@@ -653,7 +657,7 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | `Applied` | The entry ran in the asked direction. | The entry moved to the opposite list. |
 | `NothingToApply` | No entry waited. | Unchanged. |
 | `Refused` | A check said blocked or obsolete, an entry refused before it changed anything, a later step or a change in progress is in the way, one author asked for a step that is the work of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except an obsolete one, which is dropped. A call from inside a run changes nothing. |
-| `Failed` | An entry threw, a check threw, or a child threw after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
+| `Failed` | An entry threw, or a child threw after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
 | `Incomplete` | An undo or a group revert took back only a part of the action: the group recorded a [barrier itself](#a-group-that-lost-a-part), or a part [left the group](#taking-a-group-back) before its revert. The message names the part. | The entries ran, and the step of an undo moved to the redo list. No step takes back the other part. |
 

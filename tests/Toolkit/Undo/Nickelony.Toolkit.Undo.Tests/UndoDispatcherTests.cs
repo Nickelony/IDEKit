@@ -13,7 +13,8 @@ public sealed class UndoDispatcherTests
 	[TestMethod]
 	[DataRow("rejects the call", UndoOutcome.Refused)]
 	[DataRow("loses the call", UndoOutcome.Refused)]
-	[DataRow("fails after the call", UndoOutcome.Failed)]
+	[DataRow("fails after the check", UndoOutcome.Refused)]
+	[DataRow("fails after the entry", UndoOutcome.Failed)]
 	public async Task ADispatcherThatFails_KeepsTheStep_UnlessTheEntryRan(string fault, UndoOutcome outcome)
 	{
 		RecordingUndoEntry entry = new("move");
@@ -22,10 +23,12 @@ public sealed class UndoDispatcherTests
 		{
 			OnCall = callback =>
 			{
-				if (fault == "fails after the call")
+				bool isEntry = entry.Log.Count > 0;
+
+				if (fault.StartsWith("fails after", StringComparison.Ordinal))
 					callback();
 
-				if (fault != "loses the call")
+				if (fault != "loses the call" && (fault != "fails after the entry" || isEntry))
 					throw new InvalidOperationException("The window is closing.");
 			},
 		};
@@ -35,7 +38,7 @@ public sealed class UndoDispatcherTests
 
 		Assert.AreEqual(outcome, (await history.UndoAsync(Token)).Outcome);
 		Assert.AreEqual(outcome == UndoOutcome.Refused, history.CanUndo);
-		Assert.DoesNotContain("undo move", entry.Log);
+		Assert.AreEqual(outcome == UndoOutcome.Failed, entry.Log.Contains("undo move"));
 	}
 
 	[TestMethod]

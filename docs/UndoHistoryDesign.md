@@ -411,7 +411,7 @@ never throws for it.
 | `Applied` | The entry ran in the asked direction. | The entry moved to the opposite list. |
 | `NothingToApply` | No entry waited; after a barrier, the message names it. | Unchanged. |
 | `Refused` | A check said `Blocked` or `Obsolete`, an entry threw `UndoRefusedException` before it changed anything, a step or a change in progress is in the way, one author asked for the joint step of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except an `Obsolete` one, which is dropped from every history that holds it. A call from inside a run changes nothing. |
-| `Failed` | An entry or a check threw an exception other than `UndoRefusedException` or the cancellation that the token asked for, or a child of a group refused or was canceled after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
+| `Failed` | An entry threw an exception other than `UndoRefusedException` or the cancellation that the token asked for, or a child of a group refused or was canceled after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
 | `Incomplete` | A part of the action has no undo. An undo answers it for a step whose group recorded a barrier itself, and the step moves to the redo list. A revert of a group also answers it when a barrier or a clear dropped entries of the group, a step over them left for good, a run of another flow wrote over them or a capture in it could not be recorded. | The entries that remained are undone, and the document keeps what no entry takes back. |
 
@@ -452,6 +452,9 @@ never throws for it.
   history, and checks each child on its dispatcher before it runs the children in order. A spanning step that is
   `Blocked` or `Obsolete` is judged by its group check (section 2.3). A check takes time, so the history asks the rules
   again when the first child starts, on the dispatcher of that child and with nothing in between.
+- **Only an entry that ran can fail.** A check changes nothing, so one that throws damages nothing and must not cost
+  the user every older step. The exception is reported and counts as `Blocked` with its message, whatever the
+  siblings answer.
 - **An entry can fail and change nothing.** It throws `UndoRefusedException` when it refused before it changed
   anything, or `OperationCanceledException` when its token was canceled before the first change. The history
   maps them to `Refused` and `Canceled`, with no barrier. A cancellation that the caller did not ask for, such as a time

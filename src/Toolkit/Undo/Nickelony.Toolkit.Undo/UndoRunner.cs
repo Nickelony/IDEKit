@@ -7,8 +7,8 @@ namespace Nickelony.Toolkit.Undo;
 /// <remarks>
 /// The step is the one that is next when the run gets its histories, and that moment is also the one in which it begins.
 /// The rules are asked twice, before the entries are checked and right before the first of them runs, because the checks
-/// take time in which others record. An entry that fails after it changed state, a check that throws, and a child that
-/// throws after an earlier child changed state each end the run as a failure with a barrier.
+/// take time in which others record. An entry that fails after it changed state and a child that throws after an earlier
+/// child changed state each end the run as a failure with a barrier. A check that throws ends it as a refusal.
 /// </remarks>
 internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 {
