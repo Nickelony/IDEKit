@@ -687,22 +687,35 @@ public sealed class UndoDuringRunTests
 
 	// The change was made on what the entry had not taken back yet, so its undo brings that back under the older steps.
 	[TestMethod]
-	public async Task ASaveBehindTheUndoOfAChangeAtThePlaceOfARunningEntry_IsNoStateThatTheStepsUnderItReturnTo()
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task ASaveBehindTheUndoOfAChangeAtThePlaceOfARunningEntry_IsNoStateThatTheStepsUnderItReturnTo(bool isInGroup)
 	{
-		_ = _host.Write("ada", "r1/a", "older");
+		UndoGroup group = _host.Open("older", "ada");
+
+		_ = _host.Write("bob", "r2/a", "elsewhere");
+		_ = _host.Write("ada", "r1/a", "older", isInGroup ? group : null);
 		_ = _host.Write("ada", "r1/a", "running", onUndo: () => _host.InOwnFlow(() => _host.Write("grace", "r1/a", "typed")));
 
-		_ = await Level.UndoAsync(TestContext.CancellationToken);
-		Assert.AreEqual("typed | older", UndoTestHost.Show(Level.UndoSteps));
+		// The flow of the group may undo what lies over it, and everyone else waits for its end.
+		using (group.Enter())
+		{
+			Assert.AreEqual("running", (await Level.UndoAsync(TestContext.CancellationToken)).Description);
+			Assert.AreEqual("typed", (await Level.UndoAsync(TestContext.CancellationToken)).Description);
+		}
 
-		_ = await Level.UndoAsync(TestContext.CancellationToken);
-		Assert.AreEqual("running - -", _host.Values);
+		Assert.AreEqual("running - elsewhere", _host.Values);
+		group.Dispose();
 		_host.Save();
 
-		_ = await Level.UndoAsync(TestContext.CancellationToken);
-		_ = await Level.RedoAsync(TestContext.CancellationToken);
+		_ = await Level.ForAuthor("bob").UndoAsync(TestContext.CancellationToken);
+		_ = await Level.ForAuthor("bob").RedoAsync(TestContext.CancellationToken);
+		Assert.IsFalse(Level.IsDirty, "Nothing wrote over that place.");
 
-		Assert.AreEqual("older - -", _host.Values);
+		_ = await Level.ForAuthor("ada").UndoAsync(TestContext.CancellationToken);
+		_ = await Level.ForAuthor("ada").RedoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("older - elsewhere", _host.Values);
 		Assert.IsTrue(Level.IsDirty);
 	}
 
