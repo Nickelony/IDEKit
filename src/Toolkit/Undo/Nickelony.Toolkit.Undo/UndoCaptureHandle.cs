@@ -116,6 +116,8 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 	{
 		try
 		{
+			_history.Tracker.BeginEnd(_open);
+
 			TState after = _request.CaptureState();
 			IEqualityComparer<TState> comparer = _request.Comparer ?? EqualityComparer<TState>.Default;
 

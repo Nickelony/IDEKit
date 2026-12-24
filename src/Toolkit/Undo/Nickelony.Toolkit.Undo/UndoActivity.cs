@@ -103,7 +103,7 @@ internal sealed class UndoActivity
 	internal bool IsCaptured(UndoStepList list, UndoPlaces places) => _open.Exists(open => open.IsCapture && open.Holds(list, places));
 
 	/// <summary>
-	/// Whether an open capture holds one of the places that read its old state after a number, or reads it at this moment.
+	/// Whether an open capture holds one of the places that read its old state after a number, or reads a state now.
 	/// </summary>
 	internal bool HasCaptureSince(UndoStepList list, UndoPlaces places, long number) =>
 		_open.Exists(open => (open.Began > number || IsReadBeside(open)) && open.Holds(list, places));
@@ -131,6 +131,10 @@ internal sealed class UndoActivity
 	/// </summary>
 	internal IEnumerable<UndoNode> UndoneNow(UndoStepList list) =>
 		_runs.Where(run => run.HasTurned && !run.IsRedo && run.Part.IsOn(list)).Select(run => run.Step).OfType<UndoNode>();
+
+	/// <summary>Whether the entry of a run changes one of the places at this moment.</summary>
+	internal bool IsWorkedOn(UndoStepList list, UndoPlaces places) =>
+		_runs.Exists(run => run.Turning is { } turning && turning.IsOn(list) && turning.Places.Overlaps(places));
 
 	/// <summary>Finds the run whose entry changes a place of a capture at this moment.</summary>
 	internal UndoPlayback? FindTurn(UndoOpenChange capture) =>
@@ -245,14 +249,14 @@ internal sealed class UndoActivity
 	{
 		foreach (UndoOpenChange open in _open)
 		{
-			if (IsReadBeside(open) && change.Lists.Any(list => open.Holds(list, change.Places)))
+			if (!open.IsEnding && IsReadBeside(open) && change.Lists.Any(list => open.Holds(list, change.Places)))
 				open.Cover(new UndoLoss(UndoDropKind.Barrier, "another change of the same place came while it began"));
 		}
 	}
 
 	/// <summary>
-	/// Whether a capture reads its old state at this moment on another thread, so nothing tells what of this call the
-	/// state holds. A call on the same thread is a part of the reading.
+	/// Whether a capture reads the document at this moment on another thread, so nothing tells what of this call the state
+	/// holds. A call on the same thread is a part of the reading.
 	/// </summary>
-	private static bool IsReadBeside(UndoOpenChange capture) => capture.IsReading && capture.ReadingThread != Environment.CurrentManagedThreadId;
+	private static bool IsReadBeside(UndoOpenChange capture) => capture.Reader is { } reader && reader != Environment.CurrentManagedThreadId;
 }

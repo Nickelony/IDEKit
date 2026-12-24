@@ -35,7 +35,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			// The group stays open for the rules until the revert holds its histories, so a barrier that lands meanwhile still drops its
 			// entries; this copy only chooses the lanes, and a closed group never grows past it.
 			tracker.CloseLocked(group);
-			_caller = tracker.FindFlow();
+			_caller = tracker.FindFlow().With([Content]);
 
 			touched =
 			[
@@ -90,7 +90,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 
 	private async ValueTask<UndoResult> RunAsync(UndoHistory[] histories, CancellationToken cancellationToken)
 	{
-		UndoRun run = new(tracker);
+		UndoRun run = new(tracker, _caller);
 
 		try
 		{

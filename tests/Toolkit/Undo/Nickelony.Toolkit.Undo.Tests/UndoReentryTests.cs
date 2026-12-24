@@ -774,4 +774,134 @@ public sealed class UndoReentryTests
 
 		public ValueTask RedoAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
 	}
+
+	/// <summary>Asks for places in every way that an entry has, and answers what was not free.</summary>
+	private static async Task<string> AskForAsync(UndoHistory history, UndoPlaces places, CancellationToken cancellationToken)
+	{
+		List<string> held = [];
+
+		UndoCaptureRequest<int> request = new()
+		{
+			Description = "capture",
+			Author = "ada",
+			Places = places,
+			CaptureState = () => 0,
+			ApplyState = _ => { },
+		};
+
+		if (history.TryBeginGroup("try", places, out UndoGroup? group, out _, "ada"))
+			group.Dispose();
+		else
+			held.Add("TryBeginGroup");
+
+		if (history.TryBeginCapture(request, out UndoCaptureHandle<int>? capture, out _))
+			capture.EndUnchanged();
+		else
+			held.Add("TryBeginCapture");
+
+		if (history.TryBeginSave("save", out UndoSaveHandle? save, out _))
+			save.Dispose();
+		else
+			held.Add("TryBeginSave");
+
+		using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		timeout.CancelAfter(s_timeout);
+
+		try
+		{
+			using UndoGroup waited = await history.BeginGroupAsync("wait", places, "ada", timeout.Token);
+		}
+		catch (OperationCanceledException)
+		{
+			held.Add("BeginGroupAsync");
+		}
+
+		return string.Join(", ", held);
+	}
+
+	// Whoever started the run waits for its entries, so an entry that waited for a place of theirs would wait forever.
+	[TestMethod]
+	[DataRow("undo", false, false)]
+	[DataRow("undo", true, false)]
+	[DataRow("undo", true, true)]
+	[DataRow("redo", true, false)]
+	[DataRow("redo", true, true)]
+	[DataRow("revert", false, false)]
+	[DataRow("revert", true, false)]
+	[DataRow("revert", true, true)]
+	public async Task ThePlacesOfARun_AndThoseOfTheGroupsThatItsCallCameFrom_AreFreeToItsEntries(string call, bool isOnAnotherThread, bool isPlaceTaken)
+	{
+		using DedicatedThreadDispatcher dispatcher = new("undo reentry thread");
+
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level", new UndoHistoryOptions { Dispatcher = isOnAnotherThread ? dispatcher : null });
+		UndoPlaces room = UndoPlaces.Of("room");
+		List<string> held = [];
+
+		async ValueTask WorkAsync(CancellationToken cancellationToken)
+		{
+			UndoPlaces places = isPlaceTaken ? room : UndoPlaces.Of("room/floor");
+
+			held.Add(await AskForAsync(history, places, cancellationToken));
+			held.Add(await Task.Run(() => AskForAsync(history, places, cancellationToken), cancellationToken));
+		}
+
+		void Record() => history.Record(UndoEntryFactory.Create("floor", WorkAsync, WorkAsync, UndoPlaces.Of("room/floor"), "ada"));
+
+		if (call != "revert")
+			Record();
+
+		if (call == "redo")
+			_ = await history.UndoAsync(Token);
+
+		held.Clear();
+
+		// A group that took places can hold more of them than its changes.
+		using UndoGroup group = isPlaceTaken ? await history.BeginGroupAsync("group", room, "ada", Token) : tracker.BeginGroup("group", "ada");
+
+		if (call == "revert")
+		{
+			Record();
+
+			using UndoGroup child = tracker.BeginGroup("child", "ada");
+			Record();
+		}
+
+		// A pump of a host need not carry the flow of its caller, so the thread of the entry sees none of the groups.
+		AsyncFlowControl? flow = isOnAnotherThread ? ExecutionContext.SuppressFlow() : null;
+
+		Task<UndoResult> run = call switch
+		{
+			"undo" => history.UndoAsync(Token).AsTask(),
+			"redo" => history.RedoAsync(Token).AsTask(),
+			_ => group.RevertAsync(Token).AsTask(),
+		};
+
+		flow?.Undo();
+
+		UndoResult result = await run;
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, result.Message);
+		Assert.IsTrue(held.TrueForAll(ways => ways.Length == 0), string.Join(" | ", held));
+	}
+
+	// The places are free to the entries of the run alone.
+	[TestMethod]
+	public async Task ThePlacesOfAGroupThatIsTakenBack_StayTakenForEveryoneElse_UntilTheRevertEnds()
+	{
+		UndoTestHost host = new();
+		using UndoGroup group = await host.Level.BeginGroupAsync("group", UndoPlaces.Of("r1"), "ada", Token);
+		bool? isFree = null;
+
+		_ = host.Write(null, "r1/a", "1", onUndo: () => isFree = host.InOwnFlow(TryTake));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await group.RevertAsync(Token)).Outcome);
+		Assert.IsFalse(isFree);
+		Assert.IsTrue(host.InOwnFlow(TryTake));
+
+		bool TryTake()
+		{
+			using UndoGroup? taken = host.Level.TryBeginGroup("other", UndoPlaces.Of("r1/b"), out UndoGroup? opened, out _, "ada") ? opened : null;
+			return taken is not null;
+		}
+	}
 }

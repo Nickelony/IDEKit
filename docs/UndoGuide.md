@@ -386,7 +386,8 @@ A host that shows who works where reads the places again after `UndoHistory.Chan
 ends without a step.
 
 These calls are also what protects a change against a run. A history takes in a plain record at any time, and while
-an entry works at the same place, it cannot tell which of the two came first, so it counts the record as the later one.
+an entry works at the same place, it cannot tell which of the two came first, so it counts the record as the later one
+and [loses the saved point](#the-saved-point).
 What is recorded over a later entry of the same step, while an earlier one works, is written over and leaves the history
 together with the step.
 
@@ -452,9 +453,9 @@ While an undo, a redo or a revert runs, `IsDirty` is `true` from its first entry
 are done before and after, because the document is between two states. A run that is refused or canceled
 leaves it as it was.
 
-A barrier loses the point, and so do a record that ends the redo of a saved step and a
-[revert](#taking-a-group-back) of a group that was saved while it was open. `IsDirty` then stays `true` until
-the next save. `ClearOwnEntries` keeps the point while the steps that it drops are those the file holds,
+A barrier loses the point, and so do a record that ends the redo of a saved step, a change that is recorded at the
+places of an entry while it works, and a [revert](#taking-a-group-back) of a group that was saved while it was open.
+`IsDirty` then stays `true` until the next save. `ClearOwnEntries` keeps the point while the steps that it drops are those the file holds,
 because it changes no text. A save seals the newest step of every author, so nothing merges into a step that
 the file holds. The step stays sealed when that save failed or its point is lost. A history with a `MaxDepth`
 of zero is dirty after a record of its own, and an undo cannot bring it back.

@@ -477,14 +477,14 @@ public sealed class UndoTracker
 	internal UndoCallContext FindCaller(UndoGroup? named = null)
 	{
 		UndoCallContext caller = FindCallerBy((named?.FindOpen() ?? OpenAmbient())?.Author);
-		return named is null ? caller : caller with { Open = [.. caller.Open, .. named.OpenContents()] };
+		return named is null ? caller : caller.With(named.OpenContents());
 	}
 
 	/// <summary>
 	/// Finds everything that the calling flow has open, whoever opened it, for a save and a revert. The flow stands
 	/// still in these groups meanwhile, and neither call changes what they did.
 	/// </summary>
-	internal UndoCallContext FindFlow() => new(_frames.Value?.OpenContents(author: null) ?? [], ActiveRun);
+	internal UndoCallContext FindFlow() => FindContext(author: null);
 
 	/// <summary>Holds the places of a capture that begins, whoever else holds them.</summary>
 	internal UndoOpenChange BeginCapture<TState>(UndoHistory history, UndoCaptureRequest<TState> request)
@@ -514,6 +514,13 @@ public sealed class UndoTracker
 	{
 		lock (Gate)
 			Timeline.EndReading(capture);
+	}
+
+	/// <summary>Notes that a capture reads the state at its end now.</summary>
+	internal void BeginEnd(UndoOpenChange capture)
+	{
+		lock (Gate)
+			UndoTimeline.BeginEnd(capture);
 	}
 
 	/// <summary>Frees the places of a capture whose host changed nothing.</summary>
@@ -831,7 +838,17 @@ public sealed class UndoTracker
 	/// <summary>
 	/// Finds what the calling flow has open with the groups of an author, whose places are free to the work of that author.
 	/// </summary>
-	private UndoCallContext FindCallerBy(string? author) => new(_frames.Value?.OpenContents(new UndoAuthorKey(author)) ?? [], ActiveRun);
+	private UndoCallContext FindCallerBy(string? author) => FindContext(new UndoAuthorKey(author));
+
+	/// <summary>
+	/// Finds what is free to the calling flow: the groups that it works in, those of one author or, without one, those of
+	/// all, and what is free inside the run that made the call.
+	/// </summary>
+	private UndoCallContext FindContext(UndoAuthorKey? author)
+	{
+		UndoRun? run = ActiveRun;
+		return new UndoCallContext([.. _frames.Value?.OpenContents(author) ?? [], .. run?.Caller.Open ?? []], run);
+	}
 
 	private UndoGroupFrame EnterFlow(UndoGroup group, object? entry = null) =>
 		_frames.Value = new UndoGroupFrame(group, _frames.Value?.SkipClosed(), entry);

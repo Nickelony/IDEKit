@@ -501,6 +501,57 @@ public sealed class UndoCaptureEndTests
 		Assert.IsFalse(host.Level.CanUndo);
 	}
 
+	// Each of the two sees its own state again, although the document is not the one from before both.
+	[TestMethod]
+	[DataRow("r1/a", 1)]
+	[DataRow("r1/b", 0)]
+	public async Task ACaptureThatIsPutBackWhileTheEndOfAnotherOneIsRead_CountsInIt(string place, int steps)
+	{
+		UndoTestHost host = new();
+		UndoCaptureRequest<string[]> request = host.CreateRequest("outer", "ada", "r1/a");
+		Action afterRead = () => { };
+
+		string[] Read()
+		{
+			string[] state = request.CaptureState();
+			afterRead();
+
+			return state;
+		}
+
+		UndoCaptureHandle<string[]> outer = host.Level.BeginCapture(request with { CaptureState = Read });
+		host.Set("r1/a", "half");
+
+		UndoCaptureHandle<string[]> inner = host.Capture("inner", "grace", place);
+		string old = host[place];
+
+		host.Set(place, "changed");
+		host.Set("r1/a", "-");
+
+		// A thread of its own, because a task that is waited for can run on the thread that waits.
+		afterRead = () =>
+		{
+			Thread thread = new(() =>
+			{
+				host.Set(place, old);
+				_ = inner.Commit();
+			});
+
+			thread.Start();
+			thread.Join();
+		};
+
+		_ = outer.Commit();
+
+		Assert.HasCount(steps, host.Level.UndoSteps);
+		Assert.AreEqual(host.Values != host.File, host.Level.IsDirty, "A close of the document asks before it drops a change.");
+
+		if (steps > 0)
+			_ = await host.Level.UndoAsync();
+
+		Assert.AreEqual("- - -", host.Values);
+	}
+
 	[TestMethod]
 	public void EndUnchanged_OfTheOuterOrTheInnerCapture_LeavesTheOtherOneItsStep()
 	{

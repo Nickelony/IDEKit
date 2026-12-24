@@ -106,14 +106,24 @@ internal sealed class UndoTimeline
 	internal void BeginCapture(UndoOpenChange capture)
 	{
 		capture.Began = NextNumber();
-		capture.IsReading = true;
+		capture.Reader = Environment.CurrentManagedThreadId;
 	}
 
 	/// <summary>Notes that a capture has read the old state, so what was recorded until now lies under it.</summary>
 	internal void EndReading(UndoOpenChange capture)
 	{
 		capture.Began = NextNumber();
-		capture.IsReading = false;
+		capture.Reader = null;
+	}
+
+	/// <summary>
+	/// Notes that a capture reads the state at its end now. It holds its places until <see cref="Close"/>, so a change that is
+	/// put back in between cannot pass as one that it did not see.
+	/// </summary>
+	internal static void BeginEnd(UndoOpenChange capture)
+	{
+		capture.Reader = Environment.CurrentManagedThreadId;
+		capture.IsEnding = true;
 	}
 
 	/// <summary>
@@ -163,7 +173,7 @@ internal sealed class UndoTimeline
 	/// <summary>
 	/// Whether something else came over the places of a capture since it began, so its old state in the document does
 	/// not show that the capture changed nothing. A capture that began inside and is still open counts, because its old
-	/// state can hold a half of this change.
+	/// state can hold a half of this change, and so does one that another thread reads a state for at this moment.
 	/// </summary>
 	internal bool IsTouched(UndoOpenChange capture) =>
 		FindLoss(capture) is not null
@@ -659,13 +669,19 @@ internal sealed class UndoTimeline
 	private static UndoLoss TurnLoss(UndoPlayback run) =>
 		new UndoLoss(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime").At(run.Part.Lists, $"the {run.Name}");
 
-	/// <summary>Notes in the histories of a change that the document holds it now.</summary>
-	private static void Note(UndoChange change, UndoChangeSet changes)
+	/// <summary>
+	/// Notes in the histories of a change that the document holds it now. An entry that works at its places can write before
+	/// or after it, so no undo of the change is known to bring the saved state back.
+	/// </summary>
+	private void Note(UndoChange change, UndoChangeSet changes)
 	{
 		foreach (UndoStepList list in change.Lists)
 		{
 			bool wasDirty = list.IsDirty;
 			list.Turn(change);
+
+			if (Activity.IsWorkedOn(list, change.Places))
+				list.LoseSavedState();
 
 			if (list.IsDirty != wasDirty)
 				changes.MarkChanged(list);

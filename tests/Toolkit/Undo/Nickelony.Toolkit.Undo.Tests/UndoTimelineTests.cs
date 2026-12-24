@@ -42,7 +42,7 @@ public sealed class UndoTimelineTests
 
 	private void Move(UndoNode step)
 	{
-		UndoPlayback run = new(new UndoRun(new UndoTracker()), step, isRedo: !step.IsDone) { Step = step };
+		UndoPlayback run = new(new UndoRun(new UndoTracker(), UndoCallContext.Outsider), step, isRedo: !step.IsDone) { Step = step };
 
 		_timeline.Begin(run);
 		_timeline.Move(run, canRedo: true, _changes);
