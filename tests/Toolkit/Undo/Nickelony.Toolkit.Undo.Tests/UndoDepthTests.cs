@@ -739,6 +739,46 @@ public sealed class UndoDepthTests
 	}
 
 	[TestMethod]
+	public async Task ABarrier_IsNoLongerNamedAfterTheHistoryStoppedKeepingSteps()
+	{
+		UndoTestHost host = new();
+
+		host.Level.RecordBarrier("import");
+		_ = host.Write("ada", "r1/a", "first");
+
+		host.Level.MaxDepth = 0;
+		Assert.IsNull(host.Level.BarrierDescription, "The list ends at a step that the limit dropped.");
+
+		host.Level.MaxDepth = 10;
+		Assert.IsNull(host.Level.BarrierDescription);
+
+		host.Level.RecordBarrier("import");
+		_ = host.Write("ada", "r1/a", "second");
+		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+
+		host.Level.MaxDepth = 0;
+		Assert.AreEqual("import", host.Level.BarrierDescription, "No done step left.");
+
+		_ = host.Write("ada", "r1/a", "third");
+		Assert.IsNull(host.Level.BarrierDescription, "The history kept no step of the record.");
+
+		host.Level.RecordBarrier("import");
+		Assert.AreEqual("import", host.Level.BarrierDescription);
+	}
+
+	[TestMethod]
+	public void ABarrier_IsNoLongerNamedInAHistoryWithoutSteps_AfterAStepThatAnotherHistoryKeeps()
+	{
+		UndoTestHost host = new();
+		UndoHistory thumbnails = host.Tracker.CreateHistory("thumbnails", new UndoHistoryOptions { MaxDepth = 0 });
+
+		thumbnails.RecordBarrier("import");
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("spanning"), [host.Level, thumbnails]);
+
+		Assert.IsNull(thumbnails.BarrierDescription);
+	}
+
+	[TestMethod]
 	[DataRow("r1/a", "ada")]
 	[DataRow("r2/a", "bob")]
 	public async Task ARecordInAHistoryWithoutSteps_EndsTheRedoOfItsPlaceAndOfItsAuthorAllTheSame(string place, string author)

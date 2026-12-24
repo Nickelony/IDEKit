@@ -27,6 +27,10 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <param name="changes">The changes that the caller completes.</param>
 	internal void Enter(UndoNode node, UndoLoss? loss, UndoChangeSet changes)
 	{
+		// A history without steps ends at the step that it does not keep, and no longer at the barrier before it.
+		foreach (UndoStepList list in node.Lists.Where(list => !list.KeepsSteps))
+			list.BarrierDescription = null;
+
 		if (DropHidden([node], loss ?? s_noSteps, changes))
 			return;
 
@@ -52,6 +56,9 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 		if (wasShown && maxDepth == 0)
 		{
+			if (list.Done.Count > 0)
+				list.BarrierDescription = null;
+
 			foreach (UndoNode node in list.Done.Concat(list.Undone))
 				changes.Report(node, list, UndoStepChangeKind.Dropped, UndoDropKind.LimitReached);
 		}

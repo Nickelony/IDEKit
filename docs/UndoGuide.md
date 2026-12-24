@@ -256,7 +256,8 @@ tooltip "Nothing to undo after permanent delete", without running an undo:
   once an undo has taken them back.
 - **A later barrier replaces it, and `Clear` and `RemoveHistory` reset it.** So does an entry that leaves the
   oldest end of the undo list without running, because the list then ends at a loss that the barrier did not
-  cause, such as a step beyond a limit or an obsolete entry.
+  cause, such as a step beyond a limit, each step of a history with a `MaxDepth` of zero, or an obsolete
+  entry.
 
 An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 
