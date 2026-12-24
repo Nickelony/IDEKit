@@ -252,7 +252,9 @@ rename report `DestinationBusy` instead, because the move would bring files ther
 The operation validates every tracked descendant against the stamp the store currently tracks; a
 descendant whose file changed stops the operation with `ExternalFileConflict`. A delete request can name the
 documents that the caller agreed to lose in `ExpectedDocuments`, each with its version. A descendant that is not among
-them, or that has another version by then, stops the delete with `StaleVersion`.
+them, or that has another version by then, stops the delete with `StaleVersion`. The store knows nothing of the other
+files of the folder, so a caller that must not lose a newer one compares them in `CheckPreconditionAsync`, which runs
+directly before the delete and stops it with `ExternalFileConflict` when it answers `false`.
 
 `FolderOperationRunner` runs a rename and a delete in one order: it publishes the folder reservation,
 waits for the loads and writes already in flight, checks the destination (a rename only), takes every

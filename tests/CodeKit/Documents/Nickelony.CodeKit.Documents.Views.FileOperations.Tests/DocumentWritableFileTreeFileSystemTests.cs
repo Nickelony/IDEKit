@@ -522,6 +522,25 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 		Assert.IsTrue(File.Exists(file));
 	}
 
+	// The store reads the documents once more before it deletes the folder, and the first attempt already takes that time.
+	[TestMethod]
+	public async Task AFolderDelete_WithAFileThatNoDocumentTracksAndThatChangesWhileADocumentIsRead_IsRefusedAndKeepsTheFile()
+	{
+		ScriptedStampDocumentFileSystem files = new();
+		await using DocumentFileTestHost host = new(documentFileSystem: files);
+
+		string file = host.Write(Path.Combine("lib", "a.txt"), "alpha");
+		string other = host.Write(Path.Combine("lib", "b.txt"), "beta");
+
+		_ = await host.OpenAsync(file);
+		files.BeforeStamp = () => File.WriteAllText(other, "work of another program");
+
+		_ = await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Delete(Path.GetDirectoryName(file)!, onlyIfEmpty: false)));
+
+		Assert.AreEqual("work of another program", File.ReadAllText(other));
+		Assert.IsTrue(File.Exists(file));
+	}
+
 	[TestMethod]
 	[DataRow("copy")]
 	[DataRow("creation")]

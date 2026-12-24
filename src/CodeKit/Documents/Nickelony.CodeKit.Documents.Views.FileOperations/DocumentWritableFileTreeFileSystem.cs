@@ -253,23 +253,18 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			return;
 		}
 
-		DocumentFolderDeleteRequest request = new(path) { ExpectedDocuments = [.. documents.Select(document => document.Identity)] };
 		HashSet<(string Path, long Length, DateTime WriteTime)> content = ReadContent(path);
-		bool hasWaited = false;
+
+		// The store knows the versions of its documents and nothing of the other files, which the delete takes too.
+		DocumentFolderDeleteRequest request = new(path)
+		{
+			ExpectedDocuments = [.. documents.Select(document => document.Identity)],
+			CheckPreconditionAsync = _ => Task.FromResult(ReadContent(path).SetEquals(content)),
+		};
 
 		DocumentFolderDeleteResult? result =
 			WaitFor(
-				() =>
-				{
-					// The store knows the versions of its documents and nothing of the other files, which the delete takes too.
-					if (hasWaited && !ReadContent(path).SetEquals(content))
-						throw ChangedMeanwhile(path);
-
-					hasWaited = true;
-
-					return _coordinator.DeleteFolderAsync(request);
-				},
-
+				() => _coordinator.DeleteFolderAsync(request),
 				result => result.StoreResult is { Outcome: DocumentFolderDeleteOutcome.OperationInProgress }
 			).StoreResult
 			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.DeleteFolderUnpublishedFormat, Path.GetFileName(path)));

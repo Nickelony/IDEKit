@@ -151,6 +151,8 @@ Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.StaleVersion = 7 -> Nick
 Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentFolderDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest
 Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest!
+Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.CheckPreconditionAsync.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
+Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.CheckPreconditionAsync.init -> void
 Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.Deconstruct(out string! FolderPath) -> void
 Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.ExpectedDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentRequestIdentity>?
 Nickelony.CodeKit.Documents.DocumentFolderDeleteRequest.ExpectedDocuments.init -> void

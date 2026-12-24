@@ -538,4 +538,31 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, expected.Outcome);
 		Assert.IsEmpty(store.GetSnapshots());
 	}
+
+	[TestMethod]
+	public async Task DeleteFolder_WhosePreconditionDeclines_DeletesNothingAndRunsOnceItHolds()
+	{
+		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
+		await using var store = new DocumentStore(fileSystem);
+
+		_ = await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken);
+
+		DocumentFolderDeleteResult declined = await DeleteAsync(isUnchanged: false);
+
+		Assert.AreEqual(DocumentFolderDeleteOutcome.ExternalFileConflict, declined.Outcome);
+		Assert.IsNotNull(declined.Failure);
+		Assert.IsNull(fileSystem.LastDirectoryDeletePath);
+		Assert.HasCount(1, store.GetSnapshots());
+
+		DocumentFolderDeleteResult deleted = await DeleteAsync(isUnchanged: true);
+
+		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, deleted.Outcome);
+		Assert.IsEmpty(store.GetSnapshots());
+
+		Task<DocumentFolderDeleteResult> DeleteAsync(bool isUnchanged) =>
+			store.DeleteFolderAsync(
+				new DocumentFolderDeleteRequest(TestPath("folder")) { CheckPreconditionAsync = _ => Task.FromResult(isUnchanged) },
+				TestContext.CancellationToken
+			);
+	}
 }

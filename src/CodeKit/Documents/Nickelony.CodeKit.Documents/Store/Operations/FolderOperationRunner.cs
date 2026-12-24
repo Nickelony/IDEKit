@@ -839,6 +839,20 @@ internal sealed class FolderOperationRunner
 		CancellationTokenSource linkedCancellation
 	)
 	{
+		if (request.CheckPreconditionAsync is { } checkPreconditionAsync && !await checkPreconditionAsync(linkedCancellation.Token).ConfigureAwait(false))
+		{
+			return CreateFolderDeleteResult(
+				request,
+				outcome: DocumentFolderDeleteOutcome.ExternalFileConflict,
+				snapshots: CreateSnapshotsUnderLock(documents),
+
+				failure: new DocumentOperationFailure(
+					DocumentOperationFailureCodes.ExternalFileConflict,
+					$"The content of '{folderId}' changed before the folder deletion."
+				)
+			);
+		}
+
 		// The normalized folder id is handed to the file system, matching the file delete path.
 		FileDeleteResult deletion = await _fileSystem.DeleteDirectoryAsync(folderId, linkedCancellation.Token).ConfigureAwait(false);
 
