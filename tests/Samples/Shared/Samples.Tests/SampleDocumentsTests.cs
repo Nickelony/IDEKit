@@ -50,6 +50,36 @@ public sealed class SampleDocumentsTests
 		});
 	}
 
+	// The save and the reload of the file watcher meet in the ordinary course, so a few rounds let them meet here.
+	[TestMethod]
+	public async Task ASaveInTheMomentOfAReload_WritesTheFile()
+	{
+		using var directory = new TemporaryFolder("sample-");
+		string path = Path.Combine(directory.Path, "shown.lua");
+		File.WriteAllText(path, "0");
+
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var dispatcher = UiDispatcher.FromCurrent();
+			await using var documents = new SampleDocuments($"{directory.Path}.Trash", dispatcher, action => dispatcher.Post(action));
+			var editor = new TextEditor();
+
+			await documents.AttachAsync(path, new EditorDocumentView("view", editor));
+
+			for (int round = 1; round <= 40; round++)
+			{
+				editor.Text = $"{round}";
+				_ = await documents.Coordinator.PublishPendingEditsAsync(DocumentUri.FromLocalPath(path));
+
+				Assert.IsTrue(documents.Coordinator.Documents.TryGetSnapshot(DocumentUri.FromLocalPath(path), out DocumentSnapshot? snapshot));
+				Task reload = documents.Coordinator.ReloadAsync(new DocumentReloadRequest(snapshot.Identity));
+
+				Assert.AreEqual(DocumentSaveOutcome.Saved, (await documents.SaveAsync(path))?.Outcome);
+				await reload;
+			}
+		});
+	}
+
 	[TestMethod]
 	public async Task Save_OfADocumentThatAViewShows_TellsTheMirroredServerThatTheFileWasWritten()
 	{

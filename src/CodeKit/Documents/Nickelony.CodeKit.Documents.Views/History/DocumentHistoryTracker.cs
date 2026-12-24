@@ -423,7 +423,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		var request = new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat);
 
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await _coordinator
-			.ReplaceAsync(request, cancellationToken)
+			.ReplaceWhenFreeAsync(request, cancellationToken)
 			.ConfigureAwait(false);
 
 		if (replaced.StoreResult is { Outcome: DocumentMutationOutcome.Canceled })

@@ -95,7 +95,7 @@ internal sealed class ResourceOperationRunner
 			DocumentSnapshot? current = _coordinator.Documents.GetSnapshots().FirstOrDefault(snapshot => snapshot.DocumentKey == documentKey);
 
 			if (current is { IsDirty: false } && _coordinator.GetAttachedViews(current.DocumentUri).Count == 0)
-				_ = await _coordinator.CloseAsync(new DocumentCloseRequest(current.Identity), CancellationToken.None).ConfigureAwait(false);
+				_ = await _coordinator.CloseWhenFreeAsync(new DocumentCloseRequest(current.Identity), CancellationToken.None).ConfigureAwait(false);
 		}
 	}
 
@@ -144,7 +144,7 @@ internal sealed class ResourceOperationRunner
 		if (current.Content.Length > 0)
 		{
 			DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await _coordinator
-				.ReplaceAsync(new DocumentReplaceRequest(current.Identity, string.Empty, current.FileFormat), cancellationToken)
+				.ReplaceWhenFreeAsync(new DocumentReplaceRequest(current.Identity, string.Empty, current.FileFormat), cancellationToken)
 				.ConfigureAwait(false);
 
 			if (replaced.StoreResult is not { Applied: true, Snapshot: { } emptied })
@@ -154,7 +154,7 @@ internal sealed class ResourceOperationRunner
 		}
 
 		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await _coordinator
-			.SaveAsync(new DocumentSaveRequest(current.Identity, current.OnDiskStamp), cancellationToken)
+			.SaveWhenFreeAsync(new DocumentSaveRequest(current.Identity, current.OnDiskStamp), cancellationToken)
 			.ConfigureAwait(false);
 
 		return saved.StoreResult is { Outcome: DocumentSaveOutcome.Saved } && saved.StoreResult.Snapshot is { ExistsOnDisk: true }
@@ -221,7 +221,7 @@ internal sealed class ResourceOperationRunner
 		CancellationToken cancellationToken
 	)
 	{
-		return _coordinator.RenameAsync(new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, destinationPath), cancellationToken);
+		return _coordinator.RenameWhenFreeAsync(new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, destinationPath), cancellationToken);
 	}
 
 	// A rename that overwrites replaces a file and never a folder. The destination is opened to delete it, so the delete reaches its views too.
@@ -250,7 +250,7 @@ internal sealed class ResourceOperationRunner
 		}
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await _coordinator
-			.DeleteAsync(new DocumentDeleteRequest(existing.Identity, existing.OnDiskStamp), cancellationToken)
+			.DeleteWhenFreeAsync(new DocumentDeleteRequest(existing.Identity, existing.OnDiskStamp), cancellationToken)
 			.ConfigureAwait(false);
 
 		return deleted.StoreResult is { Outcome: DocumentDeleteOutcome.Deleted } ? null
@@ -270,7 +270,7 @@ internal sealed class ResourceOperationRunner
 			return Failed(rename, notCreated);
 
 		DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> moved = await _coordinator
-			.RenameFolderAsync(new DocumentFolderRenameRequest(sourcePath, destinationPath), cancellationToken)
+			.RenameFolderWhenFreeAsync(new DocumentFolderRenameRequest(sourcePath, destinationPath), cancellationToken)
 			.ConfigureAwait(false);
 
 		if (moved.StoreResult is not { } result)
@@ -320,7 +320,7 @@ internal sealed class ResourceOperationRunner
 		}
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await _coordinator
-			.DeleteAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp), cancellationToken)
+			.DeleteWhenFreeAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp), cancellationToken)
 			.ConfigureAwait(false);
 
 		return deleted.StoreResult is { Outcome: DocumentDeleteOutcome.Deleted }
@@ -336,7 +336,7 @@ internal sealed class ResourceOperationRunner
 			return Failed(delete, DocumentViewOperationFailureCodes.ResourceIsFolder, $"'{path}' is a folder, and the delete is not recursive.");
 
 		DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult> deleted = await _coordinator
-			.DeleteFolderAsync(new DocumentFolderDeleteRequest(path), cancellationToken)
+			.DeleteFolderWhenFreeAsync(new DocumentFolderDeleteRequest(path), cancellationToken)
 			.ConfigureAwait(false);
 
 		if (deleted.StoreResult is not { } result)

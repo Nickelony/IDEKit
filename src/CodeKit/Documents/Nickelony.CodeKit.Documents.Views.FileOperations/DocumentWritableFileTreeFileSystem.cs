@@ -139,17 +139,21 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			return;
 		}
 
-		// The runner calls on a pool thread, so waiting here never blocks the dispatcher that the coordinator reaches the views through.
-		DocumentRenameResult result = _coordinator
-			.RenameAsync(
-				new DocumentRenameRequest(Identity: snapshot.Identity, ExpectedOnDiskStamp: snapshot.OnDiskStamp, destinationPath)
-				{
-					Overwrite = overwrite,
-				}
-			)
-			.GetAwaiter()
-			.GetResult()
-			.StoreResult;
+		DocumentRenameResult result = WaitFor(
+			() =>
+			{
+				DocumentSnapshot current = Latest(snapshot);
+
+				return _coordinator.RenameAsync(
+					new DocumentRenameRequest(Identity: current.Identity, ExpectedOnDiskStamp: current.OnDiskStamp, destinationPath)
+					{
+						Overwrite = overwrite,
+					}
+				);
+			},
+
+			result => result.StoreResult.Outcome == DocumentRenameOutcome.OperationInProgress
+		).StoreResult;
 
 		if (result.Outcome is not (DocumentRenameOutcome.Renamed or DocumentRenameOutcome.Unchanged))
 			throw new IOException(DescribeFailure(_messages.MoveFailedFormat, sourcePath, result.Outcome, result.Failure));
@@ -184,11 +188,10 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 		}
 
 		DocumentFolderRenameResult? result =
-			_coordinator
-				.RenameFolderAsync(new DocumentFolderRenameRequest(sourcePath, destinationPath) { Overwrite = overwrite })
-				.GetAwaiter()
-				.GetResult()
-				.StoreResult
+			WaitFor(
+				() => _coordinator.RenameFolderAsync(new DocumentFolderRenameRequest(sourcePath, destinationPath) { Overwrite = overwrite }),
+				result => result.StoreResult is { Outcome: DocumentFolderRenameOutcome.OperationInProgress }
+			).StoreResult
 			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.MoveLeaseFormat, Path.GetFileName(sourcePath)));
 
 		if (result.Outcome is not (DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.Unchanged))
@@ -207,7 +210,16 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 		}
 
 		DocumentDeleteResult? result =
-			_coordinator.DeleteAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp)).GetAwaiter().GetResult().StoreResult
+			WaitFor(
+				() =>
+				{
+					DocumentSnapshot current = Latest(snapshot);
+
+					return _coordinator.DeleteAsync(new DocumentDeleteRequest(current.Identity, current.OnDiskStamp));
+				},
+
+				result => result.StoreResult is { Outcome: DocumentDeleteOutcome.OperationInProgress }
+			).StoreResult
 			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.DeleteUnpublishedFormat, Path.GetFileName(path)));
 
 		if (result.Outcome != DocumentDeleteOutcome.Deleted)
@@ -224,12 +236,24 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 		}
 
 		DocumentFolderDeleteResult? result =
-			_coordinator.DeleteFolderAsync(new DocumentFolderDeleteRequest(path)).GetAwaiter().GetResult().StoreResult
+			WaitFor(
+				() => _coordinator.DeleteFolderAsync(new DocumentFolderDeleteRequest(path)),
+				result => result.StoreResult is { Outcome: DocumentFolderDeleteOutcome.OperationInProgress }
+			).StoreResult
 			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.DeleteFolderUnpublishedFormat, Path.GetFileName(path)));
 
 		if (!result.Succeeded)
 			throw new IOException(DescribeFailure(_messages.DeleteFailedFormat, path, result.Outcome, result.Failure));
 	}
+
+	// The runner calls on a pool thread, so waiting here never blocks the dispatcher that the coordinator reaches the views through. The reload of
+	// a file watcher can hold a document at the moment of the call, so the call waits a bounded time for it.
+	private static TResult WaitFor<TResult>(Func<Task<TResult>> operation, Func<TResult, bool> isInProgress) =>
+		DocumentOperationRetry.WhileInProgressAsync(_ => operation(), isInProgress).GetAwaiter().GetResult();
+
+	// The reload that a call waited for can have brought newer text, and the file moves or goes with it.
+	private DocumentSnapshot Latest(DocumentSnapshot snapshot) =>
+		_coordinator.Documents.TryGetSnapshot(snapshot.DocumentUri, out DocumentSnapshot? latest) ? latest : snapshot;
 
 	private string DescribeFailure(string format, string path, Enum outcome, DocumentOperationFailure? failure)
 	{

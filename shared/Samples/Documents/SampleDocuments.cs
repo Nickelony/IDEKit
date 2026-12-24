@@ -437,8 +437,10 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			current = changed;
 		}
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await _coordinator.SaveAsync(
-			new DocumentSaveRequest(current.Identity, current.OnDiskStamp)
+		// The reload of the file watcher can hold the document at this moment, so the save waits for it.
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await DocumentOperationRetry.WhileInProgressAsync(
+			token => _coordinator.SaveAsync(new DocumentSaveRequest(current.Identity, current.OnDiskStamp), token),
+			result => result.StoreResult is { Outcome: DocumentSaveOutcome.OperationInProgress }
 		);
 
 		if (
@@ -474,7 +476,10 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			return null;
 
 		DocumentSaveAsResult saved = (
-			await _coordinator.SaveAsAsync(new DocumentSaveAsRequest(current.Identity, current.OnDiskStamp, newPath))
+			await DocumentOperationRetry.WhileInProgressAsync(
+				token => _coordinator.SaveAsAsync(new DocumentSaveAsRequest(current.Identity, current.OnDiskStamp, newPath), token),
+				result => result.StoreResult.Outcome == DocumentSaveAsOutcome.OperationInProgress
+			)
 		).StoreResult;
 
 		// A file that changed on disk before the watcher reloaded it is a conflict for the stamp of the request, although the save-as only reads the
@@ -653,8 +658,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		if (!_store.TryGetSnapshot(UriOf(path), out DocumentSnapshot? current))
 			return "DocumentNotFound";
 
-		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await _coordinator.DeleteAsync(
-			new DocumentDeleteRequest(current.Identity, current.OnDiskStamp)
+		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await DocumentOperationRetry.WhileInProgressAsync(
+			token => _coordinator.DeleteAsync(new DocumentDeleteRequest(current.Identity, current.OnDiskStamp), token),
+			result => result.StoreResult is { Outcome: DocumentDeleteOutcome.OperationInProgress }
 		);
 
 		return deleted.StoreResult?.Outcome.ToString() ?? $"Blocked by {Describe(deleted.ViewSynchronization)}";
@@ -663,8 +669,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>Moves a folder into the trash; a view with unpublished edits inside it blocks it.</summary>
 	internal async Task<string> DeleteFolderAsync(string path)
 	{
-		DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult> deleted = await _coordinator.DeleteFolderAsync(
-			new DocumentFolderDeleteRequest(path)
+		DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult> deleted = await DocumentOperationRetry.WhileInProgressAsync(
+			token => _coordinator.DeleteFolderAsync(new DocumentFolderDeleteRequest(path), token),
+			result => result.StoreResult is { Outcome: DocumentFolderDeleteOutcome.OperationInProgress }
 		);
 
 		return deleted.StoreResult?.Outcome.ToString() ?? $"Blocked by {Describe(deleted.ViewSynchronization)}";

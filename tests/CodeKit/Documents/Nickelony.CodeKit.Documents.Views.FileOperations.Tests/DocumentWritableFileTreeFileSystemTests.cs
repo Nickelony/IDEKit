@@ -420,6 +420,49 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 		Assert.AreEqual("a.txt blieb: Grund unbekannt: DestinationExists", failure.Message);
 	}
 
+	// A file watcher reloads a document whenever its file changed, so an operation can come in that moment.
+	[TestMethod]
+	[DataRow("move", false)]
+	[DataRow("move", true)]
+	[DataRow("delete", false)]
+	[DataRow("delete", true)]
+	public async Task AnOperationOnADocumentThatIsReloaded_WaitsForTheReload(string operation, bool isFolder)
+	{
+		GatedReadDocumentFileSystem files = new();
+		await using DocumentFileTestHost host = new(documentFileSystem: files);
+
+		string file = host.Write(Path.Combine("lib", "a.txt"), "alpha");
+		string source = isFolder ? Path.GetDirectoryName(file)! : file;
+		string destination = Path.Combine(host.Folder, "moved");
+
+		DocumentSnapshot snapshot = await host.OpenAsync(file);
+		File.WriteAllText(file, "alpha of another program");
+
+		TaskCompletionSource release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		files.Hold = release.Task;
+		Task reload = host.Coordinator.ReloadAsync(new DocumentReloadRequest(snapshot.Identity));
+
+		var run = Task.Run(() =>
+		{
+			if (operation == "move")
+				host.FileSystem.Move(source, destination, overwrite: false);
+			else
+				host.FileSystem.Delete(source, onlyIfEmpty: false);
+		});
+
+		await Task.Delay(millisecondsDelay: 100);
+		release.SetResult();
+
+		await reload;
+		await run;
+
+		Assert.IsFalse(File.Exists(file));
+
+		if (operation == "move")
+			Assert.AreEqual("alpha of another program", File.ReadAllText(isFolder ? Path.Combine(destination, "a.txt") : destination));
+	}
+
 	[TestMethod]
 	public async Task Delete_WithMessages_WordsTheFailureOfANonEmptyFileAndOfAViewWithAnUnpublishedEdit()
 	{

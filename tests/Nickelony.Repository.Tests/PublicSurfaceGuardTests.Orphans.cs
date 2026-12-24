@@ -1458,11 +1458,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.Documents: DocumentOperationRetry",
-			"scenario: A host whose save races a watcher's reload waits a bounded time for the document instead of writing its own retry loop (DocumentStoreConcurrencyGuide)."
-		),
-
-		(
 			"CodeKit.Documents: FileReadResult",
 			"scenario: A host that implements IDocumentFileSystem returns it from ReadAsync (DocumentStoreFileSystemGuide)."
 		),

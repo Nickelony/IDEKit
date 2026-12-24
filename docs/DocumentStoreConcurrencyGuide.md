@@ -103,6 +103,9 @@ DocumentSaveResult saved = await DocumentOperationRetry.WhileInProgressAsync(
     cancellationToken);
 ```
 
+An action of several operations waits this way itself: a workspace edit, its undo and its redo, and the file
+operations of a tree through `DocumentWritableFileTreeFileSystem`.
+
 A rename or save-as into a path that a claim covers returns `DestinationBusy` at once, or
 `DestinationTracked` when another tracked document holds the path, and neither touches the disk. The [document
 store guide](DocumentStoreGuide.md#folder-operations) gives the subtree rules.

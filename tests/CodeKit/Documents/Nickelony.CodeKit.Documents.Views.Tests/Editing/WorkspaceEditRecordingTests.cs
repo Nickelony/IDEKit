@@ -476,6 +476,79 @@ public sealed class WorkspaceEditRecordingTests
 		Assert.AreEqual("-- b\n" + SecondText, File.ReadAllText(host.Second));
 	}
 
+	// A file watcher reloads a document whenever its file changed, also in the moment in which the edit or its undo works on it.
+	[TestMethod]
+	[DataRow("text")]
+	[DataRow("creation")]
+	[DataRow("deletion")]
+	[DataRow("rename")]
+	[DataRow("folder")]
+	public async Task AReloadOfAFile_HoldsTheEditAndItsUndoUpAndFailsNeither(string change)
+	{
+		ScriptedDocumentFileSystem fileSystem = new(new LocalDocumentFileSystem());
+
+		using var host = new TestHost(fileSystem: fileSystem);
+
+		string folder = host.PathOf("lib");
+		string inside = Path.Combine(folder, "util.lua");
+		string moved = change == "folder" ? host.PathOf("modules") : host.PathOf("moved.lua");
+
+		_ = Directory.CreateDirectory(folder);
+		File.WriteAllText(inside, FirstText);
+
+		(string before, string after, WorkspaceEdit edit) = change switch
+		{
+			"text" => (host.First, host.First, new WorkspaceEdit([InsertInto(host.First, "-- a\n")])),
+			"creation" => (moved, moved, new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(moved)), InsertInto(moved, "-- a\n")])),
+			"deletion" => (host.First, host.First, new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(host.First))])),
+			"rename" => (host.First, moved, new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(host.First), TestDocumentUris.Of(moved))])),
+			_ => (inside, Path.Combine(moved, "util.lua"), new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(folder), TestDocumentUris.Of(moved))])),
+		};
+
+		string[] unchanged = ReadAll();
+
+		WorkspaceEditApplyResult applied = await DuringAReloadAsync(before, () => host.ApplyAsync(edit, TestContext.CancellationToken));
+
+		Assert.IsTrue(applied.Succeeded, applied.Failure?.Message);
+		Assert.IsEmpty(applied.FailedSaves);
+
+		string[] edited = ReadAll();
+		UndoHistory history = host.HistoryOf(change == "folder" ? moved : after);
+
+		UndoResult undone = await DuringAReloadAsync(after, () => host.Histories.UndoAsync(history, TestContext.CancellationToken).AsTask());
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreSequenceEqual(unchanged, ReadAll());
+
+		UndoResult redone = await DuringAReloadAsync(before, () => host.Histories.RedoAsync(history, TestContext.CancellationToken).AsTask());
+
+		Assert.AreEqual(UndoOutcome.Applied, redone.Outcome, redone.Message);
+		Assert.AreSequenceEqual(edited, ReadAll());
+
+		string[] ReadAll() => [.. new[] { before, after }.Select(path => File.Exists(path) ? File.ReadAllText(path) : "none")];
+
+		async Task<TResult> DuringAReloadAsync<TResult>(string path, Func<Task<TResult>> runAsync)
+		{
+			if (!File.Exists(path))
+				return await runAsync();
+
+			TaskCompletionSource release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+			DocumentSnapshot snapshot = (await host.Coordinator.OpenAsync(path, s_openOptions, TestContext.CancellationToken)).Snapshot!;
+
+			fileSystem.BeforeRead = _ => release.Task;
+			Task reload = host.Coordinator.ReloadAsync(new DocumentReloadRequest(snapshot.Identity), TestContext.CancellationToken);
+			fileSystem.BeforeRead = null;
+
+			Task<TResult> run = runAsync();
+
+			await Task.Delay(millisecondsDelay: 100, TestContext.CancellationToken);
+			release.SetResult();
+			await reload;
+
+			return await run;
+		}
+	}
+
 	[TestMethod]
 	public async Task ACancellationBeforeTheFirstChange_LeavesEveryFileAndTheStep()
 	{

@@ -367,7 +367,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 			return Failure($"'{Path.GetFileName(path)}' could not be opened.");
 
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await _coordinator
-			.ReplaceAsync(new DocumentReplaceRequest(current.Identity, content, format ?? current.FileFormat), cancellationToken)
+			.ReplaceWhenFreeAsync(new DocumentReplaceRequest(current.Identity, content, format ?? current.FileFormat), cancellationToken)
 			.ConfigureAwait(false);
 
 		if (replaced.StoreResult is not { Applied: true, Snapshot: { } written })
@@ -383,7 +383,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 	private async Task<DocumentOperationFailure?> SaveAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken)
 	{
 		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await _coordinator
-			.SaveAsync(new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp), cancellationToken)
+			.SaveWhenFreeAsync(new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp), cancellationToken)
 			.ConfigureAwait(false);
 
 		return saved.StoreResult is { Outcome: DocumentSaveOutcome.Saved }
@@ -409,7 +409,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 		// A new document starts empty and clean, so the replacement makes its text a change that the save writes.
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await _coordinator
-			.ReplaceAsync(new DocumentReplaceRequest(snapshot.Identity, content, format ?? snapshot.FileFormat), cancellationToken)
+			.ReplaceWhenFreeAsync(new DocumentReplaceRequest(snapshot.Identity, content, format ?? snapshot.FileFormat), cancellationToken)
 			.ConfigureAwait(false);
 
 		if (replaced.StoreResult is not { Applied: true, Snapshot: { } written })
@@ -428,7 +428,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 			return Failure($"'{Path.GetFileName(path)}' could not be opened.");
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await _coordinator
-			.DeleteAsync(new DocumentDeleteRequest(current.Identity, current.OnDiskStamp), cancellationToken)
+			.DeleteWhenFreeAsync(new DocumentDeleteRequest(current.Identity, current.OnDiskStamp), cancellationToken)
 			.ConfigureAwait(false);
 
 		return deleted.StoreResult is { Outcome: DocumentDeleteOutcome.Deleted }
@@ -447,7 +447,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		if (isFolder)
 		{
 			DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> movedFolder = await _coordinator
-				.RenameFolderAsync(new DocumentFolderRenameRequest(from, to), cancellationToken)
+				.RenameFolderWhenFreeAsync(new DocumentFolderRenameRequest(from, to), cancellationToken)
 				.ConfigureAwait(false);
 
 			return movedFolder.StoreResult is { Outcome: DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.Unchanged }
@@ -461,7 +461,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 			return Failure($"'{Path.GetFileName(from)}' could not be opened.");
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> moved = await _coordinator
-			.RenameAsync(new DocumentRenameRequest(current.Identity, current.OnDiskStamp, to), cancellationToken)
+			.RenameWhenFreeAsync(new DocumentRenameRequest(current.Identity, current.OnDiskStamp, to), cancellationToken)
 			.ConfigureAwait(false);
 
 		return moved.StoreResult.Outcome is DocumentRenameOutcome.Renamed or DocumentRenameOutcome.Unchanged
@@ -505,7 +505,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 				&& _coordinator.GetAttachedViews(documentUri).Count == 0
 			)
 			{
-				_ = await _coordinator.CloseAsync(new DocumentCloseRequest(current.Identity)).ConfigureAwait(false);
+				_ = await _coordinator.CloseWhenFreeAsync(new DocumentCloseRequest(current.Identity), CancellationToken.None).ConfigureAwait(false);
 			}
 		}
 	}
