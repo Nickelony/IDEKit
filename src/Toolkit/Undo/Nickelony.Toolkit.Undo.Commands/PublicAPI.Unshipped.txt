@@ -60,6 +60,8 @@ Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Authors.get -> System.Collecti
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Authors.init -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingAuthors.get -> System.Collections.Generic.IReadOnlyList<string?>!
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingAuthors.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.HasPendingChanges.get -> System.Func<Nickelony.Toolkit.Undo.UndoHistory!, bool>?
+Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.HasPendingChanges.init -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.PrepareAsync.get -> System.Func<Nickelony.Toolkit.Undo.UndoHistory!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>?
 Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.PrepareAsync.init -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingPlaces.get -> string?

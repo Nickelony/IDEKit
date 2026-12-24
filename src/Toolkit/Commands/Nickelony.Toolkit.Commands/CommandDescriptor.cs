@@ -71,13 +71,15 @@ public sealed class CommandDescriptor
 	);
 
 	// How a command is found and offered beyond its id and title: the ids it answers to, the words a search matches it by, the title that
-	// follows the host's state, and whether a second run is turned away while the first is under way.
+	// follows the host's state, whether a second run is turned away while the first is under way, and whether the handler answers for an
+	// unavailable command.
 	private readonly record struct DescriptorState(
 		IReadOnlyList<string> FormerIds,
 		IReadOnlyList<string> SearchAliases,
 		Func<string?>? GetContextTitle,
 		bool IsSingleRun,
-		Func<bool>? IsSupported
+		Func<bool>? IsSupported,
+		bool AnswersWhenUnavailable
 	);
 
 	/// <summary>The id of the command, unique in a catalog; ids compare ordinally.</summary>
@@ -426,6 +428,9 @@ public sealed class CommandDescriptor
 		if (target._getUnavailableReason is { } getUnavailableReason)
 			preset = preset.WithAvailability(getUnavailableReason);
 
+		if (target.AnswersWhenUnavailable)
+			preset = preset.WithAnswerWhenUnavailable();
+
 		return target._state.IsSupported is { } isSupported ? preset.WithSupport(isSupported) : preset;
 	}
 
@@ -535,6 +540,17 @@ public sealed class CommandDescriptor
 			state: _state
 		);
 	}
+
+	/// <summary>
+	/// Returns a copy of the descriptor whose handler runs also while its <see cref="WithAvailability"/> check names a reason.
+	/// </summary>
+	/// <returns>The copy.</returns>
+	/// <remarks>
+	/// The surfaces still show the command dimmed with the reason, and <see cref="CommandRunner.CanRun"/> is
+	/// <see langword="false"/>. A run skips the check, because its handler can tell more, such as an undo that finds what an
+	/// editor held back until then, or answers in data that there is nothing to do.
+	/// </remarks>
+	public CommandDescriptor WithAnswerWhenUnavailable() => Copy(_state with { AnswersWhenUnavailable = true });
 
 	/// <summary>
 	/// Returns a copy of the descriptor with the check that tells whether the current document or context supports
@@ -790,6 +806,8 @@ public sealed class CommandDescriptor
 	// A command whose schema has no members: one with no arguments, and a preset, whose arguments are filled in.
 	internal bool TakesNoMembers => _invoker.ArgumentsType == typeof(NoArguments);
 
+	internal bool AnswersWhenUnavailable => _state.AnswersWhenUnavailable;
+
 	internal string DescribeUnsupported() => $"'{Title ?? Id}' is not supported here.";
 
 	internal bool TryBindArguments(JsonElement? json, out object? arguments, out string? error) =>
@@ -841,7 +859,14 @@ public sealed class CommandDescriptor
 			description: null,
 			getUnavailableReason: null,
 			surface: default,
-			state: new DescriptorState(FormerIds: [], SearchAliases: [], GetContextTitle: null, IsSingleRun: false, IsSupported: null)
+			state: new DescriptorState(
+				FormerIds: [],
+				SearchAliases: [],
+				GetContextTitle: null,
+				IsSingleRun: false,
+				IsSupported: null,
+				AnswersWhenUnavailable: false
+			)
 		);
 	}
 }

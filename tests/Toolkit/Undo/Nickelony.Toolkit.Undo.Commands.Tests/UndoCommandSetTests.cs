@@ -54,8 +54,8 @@ public sealed class UndoCommandSetTests
 		using var undoCommands = new UndoCommandSet(new UndoTracker());
 
 		Assert.AreSequenceEqual([UndoCommandSet.UndoCommandId, UndoCommandSet.RedoCommandId], undoCommands.Commands.Select(command => command.Id));
-		Assert.AreEqual("Nothing to undo", undoCommands.Commands[0].GetUnavailableReason());
-		Assert.AreEqual("Nothing to redo", undoCommands.Commands[1].GetUnavailableReason());
+		Assert.AreEqual("Nothing to undo.", undoCommands.Commands[0].GetUnavailableReason());
+		Assert.AreEqual("Nothing to redo.", undoCommands.Commands[1].GetUnavailableReason());
 	}
 
 	[TestMethod]
@@ -72,7 +72,7 @@ public sealed class UndoCommandSetTests
 
 		Assert.AreEqual("Undo Rename symbol", undoCommands.Commands[0].GetContextTitle());
 		Assert.IsNull(undoCommands.Commands[0].GetUnavailableReason());
-		Assert.AreEqual("Nothing to redo", undoCommands.Commands[1].GetUnavailableReason());
+		Assert.AreEqual("Nothing to redo.", undoCommands.Commands[1].GetUnavailableReason());
 		Assert.IsNull(undoCommands.Commands[1].GetContextTitle());
 	}
 
@@ -283,7 +283,7 @@ public sealed class UndoCommandSetTests
 
 		Assert.AreEqual(CommandRunOutcome.Completed, ran.Outcome, ran.Message);
 		Assert.AreSequenceEqual(["assistant"], history.NextUndo?.Authors ?? []);
-		Assert.AreEqual("Nothing to undo", undoCommands.Commands[0].GetUnavailableReason(), "The one without a name made no step.");
+		Assert.AreEqual("Nothing to undo.", undoCommands.Commands[0].GetUnavailableReason(), "The one without a name made no step.");
 
 		CommandRunResult undone = await RunForAsync("assistant", UndoCommandSet.UndoCommandId);
 		UndoCommandResult? answer = undone.Value?.Deserialize<UndoCommandResult>(s_json);
@@ -572,6 +572,82 @@ public sealed class UndoCommandSetTests
 
 		Assert.AreEqual("Typing", undone?.Description);
 		Assert.AreSequenceEqual(["prepare", "undo Typing", "prepare", "redo Typing"], log);
+	}
+
+	// The surfaces dim the command, and a caller that runs it anyway, such as an agent, reads the answer that its description promises.
+	[TestMethod]
+	[DataRow("no active history", "edit.undo", "Nothing to undo.")]
+	[DataRow("no active history", "edit.redo", "Nothing to redo.")]
+	[DataRow("empty", "edit.undo", "Nothing to undo.")]
+	[DataRow("empty", "edit.redo", "Nothing to redo.")]
+	[DataRow("step of another author", "edit.undo", "Nothing to undo.")]
+	public async Task ARunWithNothingToUndo_AnswersNothingToApply_WhileTheSurfacesDimTheCommand(string state, string id, string message)
+	{
+		UndoTracker tracker = new();
+
+		if (state != "no active history")
+			tracker.ActiveHistory = tracker.CreateHistory("level");
+
+		if (state == "step of another author")
+			tracker.ActiveHistory!.Record(Entry("Raise", []));
+
+		using var undoCommands = new UndoCommandSet(tracker, new UndoCommandOptions { ResolveAuthor = state == "empty" ? null : () => "ada" });
+
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		Assert.IsFalse(runner.CanRun(id));
+		Assert.AreEqual(message, runner.GetUnavailableReason(id));
+
+		CommandRunResult ran = await runner.RunAsync(new CommandRunRequest(id), TestContext.CancellationToken);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, ran.Outcome, ran.Message);
+
+		UndoCommandResult? answer = ran.Value?.Deserialize<UndoCommandResult>(s_json);
+
+		Assert.AreEqual(UndoOutcome.NothingToApply, answer?.Outcome);
+		Assert.AreEqual(message, answer?.Message);
+	}
+
+	// An editor holds the first typing in a document back, so only the host knows of it until the preparation records it.
+	[TestMethod]
+	public async Task AChangeThatTheHostHoldsBack_IsOfferedAndUndone_AlsoWhenTheHistoryHasNoStep()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+		string? held = "Typing";
+
+		using var undoCommands = new UndoCommandSet(
+			tracker,
+
+			new UndoCommandOptions
+			{
+				PrepareAsync = (target, _) =>
+				{
+					if (Interlocked.Exchange(ref held, null) is { } typed)
+						target.Record(Entry(typed, log));
+
+					return ValueTask.CompletedTask;
+				},
+
+				HasPendingChanges = target => target == history && held is not null,
+			}
+		);
+
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		Assert.IsFalse(runner.CanRun(UndoCommandSet.UndoCommandId), "No history is active.");
+
+		tracker.ActiveHistory = history;
+
+		Assert.IsTrue(runner.CanRun(UndoCommandSet.UndoCommandId));
+		Assert.IsFalse(runner.CanRun(UndoCommandSet.RedoCommandId), "What is held back can be undone and not redone.");
+
+		UndoCommandResult? undone = await RunUndoAsync(runner);
+
+		Assert.AreEqual((UndoOutcome.Applied, "Typing"), (undone?.Outcome, undone?.Description));
+		Assert.AreSequenceEqual(["undo Typing"], log);
+		Assert.IsFalse(runner.CanRun(UndoCommandSet.UndoCommandId));
 	}
 
 	[TestMethod]

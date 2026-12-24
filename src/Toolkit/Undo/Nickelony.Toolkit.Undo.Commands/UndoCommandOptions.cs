@@ -57,6 +57,17 @@ public sealed record UndoCommandOptions
 	/// </remarks>
 	public Func<UndoHistory, CancellationToken, ValueTask>? PrepareAsync { get; init; }
 
+	/// <summary>
+	/// Tells whether <see cref="PrepareAsync"/> would record something in the history that it receives, or
+	/// <see langword="null"/> when nothing tells.
+	/// </summary>
+	/// <remarks>
+	/// Only the surfaces need it: a menu then offers the undo of the first typing in a document while an editor still holds
+	/// that typing back. A run calls <see cref="PrepareAsync"/> whatever it answers. It is called on each thread that reads
+	/// the availability of the undo command, so it answers at once.
+	/// </remarks>
+	public Func<UndoHistory, bool>? HasPendingChanges { get; init; }
+
 	/// <summary>The options with no dispatcher, no author and nothing to run before an undo.</summary>
 	public static UndoCommandOptions Default { get; } = new();
 }

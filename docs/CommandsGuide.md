@@ -279,6 +279,9 @@ The check answers that question and no other:
   arguments name something that exists.
 - `CommandRunner.CanRun(id)` is `true` when the catalog holds the command, a request without arguments binds and the
   check names no reason. A check that throws counts as `true`, so the run starts and reports the fault through `CommandRunCompleted`.
+- A command with `WithAnswerWhenUnavailable` runs its handler whatever the check says. The surfaces still dim
+  it. The undo command does this: its handler can find what an editor held back, or answers that there is
+  nothing to undo.
 - A preset has the check of its target.
 - A key press and a palette listing ask the check, so the check must read state and do no work.
 
@@ -345,8 +348,9 @@ of one run is:
 
 1. The runner binds the arguments. A run that cannot bind, or whose command is missing, ends here and opens no step.
 2. A request without arguments asks the [support check](#unsupported-commands-are-hidden) and then the
-   [availability check](#availability). An unsupported command or a reason ends the run as `Unavailable`, and a check that
-   throws ends it as `Failed`. None opens a step.
+   [availability check](#availability), unless the command answers when it is unavailable. An unsupported
+   command or a reason ends the run as `Unavailable`, and a check that throws ends it as `Failed`. None opens
+   a step.
 3. `BeginUndoGroup` opens the step, for an `Action` or `Interactive` command. A function that returns `null` opts the command
    out, and a function that throws ends the run as `Failed` before the handler starts.
 4. The handler runs.

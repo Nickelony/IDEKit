@@ -471,6 +471,33 @@ public sealed class DocumentHistoryTrackerTests
 	}
 
 	[TestMethod]
+	public async Task HasPendingChanges_IsTrueWhileAViewOfTheDocumentHoldsEditsBack()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		var view = new FakePublishingView("editor");
+
+		DocumentSnapshot opened = (
+			await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, cancellationToken: TestContext.CancellationToken)
+		).Snapshot!;
+
+		UndoHistory ofDocument = histories.GetOrCreateHistory(opened.DocumentUri);
+		UndoHistory ofExplorer = histories.UndoTracker.CreateHistory("explorer");
+
+		Assert.IsFalse(histories.HasPendingChanges(ofDocument));
+
+		view.Type("typed");
+
+		Assert.IsTrue(histories.HasPendingChanges(ofDocument));
+		Assert.IsFalse(histories.HasPendingChanges(ofExplorer), "The view shows no document of that history.");
+
+		await histories.PublishAsync(ofDocument, TestContext.CancellationToken);
+
+		Assert.IsFalse(histories.HasPendingChanges(ofDocument));
+	}
+
+	[TestMethod]
 	public async Task PublishAsync_ReportsAFaultOfThePublication_AndTheUndoGoesOn()
 	{
 		List<Exception> faults = [];
