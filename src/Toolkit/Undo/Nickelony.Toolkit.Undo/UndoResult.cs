@@ -3,8 +3,8 @@ namespace Nickelony.Toolkit.Undo;
 /// <summary>What an undo or a redo did.</summary>
 /// <param name="Outcome">How it ended.</param>
 /// <param name="Description">
-/// The description of the step that was applied, refused or dropped, or <see langword="null"/> when none was waiting or the
-/// call was canceled before it chose one, as it does once no other run is in its way.
+/// The description of the step that was applied, refused or dropped, or <see langword="null"/> when none was waiting or
+/// the call was canceled before it chose one, as it does once no other run is in its way.
 /// </param>
 /// <param name="Message">Why it did not apply, or <see langword="null"/>.</param>
 public sealed record UndoResult(UndoOutcome Outcome, string? Description, string? Message)
