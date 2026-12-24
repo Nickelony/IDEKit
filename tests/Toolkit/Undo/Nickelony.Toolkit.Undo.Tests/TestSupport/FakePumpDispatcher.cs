@@ -6,12 +6,12 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// The dispatcher of a host whose pump runs each callback as it comes, in the execution context of its own thread and
 /// not in that of the caller.
 /// </summary>
-internal sealed class BareThreadDispatcher : IUiDispatcher, IDisposable
+internal sealed class FakePumpDispatcher : IUiDispatcher, IDisposable
 {
 	private readonly BlockingCollection<Action> _queue = [];
 	private readonly Thread _thread;
 
-	public BareThreadDispatcher()
+	public FakePumpDispatcher()
 	{
 		_thread = new Thread(() =>
 		{

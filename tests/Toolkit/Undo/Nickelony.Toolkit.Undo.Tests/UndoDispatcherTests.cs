@@ -41,7 +41,7 @@ public sealed class UndoDispatcherTests
 	[TestMethod]
 	public async Task ACallOnTheThreadOfTheDispatcher_RunsTheEntryAndItsDisposalAtOnce()
 	{
-		using BareThreadDispatcher window = new();
+		using FakePumpDispatcher window = new();
 		ScriptedDispatcher here = new() { HasAccess = true, OnCall = _ => Assert.Fail("The call is there already.") };
 
 		RecordingUndoEntry entry = new("move") { Dispatcher = here };
@@ -72,7 +72,7 @@ public sealed class UndoDispatcherTests
 	[TestMethod]
 	public async Task ADisposalFromAnotherThread_RunsOnTheDispatcherOfTheHistory_WhenTheEntryNamesNone()
 	{
-		using BareThreadDispatcher window = new();
+		using FakePumpDispatcher window = new();
 		UndoHistory history = new UndoTracker().CreateHistory("level", new UndoHistoryOptions { Dispatcher = window });
 		RecordingUndoEntry entry = new("move");
 		int windowThreadId = 0;
@@ -169,7 +169,7 @@ public sealed class UndoDispatcherTests
 	[TestMethod]
 	public async Task WorkThatADispatcherThreadDoesWhileAnEntryWaits_IsNoPartOfTheRun()
 	{
-		using BareThreadDispatcher window = new();
+		using FakePumpDispatcher window = new();
 
 		UndoHistory history = new UndoTracker().CreateHistory("level", new UndoHistoryOptions { Dispatcher = window });
 		GatedUndoEntry gated = new("move") { Places = UndoPlaces.Of("r1") };
