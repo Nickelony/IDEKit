@@ -94,8 +94,8 @@ public sealed class UndoCommandSet : IDisposable
 	/// <summary>Opens the undo step of a batch of command runs, which the runner keeps or takes back as one.</summary>
 	/// <param name="title">The name of the step, which the runner derives from the batch.</param>
 	/// <returns>
-	/// The step; or <see langword="null"/> when a group is open in the flow already, because an outer call owns that
-	/// step and the batch could not take back its own part of it.
+	/// The step; or <see langword="null"/> inside an open group of the same author, because an outer call owns that step and
+	/// the batch could not take back its own part of it. Inside a group of someone else, the batch is a step of its own.
 	/// </returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="title"/> is <see langword="null"/>, empty or whitespace-only.

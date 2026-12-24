@@ -144,4 +144,19 @@ public sealed class UndoRefusalTests
 		Assert.AreEqual("batch", undo.BlockingStep?.Description);
 		Assert.AreSame(Tree, undo.BlockingStep?.History);
 	}
+
+	// Such a call chose no step, although one waits.
+	[TestMethod]
+	public async Task ACallWithACanceledToken_NamesNoStep()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		history.Record(new RecordingUndoEntry("typing"));
+
+		UndoResult result = await history.UndoAsync(new CancellationToken(canceled: true));
+
+		Assert.AreEqual(UndoOutcome.Canceled, result.Outcome);
+		Assert.IsNull(result.Description);
+		Assert.IsNull(result.Step);
+		Assert.IsTrue(history.CanUndo);
+	}
 }

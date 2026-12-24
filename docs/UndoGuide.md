@@ -92,7 +92,9 @@ group, so a command that calls another command makes one step, and only the oute
 - **A closed group collects nothing.** A recorder that arrives after the disposal records an entry of its own, or into
   the outer group that the closed one had joined, as long as that one is open. When the outer group ends before a nested
   one, what comes later goes to the nested one, as a step of its own.
-- **Every handle is disposed,** also a nested one, because each holds what it took until its own end.
+- **Every handle is disposed,** also a nested one, because each holds what it took until its own end. No other
+  call ends a group, so one whose handle is lost refuses each undo and save at its places until
+  `RemoveHistory` removes the history.
 - **An open group holds what it changed.** An undo or a redo from outside the group that would touch it is refused
   until the group closes. The history is dirty as soon as an open group changed it.
 
@@ -200,6 +202,8 @@ capture.Commit();
   nothing, so the change is recorded, and it becomes one step with the other one.
 - **`Commit` answers an `UndoCaptureOutcome`.** `NoStep` says that no step takes the change back, which the document can
   hold.
+- **`CaptureState` returns a copy.** A function that returns the live object, such as a list that the change
+  edits, hands over the same object twice. Both states are then equal, and `Commit` records nothing.
 - **The redo state is the state when the undo ran**, because an undo captures the state now before it applies
   the held one.
 - **`CheckState` receives the held state**, so the entry refuses a state that does not fit the object now.
@@ -369,8 +373,9 @@ LightRoom(3);
 
 - **Those who wait for a place get it in their order,** before one who asks for it once it is free. One who still waits
   for another place as well is passed over.
-- **An undo that waits for another undo has no place in that order.** A group that waits for the same place can open
-  first, also when it asked later. The undo is then refused, and `UndoResult.BlockingStep` names the group.
+- **An undo that waits for another undo has no place in that order.** A group that waits for the same place
+  can open first, also when it asked later. The undo is then refused, and `UndoResult.BlockingStep` names the
+  group.
 - **Name all places in one call,** or pass a token with a time limit. Two authors who each hold a place and wait for the
   place of the other wait forever, and so does a command that waits for the work of another author who needs a place
   that the group of the command holds.
@@ -387,12 +392,13 @@ together with the step.
 
 ### Following the steps
 
-`UndoHistory.StepChanged` reports what happened to each step as an `UndoStepChangeKind`: it was recorded, extended by a
-later entry that merged into it, undone, redone, joined with others or dropped. The `StepChangedEventArgs` name the
-author whose undo or redo it was, and an `UndoDropKind` says why a step was dropped, so a journal or a list of activity
-needs nothing else. The events of one call come in the order in which the steps changed. Two threads that change a
-history raise theirs in any order, so a journal gives its lines a time of its own, and a view of the steps reads
-`UndoSteps` and `RedoSteps`. `Changed` says only that the lists or `IsDirty` changed, or that a place became free.
+`UndoHistory.StepChanged` reports what happened to each step as an `UndoStepChangeKind`: it was recorded,
+extended by a later entry that merged into it, undone, redone, joined with others or dropped. The
+`StepChangedEventArgs` name the author whose undo or redo it was, and an `UndoDropKind` says why a step was
+dropped, so a journal or a list of activity needs nothing else. The events of one call come in the order in
+which the steps changed. Two threads that change a history raise theirs in any order, so a journal gives its
+lines a time of its own, and a view of the steps reads `UndoSteps` and `RedoSteps`. `Changed` says only that
+the lists or `IsDirty` changed, or that a place became free.
 
 ## Several histories
 
@@ -430,6 +436,11 @@ finds or creates, `Rekey` moves a history to a new key as a document does when i
 `RemoveHistory` disposes its entries. `UndoTrackerOptions.KeyComparer` makes two spellings of one path one
 key. `ActiveHistory` is the history that the focus selects, which the host sets.
 
+**A host that closes one document calls `ClearOwnEntries`,** and `RemoveHistory` once the history holds no
+step any more. A step that the document shares with others then stays on their lists, and its undo reaches the
+closed document through its entry. `RemoveHistory` alone drops such a step from the others as well. It is
+right when the content is gone, as for a document that closes without a save.
+
 ## The saved point
 
 A save records the state that the file holds, and `IsDirty` tells whether the history is anywhere else. The
@@ -437,8 +448,9 @@ saved point is the set of the steps that are done, so an undo back to the saved 
 redo past it reports some. A new history starts at its saved point, and `MarkUnsaved` is for a document that has no
 file yet.
 
-While an undo, a redo or a revert runs, `IsDirty` is `true` from its first entry to its end, whichever steps are done
-before and after, because the document is between two states. A run that is refused or canceled leaves it as it was.
+While an undo, a redo or a revert runs, `IsDirty` is `true` from its first entry to its end, whichever steps
+are done before and after, because the document is between two states. A run that is refused or canceled
+leaves it as it was.
 
 A barrier loses the point, and so do a record that ends the redo of a saved step and a
 [revert](#taking-a-group-back) of a group that was saved while it was open. `IsDirty` then stays `true` until
@@ -524,6 +536,7 @@ means that the later step changed a place of the earlier one:
 | A step beyond `MaxDepth` or the byte budget, or a `Discard` | That step, and the older steps that it lies over | The steps over it, done and undone |
 | An undo whose entry has `CanRedo` `false` | That step, and the undone steps over it | Every done step |
 | A barrier, a failed run or a capture that could not be recorded | The steps that overlap its places, the older steps that a dropped done step lies over, and the undone steps over a dropped undone one | The steps in other places, and those that came after it |
+| `Clear` or `RemoveHistory` | Every step of the history, also one that it shares with others, and the older steps that this one lies over there | The other steps of the other histories |
 | An entry that answers `Obsolete`, or `ClearOwnEntries` | Those steps alone | The steps over and under them, which their own checks answer for |
 
 - **A step leaves as a whole.** A `Discard` of a step that lies over one child of a group drops the group step
@@ -575,6 +588,10 @@ history without depth cannot be taken back, so it ends such a step where it chan
   tracker run in the execution context that the tracker was made in. They read no `AsyncLocal` of the flow that changed
   the history, such as the name of its author, they join no group of it, and what they open stays out of it. The checks,
   the undo and the redo of an entry run in the flow of the call that asked for them.
+- **A handler of `Changed` records nothing.** An undo raises it too, so a handler that records what it derives
+  from the document, such as the light of a level, adds a step after each undo. The undo key then takes back
+  that step forever, and each record ends the redo. The entry of the change brings what is derived up to date
+  itself, or the host does so without a record.
 - **A handler that throws is contained.** The events raise each handler on its own, so a handler that throws
   reaches the `reportFault` of the tracker and neither the caller of the undo, the redo or the record nor the
   handlers after it.
@@ -632,10 +649,11 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
   `DocumentHistoryTracker.PublishAsync`, which has the views of a document publish what they hold back. The set chooses
   the step afterwards. The function is called on the thread that runs the handlers of the runner, before the first await
   of the command.
-- **A batch is one step.** `BeginBatch` is the `BeginBatchUndo` of the runner: the runs of a batch join its group, the
-  runner disposes it to keep the batch and reverts it to take the batch back, and it returns `null` inside a group that is
-  open already, so the runner refuses the batch. An undo or a redo command opts out of the group of its run, so a batch
-  that holds one ends before it runs. The [commands guide](CommandsGuide.md#batches-and-previews) owns the batch.
+- **A batch is one step.** `BeginBatch` is the `BeginBatchUndo` of the runner: the runs of a batch join its
+  group, the runner disposes it to keep the batch and reverts it to take the batch back. It returns `null`
+  inside an open group of the same author, so the runner refuses the batch. Inside a group of someone else,
+  the batch is a step of its own. An undo or a redo command opts out of the group of its run, so a batch that
+  holds one ends before it runs. The [commands guide](CommandsGuide.md#batches-and-previews) owns the batch.
 - **A command can return its inverse.** `UndoableCommandFactory.Create` takes a handler that answers an `UndoableAnswer` with
   the result and the entry that takes the change back, records the entry in the group of the run, and answers the caller
   with the result alone.
