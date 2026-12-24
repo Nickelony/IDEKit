@@ -28,6 +28,9 @@ and `history.ForAuthor(author).UndoAsync()` then finds all typing. The undo comm
 `UndoCommandOptions.PrepareAsync`, and `HasPendingChanges(history)` as the option of the same name, so a key,
 a menu item and `UndoAsync` give the same answer.
 
+All of them go on in the synchronization context of the caller once the views published, so an entry without a
+dispatcher runs on the thread that asked for the undo, also when a view belongs to the thread of another window.
+
 - **The engine keeps recording.** It restores the caret and the selection, and the recorder pushes a marker
   into the group of every update and records one entry for it. An undo or a redo of the entry plays the engine
   groups that hold the markers, then waits until the store and the other views hold the new text.

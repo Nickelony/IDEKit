@@ -526,7 +526,8 @@ public sealed class DocumentHistoryTracker : IDisposable
 	{
 		try
 		{
-			await PublishAsync(history, cancellationToken).ConfigureAwait(false);
+			// An entry with no dispatcher runs on the thread of the caller, so the wait comes back to it.
+			await PublishAsync(history, cancellationToken).ConfigureAwait(true);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{

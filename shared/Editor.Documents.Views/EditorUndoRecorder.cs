@@ -650,7 +650,8 @@ public sealed class EditorUndoRecorder : IDisposable
 		// The author is the one of the gesture, whoever is the current one once the views published.
 		Func<CancellationToken, ValueTask<UndoResult>> runNextAsync = ChooseRun(redo);
 
-		await _histories.PublishAsync(History).ConfigureAwait(false);
+		// An entry with no dispatcher runs on the thread of the caller, so the wait comes back to it.
+		await _histories.PublishAsync(History).ConfigureAwait(true);
 		_ = await runNextAsync(CancellationToken.None).ConfigureAwait(false);
 	}
 

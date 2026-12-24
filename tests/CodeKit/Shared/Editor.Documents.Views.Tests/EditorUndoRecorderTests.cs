@@ -1,3 +1,4 @@
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Undo;
 #if AVALONIA
 using AvaloniaEdit.Document;
@@ -344,6 +345,26 @@ public sealed class EditorUndoRecorderTests
 
 		Assert.AreEqual("one", pane.Editor.Text);
 		Assert.AreEqual("Edit", pane.History.NextRedo?.Description);
+	}
+
+	[TestMethod]
+	public async Task TheEngineGesture_RunsTheEntryOnTheThreadOfTheEditor_AlsoWhenAViewBelongsToAnotherWindow()
+	{
+		using var window = new DedicatedThreadDispatcher("window");
+
+		await using EditorUndoTestHost host = new("one");
+		EditorUndoTestHost.Pane pane = await host.OpenAsync();
+
+		_ = await host.Coordinator.AttachViewAsync(pane.Uri, new FakeWindowTextView("window", window), TestContext.CancellationToken);
+
+		int editorThread = Environment.CurrentManagedThreadId;
+		var entryThread = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		pane.History.Record(UndoEntryFactory.Create("Bookmark", () => entryThread.TrySetResult(Environment.CurrentManagedThreadId), () => { }));
+
+		_ = pane.Editor.Undo();
+
+		Assert.AreEqual(editorThread, await entryThread.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken));
 	}
 
 	// A key in the editor does the same as a menu item of the undo commands, for whoever the host names.

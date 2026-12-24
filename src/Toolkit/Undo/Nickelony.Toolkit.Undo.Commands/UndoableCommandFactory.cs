@@ -44,7 +44,8 @@ public static class UndoableCommandFactory
 
 			async (arguments, context, cancellationToken) =>
 			{
-				UndoableAnswer<TResult> answer = await handlerAsync(arguments, context, cancellationToken).ConfigureAwait(false);
+				// The history asks the entries before the new one to merge where it is recorded, so the wait comes back to the thread of the command.
+				UndoableAnswer<TResult> answer = await handlerAsync(arguments, context, cancellationToken).ConfigureAwait(true);
 
 				if (answer.Entry is not null)
 					history.Record(answer.Entry);

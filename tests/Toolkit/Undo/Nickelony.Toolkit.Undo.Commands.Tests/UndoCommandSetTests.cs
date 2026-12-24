@@ -860,6 +860,36 @@ public sealed class UndoCommandSetTests
 		Assert.AreSequenceEqual(["Mute"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
+	// The history asks an older entry to merge on the thread of the record, and that entry can belong to the thread of the command.
+	[TestMethod]
+	public async Task AnUndoableCommand_WhoseHandlerEndsOnAnotherThread_RecordsOnTheThreadOfTheCommand()
+	{
+		using var main = new DedicatedThreadDispatcher("main");
+
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		bool? isOnMain = null;
+
+		history.Changed += (_, _) => isOnMain = main.CheckAccess();
+
+		CommandDescriptor mute = UndoableCommandFactory.Create<MuteArguments, string>(
+			id: "audio.mute",
+			kind: CommandKind.Action,
+			history,
+
+			handlerAsync: async (_, _, _) =>
+			{
+				await Task.Run(() => Thread.Sleep(20), TestContext.CancellationToken).ConfigureAwait(false);
+				return new UndoableAnswer<string>("muted", Entry("Set volume", []));
+			}
+		);
+
+		var runner = new CommandRunner(new CommandCatalog([mute]), new CommandRunnerOptions { Dispatcher = main });
+		CommandRunResult ran = await runner.RunAsync(new CommandRunRequest("audio.mute"), TestContext.CancellationToken);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, ran.Outcome, ran.Message);
+		Assert.IsTrue(isOnMain);
+	}
+
 	public sealed record MuteArguments;
 
 	private sealed class QueueingDispatcher : IUiDispatcher

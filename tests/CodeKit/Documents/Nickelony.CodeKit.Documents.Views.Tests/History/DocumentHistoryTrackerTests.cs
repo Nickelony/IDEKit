@@ -2,6 +2,7 @@ using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.History;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.Undo;
@@ -468,6 +469,43 @@ public sealed class DocumentHistoryTrackerTests
 		view.OnPublish = cancellation.Cancel;
 
 		_ = await Assert.ThrowsExactlyAsync<OperationCanceledException>(async () => await histories.PublishAsync(ofDocument, cancellation.Token));
+	}
+
+	// The publication asks the view on its own thread, and the entry has no dispatcher, so it touches what the caller's thread owns.
+	[TestMethod]
+	public async Task AnUndoAndARedo_RunTheEntryOnTheThreadOfTheCaller_AlsoWhenAViewBelongsToAnotherWindow()
+	{
+		using var main = new DedicatedThreadDispatcher("main");
+		using var window = new DedicatedThreadDispatcher("window");
+
+		await using var host = new CoordinatorTestHost(customDispatch: action => main.InvokeAsync(action));
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = (
+			await host.Coordinator.OpenWithViewAsync(
+				host.DocumentPath,
+				new GatedWindowView("window", window),
+				cancellationToken: TestContext.CancellationToken
+			)
+		).Snapshot!;
+
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+		List<bool> isOnMain = [];
+
+		history.Record(UndoEntryFactory.Create("Bookmark", () => isOnMain.Add(main.CheckAccess()), () => isOnMain.Add(main.CheckAccess())));
+
+		async Task RunAsync()
+		{
+			Assert.AreEqual(UndoOutcome.Applied, (await histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
+			Assert.AreEqual(UndoOutcome.Applied, (await histories.RedoAsync(history, TestContext.CancellationToken)).Outcome);
+		}
+
+		Task run = Task.CompletedTask;
+
+		await main.InvokeAsync(() => run = RunAsync());
+		await run.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken);
+
+		Assert.AreSequenceEqual([true, true], isOnMain);
 	}
 
 	[TestMethod]
