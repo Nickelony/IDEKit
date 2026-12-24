@@ -73,13 +73,9 @@ internal sealed class UndoActivity
 	/// <summary>Lets a group wait for its places, which <see cref="OpenPending"/> gives it.</summary>
 	internal void Await(UndoPendingGroup pending) => _pending.Add(pending);
 
-	/// <summary>Ends the wait of a group.</summary>
-	/// <returns>Whether the group was still waiting.</returns>
-	internal bool StopWaiting(UndoPendingGroup pending) => _pending.Remove(pending);
-
 	/// <summary>
 	/// Opens the waiting groups whose places are free, in the order in which they came, so who takes a place again at
-	/// once does not pass the one who waits for it.
+	/// once does not pass the one who waits for it. One whose token was canceled waits no longer.
 	/// </summary>
 	/// <remarks>
 	/// Only the end of a whole change asks it. Within one change, a place can go from one holder to the next, as from a capture
@@ -89,11 +85,14 @@ internal sealed class UndoActivity
 	{
 		foreach (UndoPendingGroup pending in _pending.ToArray())
 		{
-			if (Take(pending.Content, pending.List, pending.Places, pending.Caller) is not null)
+			if (pending.CancellationToken.IsCancellationRequested)
+				pending.Cancel();
+			else if (Take(pending.Content, pending.List, pending.Places, pending.Caller) is null)
+				pending.Grant();
+			else
 				continue;
 
 			_ = _pending.Remove(pending);
-			pending.Grant();
 		}
 	}
 

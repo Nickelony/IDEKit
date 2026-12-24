@@ -413,7 +413,7 @@ public sealed class UndoTracker
 		UndoPendingGroup pending = Change(() =>
 		{
 			UndoGroup group = CreateGroup(description, author);
-			UndoPendingGroup waiting = new(group, history.List, places, FindCallerBy(group.Author));
+			UndoPendingGroup waiting = new(group, history.List, places, FindCallerBy(group.Author), cancellationToken);
 
 			group.MarkPending();
 			EnterFlow(group);
@@ -422,22 +422,23 @@ public sealed class UndoTracker
 			return waiting;
 		});
 
-		return pending.Opened.IsCompleted ? pending.Opened : WaitAsync();
+		return AwaitAnswerAsync(pending.Opened, cancellationToken);
+	}
 
-		async Task<UndoGroup> WaitAsync()
-		{
-			using (cancellationToken.UnsafeRegister(_ => StopWaiting(), state: null))
-				return await UndoHostCalls.LeaveLockAsync(pending.Opened).ConfigureAwait(true);
-		}
+	/// <summary>Waits for an answer that the end of a change gives, now or in another flow.</summary>
+	/// <remarks>
+	/// Whatever waits looks at its token itself each time it is asked, so a cancellation is a change like any other and lets
+	/// those behind it move up.
+	/// </remarks>
+	/// <param name="answered">The answer, which comes under the lock of the tracker.</param>
+	/// <param name="cancellationToken">The token that the one who waits looks at.</param>
+	internal async Task<TAnswer> AwaitAnswerAsync<TAnswer>(Task<TAnswer> answered, CancellationToken cancellationToken)
+	{
+		if (answered.IsCompleted)
+			return await answered.ConfigureAwait(true);
 
-		void StopWaiting()
-		{
-			lock (Gate)
-			{
-				if (Timeline.Activity.StopWaiting(pending))
-					pending.Cancel(cancellationToken);
-			}
-		}
+		using (cancellationToken.UnsafeRegister(_ => Change(static () => { }), state: null))
+			return await UndoHostCalls.LeaveLockAsync(answered).ConfigureAwait(true);
 	}
 
 	/// <summary>Begins a save, unless a change or another save is in progress in the history.</summary>
