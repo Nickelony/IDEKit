@@ -71,6 +71,12 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 	/// </summary>
 	private UndoResult Complete(UndoResult result)
 	{
+		if (result.Step is { } step)
+		{
+			lock (tracker.Gate)
+				Timeline.NoteRun(step, isRefusedUndo: !IsRedo && result.Outcome == UndoOutcome.Refused);
+		}
+
 		_changes.CompletedRun = new RunCompletedEventArgs(request.History, IsRedo, result);
 		return result;
 	}

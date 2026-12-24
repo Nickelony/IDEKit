@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Toolkit.Undo.Commands;
@@ -38,9 +37,6 @@ public sealed class UndoCommandSet : IDisposable
 	private readonly UndoTracker _tracker;
 	private readonly UndoCommandOptions _options;
 	private readonly object _syncRoot = new();
-
-	// The steps whose last undo was refused, whoever asked for it and in whatever way. A step that left its history leaves the table by itself.
-	private readonly ConditionalWeakTable<UndoStep, object> _refused = [];
 
 	private CommandRunner? _runner;
 	private UndoHistory? _watched;
@@ -91,9 +87,9 @@ public sealed class UndoCommandSet : IDisposable
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// Both are available while the next step to undo is one whose last undo was refused, whatever the reason was, because a
-	/// step that is refused each time would hold up every older one for good. The refusal counts whoever asked for the undo,
-	/// such as the key of an editor.
+	/// Both are available while <see cref="UndoStep.WasRefused"/> of the next step to undo says that its last undo was refused,
+	/// whatever the reason was, because a step that is refused each time would hold up every older one for good. The refusal
+	/// counts whoever asked for the undo, such as the key of an editor, and in whichever history of the step.
 	/// </para>
 	/// <para>
 	/// The first calls <see cref="UndoHistory.UndoHereOnlyAsync"/> and answers in data as the undo does, a second refusal
@@ -283,7 +279,7 @@ public sealed class UndoCommandSet : IDisposable
 	}
 
 	// What the host holds back becomes the newest step first, and nothing refused that one.
-	private UndoStep? FindRefused() => !HasPendingChanges() && FindNext(redo: false) is { } next && _refused.TryGetValue(next, out _) ? next : null;
+	private UndoStep? FindRefused() => !HasPendingChanges() && FindNext(redo: false) is { WasRefused: true } next ? next : null;
 
 	// The step can leave between the check of the availability and the run.
 	private UndoStep RequireRefused() => FindRefused() ?? throw new CommandUnavailableException(ExplainNotRefused() ?? DescribeNothing(redo: false));
@@ -391,15 +387,8 @@ public sealed class UndoCommandSet : IDisposable
 	// A refusal changes no history, so nothing else tells the surfaces.
 	private void HandleRunCompleted(object? sender, RunCompletedEventArgs e)
 	{
-		if (e.IsRedo || e.Result.Step is not { } step)
-			return;
-
-		if (e.Result.Outcome == UndoOutcome.Refused)
-			_refused.AddOrUpdate(step, step.Description);
-		else
-			_ = _refused.Remove(step);
-
-		ScheduleNotification();
+		if (!e.IsRedo)
+			ScheduleNotification();
 	}
 
 	private void HandleHistoryChanged(object? sender, EventArgs e) => ScheduleNotification();

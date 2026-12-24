@@ -170,13 +170,86 @@ public sealed class UndoCommandSetRefusalTests
 		Assert.IsNotNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId), "Nothing refused the newest step.");
 
 		await RunAsync(runner, UndoCommandSet.UndoCommandId);
-		Assert.IsNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId), "The refused step is the newest one again.");
+		Assert.IsNotNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId), "Nobody asked for the refused step since the newer one.");
+
+		await RunAsync(runner, UndoCommandSet.UndoCommandId);
+		Assert.IsNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId), "It is refused again.");
 
 		_isRefusing = false;
 		await RunAsync(runner, UndoCommandSet.UndoCommandId);
 		await RunAsync(runner, UndoCommandSet.RedoCommandId);
 
 		Assert.IsNotNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId), "The last undo of the step was applied.");
+	}
+
+	// The step is one thing on two histories, so what one of them hears of its last undo holds for the other.
+	[TestMethod]
+	public async Task AStepOfTwoHistories_IsOfferedInBothAfterARefusal_AndInNoneAfterItRanFromOneOfThem()
+	{
+		using var commands = new UndoCommandSet(_tracker);
+		CommandRunner runner = CreateRunner(commands);
+
+		using (_tracker.BeginGroup("Rename"))
+		{
+			_level.Record(RefusingEntry("here"));
+			_script.Record(Entry("there"));
+		}
+
+		await RunAsync(runner, UndoCommandSet.UndoCommandId);
+
+		AssertOffered(true, _level);
+		AssertOffered(true, _script);
+		Assert.IsTrue(_script.NextUndo!.WasRefused);
+
+		_isRefusing = false;
+
+		await _script.UndoAsync(TestContext.CancellationToken);
+		await _script.RedoAsync(TestContext.CancellationToken);
+
+		AssertOffered(false, _script);
+		AssertOffered(false, _level);
+		Assert.IsFalse(_level.NextUndo!.WasRefused);
+
+		void AssertOffered(bool isOffered, UndoHistory history)
+		{
+			_tracker.ActiveHistory = history;
+			Assert.AreEqual(isOffered, runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId) is null);
+		}
+	}
+
+	[TestMethod]
+	public async Task ANewerStepInAnotherHistoryOfTheStep_EndsTheOfferToo()
+	{
+		using (_tracker.BeginGroup("Rename"))
+		{
+			_level.Record(RefusingEntry("here"));
+			_script.Record(Entry("there", "name"));
+		}
+
+		await _level.UndoAsync(TestContext.CancellationToken);
+		Assert.IsTrue(_level.NextUndo!.WasRefused);
+
+		_script.Record(Entry("typing", "text"));
+		Assert.IsFalse(_level.NextUndo!.WasRefused);
+	}
+
+	// The part that was undone here leaves a step that nobody has asked for yet.
+	[TestMethod]
+	public async Task AnUndoHereOnly_EndsTheOfferOfTheRest()
+	{
+		using (_tracker.BeginGroup("Rename"))
+		{
+			_level.Record(Entry("here"));
+			_script.Record(RefusingEntry("there"));
+		}
+
+		await _level.UndoAsync(TestContext.CancellationToken);
+		Assert.IsTrue(_script.NextUndo!.WasRefused);
+
+		UndoResult here = await _level.UndoHereOnlyAsync(_level.NextUndo!, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, here.Outcome);
+		Assert.IsFalse(_script.NextUndo!.WasRefused);
 	}
 
 	[TestMethod]
