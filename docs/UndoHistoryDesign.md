@@ -284,11 +284,12 @@ point stays where it was. The change has to stay at the places of the entry. `gr
 `Record`.
 
 A call made while an undo or a redo runs in the calling flow returns `false`, because the change belongs to
-the running entry. Otherwise, the explicit `group`, or the group that the calling flow has open, answers
-before every other check when it holds a child for this history. The answer is `true` when the entry is the
-last child for this history, because the group commits the entry with the state after the change. It is
-`false` for another child, for one that the last save holds and for one whose places a later change touched. A
-child of several histories stands for its places in all of them, so each is asked.
+the running entry, and so does a call that names a group which a running entry opened. Otherwise, the explicit
+`group`, or the group that the calling flow has open, answers before every other check when it holds a child for
+this history. The answer is `true` when the entry is the last child for this history, because the group commits
+the entry with the state after the change. It is `false` for another child, for one that the last save holds and
+for one whose places a later change touched. A child of several histories stands for its places in all of them,
+so each is asked.
 
 Without such a group, the call succeeds when a step of this history alone ends with the entry. It returns `false` and
 changes nothing in these cases:

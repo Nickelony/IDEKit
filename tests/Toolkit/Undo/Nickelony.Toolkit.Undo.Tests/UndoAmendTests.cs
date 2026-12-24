@@ -486,6 +486,29 @@ public sealed class UndoAmendTests
 		Assert.IsNull(host.Level.NextUndo?.FindBlockingStep());
 	}
 
+	// What reaches the group of a running entry belongs to that entry, as a record does.
+	[TestMethod]
+	public async Task TryAmendNewest_ForTheGroupThatARunningEntryOpened_AnswersFalseInAnyFlow()
+	{
+		UndoTestHost host = new();
+		IUndoEntry typing = host.Write("ada", "r1/a", "typing");
+		bool? isAmended = null;
+
+		host.Tree.Record(
+			new RecordingUndoEntry("move")
+			{
+				OnUndo = () =>
+				{
+					using UndoGroup group = host.Tracker.BeginGroup("replacement");
+					isAmended = host.InOwnFlow(() => host.Level.TryAmendNewest(typing, static () => Assert.Fail("The entry was extended."), group));
+				},
+			}
+		);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Tree.UndoAsync()).Outcome);
+		Assert.IsFalse(isAmended);
+	}
+
 	[TestMethod]
 	public async Task AStepThatIsUndoneWhileTheEntryIsExtended_KeepsItsRedo()
 	{

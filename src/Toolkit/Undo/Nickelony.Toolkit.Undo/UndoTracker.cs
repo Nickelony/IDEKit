@@ -547,10 +547,12 @@ public sealed class UndoTracker
 		Change(changes =>
 		{
 			// A group of another tracker, which can be what failed, takes no part here.
-			if (ActiveRun is null)
-				Timeline.EndFailed(capture, ResolveGroup(named?.Tracker == this ? named : null)?.Content, changes);
-			else
+			UndoGroup? open = ResolveGroup(named?.Tracker == this ? named : null);
+
+			if (BelongsToRun(open))
 				Timeline.Close(capture, changes);
+			else
+				Timeline.EndFailed(capture, open?.Content, changes);
 		});
 	}
 
@@ -601,8 +603,7 @@ public sealed class UndoTracker
 		CheckIsOwn(group);
 		UndoChangeSet changes = new();
 
-		// A change that a run of this flow makes belongs to the running entry, so it extends nothing.
-		if (ActiveRun is not null || Change(() => Timeline.BeginAmend(history.List, ResolveGroup(group)?.Content, entry, changes)) is not { } amendment)
+		if (Change(BeginLocked) is not { } amendment)
 			return false;
 
 		try
@@ -619,6 +620,12 @@ public sealed class UndoTracker
 		}
 
 		return true;
+
+		UndoAmendment? BeginLocked()
+		{
+			UndoGroup? open = ResolveGroup(group);
+			return BelongsToRun(open) ? null : Timeline.BeginAmend(history.List, open?.Content, entry, changes);
+		}
 	}
 
 	/// <summary>Drops a done step with the steps it lies over, and says so where the lists end.</summary>
@@ -784,16 +791,22 @@ public sealed class UndoTracker
 	{
 		UndoGroup? open = ResolveGroup(named);
 
-		if (ActiveRun is null && open is not { ActiveRun: not null })
+		if (!BelongsToRun(open))
 			return Timeline.Record(change, open?.Content, capture, changes);
 
-		// What a playback records belongs to the running entry, and so does what reaches the group that a playback opened.
 		if (capture is not null)
 			Timeline.Close(capture, changes);
 
 		changes.Dispose(change);
 		return null;
 	}
+
+	/// <summary>
+	/// Whether a change belongs to a running entry and is no step: one that the flow of a run makes, and one that reaches the
+	/// group that a run opened.
+	/// </summary>
+	/// <param name="open">The group that would collect the change, or <see langword="null"/> for none.</param>
+	private bool BelongsToRun(UndoGroup? open) => ActiveRun is not null || open is { ActiveRun: not null };
 
 	private void CheckIsOwn(UndoGroup? group)
 	{
