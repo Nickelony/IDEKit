@@ -34,8 +34,17 @@ internal sealed class UndoPlayback(UndoRun run, UndoNode part, bool isRedo)
 	/// <summary>The change whose entry runs at this moment, or <see langword="null"/> between two of them.</summary>
 	internal UndoChange? Turning { get; set; }
 
+	/// <summary>
+	/// The number until which nothing lay over the changes of the run, or <see langword="null"/> before the first entry is
+	/// called.
+	/// </summary>
+	internal long? FreeUntil { get; set; }
+
+	/// <summary>Whether something lies over a change of the run, which can be one that did not run yet.</summary>
+	internal bool IsUnder { get; set; }
+
 	/// <summary>Whether an entry was called, so the document may have changed.</summary>
-	internal bool HasTurned { get; set; }
+	internal bool HasTurned => FreeUntil is not null;
 
 	/// <summary>The run in the words of a message, such as <c>undo of "Raise the floor"</c>.</summary>
 	internal string Name => $"{(Group is not null ? "revert" : IsRedo ? "redo" : "undo")} of \"{Part.Description}\"";

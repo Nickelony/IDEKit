@@ -157,8 +157,19 @@ internal sealed class UndoChange
 		(Description, Bytes) = descriptor;
 	}
 
+	/// <summary>Whether the change touched one of some places in a history.</summary>
+	internal bool Touches(UndoPlaces places, UndoStepList list)
+	{
+		list.Questions++;
+		return IsOn(list) && Places.Overlaps(places);
+	}
+
 	/// <summary>Whether the change came later than another one that touched the same place in the same history.</summary>
-	internal bool LiesOver(UndoChange other) => Last > other.First && Lists.Any(other.IsOn) && Places.Overlaps(other.Places);
+	internal bool LiesOver(UndoChange other)
+	{
+		other.Lists[0].Questions++;
+		return Last > other.First && Lists.Any(other.IsOn) && Places.Overlaps(other.Places);
+	}
 
 	/// <summary>Whether the entry changes every place that another change touched.</summary>
 	internal bool Covers(UndoChange other) => other.Lists.All(IsOn) && Places.Covers(other.Places);

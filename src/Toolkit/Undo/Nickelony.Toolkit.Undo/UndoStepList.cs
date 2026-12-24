@@ -59,6 +59,13 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>The save that is in progress, or <see langword="null"/> for none.</summary>
 	internal UndoSaveState? PendingSave { get; set; }
 
+	/// <summary>Counts how often a rule asked whether something lies over a change of the history.</summary>
+	/// <remarks>
+	/// A rule that walks over the whole history or the whole group for each entry still answers right, and only this number
+	/// shows it, so a test reads it.
+	/// </remarks>
+	internal long Questions { get; set; }
+
 	/// <summary>Counts what changed the document, so a save sees that something came while the host read it.</summary>
 	internal long Revision { get; private set; }
 

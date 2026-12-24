@@ -36,7 +36,7 @@ internal static class UndoStepWalker
 		Dictionary<UndoOpenChange, UndoNode> open = [];
 
 		return Reach(node, (reached, list) =>
-			FindOver(reached, list).Concat(openGroups.Where(group => group.Changes.Exists(change => reached.LiesUnder(change, list))).Select(AsNode))
+			FindOver(reached, list).Concat(openGroups.Where(group => group.Changes.Any(change => reached.LiesUnder(change, list))).Select(AsNode))
 		);
 
 		UndoNode AsNode(UndoOpenChange group)
@@ -49,7 +49,7 @@ internal static class UndoStepWalker
 	}
 
 	private static IEnumerable<UndoNode> FindOver(UndoNode node, UndoStepList list) =>
-		list.DoneSince(node.First).Where(other => other.LiesOver(node, list));
+		list.DoneSince(node.First).Where(other => other != node && other.LiesOver(node, list));
 
 	/// <summary>Finds the steps that a relation connects to a step, one after the other.</summary>
 	private static HashSet<UndoNode> Reach(UndoNode node, Func<UndoNode, UndoStepList, IEnumerable<UndoNode>> connected)

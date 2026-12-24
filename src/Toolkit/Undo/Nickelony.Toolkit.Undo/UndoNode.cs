@@ -6,6 +6,7 @@ namespace Nickelony.Toolkit.Undo;
 internal sealed class UndoNode
 {
 	private readonly Dictionary<UndoStepList, UndoStep> _steps;
+	private readonly Dictionary<UndoStepList, UndoPlaceIndex> _touched = [];
 
 	/// <summary>Makes the step of a change that no group collected.</summary>
 	internal UndoNode(UndoChange change)
@@ -77,8 +78,25 @@ internal sealed class UndoNode
 	/// An entry that was recorded inside an open capture of the same place holds the state of a moment that the capture
 	/// changed afterward. An undo still ends at the state in which the capture began, but nothing knows the way back.
 	/// </remarks>
-	internal bool HasWayBack =>
-		!Changes.Where(change => change.IsCapture).Any(capture => Changes.Any(inner => !inner.IsCapture && inner.LiesOver(capture) && capture.LiesOver(inner)));
+	internal bool HasWayBack
+	{
+		get
+		{
+			for (int index = 0; index < Changes.Count; index++)
+			{
+				UndoChange outer = Changes[index];
+
+				// The changes are sorted by their begin, so only those right behind this one can have begun before it ended.
+				for (int next = index + 1; next < Changes.Count && Changes[next].First < outer.Last; next++)
+				{
+					if (outer.IsCapture != Changes[next].IsCapture && Changes[next].LiesOver(outer))
+						return false;
+				}
+			}
+
+			return true;
+		}
+	}
 
 	/// <summary>
 	/// The history that forgot a step next to this one, whose entries do not look at what they would write over, or
@@ -115,7 +133,7 @@ internal sealed class UndoNode
 	/// Whether, in one history, a change of the step came later than a change of the other one and their places overlap.
 	/// </summary>
 	internal bool LiesOver(UndoNode other, UndoStepList list) =>
-		Last > other.First && Overlaps(other, list) && (First > other.Last || HasChangeOver(other, list));
+		Last > other.First && Overlaps(other, list) && (First > other.Last || TouchedIn(list).LiesOver(other.TouchedIn(list)));
 
 	/// <summary>Whether the step lies over the other one in any history that holds both.</summary>
 	internal bool LiesOver(UndoNode other)
@@ -131,9 +149,12 @@ internal sealed class UndoNode
 
 	internal bool LiesOver(UndoChange change)
 	{
-		foreach (UndoChange above in Changes)
+		if (Last <= change.First)
+			return false;
+
+		foreach (UndoStepList list in change.Lists)
 		{
-			if (above.LiesOver(change))
+			if (IsOn(list) && TouchedIn(list).HasAfter(change.Places, change.First))
 				return true;
 		}
 
@@ -141,25 +162,10 @@ internal sealed class UndoNode
 	}
 
 	/// <summary>Whether a change of one history came later than a change of the step there and touched the same place.</summary>
-	internal bool LiesUnder(UndoChange change, UndoStepList list)
-	{
-		if (change.Last <= First || !change.IsOn(list))
-			return false;
-
-		foreach (UndoChange below in Changes)
-		{
-			if (below.IsOn(list) && change.LiesOver(below))
-				return true;
-		}
-
-		return false;
-	}
+	internal bool LiesUnder(UndoChange change, UndoStepList list) =>
+		change.Last > First && change.IsOn(list) && IsOn(list) && TouchedIn(list).HasBefore(change.Places, change.Last);
 
 	internal bool Overlaps(UndoNode other, UndoStepList list) => StepIn(list).Places.Overlaps(other.StepIn(list).Places);
-
-	// Apart from the question above, which every rule asks for every step of a list and which so makes no garbage.
-	private bool HasChangeOver(UndoNode other, UndoStepList list) =>
-		Changes.Where(change => change.IsOn(list)).Any(change => other.Changes.Any(below => below.IsOn(list) && change.LiesOver(below)));
 
 	/// <summary>Takes in what an entry of the step was extended over.</summary>
 	internal void Extend(UndoChange change, UndoPlaces places, long last, UndoEntryDescriptor descriptor)
@@ -179,6 +185,7 @@ internal sealed class UndoNode
 
 			step.Description = Description;
 			step.Places = UndoPlaces.Union([step.Places, places]);
+			_ = _touched.Remove(list);
 		}
 	}
 
@@ -269,5 +276,14 @@ internal sealed class UndoNode
 		}
 
 		return [.. sets.Select(set => set.OrderBy(list => list.Sequence).ToArray()).OrderBy(set => set[0].Sequence)];
+	}
+
+	/// <summary>The places of the step in a history, which few steps are asked for.</summary>
+	private UndoPlaceIndex TouchedIn(UndoStepList list)
+	{
+		if (!_touched.TryGetValue(list, out UndoPlaceIndex? touched))
+			_touched.Add(list, touched = new UndoPlaceIndex(list, Changes.Where(change => change.IsOn(list))));
+
+		return touched;
 	}
 }

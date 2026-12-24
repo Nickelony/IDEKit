@@ -25,9 +25,8 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 public sealed class UndoPlaces
 {
-	private const char Separator = '/';
-
-	private static readonly Comparer<string> s_order = Comparer<string>.Create(Compare);
+	/// <summary>What separates the names of a path.</summary>
+	internal const char Separator = '/';
 
 	// In the order of the comparer below, which puts every path right behind the path that covers it, and without a path that another one covers.
 	private readonly string[] _paths;
@@ -41,6 +40,12 @@ public sealed class UndoPlaces
 	/// <summary>The places of a change that can touch anything, which overlap all others.</summary>
 	public static UndoPlaces Everything { get; } = new([]);
 
+	/// <summary>
+	/// Compares two paths as ordinal strings in which the slash comes before every other character, so nothing sorts
+	/// between a path and what it covers.
+	/// </summary>
+	internal static Comparer<string> Order { get; } = Comparer<string>.Create(static (left, right) => Compare(left, right));
+
 	/// <summary>Whether the places are <see cref="Everything"/>.</summary>
 	public bool IsEverything => _paths.Length == 0;
 
@@ -48,6 +53,9 @@ public sealed class UndoPlaces
 	/// The paths, each without the ones that another path covers; empty for <see cref="Everything"/>.
 	/// </summary>
 	public IReadOnlyList<string> Paths { get; }
+
+	/// <summary>The paths, where the empty path stands for <see cref="Everything"/> and covers all others.</summary>
+	internal IReadOnlyList<string> PathsOrRoot => IsEverything ? [string.Empty] : _paths;
 
 	/// <summary>Creates the places of a change that touches some paths and what is below them.</summary>
 	/// <param name="paths">The paths, whose names a slash separates, such as <c>rooms/3/geometry</c>.</param>
@@ -113,13 +121,28 @@ public sealed class UndoPlaces
 
 	/// <summary>Whether these places hold all of the others.</summary>
 	internal bool Covers(UndoPlaces other) =>
-		IsEverything || (!other.IsEverything && other._paths.All(path => _paths.Any(mine => Covers(mine, path))));
+		IsEverything || (!other.IsEverything && Array.TrueForAll(other._paths, HasCover));
+
+	/// <summary>Whether a path covers another one, where the empty path covers everything.</summary>
+	internal static bool Covers(string path, string other) =>
+		path.Length == 0 || (other.StartsWith(path, StringComparison.Ordinal) && (other.Length == path.Length || other[path.Length] == Separator));
+
+	/// <summary>Compares two paths in the <see cref="Order"/>.</summary>
+	internal static int Compare(ReadOnlySpan<char> left, ReadOnlySpan<char> right)
+	{
+		int common = left.CommonPrefixLength(right);
+
+		if (common == left.Length || common == right.Length)
+			return left.Length.CompareTo(right.Length);
+
+		return Rank(left[common]).CompareTo(Rank(right[common]));
+	}
 
 	private static UndoPlaces Normalize(IEnumerable<string> paths)
 	{
 		List<string> kept = [];
 
-		foreach (string path in paths.Order(s_order))
+		foreach (string path in paths.Order(Order))
 		{
 			if (kept.Count == 0 || !Covers(kept[^1], path))
 				kept.Add(path);
@@ -128,24 +151,11 @@ public sealed class UndoPlaces
 		return new UndoPlaces([.. kept]);
 	}
 
-	private static bool Covers(string path, string other) =>
-		other.StartsWith(path, StringComparison.Ordinal) && (other.Length == path.Length || other[path.Length] == Separator);
-
-	/// <summary>
-	/// Compares two paths as ordinal strings in which the slash comes before every other character, so nothing sorts
-	/// between a path and what it covers.
-	/// </summary>
-	private static int Compare(string? left, string? right)
+	/// <summary>Whether a path is one of these or lies below one, which would be the last one that sorts before it.</summary>
+	private bool HasCover(string path)
 	{
-		ReadOnlySpan<char> first = left;
-		ReadOnlySpan<char> second = right;
-
-		int common = first.CommonPrefixLength(second);
-
-		if (common == first.Length || common == second.Length)
-			return first.Length.CompareTo(second.Length);
-
-		return Rank(first[common]).CompareTo(Rank(second[common]));
+		int index = Array.BinarySearch(_paths, path, Order);
+		return index >= 0 || (~index > 0 && Covers(_paths[~index - 1], path));
 	}
 
 	private static int Rank(char character) => character == Separator ? -1 : character;

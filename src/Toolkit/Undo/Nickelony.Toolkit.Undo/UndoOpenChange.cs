@@ -8,7 +8,12 @@ namespace Nickelony.Toolkit.Undo;
 /// <param name="author">Who makes the change, or <see langword="null"/> for the author that has no name.</param>
 internal sealed class UndoOpenChange(string description, string? author)
 {
+	private readonly List<(UndoStepList List, UndoPlaces Places)> _taken = [];
+	private readonly List<UndoChange> _changes = [];
 	private readonly UndoLossList _lost = new();
+
+	// What the change holds in each history, or null until somebody asks again after it lost something.
+	private Dictionary<UndoStepList, UndoPlaceSet>? _held;
 
 	internal string Description { get; } = description;
 
@@ -38,10 +43,10 @@ internal sealed class UndoOpenChange(string description, string? author)
 	internal bool IsEnding { get; set; }
 
 	/// <summary>The places that the change was opened with, each in the history it counts for.</summary>
-	internal List<(UndoStepList List, UndoPlaces Places)> Taken { get; } = [];
+	internal IReadOnlyList<(UndoStepList List, UndoPlaces Places)> Taken => _taken;
 
-	/// <summary>What a group collected; a capture collects nothing.</summary>
-	internal List<UndoChange> Changes { get; } = [];
+	/// <summary>What a group collected, sorted by the last change; a capture collects nothing.</summary>
+	internal IReadOnlyList<UndoChange> Changes => _changes;
 
 	/// <summary>
 	/// Why a part of the group cannot be taken back any more, or <see langword="null"/> while the group holds everything that
@@ -65,9 +70,59 @@ internal sealed class UndoOpenChange(string description, string? author)
 	/// </summary>
 	internal UndoPin? Pin { get; set; }
 
-	internal bool Holds(UndoStepList list, UndoPlaces places) =>
-		Taken.Any(taken => taken.List == list && taken.Places.Overlaps(places))
-		|| Changes.Any(change => change.IsOn(list) && change.Places.Overlaps(places));
+	/// <summary>Opens the change with places that it holds.</summary>
+	internal void Take(UndoStepList list, UndoPlaces places)
+	{
+		_taken.Add((list, places));
+
+		if (_held is { } held)
+			Hold(held, list, places);
+	}
+
+	/// <summary>Lets go of the places that the change was opened with.</summary>
+	internal void ReleaseTaken()
+	{
+		_taken.Clear();
+		_held = null;
+	}
+
+	/// <summary>Takes in a change that came after all others of the group.</summary>
+	internal void Collect(UndoChange change)
+	{
+		_changes.Add(change);
+
+		if (_held is { } held)
+			Hold(held, change);
+	}
+
+	internal bool Holds(UndoStepList list, UndoPlaces places)
+	{
+		list.Questions++;
+
+		_held ??= CollectHeld();
+		return _held.TryGetValue(list, out UndoPlaceSet? held) && held.Overlaps(places);
+	}
+
+	/// <summary>The changes of the group that came after a number, the newest first.</summary>
+	internal IEnumerable<UndoChange> ChangesSince(long number)
+	{
+		for (int index = Changes.Count - 1; index >= 0 && Changes[index].Last > number; index--)
+			yield return Changes[index];
+	}
+
+	/// <summary>Puts a change in its new place after its entry took in a later one, if the group still holds it.</summary>
+	internal void Update(UndoChange change)
+	{
+		int index = _changes.LastIndexOf(change);
+
+		if (index < 0)
+			return;
+
+		for (; index + 1 < Changes.Count && Changes[index + 1].Last < change.Last; index++)
+			_changes[index] = _changes[index + 1];
+
+		_changes[index] = change;
+	}
 
 	/// <summary>Shows what the change holds in a history as a step that is still in progress.</summary>
 	internal UndoStep StepIn(UndoStepList list)
@@ -93,17 +148,19 @@ internal sealed class UndoOpenChange(string description, string? author)
 	internal UndoNode? Bar(UndoBarrierDescriptor barrier, UndoLoss loss, Func<UndoChange, bool> isHit)
 	{
 		_lost.AddBarrier(loss, barrier);
-		return Pin is null ? ExtractWithUnder(isHit) : null;
+		return Pin is null ? ExtractWithUnder([.. Changes.Where(isHit)]) : null;
 	}
 
 	/// <summary>Takes out what the group changed in a history that is cleared.</summary>
 	/// <returns>The changes as a step that leaves at once, or <see langword="null"/> when the group keeps all.</returns>
 	internal UndoNode? Clear(UndoStepList list, UndoLoss loss)
 	{
-		if (IsKept(change => change.IsOn(list), loss))
+		HashSet<UndoChange> cleared = [.. Changes.Where(change => change.IsOn(list))];
+
+		if (IsKept(cleared, loss))
 			return null;
 
-		UndoNode? taken = ExtractWithUnder(change => change.IsOn(list));
+		UndoNode? taken = ExtractWithUnder(cleared);
 
 		_lost.Clear(list, loss, taken, rest: Changes);
 		return taken;
@@ -123,15 +180,20 @@ internal sealed class UndoOpenChange(string description, string? author)
 	/// Takes changes out of a group, because they stay in the document for good. While a revert or a merge uses the entries,
 	/// the group keeps them and notes the loss.
 	/// </summary>
+	/// <param name="isLost">Which changes these are.</param>
+	/// <param name="loss">Why they stay.</param>
+	/// <param name="since">The number after which all of them came.</param>
 	/// <returns>
 	/// The changes as a step that leaves at once, or <see langword="null"/> when the group keeps all.
 	/// </returns>
-	internal UndoNode? TakeOut(Func<UndoChange, bool> isLost, UndoLoss loss)
+	internal UndoNode? TakeOut(Func<UndoChange, bool> isLost, UndoLoss loss, long since)
 	{
-		if (IsKept(isLost, loss))
+		HashSet<UndoChange> taken = [.. ChangesSince(since).Where(isLost)];
+
+		if (IsKept(taken, loss))
 			return null;
 
-		UndoNode? lost = Extract(isLost);
+		UndoNode? lost = Extract(taken);
 
 		if (lost is not null)
 			_lost.Add(loss, lost.Lists);
@@ -146,7 +208,7 @@ internal sealed class UndoOpenChange(string description, string? author)
 	/// The changes as a step with the reason why it leaves, or <see langword="null"/> when the group is whole.
 	/// </returns>
 	internal (UndoNode Step, UndoLoss Loss)? TakeOutBroken() =>
-		_lost.FindBreak(out Func<UndoChange, bool> isLeaving) is { } loss && ExtractWithUnder(isLeaving) is { } step ? (step, loss) : null;
+		_lost.FindBreak(out Func<UndoChange, bool> isLeaving) is { } loss && ExtractWithUnder([.. Changes.Where(isLeaving)]) is { } step ? (step, loss) : null;
 
 	/// <summary>Makes the step of the changes that a group holds.</summary>
 	internal UndoNode ToNode() => ToNode(Changes);
@@ -156,51 +218,73 @@ internal sealed class UndoOpenChange(string description, string? author)
 	/// </summary>
 	internal void Release()
 	{
-		Taken.Clear();
-		Changes.Clear();
+		ReleaseTaken();
+		_changes.Clear();
 		_lost.Release();
 	}
 
-	/// <summary>Whether a revert or a merge uses the entries, which notes the loss for the end of that use.</summary>
-	private bool IsKept(Func<UndoChange, bool> isLost, UndoLoss loss)
+	private Dictionary<UndoStepList, UndoPlaceSet> CollectHeld()
 	{
-		if (Pin is { } pin && Changes.Exists(change => isLost(change)))
-			pin.Lose(loss);
+		Dictionary<UndoStepList, UndoPlaceSet> held = [];
+
+		foreach ((UndoStepList list, UndoPlaces places) in _taken)
+			Hold(held, list, places);
+
+		foreach (UndoChange change in _changes)
+			Hold(held, change);
+
+		return held;
+	}
+
+	private static void Hold(Dictionary<UndoStepList, UndoPlaceSet> held, UndoChange change)
+	{
+		foreach (UndoStepList list in change.Lists)
+			Hold(held, list, change.Places);
+	}
+
+	private static void Hold(Dictionary<UndoStepList, UndoPlaceSet> held, UndoStepList list, UndoPlaces places)
+	{
+		if (!held.TryGetValue(list, out UndoPlaceSet? set))
+			held.Add(list, set = new UndoPlaceSet());
+
+		set.Add(places);
+	}
+
+	/// <summary>Whether a revert or a merge uses the entries, which notes the loss for the end of that use.</summary>
+	private bool IsKept(HashSet<UndoChange> lost, UndoLoss loss)
+	{
+		if (lost.Count > 0)
+			Pin?.Lose(loss);
 
 		return Pin is not null;
 	}
 
 	/// <summary>Takes out changes with those of the group that they lie over, which cannot be undone under them.</summary>
-	private UndoNode? ExtractWithUnder(Func<UndoChange, bool> isTaken)
+	private UndoNode? ExtractWithUnder(HashSet<UndoChange> taken)
 	{
-		HashSet<UndoChange> taken = [.. Changes.Where(isTaken)];
-		Queue<UndoChange> open = new(taken);
-
-		// Most often a group loses everything or one change, so only those that stay so far are asked.
 		List<UndoChange> rest = [.. Changes.Where(change => !taken.Contains(change))];
+		List<UndoChange> found = [.. taken];
 
-		while (rest.Count > 0 && open.TryDequeue(out UndoChange? over))
+		// What was found is asked as one step, which answers for thousands of changes at once.
+		while (found.Count > 0 && rest.Count > 0)
 		{
-			foreach (UndoChange under in rest.FindAll(over.LiesOver))
-			{
-				_ = taken.Add(under);
-				open.Enqueue(under);
-			}
+			found = rest.FindAll(ToNode(found).LiesOver);
 
+			taken.UnionWith(found);
 			_ = rest.RemoveAll(taken.Contains);
 		}
 
-		return Extract(taken.Contains);
+		return Extract(taken);
 	}
 
-	private UndoNode? Extract(Func<UndoChange, bool> isTaken)
+	private UndoNode? Extract(HashSet<UndoChange> taken)
 	{
-		HashSet<UndoChange> taken = [.. Changes.Where(isTaken)];
-
 		if (taken.Count == 0)
 			return null;
 
-		_ = Changes.RemoveAll(taken.Contains);
+		_ = _changes.RemoveAll(taken.Contains);
+		_held = null;
+
 		return ToNode(taken);
 	}
 
