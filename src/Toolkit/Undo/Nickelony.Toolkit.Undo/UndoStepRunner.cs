@@ -21,13 +21,11 @@ namespace Nickelony.Toolkit.Undo;
 /// <param name="refuseLocked">
 /// Asks the rules under the lock whether the first entry may run, and answers why not or <see langword="null"/>.
 /// </param>
-/// <param name="requestedBy">Whose undo or redo it is, which the steps that the entries write over report.</param>
 internal sealed class UndoStepRunner(
 	UndoTracker tracker,
 	UndoRun run,
 	UndoPlayback playback,
-	Func<UndoResult?> refuseLocked,
-	string? requestedBy
+	Func<UndoResult?> refuseLocked
 )
 {
 	private readonly UndoChange[] _changes = playback.IsRedo ? [.. playback.Part.Changes] : [.. playback.Part.Changes.Reverse()];
@@ -60,11 +58,13 @@ internal sealed class UndoStepRunner(
 			if (await CheckAsync(cancellationToken).ConfigureAwait(true) is { } blocked)
 				return Refuse(blocked.Reason);
 
-			foreach (UndoChange change in _changes)
-			{
-				if (_gone.Contains(change))
-					continue;
+			UndoChange[] turns = [.. _changes.Except(_gone)];
 
+			lock (tracker.Gate)
+				Array.ForEach(turns, playback.Ahead.Enqueue);
+
+			foreach (UndoChange change in turns)
+			{
 				try
 				{
 					if (await TurnAsync(change, isChanged ? CancellationToken.None : cancellationToken).ConfigureAwait(true) is { } refusal)
@@ -199,7 +199,7 @@ internal sealed class UndoStepRunner(
 
 	private UndoResult? BeginTurn(UndoChange change, CancellationToken cancellationToken)
 	{
-		UndoChangeSet changes = new() { RequestedBy = requestedBy };
+		UndoChangeSet changes = new() { RequestedBy = playback.RequestedBy };
 
 		if (tracker.Change(() => BeginTurnLocked(change, changes, cancellationToken)) is { } refusal)
 			return refusal;

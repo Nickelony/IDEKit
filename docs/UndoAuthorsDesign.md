@@ -189,7 +189,9 @@ A group, a capture and a run take time, and other authors work during it. Each o
   histories of a step that is undone here only stay as they are.
 - **The events come before the next entry of a run.** What the start of an entry changes on the lists, such as
   a step that it writes over or a part that is cut off, is told before the entry is called. The lists and the
-  events so agree while the entry works, however long that takes.
+  events so agree while the entry works, however long that takes. When `ClearOwnEntries` forgets a step that
+  an entry of the run will still write over, that step ends as written over at once, because the change is
+  lost in any case.
 - **A save in the middle of a change saves nothing for sure.** The file can hold a half of it while an entry
   of a run works, a capture is open or a recorder extends an entry with `TryAmendNewest`, so `MarkSaved` then
   loses the saved point, and the history stays dirty until the next save. `TryBeginSave` holds everything

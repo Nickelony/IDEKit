@@ -445,8 +445,10 @@ internal sealed class UndoTimeline
 	/// <param name="changes">The changes, which the caller completes before it calls the entry.</param>
 	internal void BeginTurn(UndoPlayback run, UndoChange change, UndoChangeSet changes)
 	{
-		if (run.FreeUntil is { } free)
-			Overrun(run, change, free, changes);
+		_ = run.Ahead.Dequeue();
+
+		if (run.HasTurned)
+			Overrun(run, change, changes);
 		else
 		{
 			foreach (UndoStepList list in run.Part.Lists.Where(list => !IsDirty(list)))
@@ -616,8 +618,22 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>Drops the steps that a history shares with no other, and nothing with them.</summary>
+	/// <remarks>
+	/// A run on its way writes over what lies over the rest of its changes, whatever the history forgets, so these steps end
+	/// here as they would when the entries are called.
+	/// </remarks>
 	internal void ClearOwnEntries(UndoStepList list, UndoChangeSet changes)
 	{
+		foreach (UndoPlayback run in Activity.RunningOn(list))
+		{
+			changes.RequestedBy = run.RequestedBy;
+
+			foreach (UndoChange change in run.Ahead)
+				Overrun(run, change, changes);
+
+			changes.RequestedBy = null;
+		}
+
 		UndoLoss loss = new(UndoDropKind.Cleared, "a history forgot its own steps") { IsAlone = true, IsForgotten = true };
 
 		_ledger.Leave([.. list.Done.Concat(list.Undone).Where(node => !node.IsSpanning)], loss, changes);
@@ -924,10 +940,11 @@ internal sealed class UndoTimeline
 	/// </summary>
 	/// <param name="run">The run.</param>
 	/// <param name="change">The change.</param>
-	/// <param name="free">The number until which nothing came over any change of the run.</param>
 	/// <param name="changes">The changes that the caller completes.</param>
-	private void Overrun(UndoPlayback run, UndoChange change, long free, UndoChangeSet changes)
+	private void Overrun(UndoPlayback run, UndoChange change, UndoChangeSet changes)
 	{
+		long free = run.FreeUntil ?? throw new InvalidOperationException("The run called no entry yet.");
+
 		// The whole run is asked first and only for what is new, because a step of thousands has as many turns.
 		run.IsUnder = run.IsUnder || IsUnder(run, since: free);
 

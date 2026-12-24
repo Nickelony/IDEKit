@@ -342,6 +342,47 @@ public sealed class UndoDuringRunTests
 		Assert.IsEmpty(Level.RedoSteps);
 	}
 
+	// The entry writes over the change in any case, so nothing that is forgotten meanwhile hides it.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ARecordBetweenTwoEntriesOfAStep_IsReportedAsWrittenOver_AlsoWhenItsHistoryForgetsIt(bool isForgotten)
+	{
+		List<string> events = [];
+		Level.StepChanged += (_, args) => events.Add(string.Join(' ', ((object?[])[args.Kind, args.Step.Description, args.DropKind, args.RequestedBy]).OfType<object>()));
+
+		using (_host.Tracker.BeginGroup("two", "ada"))
+		{
+			_ = _host.Write("ada", "r1/a", "first");
+			Tree.Record(new RecordingUndoEntry("second") { Author = "ada", Places = UndoPlaces.Of("r1/b"), OnUndo = WriteMeanwhile });
+			_ = _host.Write("ada", "r2/a", "third");
+		}
+
+		events.Clear();
+		UndoResult result = await Tree.ForAuthor("ada").UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
+		Assert.AreEqual("- - after", _host.Values);
+		Assert.AreEqual(isForgotten ? string.Empty : "after", UndoTestHost.Show(Level.UndoSteps));
+
+		string[] ends = ["Dropped over Barrier ada", .. isForgotten ? (string[])["Dropped after Cleared"] : []];
+		Assert.AreSequenceEqual(["Recorded over", "Recorded after", .. ends, "Undone two ada", "Dropped two RedoEnded"], events);
+
+		if (isForgotten)
+			Assert.AreEqual("the undo of \"two\"", Level.BarrierDescription);
+
+		void WriteMeanwhile() => _host.InOwnFlow(() =>
+		{
+			_ = _host.Write("grace", "r1/a", "over");
+			_ = _host.Write("grace", "r2/a", "after");
+
+			if (isForgotten)
+				Level.ClearOwnEntries();
+
+			return true;
+		});
+	}
+
 	[TestMethod]
 	[DataRow(true)]
 	[DataRow(false)]

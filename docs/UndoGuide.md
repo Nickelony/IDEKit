@@ -763,10 +763,12 @@ history without depth cannot be taken back, so it ends such a step where it chan
   flow that does not carry the run: an entry that awaits such a flow, which undoes in a history that the run
   holds, waits forever. The [design page](UndoHistoryDesign.md#28-running-an-entry) lists the cases with
   several histories.
-- **A record from outside takes effect at once,** also while a run is in flight on its history. While the entries of a
-  step are checked, a record over the step refuses the run, and `BlockingStep` names it. A record made in the async flow
-  of the run belongs to the running entry and adds no step, and `UndoTracker.RunningEntry` names that entry. Once the
-  run ended, no flow sees it, not even one that the run forked.
+- **A record from outside takes effect at once,** also while a run is in flight on its history. While the
+  entries of a step are checked, a record over the step refuses the run, and `BlockingStep` names it. A record
+  over an entry that is still to run ends when that entry writes over it, and the history then ends at the
+  undo. A record made in the async flow of the run belongs to the running entry and adds no step, and
+  `UndoTracker.RunningEntry` names that entry. Once the run ended, no flow sees it, not even one that the run
+  forked.
 - **The history calls your code outside its lock,** so an entry, a comparer or a handler can take a lock of the host, or
   call the history again. So can the `Post` of a synchronization context, as in a loop that guards its queue with one.
 - **`Changed` is raised on the thread that changed the lists**, outside the lock, so a handler that touches

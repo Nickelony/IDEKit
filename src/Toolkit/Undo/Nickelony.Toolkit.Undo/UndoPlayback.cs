@@ -31,6 +31,12 @@ internal sealed class UndoPlayback(UndoRun run, UndoNode part, bool isRedo)
 	/// <summary>The parts that the run cut off its step, each a step of the other histories now.</summary>
 	internal UndoNode[] Rest { get; set; } = [];
 
+	/// <summary>Whose undo or redo it is, which the steps that the entries write over report.</summary>
+	internal string? RequestedBy { get; init; }
+
+	/// <summary>The changes whose entries are still to be called, once the check let the run go.</summary>
+	internal Queue<UndoChange> Ahead { get; } = new();
+
 	/// <summary>The change whose entry runs at this moment, or <see langword="null"/> between two of them.</summary>
 	internal UndoChange? Turning { get; set; }
 

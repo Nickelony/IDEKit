@@ -46,7 +46,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 				throw new InvalidOperationException("The run holds its histories without a step.");
 
 			UndoStep? step = StepOf(node);
-			UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(playback), request.Author?.Name);
+			UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(playback));
 			UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 
 			UndoResult ended = tracker.Change(() => EndLocked(runner, playback, runner.ReviewLocked(result)));
@@ -90,7 +90,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 		if (_early is not null)
 			return;
 
-		_playback = new UndoPlayback(_run, part, IsRedo) { Step = node };
+		_playback = new UndoPlayback(_run, part, IsRedo) { Step = node, RequestedBy = request.Author?.Name };
 		Timeline.Begin(_playback);
 	}
 

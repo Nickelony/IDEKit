@@ -94,7 +94,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			if (_playback is not { } playback)
 				throw new InvalidOperationException("The revert holds its histories without a playback.");
 
-			UndoStepRunner runner = new(tracker, run, playback, () => RefuseLocked(playback), requestedBy: null);
+			UndoStepRunner runner = new(tracker, run, playback, () => RefuseLocked(playback));
 			UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 
 			return tracker.Change(() =>

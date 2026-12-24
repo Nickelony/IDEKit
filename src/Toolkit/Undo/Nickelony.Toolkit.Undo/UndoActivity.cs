@@ -158,7 +158,10 @@ internal sealed class UndoActivity
 	/// <summary>
 	/// Whether the entries of a run change the document of a history, which then holds a state that no list describes.
 	/// </summary>
-	internal bool IsRunning(UndoStepList list) => _runs.Exists(run => run.HasTurned && run.Part.IsOn(list));
+	internal bool IsRunning(UndoStepList list) => RunningOn(list).Any();
+
+	/// <summary>The runs whose entries change the document of a history.</summary>
+	internal IEnumerable<UndoPlayback> RunningOn(UndoStepList list) => _runs.Where(run => run.HasTurned && run.Part.IsOn(list));
 
 	/// <summary>
 	/// Whether a run, a capture or an amendment changes the document of a history, which can then hold a half of a change.
@@ -171,7 +174,7 @@ internal sealed class UndoActivity
 	/// run ended.
 	/// </summary>
 	internal IEnumerable<UndoNode> UndoneNow(UndoStepList list) =>
-		_runs.Where(run => run.HasTurned && !run.IsRedo && run.Part.IsOn(list)).Select(run => run.Step).OfType<UndoNode>();
+		RunningOn(list).Where(run => !run.IsRedo).Select(run => run.Step).OfType<UndoNode>();
 
 	/// <summary>Whether the entry of a run changes one of the places at this moment.</summary>
 	internal bool IsWorkedOn(UndoStepList list, UndoPlaces places) =>
