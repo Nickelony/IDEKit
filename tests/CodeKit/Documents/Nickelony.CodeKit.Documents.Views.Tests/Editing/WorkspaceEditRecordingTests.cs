@@ -623,6 +623,36 @@ public sealed class WorkspaceEditRecordingTests
 		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
 	}
 
+	// The edit saved the file, so its history has a step already as the first view opens.
+	[TestMethod]
+	public async Task AFileThatFirstOpensAfterTheEdit_IsAtItsSavedPoint_AndTheUndoLeavesIt()
+	{
+		using var host = new TestHost();
+
+		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n")]), TestContext.CancellationToken);
+
+		UndoHistory first = host.HistoryOf(host.First);
+		var view = new FakePublishingView("editor");
+
+		await host.Coordinator.OpenWithViewAsync(
+			filePath: host.First,
+			view,
+			options: s_openOptions,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.IsFalse(IsDocumentDirty());
+		Assert.IsFalse(first.IsDirty, "The file holds the edited text.");
+
+		UndoResult undone = await host.Histories.UndoAsync(first, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.IsTrue(IsDocumentDirty(), "A view shows the document, so the undo leaves the save to the user.");
+		Assert.IsTrue(first.IsDirty, "The file still holds the edited text.");
+
+		bool IsDocumentDirty() => host.Store.TryGetSnapshot(TestDocumentUris.Of(host.First), out DocumentSnapshot? snapshot) && snapshot.IsDirty;
+	}
+
 	private sealed class TestHost : IDisposable
 	{
 		private readonly TemporaryFolder _directory = new();

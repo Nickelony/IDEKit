@@ -34,9 +34,12 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 	/// <param name="isRunning">Whether an undo or a redo opened it.</param>
 	internal void FollowOpen(UndoHistory history, DocumentSnapshot snapshot, bool isRunning)
 	{
-		if (!_files.TryAdd(history, FileOf(snapshot)))
-			Follow(history, snapshot, isRunning);
-		else if (snapshot.IsDirty)
+		bool isFirst = !_files.ContainsKey(history);
+
+		// The history can have steps already, such as those of a workspace edit that saved the file while no view showed it.
+		Follow(history, snapshot, isRunning);
+
+		if (isFirst && snapshot.IsDirty)
 			history.MarkUnsaved();
 	}
 
