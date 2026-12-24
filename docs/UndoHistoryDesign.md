@@ -494,6 +494,11 @@ The default is 100, and a negative value throws. Zero keeps nothing: every recor
 entries there until it closes, because another history can keep its step, and a step without them would be
 half of the action.
 
+`UndoHistory.MaxDepth` changes the depth later. A smaller one drops the oldest steps by the same rule as a
+record does. Zero also drops the newest ones, except the steps that another history shows, which this one
+hides and shows again once it has a depth. `StepChanged` reports the hidden ones as dropped and the shown ones
+as recorded, so a mirror of the lists stays right.
+
 A spanning step over a history with `MaxDepth` zero is a step of the others. The history without depth shows none and
 raises no `StepChanged`. It still knows the order of these steps, because their undo changes its document: its saved
 point follows them, and a record or a barrier there ends the ones that it lies over.

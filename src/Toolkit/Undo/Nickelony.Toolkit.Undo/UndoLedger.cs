@@ -11,6 +11,8 @@ namespace Nickelony.Toolkit.Undo;
 /// <param name="activity">What is in progress, which holds steps in use and changes that no list holds yet.</param>
 internal sealed class UndoLedger(UndoActivity activity)
 {
+	private static readonly UndoLoss s_limit = new(UndoDropKind.LimitReached, "a later step over it left the history");
+
 	/// <summary>Puts a new step on its lists.</summary>
 	/// <remarks>
 	/// Whoever records a change ends the redo with <see cref="EndRedo"/> in that call, and not here, because an answer of
@@ -28,6 +30,41 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 		List(joined, changes);
 		Leave([joined], loss, changes);
+	}
+
+	/// <summary>
+	/// Changes the depth of a history that has steps already, and drops the oldest ones that are too many now.
+	/// </summary>
+	/// <remarks>
+	/// Without depth, a history keeps no step of its own, also not the newest. It hides the steps that it shares with others
+	/// and shows them again once it has a depth, so its events say so.
+	/// </remarks>
+	internal void ChangeDepth(UndoStepList list, int maxDepth, UndoChangeSet changes)
+	{
+		if (maxDepth == 0)
+			Leave([.. list.Done.Concat(list.Undone).Where(node => !node.Lists.Any(other => other != list && other.KeepsSteps))], s_limit, changes);
+
+		bool wasShown = list.KeepsSteps;
+
+		if (wasShown && maxDepth == 0)
+		{
+			foreach (UndoNode node in list.Done.Concat(list.Undone))
+				changes.Report(node, list, UndoStepChangeKind.Dropped, UndoDropKind.LimitReached);
+		}
+
+		list.MaxDepth = maxDepth;
+		changes.MarkChanged(list);
+
+		if (!wasShown && maxDepth > 0)
+		{
+			foreach (UndoNode node in list.Done.Concat(list.Undone))
+				changes.Report(node, list, UndoStepChangeKind.Recorded);
+
+			foreach (UndoNode node in list.Undone)
+				changes.Report(node, list, UndoStepChangeKind.Undone);
+		}
+
+		KeepLimits([list], changes);
 	}
 
 	/// <summary>Drops the undone steps that a record contradicts.</summary>
@@ -337,12 +374,10 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// </summary>
 	private void KeepLimits(IEnumerable<UndoStepList> lists, UndoChangeSet changes)
 	{
-		UndoLoss loss = new(UndoDropKind.LimitReached, "a later step over it left the history");
-
 		foreach (UndoStepList list in lists)
 		{
 			while (!activity.UsesStepOf(list) && list.FindStepBeyondLimits(activity.OpenGroups) is { } oldest)
-				Leave([oldest], loss, changes);
+				Leave([oldest], s_limit, changes);
 		}
 	}
 }

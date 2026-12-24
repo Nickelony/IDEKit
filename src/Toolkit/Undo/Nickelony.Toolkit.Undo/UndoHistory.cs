@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.Undo;
 /// <remarks>
 /// <para>
 /// A tracker creates a history under a key. Recording an entry ends the redo that it contradicts,
-/// and the history keeps at most <see cref="UndoHistoryOptions.MaxDepth"/> steps of each author by dropping the oldest.
+/// and the history keeps at most <see cref="MaxDepth"/> steps of each author by dropping the oldest.
 /// An undo or a redo returns an <see cref="UndoResult"/> and never throws for a canceled token. A run waits for the run
 /// before it on the same history, and a run on another history does not wait. A call from inside a run that holds the
 /// history, or a history that its next step spans, is refused instead of waiting, as
@@ -97,6 +97,31 @@ public sealed class UndoHistory
 	public string? DisplayName { get; set; }
 
 	/// <summary>
+	/// The largest number of steps that the undo list keeps for each author, which starts as
+	/// <see cref="UndoHistoryOptions.MaxDepth"/> and can change while the history is in use, as a setting of the user does.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
+	/// <remarks>
+	/// A smaller value drops the oldest steps at once, by the rules of <see cref="UndoHistoryOptions.MaxDepth"/>, and a larger
+	/// one brings none back. Zero drops every step but those that another history shows as well. The history shows these again
+	/// once it has a depth.
+	/// </remarks>
+	public int MaxDepth
+	{
+		get
+		{
+			lock (Gate)
+				return List.MaxDepth;
+		}
+
+		set
+		{
+			ArgumentOutOfRangeException.ThrowIfNegative(value);
+			Tracker.Change(changes => Timeline.ChangeDepth(List, value, changes));
+		}
+	}
+
+	/// <summary>
 	/// The step that <see cref="UndoAsync(CancellationToken)"/> takes back, or <see langword="null"/> when none waits.
 	/// </summary>
 	/// <remarks>
@@ -145,7 +170,7 @@ public sealed class UndoHistory
 	/// A document history follows the store, whose content comparison stays the authority for a document.
 	/// </para>
 	/// <para>
-	/// A history that keeps no steps (<see cref="UndoHistoryOptions.MaxDepth"/> of zero) has unsaved changes from the first
+	/// A history that keeps no steps (<see cref="MaxDepth"/> of zero) has unsaved changes from the first
 	/// record of its own after a save until the next save.
 	/// </para>
 	/// </remarks>
@@ -629,7 +654,7 @@ public sealed class UndoHistory
 	/// </description>
 	/// </item>
 	/// <item>
-	/// <description>The history is removed, or its <see cref="UndoHistoryOptions.MaxDepth"/> is <c>0</c>.</description>
+	/// <description>The history is removed, or its <see cref="MaxDepth"/> is <c>0</c>.</description>
 	/// </item>
 	/// <item><description>An undo, a merge or another amend uses the entry at this moment.</description></item>
 	/// <item>

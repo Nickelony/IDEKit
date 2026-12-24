@@ -23,6 +23,9 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 
 	internal UndoHistoryOptions Options { get; } = options;
 
+	/// <summary>The largest number of done steps of each author, which starts as the options say.</summary>
+	internal int MaxDepth { get; set; } = options.MaxDepth;
+
 	/// <summary>The place of the history in the order of the creation, which also orders the histories of a step.</summary>
 	internal long Sequence { get; } = sequence;
 
@@ -34,7 +37,7 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// Whether the history keeps steps. One without depth keeps none of its own and shows none, and it still orders the
 	/// steps that it shares with a history that keeps them, because a later change here lies over them as well.
 	/// </summary>
-	internal bool KeepsSteps => Options.MaxDepth > 0;
+	internal bool KeepsSteps => MaxDepth > 0;
 
 	/// <summary>The done steps, sorted by their last change.</summary>
 	internal IReadOnlyList<UndoNode> Done => _done;
@@ -153,7 +156,7 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 		if (!KeepsSteps)
 			return null;
 
-		return Authors.Where(author => DepthOf(author) > Options.MaxDepth).Select(author => FindOldest(author, openGroups)).MaxBy(node => node?.Last)
+		return Authors.Where(author => DepthOf(author) > MaxDepth).Select(author => FindOldest(author, openGroups)).MaxBy(node => node?.Last)
 			?? (Bytes > Options.MaxEstimatedBytes ? FindOldest(openGroups) : null);
 	}
 

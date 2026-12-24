@@ -13,7 +13,10 @@ public sealed record UndoHistoryOptions
 	/// <summary>The default options: 100 steps for each author, no byte budget and no dispatcher.</summary>
 	public static UndoHistoryOptions Default { get; } = new();
 
-	/// <summary>The largest number of steps the undo list keeps for each author; a group counts as one.</summary>
+	/// <summary>
+	/// The largest number of steps the undo list keeps for each author; a group counts as one.
+	/// <see cref="UndoHistory.MaxDepth"/> changes it later.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>
 	/// <para>
@@ -36,7 +39,7 @@ public sealed record UndoHistoryOptions
 	/// at 100 steps, about 25 ms at 1,000 and several seconds at 10,000, and every other call of the tracker waits meanwhile.
 	/// </para>
 	/// <para>
-	/// Zero keeps nothing: every record is disposed at once and <see cref="UndoHistory.CanUndo"/> stays
+	/// Zero keeps nothing: every step is disposed at its record, a group at its commit, and <see cref="UndoHistory.CanUndo"/> stays
 	/// <see langword="false"/>, which turns the history of one context off. An entry over this and other histories is a step
 	/// of the others. It leaves them when a record here changes its places, because nothing takes that change back.
 	/// </para>

@@ -198,6 +198,7 @@ public sealed class UndoHistory
     public UndoStep? NextRedo { get; }
     public IReadOnlyList<UndoStep> UndoSteps { get; }
     public IReadOnlyList<UndoStep> RedoSteps { get; }
+    public int MaxDepth { get; set; }                // starts as the options say
     public bool CanUndo { get; }
     public bool CanRedo { get; }
     public bool IsDirty { get; }

@@ -549,6 +549,13 @@ internal sealed class UndoTimeline
 	internal void Discard(UndoNode node, string description, UndoChangeSet changes) =>
 		_ledger.Leave([node], EndAt(node.Lists, description, UndoDropKind.Discarded), changes);
 
+	/// <summary>Changes how many steps of each author a history keeps.</summary>
+	internal void ChangeDepth(UndoStepList list, int maxDepth, UndoChangeSet changes)
+	{
+		if (list.MaxDepth != maxDepth)
+			_ledger.ChangeDepth(list, maxDepth, changes);
+	}
+
 	/// <summary>Drops the steps that a history shares with no other, and nothing with them.</summary>
 	internal void ClearOwnEntries(UndoStepList list, UndoChangeSet changes)
 	{

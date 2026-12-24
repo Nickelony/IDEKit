@@ -210,6 +210,8 @@ Nickelony.Toolkit.Undo.UndoDropKind.LimitReached = 0 -> Nickelony.Toolkit.Undo.U
 Nickelony.Toolkit.Undo.UndoDropKind.Obsolete = 2 -> Nickelony.Toolkit.Undo.UndoDropKind
 Nickelony.Toolkit.Undo.UndoDropKind.RedoEnded = 1 -> Nickelony.Toolkit.Undo.UndoDropKind
 Nickelony.Toolkit.Undo.UndoHistory.ForAuthor(string? author) -> Nickelony.Toolkit.Undo.UndoAuthorHistory!
+Nickelony.Toolkit.Undo.UndoHistory.MaxDepth.get -> int
+Nickelony.Toolkit.Undo.UndoHistory.MaxDepth.set -> void
 Nickelony.Toolkit.Undo.UndoHistory.NextRedo.get -> Nickelony.Toolkit.Undo.UndoStep?
 Nickelony.Toolkit.Undo.UndoHistory.NextUndo.get -> Nickelony.Toolkit.Undo.UndoStep?
 Nickelony.Toolkit.Undo.UndoHistory.RecordBarrier(string! description, Nickelony.Toolkit.Undo.UndoPlaces! places) -> void
