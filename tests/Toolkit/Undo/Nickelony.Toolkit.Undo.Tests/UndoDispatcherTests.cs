@@ -70,6 +70,21 @@ public sealed class UndoDispatcherTests
 	}
 
 	[TestMethod]
+	public async Task ADisposalFromAnotherThread_RunsOnTheDispatcherOfTheHistory_WhenTheEntryNamesNone()
+	{
+		using BareThreadDispatcher window = new();
+		UndoHistory history = new UndoTracker().CreateHistory("level", new UndoHistoryOptions { Dispatcher = window });
+		RecordingUndoEntry entry = new("move");
+		int windowThreadId = 0;
+
+		history.Record(entry);
+		history.Clear();
+		await window.InvokeAsync(() => windowThreadId = Environment.CurrentManagedThreadId, Token);
+
+		Assert.AreSequenceEqual([("dispose", windowThreadId)], entry.Calls);
+	}
+
+	[TestMethod]
 	public async Task ASpanningEntry_RunsOnTheDispatcherOfTheOldestHistoryThatHasOne()
 	{
 		UndoTracker tracker = new();

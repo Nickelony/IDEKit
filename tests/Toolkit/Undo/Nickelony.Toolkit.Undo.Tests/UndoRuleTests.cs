@@ -377,6 +377,16 @@ public sealed class UndoRuleTests
 	}
 
 	[TestMethod]
+	public void ADragOverTwoPlaces_IsAStepOfBoth()
+	{
+		_ = _host.Write("ada", "r1/a", "1", key: "drag");
+		_ = _host.Write("ada", "r1/b", "2", key: "drag");
+
+		Assert.HasCount(1, Level.UndoSteps);
+		Assert.AreEqual(UndoPlaces.Of("r1/a", "r1/b").ToString(), Level.UndoSteps[0].Places.ToString());
+	}
+
+	[TestMethod]
 	public async Task AMerge_ThatWouldReachUnderTheStepOfAnother_MakesAStepOfItsOwn()
 	{
 		_ = _host.Write("ada", "r1/a", "1", key: "drag");
