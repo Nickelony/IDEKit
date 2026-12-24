@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// entries and the changes before it leave. An undo answers
 /// blocked when a file is not as the edit left it, and it runs the changes newest first. A redo checks that the files
 /// are as they were before the edit and runs the changes in the order they were made. Either is also blocked by a file
-/// that another program holds or this process may not change.
+/// that another program holds, and by a file or a folder that this process may not change.
 /// </para>
 /// <para>
 /// The text of a document that was renamed or saved as another file after the edit changes under its new name,
@@ -211,15 +211,17 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 			string? refusal = action switch
 			{
 				TextChangeAction text => await FindTextRefusalAsync(text.FilePath, text.BeforeContent, index).ConfigureAwait(false)
-					?? (SavesText(text, text.FilePath) ? await FindHeldAsync(text.FilePath, isRewritten: true).ConfigureAwait(false) : null),
+					?? (SavesText(text, text.FilePath) ? await FindHeldRefusalAsync(text.FilePath, isRewritten: true).ConfigureAwait(false) : null),
 
-				FileCreationAction created => FindPlaceRefusal(created.FilePath),
-				FolderCreationAction made when !WillBeFolder(files, made.FolderPath) => FindPlaceRefusal(made.FolderPath),
+				FileCreationAction created => await FindPlaceRefusalAsync(created.FilePath).ConfigureAwait(false),
+
+				FolderCreationAction made when !WillBeFolder(files, made.FolderPath) => await FindPlaceRefusalAsync(made.FolderPath)
+					.ConfigureAwait(false),
 
 				FileRenameAction renamed => await FindRenameRefusalAsync(renamed, index).ConfigureAwait(false),
 
 				FileDeletionAction deleted => await FindTextRefusalAsync(deleted.FilePath, deleted.Content, index).ConfigureAwait(false)
-					?? await FindHeldAsync(deleted.FilePath, isRewritten: true).ConfigureAwait(false),
+					?? await FindHeldRefusalAsync(deleted.FilePath, isRewritten: true).ConfigureAwait(false),
 
 				_ => null,
 			};
@@ -240,12 +242,21 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 
 		string Gone(string path) => $"'{Path.GetFileName(path)}' was renamed or deleted {since}.";
 
-		string? FindPlaceRefusal(string path)
+		async Task<string?> FindPlaceRefusalAsync(string path)
 		{
 			if (files.WillExist(path, Exists) == true)
 				return $"'{Path.GetFileName(path)}' exists {since}.";
 
-			return Path.GetDirectoryName(path) is { Length: > 0 } folder && files.WillExist(folder, Exists) == false ? Gone(folder) : null;
+			if (Path.GetDirectoryName(path) is not { Length: > 0 } folder)
+				return null;
+
+			if (files.WillExist(folder, Exists) == false)
+				return Gone(folder);
+
+			return files.Find(folder)?.DiskPath is { } diskFolder
+				&& await FindHeldAsync(Path.Join(diskFolder, Path.GetFileName(path))).ConfigureAwait(false) is { } held
+				? Held(held)
+				: null;
 		}
 
 		async Task<string?> FindRenameRefusalAsync(FileRenameAction rename, int index)
@@ -254,22 +265,28 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 				return Gone(rename.OldPath);
 
 			// A rename that only changes the case finds the file itself at its new name.
-			return await FindHeldAsync(rename.OldPath, isRewritten: false).ConfigureAwait(false)
-				?? (_pathComparison.Comparer.Equals(rename.OldPath, rename.NewPath) ? null : FindPlaceRefusal(rename.NewPath));
+			return await FindHeldRefusalAsync(rename.OldPath, isRewritten: false).ConfigureAwait(false)
+				?? (
+					_pathComparison.Comparer.Equals(rename.OldPath, rename.NewPath)
+						? null
+						: await FindPlaceRefusalAsync(rename.NewPath).ConfigureAwait(false)
+				);
 		}
 
 		// The changes before a refused one are made by then, and so are the entries of the step that ran before this one, so the check asks first.
-		async Task<string?> FindHeldAsync(string path, bool isRewritten)
+		async Task<string?> FindHeldRefusalAsync(string path, bool isRewritten)
 		{
 			if (files.Find(path)?.DiskPath is not { } diskPath)
 				return null;
 
-			string? held = await Task.Run(() => HeldItemProbe.FindHeldItem(diskPath), cancellationToken).ConfigureAwait(false);
-
-			return held is not null ? $"'{Path.GetFileName(held)}' is in use by another program, or this program may not change it."
+			return await FindHeldAsync(diskPath).ConfigureAwait(false) is { } held ? Held(held)
 				: isRewritten && IsWriteProtected(diskPath) ? $"'{Path.GetFileName(diskPath)}' is read-only."
 				: null;
 		}
+
+		Task<string?> FindHeldAsync(string diskPath) => Task.Run(() => HeldItemProbe.FindHeldItem(diskPath), cancellationToken);
+
+		string Held(string path) => $"'{Path.GetFileName(path)}' is in use by another program, or this program may not change it.";
 
 		async Task<string?> FindTextRefusalAsync(string path, string expected, int index)
 		{
@@ -303,8 +320,9 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 		try
 		{
 			return WillBeFolder(files, path)
-				&& files.Find(path) is { IsUnknown: false }
-				&& files.ListEntries(path, Directory.GetFileSystemEntries).Count == 0;
+				&& files.Find(path) is { IsUnknown: false } folder
+				&& files.ListEntries(path, Directory.GetFileSystemEntries).Count == 0
+				&& (folder.DiskPath is not { } diskPath || HeldItemProbe.FindHeldItem(diskPath) is null);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{

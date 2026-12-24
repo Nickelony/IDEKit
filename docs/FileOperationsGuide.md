@@ -216,7 +216,8 @@ that command.
   `IForeseeableFileChange`. Beside an entry that tells nothing, only what changed after the step ended blocks the
   operation, because the rest can be the work of that entry. Each operation is checked again when its turn comes, and an
   obstacle that only then shows fails the step halfway.
-- **An item in use blocks the undo and the redo that would move or delete it.** The check asks the file system
+- **An item in use blocks the undo and the redo that would move or delete it,** and so does a folder that may not take
+  the item that goes to it. The check asks the file system
   through `IWritableFileTreeFileSystem.FindHeldItem`, so a group is refused before its first entry runs. The
   local file system asks [`HeldItemProbe`](LocalPathsGuide.md#items-in-use), and a file system of a host that
   does not implement the member finds the obstacle when the step runs.

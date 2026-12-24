@@ -852,6 +852,10 @@ public sealed class WorkspaceEditRecordingTests
 	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
 	[DataRow("text")]
 	[DataRow("rename")]
+	[DataRow("move")]
+	[DataRow("folder move")]
+	[DataRow("creation")]
+	[DataRow("creation in a new folder")]
 	[DataRow("deletion")]
 	public async Task AFileThatMayNotChange_RefusesTheUndoAndTheRedoBeforeTheOtherFilesChange(string change)
 	{
@@ -866,12 +870,17 @@ public sealed class WorkspaceEditRecordingTests
 		string folder = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(host.First)!, "locked")).FullName;
 		string locked = Path.Combine(folder, "c.lua");
 		File.WriteAllText(locked, "return 3");
+		_ = Directory.CreateDirectory(Path.Combine(folder, "sub"));
 
 		WorkspaceChange[] operations = change switch
 		{
 			"text" => [InsertInto(locked, "-- c\n")],
 			"rename" => [new RenameFile(TestDocumentUris.Of(locked), TestDocumentUris.Of(Path.Combine(folder, "d.lua")))],
-			_ => [new CreateFile(TestDocumentUris.Of(Path.Combine(folder, "d.lua")))],
+			"move" => [new RenameFile(TestDocumentUris.Of(locked), TestDocumentUris.Of(host.PathOf("d.lua")))],
+			"folder move" => [new RenameFile(TestDocumentUris.Of(Path.Combine(folder, "sub")), TestDocumentUris.Of(host.PathOf("sub")))],
+			"creation" => [new CreateFile(TestDocumentUris.Of(Path.Combine(folder, "d.lua")))],
+			"creation in a new folder" => [new CreateFile(TestDocumentUris.Of(Path.Combine(folder, "new", "d.lua")))],
+			_ => [new DeleteFile(TestDocumentUris.Of(locked))],
 		};
 
 		// An undo runs the changes backwards, so each direction has a file that it would change before the locked one.
@@ -880,17 +889,18 @@ public sealed class WorkspaceEditRecordingTests
 			TestContext.CancellationToken
 		);
 
-		UndoResult undone = await RunLockedAsync(() => host.Histories.UndoAsync(host.HistoryOf(host.Second), TestContext.CancellationToken));
+		// A folder that the edit made in the locked one may lose its file, and it stays then because it blocks no step.
+		if (change != "creation in a new folder")
+		{
+			UndoResult refused = await RunLockedAsync(() => host.Histories.UndoAsync(host.HistoryOf(host.Second), TestContext.CancellationToken));
 
-		Assert.AreEqual(UndoOutcome.Refused, undone.Outcome, undone.Message);
-		Assert.Contains("may not change it", undone.Message!);
-		Assert.AreEqual("-- b\n" + SecondText, File.ReadAllText(host.Second));
+			Assert.AreEqual(UndoOutcome.Refused, refused.Outcome, refused.Message);
+			Assert.Contains("may not change it", refused.Message!);
+			Assert.AreEqual("-- b\n" + SecondText, File.ReadAllText(host.Second));
+		}
 
-		undone = await host.Histories.UndoAsync(host.HistoryOf(host.Second), TestContext.CancellationToken);
+		UndoResult undone = await host.Histories.UndoAsync(host.HistoryOf(host.Second), TestContext.CancellationToken);
 		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
-
-		if (change == "deletion")
-			return;
 
 		UndoResult redone = await RunLockedAsync(() => host.Histories.RedoAsync(host.HistoryOf(host.First), TestContext.CancellationToken));
 

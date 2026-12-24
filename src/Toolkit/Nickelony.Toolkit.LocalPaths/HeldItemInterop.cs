@@ -8,6 +8,8 @@ namespace Nickelony.Toolkit.LocalPaths;
 internal static class HeldItemInterop
 {
 	private const uint DeleteAccess = 0x00010000;
+	private const uint AddFileAccess = 0x2;
+	private const uint AddSubfolderAccess = 0x4;
 	private const uint ShareAll = 0x7;
 	private const uint OpenExisting = 3;
 
@@ -33,20 +35,27 @@ internal static class HeldItemInterop
 	[SupportedOSPlatform("windows")]
 	internal static bool IsHeld(string path, out bool canPass)
 	{
-		using SafeFileHandle handle = CreateFile(
-			fileName: ReparseTagInterop.ToExtendedLengthPath(Path.GetFullPath(path)),
-			desiredAccess: DeleteAccess,
-			shareMode: ShareAll,
-			securityAttributes: IntPtr.Zero,
-			creationDisposition: OpenExisting,
-			flagsAndAttributes: BackupSemantics | OpenReparsePoint,
-			template: IntPtr.Zero
-		);
+		using SafeFileHandle handle = Open(path, DeleteAccess, OpenReparsePoint);
 
 		int error = handle.IsInvalid ? Marshal.GetLastWin32Error() : 0;
 		canPass = error is ErrorSharingViolation or ErrorLockViolation;
 
 		return canPass || error == ErrorAccessDenied;
+	}
+
+	/// <summary>Determines whether this process may add a file or a folder to a folder of Windows.</summary>
+	/// <param name="path">The path of the folder.</param>
+	/// <returns><see langword="true"/> also for a folder that is not there and for any error that says nothing about the right.</returns>
+	[SupportedOSPlatform("windows")]
+	internal static bool CanAddTo(string path)
+	{
+		return !IsDenied(AddFileAccess) || !IsDenied(AddSubfolderAccess);
+
+		bool IsDenied(uint access)
+		{
+			using SafeFileHandle handle = Open(path, access);
+			return handle.IsInvalid && Marshal.GetLastWin32Error() == ErrorAccessDenied;
+		}
 	}
 
 	/// <summary>Determines whether this process may add and remove the entries of a folder of a Unix-like system.</summary>
@@ -63,6 +72,17 @@ internal static class HeldItemInterop
 			return true;
 		}
 	}
+
+	[SupportedOSPlatform("windows")]
+	private static SafeFileHandle Open(string path, uint access, uint flags = 0) => CreateFile(
+		fileName: ReparseTagInterop.ToExtendedLengthPath(Path.GetFullPath(path)),
+		desiredAccess: access,
+		shareMode: ShareAll,
+		securityAttributes: IntPtr.Zero,
+		creationDisposition: OpenExisting,
+		flagsAndAttributes: BackupSemantics | flags,
+		template: IntPtr.Zero
+	);
 
 	[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
 	private static extern SafeFileHandle CreateFile(

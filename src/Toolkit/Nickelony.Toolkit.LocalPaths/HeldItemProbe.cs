@@ -3,8 +3,8 @@ using System.Runtime.Versioning;
 namespace Nickelony.Toolkit.LocalPaths;
 
 /// <summary>
-/// Tells before a move or a delete whether the system would refuse it, because another program uses the item or this process
-/// may not take it from its folder.
+/// Tells before a move, a delete or a creation whether the system would refuse it, because another program uses the item or
+/// this process may not change the folder that it leaves or goes to.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -16,7 +16,8 @@ namespace Nickelony.Toolkit.LocalPaths;
 /// <description>
 /// On Windows the probe opens the item for a delete, and each item below a folder, but no target of a link. A program that
 /// keeps an item open without sharing it for a delete holds it. A scanner holds a file for a moment only, so the probe asks
-/// again for a fraction of a second before it answers.
+/// again for a fraction of a second before it answers. For a free path it asks whether this process may add an item to the
+/// folder.
 /// </description>
 /// </item>
 /// <item>
@@ -36,11 +37,13 @@ public static class HeldItemProbe
 	private const int MaxAttempts = 5;
 	private static readonly TimeSpan s_retryDelay = TimeSpan.FromMilliseconds(50);
 
-	/// <summary>Finds an item that keeps a file or a folder from being moved or deleted now.</summary>
-	/// <param name="path">The file or the folder.</param>
+	/// <summary>
+	/// Finds an item that keeps a file or a folder from being moved or deleted now, or from coming to a free path.
+	/// </summary>
+	/// <param name="path">The file or the folder, or the free path that one will go to.</param>
 	/// <returns>
 	/// The path of the first item that is held, which is <paramref name="path"/> or an item below it, or
-	/// <see langword="null"/> when the probe finds none or nothing is at the path.
+	/// <see langword="null"/> when the probe finds none. A free path below a folder that does not exist is not held.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	/// <remarks>The call reads the disk and blocks, a folder with every item below it on Windows.</remarks>
@@ -48,15 +51,15 @@ public static class HeldItemProbe
 	{
 		ArgumentNullException.ThrowIfNull(path);
 
-		if (OperatingSystem.IsWindows())
+		string? folder = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(path));
+
+		if (!OperatingSystem.IsWindows())
+			return folder is { Length: > 0 } && !HeldItemInterop.CanChangeFolder(folder) ? path : null;
+
+		if (File.Exists(path) || Directory.Exists(path))
 			return FindHeldOnWindows(path);
 
-		if (!File.Exists(path) && !Directory.Exists(path))
-			return null;
-
-		return Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(path)) is { Length: > 0 } folder && !HeldItemInterop.CanChangeFolder(folder)
-			? path
-			: null;
+		return folder is not null && !HeldItemInterop.CanAddTo(folder) ? path : null;
 	}
 
 	[SupportedOSPlatform("windows")]

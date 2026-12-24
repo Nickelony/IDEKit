@@ -65,10 +65,10 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 	IReadOnlyList<string> ReadEntryPaths(string folderPath) => [.. ReadDirectory(folderPath).Select(entry => entry.FilePath)];
 
 	/// <summary>
-	/// Finds an item that keeps a file or a folder from being moved or deleted now, so an undo asks before it changes
-	/// anything.
+	/// Finds an item that keeps a file or a folder from being moved or deleted now, or from coming to a free path, so an undo
+	/// asks before it changes anything.
 	/// </summary>
-	/// <param name="path">The file or the folder.</param>
+	/// <param name="path">The file or the folder, or the free path that one will go to.</param>
 	/// <returns>
 	/// The path of the item, which is <paramref name="path"/> or an item below it, or <see langword="null"/> when there
 	/// is none or the file system cannot tell, which is the answer of the default implementation.

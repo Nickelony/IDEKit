@@ -34,7 +34,9 @@ internal sealed class FileStepProbe(
 		}
 	}
 
-	/// <summary>Finds an item that the steps would move or delete and the system would not let go.</summary>
+	/// <summary>
+	/// Finds an item that the system would not let the steps move or delete, or a place in a folder that would not take one.
+	/// </summary>
 	/// <param name="steps">The steps in the order in which they will run.</param>
 	/// <param name="files">What the changes before the first step leave.</param>
 	/// <remarks>
@@ -52,8 +54,19 @@ internal sealed class FileStepProbe(
 				_ => null,
 			};
 
-			if (taken is not null && files.Find(taken)?.DiskPath is { } diskPath && fileSystem.FindHeldItem(diskPath) is { } held)
-				return InTheWay(messages.ItemHeldFormat, held);
+			// The place is asked for where its folder is now, so one in a folder that an earlier step moves counts too.
+			string? place =
+				step.Kind != FileOperationStepKind.Delete
+				&& Path.GetDirectoryName(step.TargetPath) is { } folder
+				&& files.Find(folder)?.DiskPath is { } diskFolder
+					? Path.Join(diskFolder, Path.GetFileName(step.TargetPath))
+					: null;
+
+			foreach (string? path in (string?[])[taken is null ? null : files.Find(taken)?.DiskPath, place])
+			{
+				if (path is not null && fileSystem.FindHeldItem(path) is { } held)
+					return InTheWay(messages.ItemHeldFormat, held);
+			}
 
 			files = Foresee(files, step);
 		}

@@ -144,8 +144,8 @@ IEnumerable<string> files = new FileSystemEnumerable<string>(folder, static (ref
 ## Items in use
 
 A run of several steps cannot take back the steps before one that fails, so it asks first whether the system
-would let an item go. `HeldItemProbe.FindHeldItem` answers with the item that would refuse a move or a delete,
-or with `null`:
+would let an item go, and whether the folder that it goes to would take it. `HeldItemProbe.FindHeldItem` answers with the
+item that would refuse a move or a delete, with a free path whose folder would refuse an item, or with `null`:
 
 ```csharp
 if (HeldItemProbe.FindHeldItem(folder) is { } held)
@@ -157,7 +157,8 @@ if (HeldItemProbe.FindHeldItem(folder) is { } held)
   looks at every item below a folder and at no target of a link, and it downloads nothing from a cloud
   provider. A scanner holds a file for a moment only, so the probe asks again for a fraction of a second.
 - **On Linux and macOS it asks for the right to change the folder of the item.** An open file can be moved and
-  deleted there.
+  deleted there. A folder with the sticky bit, such as `/tmp`, keeps the files of other users in it, and the probe does
+  not see that.
 - **`null` is no promise.** The answer is one moment, and the probe names no read-only file, which Windows
   moves but does not delete.
 

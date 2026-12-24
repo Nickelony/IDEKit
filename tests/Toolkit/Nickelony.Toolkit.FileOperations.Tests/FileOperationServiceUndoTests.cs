@@ -102,6 +102,39 @@ public sealed class FileOperationServiceUndoTests
 	}
 
 	[TestMethod]
+	public async Task AStepWhoseFolderMayNotChange_IsRefusedBeforeItsFirstItemMoves()
+	{
+		FileOperationService service = CreateService();
+		string first = _tree.AddFile("x/a.txt");
+		string second = _tree.AddFile("y/b.txt");
+		string folder = _tree.AddFolder("d");
+
+		_ = await service.TransferAsync([first, second], folder, FileTransferMode.Move, cancellationToken: CancellationToken.None);
+
+		// The undo moves the second file back first.
+		string[] moved = [.. _tree.Paths()];
+		_tree.HeldItem = first;
+
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
+		Assert.Contains("\"a.txt\" is in use by another program, or this program may not change it", undo.Message!);
+		Assert.AreSequenceEqual(moved, [.. _tree.Paths()]);
+
+		_tree.HeldItem = null;
+		Assert.AreEqual(UndoOutcome.Applied, (await service.History.UndoAsync()).Outcome);
+
+		string[] restored = [.. _tree.Paths()];
+		_tree.HeldItem = Path.Combine(folder, "b.txt");
+
+		Assert.AreEqual(UndoOutcome.Refused, (await service.History.RedoAsync()).Outcome);
+		Assert.AreSequenceEqual(restored, [.. _tree.Paths()]);
+
+		_tree.HeldItem = null;
+		Assert.AreEqual(UndoOutcome.Applied, (await service.History.RedoAsync()).Outcome);
+	}
+
+	[TestMethod]
 	public async Task RedoAsync_WhenTheTargetExistsAgain_RefusesAndKeepsTheEntryOnTheRedoList()
 	{
 		FileOperationService service = CreateService();

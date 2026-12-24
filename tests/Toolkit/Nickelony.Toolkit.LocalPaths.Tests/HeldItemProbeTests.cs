@@ -60,6 +60,7 @@ public sealed class HeldItemProbeTests
 		try
 		{
 			Assert.AreEqual(file, HeldItemProbe.FindHeldItem(file));
+			Assert.AreEqual(folder.PathOf("folder", "new.txt"), HeldItemProbe.FindHeldItem(folder.PathOf("folder", "new.txt")));
 			Assert.IsNull(HeldItemProbe.FindHeldItem(parent), "The folder can move with what it holds.");
 		}
 		finally
