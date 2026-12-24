@@ -458,10 +458,11 @@ never throws for it.
   a barrier that entries sit above shows again after an undo takes them back. An entry that leaves the oldest
   end of the undo list without running clears it, as a step beyond a limit, a spanning step that another
   history dropped, `ClearOwnEntries` and an obsolete drop do, because the list then ends at a loss that the
-  barrier did not cause. The oldest end is the last step of `UndoSteps`. A history without depth shows no
-  steps, so its text stays until the next barrier, and a removed history has none. The getter returns `null`
-  while the list holds an entry, so a host reads the value without a `CanUndo` guard. The runner's message
-  reads the same field, so "Nothing to undo after" never names a barrier that the list has moved past.
+  barrier did not cause. A step that an undo uses when a barrier drops it leaves at the end of the undo, and
+  the history then names that barrier. The oldest end is the last step of `UndoSteps`. A history without depth
+  shows no steps, so its text stays until the next barrier, and a removed history has none. The getter returns
+  `null` while the list holds an entry, so a host reads the value without a `CanUndo` guard. The runner's
+  message reads the same field, so "Nothing to undo after" never names a barrier that the list has moved past.
 - **`Clear()` forgets every entry and any barrier**, as a host does when it closes the folder or replaces the
   level that the history belongs to. It leaves the saved point where it was, unless the document is halfway in a change
   or a save is on its way (section 2.7). An open capture leaves no step then. `UndoTracker.Clear()` does it for every

@@ -718,7 +718,7 @@ public sealed class UndoFailureTests
 
 	// The list ends at the older step, which no barrier took.
 	[TestMethod]
-	public async Task BarrierDescription_OfABarrierBeforeAnOlderStepLeft_DoesNotComeBackWithTheEndOfARun()
+	public async Task BarrierDescription_NamesWhatEndedTheLastStepThatLeft_AlsoWhenARunHeldThatStep()
 	{
 		UndoTestHost host = new();
 
@@ -727,7 +727,7 @@ public sealed class UndoFailureTests
 		_ = await host.Level.ForAuthor("ada").UndoAsync();
 
 		Assert.IsEmpty(host.Level.UndoSteps);
-		Assert.IsNull(host.Level.BarrierDescription);
+		Assert.AreEqual("first", host.Level.BarrierDescription);
 
 		bool EndBoth()
 		{
@@ -779,6 +779,26 @@ public sealed class UndoFailureTests
 
 		Assert.IsEmpty(host.Level.UndoSteps);
 		Assert.IsNull(host.Level.BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task AnUndoInOneHistoryWhoseCheckThrows_EndsThatPartAlone()
+	{
+		UndoTestHost host = new();
+
+		using (host.Tracker.BeginGroup("batch"))
+		{
+			host.Level.Record(new RecordingUndoEntry("here") { CheckFailure = new IOException("The disk is full.") });
+			host.Tree.Record(new RecordingUndoEntry("there"));
+		}
+
+		Assert.AreEqual(UndoOutcome.Failed, (await host.Level.UndoHereOnlyAsync(host.Level.UndoSteps[0])).Outcome);
+
+		Assert.IsEmpty(host.Level.UndoSteps);
+		Assert.AreEqual("the failed undo of \"batch\"", host.Level.BarrierDescription);
+		Assert.AreEqual("batch", UndoTestHost.Show(host.Tree.UndoSteps));
+		Assert.IsNull(host.Tree.BarrierDescription);
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Tree.UndoAsync()).Outcome);
 	}
 
 	[TestMethod]

@@ -422,8 +422,6 @@ internal sealed class UndoTimeline
 	/// <param name="changes">The changes that the caller completes.</param>
 	internal void Move(UndoPlayback run, bool canRedo, UndoChangeSet changes)
 	{
-		Cut(run, changes);
-
 		if (run.Step is not { } step)
 			return;
 

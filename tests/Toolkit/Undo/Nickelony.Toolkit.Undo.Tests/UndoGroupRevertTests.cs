@@ -1004,6 +1004,33 @@ public sealed class UndoGroupRevertTests
 		Assert.Contains(isGone ? "which wrote over its changes" : "so the document still holds its changes", result.Message!);
 	}
 
+	[TestMethod]
+	public async Task RevertAsync_RefusedAfterARunWroteOverPartOfTheGroup_SaysWhatBecameOfThatPart()
+	{
+		UndoTestHost host = new();
+		UndoGroup group = host.Open("G", "ada");
+
+		using (host.Tracker.BeginGroup("S", "linus"))
+		{
+			_ = host.Write("linus", "r1/a", "first");
+			_ = host.Write("linus", "r1/b", "second", onUndo: () => _ = host.InOwnFlow(() => host.Write("ada", "r1/a", "held", group)));
+		}
+
+		_ = await host.Level.ForAuthor("linus").UndoAsync(TestContext.CancellationToken);
+
+		_ = host.Write("ada", "r2/a", "kept", group);
+		_ = host.InOwnFlow(() => host.Write("grace", "r2/a", "over"));
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.EndsWith(
+			"Some or all of \"G\" was written over with no step to undo, because the undo of \"S\" changed the same place in the meantime.",
+			result.Message!
+		);
+		Assert.AreEqual("- - over", host.Values);
+	}
+
 	/// <summary>Changes <c>r1/b</c> in the group of the flow, and then in another flow over it.</summary>
 	private static void WriteBothOver(UndoTestHost host)
 	{
