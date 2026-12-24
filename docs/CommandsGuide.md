@@ -374,7 +374,7 @@ var uiRunner = new CommandRunner(
         {
             steps.Add($"open {descriptor.Id}");
 
-            return new UndoStep(() => steps.Add($"close {descriptor.Id}"));
+            return new LoggedGroup(() => steps.Add($"close {descriptor.Id}"));
         },
     }
 );
@@ -385,7 +385,7 @@ await uiRunner.RunAsync(CommandRunRequest.Create("rooms.rotate", new RotateRooms
 
 Console.WriteLine(string.Join(", ", steps)); // open rooms.rotate, close rooms.rotate, ran Completed
 
-public sealed class UndoStep(Action close) : IDisposable
+public sealed class LoggedGroup(Action close) : IDisposable
 {
     public void Dispose() => close();
 }
@@ -398,8 +398,9 @@ that runs the pump. A console program has no pump, so the example throws `Invali
 
 The step covers failure and cancellation. The changes a handler made before it failed or was canceled belong
 to the step, so the user can undo them. A host that wants a command to be atomic rolls back inside the
-handler. A group that throws from `Dispose` turns the run into `Failed`, because the step cannot be trusted,
-and when the result already carries an exception, the exception is an `AggregateException` of both faults.
+handler, as [taking a group back](UndoGuide.md#taking-a-group-back) shows for the undo histories. A group that
+throws from `Dispose` turns the run into `Failed`, because the step cannot be trusted, and when the result
+already carries an exception, the exception is an `AggregateException` of both faults.
 
 A host that keeps [undo histories](UndoGuide.md) passes `UndoCommandSet.BeginGroup` of
 [`Nickelony.Toolkit.Undo.Commands`](UndoGuide.md#the-command-bridge) here, or `BeginGroup` of its `UndoTracker`, so one

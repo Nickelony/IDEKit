@@ -955,6 +955,48 @@ public sealed class UndoCommandSetTests
 		Assert.IsTrue(isOnMain);
 	}
 
+	[TestMethod]
+	public async Task ACommand_TakesBackWhatItDidThroughTheGroupOfItsRun_AndLeavesThatToTheBatchInsideOne()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		CommandDescriptor raise = CommandDescriptor.CreateWithoutResult(
+			"rooms.raise-floors",
+			CommandKind.Action,
+
+			async (context, cancellationToken) =>
+			{
+				history.Record(Entry("Raise floor 1", log));
+
+				if (tracker.CurrentGroup is { IsNested: false } group)
+					_ = await group.RevertAsync(cancellationToken);
+
+				throw new InvalidOperationException("Floor 2 cannot rise.");
+			}
+		);
+
+		using var undoCommands = new UndoCommandSet(tracker);
+
+		var runner = new CommandRunner(
+			new CommandCatalog([raise]),
+			new CommandRunnerOptions { BeginUndoGroup = undoCommands.BeginGroup, BeginBatchUndo = undoCommands.BeginBatch }
+		);
+
+		var request = new CommandRunRequest("rooms.raise-floors");
+
+		Assert.AreEqual(CommandRunOutcome.Failed, (await runner.RunAsync(request, TestContext.CancellationToken)).Outcome);
+		Assert.AreSequenceEqual(["undo Raise floor 1"], log);
+		Assert.IsFalse(history.CanUndo);
+
+		CommandBatchResult batch = await runner.RunBatchAsync(new CommandBatchRequest([request]), TestContext.CancellationToken);
+
+		Assert.AreEqual((CommandRunOutcome.Failed, CommandBatchRevertOutcome.Reverted), (batch.Outcome, batch.Revert));
+		Assert.AreSequenceEqual(["undo Raise floor 1", "undo Raise floor 1"], log);
+		Assert.IsFalse(history.CanUndo);
+	}
+
 	private static (string? Undo, string? Redo) Titles(UndoCommandSet commands) =>
 		(commands.Commands[0].GetContextTitle(), commands.Commands[1].GetContextTitle());
 

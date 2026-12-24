@@ -178,6 +178,24 @@ if (!TryRaiseEveryFloor())
   outer call owns the step. That stays so when the outer group closes first and what the inner one records
   then makes a step of its own.
 
+A command that the [command bridge](#the-command-bridge) runs has a group already, so a group that its handler
+opens joins that one and cannot revert. The handler reverts the group of its run, which
+`UndoTracker.CurrentGroup` names:
+
+```csharp
+if (!TryRaiseEveryFloor())
+{
+    // Inside a batch, or inside the run of another command, the outer call decides what to take back.
+    if (tracker.CurrentGroup is { IsNested: false } run)
+        await run.RevertAsync(cancellationToken);
+
+    throw new InvalidOperationException("A floor cannot rise any further.");
+}
+```
+
+The run then ends as failed. A batch takes back all of its runs when one of them fails, so this one needs
+nothing more there.
+
 ## Capture
 
 Most changes of an editor have one shape: the state before, the change, the state after. A capture reads the
