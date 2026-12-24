@@ -20,13 +20,13 @@ public sealed record UndoHistoryOptions
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>
 	/// <para>
-	/// The history drops the oldest step of the author who has too many, with the older steps that it lies over, whoever made
-	/// them. A step that several authors made counts for each, and leaves before an older step that one of them made alone.
+	/// The history drops the oldest step of the author who has too many, which is the last one in the order of the undo calls,
+	/// with the steps of others that it lies over. A step that several authors made counts for each, and leaves before an older step that one of them made alone.
 	/// </para>
 	/// <para>
 	/// The step that an undo would take next and the one that changed last always stay, those of the history and those of the
-	/// author. A long group can end after the oldest step and lie under it, so the oldest step cannot leave without one of
-	/// these. The history then keeps more steps, until a later one lets the oldest step go.
+	/// author. A group that began before the other steps and changed something after them can be the oldest step and the one
+	/// that changed last. The history then keeps more steps, until a later one lets the oldest step go.
 	/// </para>
 	/// <para>
 	/// Nothing bounds the steps of all authors together, and the steps of an author who left stay. A history with many

@@ -537,9 +537,11 @@ level.Record(
 );
 ```
 
-A limit never takes the step that the undo key would take next, nor the one that changed last. The oldest step
-can be tied to one of these when an author began a group before it and ended the group after it. The history
-then holds more than its limit until a later step lets the oldest one go.
+The oldest step is the one that repeated undo calls of the author come to last, so it is the end of
+`UndoSteps`. A limit never takes the step that the undo key would take next, nor the one with the last change
+of the document. The last change is not the last commit, so a group that commits under later steps can leave
+at its own commit. A group that began before the other steps and changed something after them is the oldest
+step and has the last change. The history then holds more than its limit until a later step lets the group go.
 
 A step over several histories that includes one with a `MaxDepth` of zero shows in the other ones. A later
 record in the history without depth cannot be taken back, so it ends such a step where it changed the same

@@ -292,7 +292,7 @@ public sealed class UndoDepthTests
 		Assert.AreEqual(UndoOutcome.Applied, (await history.RedoAsync(TestContext.CancellationToken)).Outcome);
 	}
 
-	// A step leaves with what it lies over, so the oldest step can hold on to the newest one.
+	// The oldest step is the one that changed last, because the group ended after the others.
 	[TestMethod]
 	public void ALimit_StaysExceeded_WhileTheOldestStepCannotLeaveWithoutTheNewestOne()
 	{
@@ -308,7 +308,7 @@ public sealed class UndoDepthTests
 		Assert.AreEqual("beside | typed | batch", UndoTestHost.Show(host.Level.UndoSteps), "\"typed\" was made over the begin of the group.");
 
 		_ = host.Write("ada", "r1/b", "newer", bytes: 10);
-		Assert.AreEqual("newer | beside", UndoTestHost.Show(host.Level.UndoSteps), "The two can leave now.");
+		Assert.AreEqual("newer | beside | typed", UndoTestHost.Show(host.Level.UndoSteps), "The group can leave now, and nothing goes with it.");
 	}
 
 	// A step that leaves takes the changes under it out of an open group, and these take the steps under them along.
@@ -331,7 +331,7 @@ public sealed class UndoDepthTests
 		Assert.AreEqual("beside | between | batch", UndoTestHost.Show(host.Level.UndoSteps));
 
 		_ = host.Write("ada", "r3/a", "newer", bytes: 10);
-		Assert.AreEqual("newer | beside", UndoTestHost.Show(host.Level.UndoSteps), "The two can leave now.");
+		Assert.AreEqual("newer | beside | between", UndoTestHost.Show(host.Level.UndoSteps), "The group can leave now, and nothing goes with it.");
 	}
 
 	// The capture of an open group began before everything else, so what came before the newest step lies over it too.
@@ -428,7 +428,7 @@ public sealed class UndoDepthTests
 		Assert.AreEqual("next", next?.Description);
 		Assert.AreSame(next, host.Level.NextUndo);
 		Assert.AreSame(next, host.Level.ForAuthor("ada").NextUndo);
-		Assert.HasCount(3, host.Level.ForAuthor("ada").UndoSteps, "The oldest step is the one that the undo takes next.");
+		Assert.AreEqual("next | second", UndoTestHost.Show(host.Level.ForAuthor("ada").UndoSteps), "The other group lies under all of them.");
 
 		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync(TestContext.CancellationToken)).Outcome);
 		_ = host.Write("ada", "r2/a", "newer");
@@ -470,6 +470,28 @@ public sealed class UndoDepthTests
 	}
 
 	// The step of both is the oldest one of grace, and ada is back at the limit without it.
+	/// <summary>
+	/// The long group ended last and lies under the short step, so dropping the short one first would take both.
+	/// </summary>
+	[TestMethod]
+	[DataRow(2, null)]
+	[DataRow(10, 3)]
+	public void ALimit_DropsTheStepThatRepeatedUndosComeToLast(int maxDepth, int? maxBytes)
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = maxDepth, MaxEstimatedBytes = maxBytes ?? long.MaxValue });
+		UndoGroup group = host.Open("long", "ada");
+
+		_ = host.Write("ada", "r1/a", "1", group, bytes: 1);
+		_ = host.Write("ada", "r1/a", "short", bytes: 1);
+		_ = host.Write("ada", "r1/b", "2", group, bytes: 1);
+
+		group.Dispose();
+		Assert.AreEqual("short | long", UndoTestHost.Show(host.Level.UndoSteps));
+
+		_ = host.Write("ada", "r2/a", "newest", bytes: 1);
+		Assert.AreEqual("newest | short", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
 	[TestMethod]
 	public void MaxDepth_OfAStepOfTwoAuthors_DropsNoOlderStepOfOneOfThem()
 	{

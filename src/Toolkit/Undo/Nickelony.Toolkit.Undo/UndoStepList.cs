@@ -137,7 +137,7 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 		if (!KeepsSteps || (!redo && author is { } one && DepthOf(one) == 0))
 			return [];
 
-		return (redo ? _undone.AsEnumerable().Reverse() : ListDone()).Where(node => node.IsBy(author));
+		return (redo ? _undone.AsEnumerable().Reverse() : ListDone(_done.Count)).Where(node => node.IsBy(author));
 	}
 
 	/// <summary>The done steps and the undone steps whose last change came after a number.</summary>
@@ -155,6 +155,7 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// newest steps stay without it.
 	/// </summary>
 	/// <remarks>
+	/// The oldest done step is the one that repeated undo calls come to last, so it lies over none that it would take along.
 	/// The newest steps are the one that an undo takes next and the one that changed last, of the history and, for the depth,
 	/// of the author. They are two only where a long group ended under later steps. For the budget, an undone step can be the
 	/// one that changed last. When several authors have too many, the newest of their oldest steps leaves first, because it
@@ -171,8 +172,36 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 		if (!KeepsSteps)
 			return null;
 
-		return Authors.Where(author => DepthOf(author) > MaxDepth).Select(author => FindOldest(author, openGroups)).MaxBy(node => node?.Last)
-			?? (Bytes > Options.MaxEstimatedBytes ? FindOldest(openGroups) : null);
+		UndoNode[] beyondDepth =
+		[
+			.. Authors.Where(author => DepthOf(author) > MaxDepth).Select(author => FindOldest(author, openGroups)).OfType<UndoNode>().Distinct(),
+		];
+
+		return beyondDepth.Length switch
+		{
+			0 => Bytes > Options.MaxEstimatedBytes ? FindOldest(openGroups) : null,
+			1 => beyondDepth[0],
+			_ => List(redo: false, author: null).First(beyondDepth.Contains),
+		};
+	}
+
+	/// <summary>Finds the done step that the undo calls of an author come to last, or those without an author.</summary>
+	/// <returns>
+	/// The last one of <see cref="List"/>, or <see langword="null"/> when there is none or a step in use ties the oldest ones
+	/// together.
+	/// </returns>
+	internal UndoNode? FindLastToUndo(UndoAuthorKey? author)
+	{
+		int end = KeepsSteps ? _done.FindIndex(node => node.IsBy(author)) : -1;
+
+		if (end < 0)
+			return null;
+
+		// All steps that began after the first ones ended come before them, so nobody walks a long list for its end.
+		while (_done.FindLastIndex(node => node.First <= _done[end].Last) is int reached && reached > end)
+			end = reached;
+
+		return ListDone(end + 1).LastOrDefault(node => node.IsBy(author));
 	}
 
 	/// <summary>
@@ -243,14 +272,14 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 
 	/// <summary>Finds the oldest done step of an author, unless one of the newest steps would leave with it.</summary>
 	private UndoNode? FindOldest(UndoAuthorKey author, IEnumerable<UndoOpenChange> openGroups) =>
-		_done.Find(node => node.IsBy(author)) is { } oldest
+		FindLastToUndo(author) is { } oldest
 		&& IsApart(oldest, [.. ListNewest(author: null), .. ListNewest(author)], openGroups)
 			? oldest
 			: null;
 
 	/// <summary>Finds the oldest step of all, done or undone, unless one of the newest steps would leave with it.</summary>
 	private UndoNode? FindOldest(IEnumerable<UndoOpenChange> openGroups) =>
-		_done.Take(1).Concat(_undone).MinBy(node => node.Last) is { } oldest
+		_undone.Append(FindLastToUndo(author: null)).OfType<UndoNode>().MinBy(node => node.Last) is { } oldest
 		&& IsApart(oldest, [.. ListNewest(author: null), _done.TakeLast(1).Concat(_undone).MaxBy(node => node.Last)], openGroups)
 			? oldest
 			: null;
@@ -304,12 +333,13 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// Only a step that took time, such as a group, can wait for one before it in the list. Two steps that lie over each other
 	/// while one is in use are left out, because neither can be undone alone.
 	/// </remarks>
-	private IEnumerable<UndoNode> ListDone()
+	/// <param name="count">How many of the first steps of the list count, which none of the others may lie under.</param>
+	private IEnumerable<UndoNode> ListDone(int count)
 	{
 		// Each step that waits, the newest first, with one that lies over it, so nobody asks again before that one passed.
 		List<(UndoNode Step, UndoNode? Over)> waiting = [];
 
-		for (int index = _done.Count - 1; index >= 0; index--)
+		for (int index = count - 1; index >= 0; index--)
 		{
 			waiting.Add((_done[index], FindOver(_done[index], index, waiting)));
 

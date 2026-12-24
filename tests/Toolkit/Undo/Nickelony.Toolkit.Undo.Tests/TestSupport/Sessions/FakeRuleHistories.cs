@@ -362,7 +362,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 	{
 		foreach (int history in histories)
 		{
-			while (authors.Select(author => FindBeyondDepth(history, author)).MaxBy(step => step?.Last) is { } oldest)
+			while (authors.Select(author => FindBeyondDepth(history, author)).OfType<RuleStep>().MinBy(DoneOf(history).IndexOf) is { } oldest)
 				Leave([oldest], []);
 		}
 	}
@@ -378,7 +378,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 		if (own.Length <= maxDepth)
 			return null;
 
-		RuleStep oldest = own.MinBy(step => step.Last)!;
+		RuleStep oldest = own[^1];
 
 		// The step that an undo takes next stays, and so does the one that changed last.
 		RuleStep[] newest = [all[0], own[0], all.MaxBy(step => step.Last)!, own.MaxBy(step => step.Last)!];

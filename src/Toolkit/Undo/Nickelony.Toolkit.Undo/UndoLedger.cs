@@ -132,7 +132,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 			node.StepIn(list).Node = null;
 
 			// A list no longer ends at its last barrier once its oldest step leaves.
-			if (FindOldest(list) == node)
+			if (list.FindLastToUndo(author: null) == node)
 				list.BarrierDescription = null;
 
 			if (list.KeepsSteps)
@@ -146,9 +146,6 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 		return rest;
 	}
-
-	/// <summary>Finds the done step that the undo calls of a history come to last.</summary>
-	private static UndoNode? FindOldest(UndoStepList list) => list.List(redo: false, author: null).LastOrDefault();
 
 	/// <summary>Puts steps in the place of others whose changes they hold, for which hosts keep the same steps.</summary>
 	/// <remarks>The first step of each side is the one in use.</remarks>
@@ -303,7 +300,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 			foreach (UndoStepList list in step.Lists)
 			{
 				if (!oldest.TryGetValue(list, out UndoNode? last))
-					oldest.Add(list, last = FindOldest(list));
+					oldest.Add(list, last = list.FindLastToUndo(author: null));
 
 				if (last == step)
 					list.BarrierDescription = null;
@@ -315,6 +312,11 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// Notes in a history that the changes of a step can stay in the document without the step, so no entry under them can
 	/// cover more or take in a newer one. Under forgotten changes, no entry runs without a look either.
 	/// </summary>
+	/// <remarks>
+	/// The doubt can last longer than its cause. The undo of a step between the two can write what the step below had left, and
+	/// nothing here compares the places and the order that would show it. The history then has unsaved changes until the next
+	/// save although the document equals the file, which asks the user once too often and loses nothing.
+	/// </remarks>
 	private void LeaveBehind(UndoNode node, UndoStepList list, bool isForgotten, UndoChangeSet changes)
 	{
 		foreach (UndoNode other in list.Done)

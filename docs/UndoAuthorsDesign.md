@@ -207,18 +207,20 @@ A group, a capture and a run take time, and other authors work during it. Each o
 
 ## 5. What the rules mean for the rest of the package
 
-- **The depth counts for each author.** `MaxDepth` drops the oldest step of the author who has too many. The steps
-  of others stay unless the dropped step lies over them. A joined step can put all of its authors above the limit at
-  once. The newest of their oldest steps then leaves first, because it can be the joined one, and the others are back at
-  the limit without it.
-- **A limit never takes a newest step,** which is the one that an undo takes next or the one that changed last. They are
-  two steps where a group began before a step and ended after it: the group changed last, and it waits for the step over
-  it. The oldest step stays while it is one of the newest or would take one of them along by rule 4. The change of a
-  group that is still open can tie the two together as well, because it leaves with the step over it. The history then
-  stays above the limit until a later step lets the oldest one go. The depth keeps the newest steps of the history and
-  those of the author, and the budget keeps those of the history. For the budget, an undone step can be the one that
-  changed last. A step of several histories leaves all of them by the limit of one, which asks for its own newest steps
-  only, because a history that nobody works in would hold up the others for good.
+- **The depth counts for each author.** `MaxDepth` drops the oldest step of the author who has too many, which
+  is the last one in the order of the undo calls. By its last change, a step that a long group lies under
+  would be the oldest one and would take the group along. The steps of others stay unless the dropped step
+  lies over them. A joined step can put all of its authors above the limit at once. The newest of their oldest
+  steps then leaves first, because it can be the joined one, and the others are back at the limit without it.
+- **A limit never takes a newest step,** which is the one that an undo takes next or the one that changed
+  last. They are two steps where a group began before a step and ended after it: the group changed last, and
+  it waits for the step over it. The oldest step stays while it is one of the newest, as such a group is when
+  it lies under all others. It also stays while it would take one of them along by rule 4, which can go
+  through a step of another author or a group that is still open. The history then stays above the limit until
+  a later step lets the oldest one go. The depth keeps the newest steps of the history and those of the
+  author, and the budget keeps those of the history. For the budget, an undone step can be the one that
+  changed last. A step of several histories leaves all of them by the limit of one, which asks for its own
+  newest steps only, because a history that nobody works in would hold up the others for good.
 - **The byte budget counts the whole history, done and undone,** because memory has one owner. It drops the oldest
   step of all, and a newest step stays even when that one alone is larger. While a run uses a step, all steps stay, and
   the end of the run brings the budget back.
