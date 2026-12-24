@@ -82,7 +82,8 @@ public interface IUndoEntry
 	bool CanRedo => true;
 
 	/// <summary>
-	/// The number of bytes the entry holds, which <see cref="UndoHistoryOptions.MaxEstimatedBytes"/> counts.
+	/// The number of bytes the entry holds, which <see cref="UndoHistoryOptions.MaxEstimatedBytes"/> counts. A negative number
+	/// counts as nothing.
 	/// </summary>
 	long EstimatedBytes => 0;
 

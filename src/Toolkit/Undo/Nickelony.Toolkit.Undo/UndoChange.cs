@@ -14,6 +14,9 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 internal sealed class UndoChange
 {
+	// One TiB, far beyond what an entry can hold, so no sum over the steps of a history leaves the range of a long.
+	private const long MaxBytes = 1L << 40;
+
 	/// <param name="entry">The entry of the change.</param>
 	/// <param name="lists">The lists of every history that the change touched.</param>
 	/// <param name="reportFault">
@@ -89,9 +92,11 @@ internal sealed class UndoChange
 		};
 	}
 
-	/// <summary>Asks an entry for its size, and keeps the value that is known when it throws.</summary>
+	/// <summary>
+	/// Asks an entry for its size, brings a value that no entry can have into range, and keeps the known one when it throws.
+	/// </summary>
 	internal static long EstimateBytes(IUndoEntry entry, long fallback, Action<Exception> reportFault) =>
-		CallbackContainment.RunOrDefault(() => entry.EstimatedBytes, fallback, reportFault);
+		CallbackContainment.RunOrDefault(() => Math.Clamp(entry.EstimatedBytes, 0, MaxBytes), fallback, reportFault);
 
 	internal bool IsOn(UndoStepList list) => Array.IndexOf(Lists, list) >= 0;
 
