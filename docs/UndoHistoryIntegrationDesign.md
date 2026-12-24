@@ -43,7 +43,9 @@ command runner can use the undo package alone:
   an undo or a redo, such as `DocumentHistoryTracker.PublishAsync`, which has the views of a document publish
   the typing they hold back. A function that replaced the whole run could undo another step than the title of
   the command names. The history knows nothing of what is held back, so `HasPendingChanges` lets the
-  availability count it.
+  availability count it. The undo then has no name in its title and the redo is not offered, because the
+  typing becomes the newest step before the set chooses. The history raises no event for it either, so the
+  host calls `RaiseCommandStateChanged` when the answer changes.
 - **The escapes of a refusal belong to the host.** The set answers a refusal as data and offers no command
   that cuts the step. A host that wants "undo in this file only" or "discard the blocked step" calls
   `UndoHereOnlyAsync` and `Discard` from commands of its own, because it decides whether the choice is a menu item, a

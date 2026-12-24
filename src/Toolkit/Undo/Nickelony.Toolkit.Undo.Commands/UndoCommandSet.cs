@@ -129,6 +129,17 @@ public sealed class UndoCommandSet : IDisposable
 	}
 
 	/// <summary>
+	/// Tells the surfaces to read the titles and the availability of the commands again, for a change that the history
+	/// does not report.
+	/// </summary>
+	/// <remarks>
+	/// The set follows the active history itself. A host calls this when the answer of
+	/// <see cref="UndoCommandOptions.HasPendingChanges"/> or of <see cref="UndoCommandOptions.ResolveAuthor"/> changed. The
+	/// calls of one turn of the dispatcher make one notification, and a call with no attached runner does nothing.
+	/// </remarks>
+	public void RaiseCommandStateChanged() => ScheduleNotification();
+
+	/// <summary>
 	/// Disconnects the commands from the tracker and the runner, after which they raise no notification.
 	/// </summary>
 	public void Dispose()
@@ -182,13 +193,14 @@ public sealed class UndoCommandSet : IDisposable
 					+ "rename across files, and answers how it ended: Applied, Refused with the reason when the files moved on or another change lies in "
 					+ "the way, or NothingToApply. When the change in the way is still in progress, the same call can succeed once it ended."
 			)
-			.WithAvailability(() => FindNext(redo) is not null || (!redo && HasPendingChanges()) ? null : DescribeNothing(redo))
+			.WithAvailability(() => (HasPendingChanges() ? !redo : FindNext(redo) is not null) ? null : DescribeNothing(redo))
 			.WithAnswerWhenUnavailable()
-			.WithContextTitle(() => FindNext(redo) is { } next ? $"{verb} {next.Description}" : null);
+			.WithContextTitle(() => !HasPendingChanges() && FindNext(redo) is { } next ? $"{verb} {next.Description}" : null);
 	}
 
 	private static string DescribeNothing(bool redo) => redo ? "Nothing to redo." : "Nothing to undo.";
 
+	// What the host holds back is recorded before the run, where it is the next step to undo and ends the redo list.
 	private bool HasPendingChanges() => _tracker.ActiveHistory is { } history && _options.HasPendingChanges?.Invoke(history) == true;
 
 	private UndoStep? FindNext(bool redo)

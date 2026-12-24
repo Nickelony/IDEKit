@@ -22,7 +22,6 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 public sealed class DocumentRecordingLease : IDisposable
 {
 	private readonly DocumentHistoryTracker _tracker;
-	private readonly IDocumentView _view;
 	private readonly Action<string?> _granted;
 	private readonly Func<string?>? _resolveAuthor;
 	private readonly Func<DocumentTypingContext> _resolveTyping;
@@ -39,15 +38,18 @@ public sealed class DocumentRecordingLease : IDisposable
 	)
 	{
 		_tracker = tracker;
-		_view = view;
 		_granted = granted;
 		_resolveAuthor = resolveAuthor;
 		_resolveTyping = NoteTyping;
 
 		History = history;
+		View = view;
 
 		if (view is DocumentTextViewBase textView)
+		{
 			textView.TypingResolver = _resolveTyping;
+			textView.ConflictChanged += HandleConflictChanged;
+		}
 		else if (view is IDocumentPublishingView publishingView)
 			publishingView.Edited += HandleEdited;
 	}
@@ -95,12 +97,14 @@ public sealed class DocumentRecordingLease : IDisposable
 	/// </param>
 	public void Release(string? expectedText = null)
 	{
-		if (_view is DocumentTextViewBase textView)
+		if (View is DocumentTextViewBase textView)
 		{
+			textView.ConflictChanged -= HandleConflictChanged;
+
 			if (textView.TypingResolver == _resolveTyping)
 				textView.TypingResolver = null;
 		}
-		else if (_view is IDocumentPublishingView publishingView)
+		else if (View is IDocumentPublishingView publishingView)
 		{
 			publishingView.Edited -= HandleEdited;
 		}
@@ -110,6 +114,9 @@ public sealed class DocumentRecordingLease : IDisposable
 
 	/// <inheritdoc cref="Release"/>
 	public void Dispose() => Release();
+
+	/// <summary>The view whose recorder joined.</summary>
+	internal IDocumentView View { get; }
 
 	// The text that the recorder finds beyond the expected one is what its view typed and held back.
 	internal void Grant(string? expectedText)
@@ -136,5 +143,7 @@ public sealed class DocumentRecordingLease : IDisposable
 		return _lastTyping = new DocumentTypingContext(CallbackContext.Capture(), author, _tracker.UndoTracker.CurrentGroup);
 	}
 
-	private void HandleEdited(object? sender, EventArgs e) => DocumentTypingContext.NoteLast(_view, NoteTyping());
+	private void HandleConflictChanged(object? sender, EventArgs e) => _tracker.NotePending(History);
+
+	private void HandleEdited(object? sender, EventArgs e) => DocumentTypingContext.NoteLast(View, NoteTyping());
 }

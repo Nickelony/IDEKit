@@ -753,6 +753,7 @@ Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.TryGetHistory(N
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.CreateTextEntry(Nickelony.Toolkit.Undo.UndoHistory! history, string! description, string! beforeText, string! afterText, string? author = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.PublishAndReadTextAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.Dispose() -> void
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.PendingChangesChanged -> System.EventHandler?
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.JoinRecording(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Documents.Views.IDocumentView! view, System.Action<string?>! granted, System.Func<string?>? resolveAuthor = null) -> Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease!
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Dispose() -> void

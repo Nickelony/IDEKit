@@ -650,6 +650,71 @@ public sealed class UndoCommandSetTests
 		Assert.IsFalse(runner.CanRun(UndoCommandSet.UndoCommandId));
 	}
 
+	// What the preparation records becomes the newest step and ends the redo list, so neither title can name the step that is next now.
+	[TestMethod]
+	public async Task AChangeThatTheHostHoldsBack_TakesTheNameOffTheUndoAndTheRedoAway()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+		string? held = null;
+
+		using var undoCommands = new UndoCommandSet(
+			tracker,
+
+			new UndoCommandOptions
+			{
+				PrepareAsync = (target, _) =>
+				{
+					if (Interlocked.Exchange(ref held, null) is { } typed)
+						target.Record(Entry(typed, log));
+
+					return ValueTask.CompletedTask;
+				},
+
+				HasPendingChanges = _ => held is not null,
+			}
+		);
+
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		history.Record(Entry("Rename symbol", log));
+		history.Record(Entry("Sort lines", log));
+		tracker.ActiveHistory = history;
+
+		_ = await history.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(("Undo Rename symbol", "Redo Sort lines"), Titles(undoCommands));
+
+		held = "Typing";
+
+		Assert.AreEqual((null, null), Titles(undoCommands));
+		Assert.IsTrue(runner.CanRun(UndoCommandSet.UndoCommandId));
+		Assert.IsFalse(runner.CanRun(UndoCommandSet.RedoCommandId));
+
+		UndoCommandResult? undone = await RunUndoAsync(runner);
+
+		Assert.AreEqual((UndoOutcome.Applied, "Typing"), (undone?.Outcome, undone?.Description));
+		Assert.AreEqual(("Undo Rename symbol", "Redo Typing"), Titles(undoCommands));
+	}
+
+	[TestMethod]
+	public void RaiseCommandStateChanged_TellsTheSurfacesOnceForATurnOfTheDispatcher()
+	{
+		QueueingDispatcher dispatcher = new();
+		using var undoCommands = new UndoCommandSet(new UndoTracker(), new UndoCommandOptions { Dispatcher = dispatcher });
+		CommandRunner runner = CreateRunner(undoCommands);
+		List<string?> raised = [];
+
+		runner.CommandStateChanged += (_, e) => raised.Add(e.CommandId);
+
+		undoCommands.RaiseCommandStateChanged();
+		undoCommands.RaiseCommandStateChanged();
+		dispatcher.RunQueued();
+
+		Assert.AreSequenceEqual([UndoCommandSet.UndoCommandId, UndoCommandSet.RedoCommandId], raised);
+	}
+
 	[TestMethod]
 	public async Task ThePreparationOfTheHost_KeepsTheAuthorOfTheCall()
 	{
@@ -889,6 +954,9 @@ public sealed class UndoCommandSetTests
 		Assert.AreEqual(CommandRunOutcome.Completed, ran.Outcome, ran.Message);
 		Assert.IsTrue(isOnMain);
 	}
+
+	private static (string? Undo, string? Redo) Titles(UndoCommandSet commands) =>
+		(commands.Commands[0].GetContextTitle(), commands.Commands[1].GetContextTitle());
 
 	public sealed record MuteArguments;
 

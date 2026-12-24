@@ -640,6 +640,9 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
 - **The commands follow the active history.** Their availability reads `CanUndo` and `CanRedo`, and the title
   of a menu item or a palette entry is "Undo Rename symbol", from `WithContextTitle`. The availability only
   dims the surfaces: a run always starts, so one with nothing to undo answers `NothingToApply`.
+- **A title never names another step than the run undoes.** While `HasPendingChanges` answers true, the
+  preparation is about to record a step that has no name yet, so the title is a plain "Undo". The redo is not
+  offered then, because that step ends the redo list.
 - **A command run is one step.** `BeginGroup` is the `BeginUndoGroup` of the runner: it opens a group named by the title
   of the command without a trailing ellipsis, and it opens none for the undo and redo commands, so they record nothing. A query opens none either, as the
   runner decides.
@@ -657,10 +660,13 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
 - **A host can prepare the run.** `UndoCommandOptions.PrepareAsync` runs before an undo and a redo, such as
   `DocumentHistoryTracker.PublishAsync`, which has the views of a document publish what they hold back. The
   set chooses the step afterwards. The function is called on the thread that runs the handlers of the runner,
-  before the first await of the command. Pass `HasPendingChanges` beside it, such as
+  before the first await of the command.
+- **A host tells what waits for the preparation.** Pass `HasPendingChanges` beside `PrepareAsync`, such as
   `DocumentHistoryTracker.HasPendingChanges`, and a menu offers the undo of the first typing in a document
   while an editor still holds it back. Without it the item is dimmed until the typing is published, and a run
-  undoes the typing all the same.
+  undoes it all the same. The history does not report such typing, so call `RaiseCommandStateChanged` when the
+  answer changes, and a toolbar follows as well. The answer knows no author, so with several authors the undo
+  can be offered for the typing of somebody else and then answer that there is nothing to undo.
 - **A batch is one step.** `BeginBatch` is the `BeginBatchUndo` of the runner: the runs of a batch join its
   group, the runner disposes it to keep the batch and reverts it to take the batch back. It returns `null`
   inside an open group of the same author, so the runner refuses the batch. Inside a group of someone else,

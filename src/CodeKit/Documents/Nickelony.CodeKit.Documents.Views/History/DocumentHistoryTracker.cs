@@ -56,6 +56,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	private readonly Dictionary<UndoHistory, List<DocumentRecordingLease>> _recordings = [];
 	private readonly HashSet<UndoHistory> _known = [];
 	private readonly Dictionary<UndoHistory, DocumentKey> _documents = [];
+	private readonly HashSet<UndoHistory> _pending = [];
 	private readonly DocumentSavedPointTracker _savedPoints;
 
 	private bool _isDisposed;
@@ -71,7 +72,8 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// or <see langword="null"/> for <see cref="DocumentOpenOptions.Default"/>.
 	/// </param>
 	/// <param name="reportFault">
-	/// Receives the exception of an entry whose disposal or merge threw, or of a recorder that threw as the recording
+	/// Receives the exception of an entry whose disposal or merge threw, of a handler of
+	/// <see cref="PendingChangesChanged"/>, or of a recorder that threw as the recording
 	/// came to it, on the thread that ran it, which for a grant is the thread that released the recording,
 	/// or <see langword="null"/> to ignore it.
 	/// </param>
@@ -101,6 +103,18 @@ public sealed class DocumentHistoryTracker : IDisposable
 		foreach (DocumentSnapshot snapshot in coordinator.AttachedDocuments)
 			_savedPoints.FollowOpen(GetOrCreateHistory(snapshot.DocumentUri), snapshot, isRunning: false);
 	}
+
+	/// <summary>
+	/// Raised after the answer of <see cref="HasPendingChanges"/> changed for a history, so a toolbar can read again what it
+	/// offers.
+	/// </summary>
+	/// <remarks>
+	/// The history itself raises nothing when a view begins to hold typing back, because it learns of that typing only when
+	/// the view publishes. A host with the undo commands of <c>Nickelony.Toolkit.Undo.Commands</c> calls
+	/// <c>UndoCommandSet.RaiseCommandStateChanged</c> here. The tracker raises it where the coordinator raises
+	/// <see cref="IDocumentViewCoordinator.AttachedDocumentChanged"/>, and it reports the exception of a handler.
+	/// </remarks>
+	public event EventHandler? PendingChangesChanged;
 
 	/// <summary>The tracker that holds the histories of the documents and of the other contexts of the host.</summary>
 	public UndoTracker UndoTracker { get; }
@@ -232,23 +246,37 @@ public sealed class DocumentHistoryTracker : IDisposable
 	}
 
 	/// <summary>
-	/// Tells whether a view of the document of a history holds typing back, which <see cref="PublishAsync"/> would publish.
+	/// Tells whether a view of the document of a history holds typing back that the history has no step of yet, which
+	/// <see cref="PublishAsync"/> would record.
 	/// </summary>
 	/// <param name="history">The history; one that belongs to no document has nothing to publish.</param>
-	/// <returns>
-	/// <see langword="true"/> when a view holds typing back, or when a view belongs to the thread of another window, which
-	/// this call cannot ask; otherwise, <see langword="false"/>.
-	/// </returns>
+	/// <returns><see langword="true"/> when a view holds such typing back; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="history"/> is <see langword="null"/>.</exception>
 	/// <remarks>
+	/// <para>
 	/// A host passes it to the undo commands of <c>Nickelony.Toolkit.Undo.Commands</c> as
 	/// <c>UndoCommandOptions.HasPendingChanges</c>, so a menu offers the undo of the first typing in a document at once.
-	/// Call it on the thread of the views.
+	/// The key of an editor follows it too. <see cref="PendingChangesChanged"/> tells when the answer changed.
+	/// </para>
+	/// <para>
+	/// The typing in the view that records the document is in the history already, and typing in a conflict waits for the
+	/// host, so neither counts. A view of another window that does not derive from <see cref="DocumentTextViewBase"/>
+	/// cannot be asked from here, so it counts as holding nothing.
+	/// </para>
 	/// </remarks>
 	public bool HasPendingChanges(UndoHistory history)
 	{
 		ArgumentNullException.ThrowIfNull(history);
-		return history.Key is DocumentUri documentUri && _savedPoints.HasPendingEdits(documentUri);
+
+		if (history.Key is not DocumentUri documentUri)
+			return false;
+
+		IDocumentView? recorder;
+
+		lock (_syncRoot)
+			recorder = _recordings.TryGetValue(history, out List<DocumentRecordingLease>? line) && line.Count > 0 ? line[0].View : null;
+
+		return _coordinator.GetAttachedViews(documentUri).Any(view => !ReferenceEquals(view, recorder) && _savedPoints.HoldsTypingBack(view));
 	}
 
 	/// <summary>Puts a recorder of an editor in the line of the recorders of a document.</summary>
@@ -299,6 +327,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 			line.Add(recording);
 		}
 
+		NotePending(recording.History);
 		return recording;
 	}
 
@@ -454,6 +483,9 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 		if (next is not null)
 			_ = CallbackContainment.TryRun(() => next.Grant(expectedText), exception => _reportFault?.Invoke(exception));
+
+		// The typing that the next recorder held back is in the history now.
+		NotePending(recording.History);
 	}
 
 	/// <summary>The histories of the documents that lie at or below a folder.</summary>
@@ -580,6 +612,28 @@ public sealed class DocumentHistoryTracker : IDisposable
 				FollowClose(documentUri, e.Snapshot.Content);
 				break;
 		}
+
+		// A view that holds typing back tells it with an edit notice, and that it holds none with a change of the content.
+		if (UndoTracker.TryGetHistory(documentUri, out UndoHistory? history))
+			NotePending(history);
+	}
+
+	/// <summary>Raises <see cref="PendingChangesChanged"/> when the answer for a history is another one than before.</summary>
+	internal void NotePending(UndoHistory history)
+	{
+		if (_isDisposed)
+			return;
+
+		bool isPending = HasPendingChanges(history);
+
+		lock (_syncRoot)
+		{
+			if (!(isPending ? _pending.Add(history) : _pending.Remove(history)))
+				return;
+		}
+
+		foreach (Delegate subscriber in PendingChangesChanged?.GetInvocationList() ?? [])
+			_ = CallbackContainment.TryRun(() => ((EventHandler)subscriber)(this, EventArgs.Empty), exception => _reportFault?.Invoke(exception));
 	}
 
 	// A document history follows the store, whose content comparison is the authority for a document: a clean snapshot holds the text
@@ -694,6 +748,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 			_ = _recordings.Remove(history);
 			_ = _known.Remove(history);
 			_ = _documents.Remove(history);
+			_ = _pending.Remove(history);
 		}
 
 		_savedPoints.Forget(history);

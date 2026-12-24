@@ -21,8 +21,11 @@ internal sealed class RecordingWindowView(string viewId, IUiDispatcher dispatche
 	internal void Join(DocumentHistoryTracker histories, Func<string?>? resolveAuthor = null)
 	{
 		_histories = histories;
-		_recording = histories.JoinRecording(DocumentUri!, view: this, granted: _ => { }, resolveAuthor);
+		_recording = histories.JoinRecording(DocumentUri!, view: this, granted: Take, resolveAuthor);
 	}
+
+	/// <summary>Gives the recording to the next recorder in line.</summary>
+	internal void Leave() => _recording?.Release(Text);
 
 	/// <summary>Changes the text as a user does; call it on the thread of the view.</summary>
 	internal void Type(string text)
@@ -35,11 +38,22 @@ internal sealed class RecordingWindowView(string viewId, IUiDispatcher dispatche
 
 	protected override void ReplaceText(string text) => Change(text);
 
+	private void Take(string? expectedText)
+	{
+		if (expectedText is not null)
+			Record(expectedText, Text);
+	}
+
 	private void Change(string text)
 	{
 		string before = Text;
 		Text = text;
 
+		Record(before, text);
+	}
+
+	private void Record(string before, string text)
+	{
 		if (_recording is { IsRecording: true } recording && _histories is { } histories && before != text && histories.UndoTracker.RunningEntry is null)
 			recording.Record(author => histories.CreateTextEntry(recording.History, "Edit", before, text, author));
 	}

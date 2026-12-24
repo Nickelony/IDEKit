@@ -275,6 +275,47 @@ public sealed class EditorUndoHeldBackTypingTests
 		Assert.AreEqual("one two", second.Editor.Text);
 	}
 
+	[TestMethod]
+	public async Task TheKeyOfTheEditor_UndoesTheFirstTypingThatAnotherViewHoldsBack()
+	{
+		await using EditorUndoTestHost host = new();
+
+		DocumentUri uri = host.NewDocument("one");
+
+		EditorUndoTestHost.Pane first = await host.OpenAsync(uri: uri);
+		EditorUndoTestHost.Pane second = await host.OpenAsync(uri: uri);
+
+		Assert.IsFalse(second.Editor.Undo(), "Nothing was typed.");
+
+		second.Editor.Document.Insert(3, " two");
+
+		Assert.IsTrue(host.Histories.HasPendingChanges(first.History));
+		Assert.IsTrue(second.Editor.Undo());
+		Assert.AreEqual(("one", "one"), (first.Editor.Text, second.Editor.Text));
+	}
+
+	[TestMethod]
+	public async Task TheKeyOfTheEditor_OffersNoRedoWhileAnotherViewHoldsTypingBack()
+	{
+		await using EditorUndoTestHost host = new();
+
+		DocumentUri uri = host.NewDocument("one");
+
+		EditorUndoTestHost.Pane first = await host.OpenAsync(uri: uri);
+		EditorUndoTestHost.Pane second = await host.OpenAsync(uri: uri);
+
+		first.Editor.Document.Insert(0, "zero ");
+
+		Assert.IsFalse(host.Histories.HasPendingChanges(first.History), "The recording view has its typing in the history already.");
+		Assert.IsTrue(first.Editor.Undo());
+		Assert.IsTrue(first.Editor.CanRedo);
+
+		second.Editor.Document.Insert(3, " two");
+
+		Assert.IsFalse(first.Editor.Redo());
+		Assert.AreEqual(("one", "one two"), (first.Editor.Text, second.Editor.Text));
+	}
+
 	private static TextDocumentEdit InsertAtStart(string path) => new(
 		DocumentUri.FromLocalPath(path),
 		[new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 0)), "-- ")]

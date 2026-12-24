@@ -31,6 +31,7 @@ Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Commands.get -> System.Collection
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.BeginGroup(Nickelony.Toolkit.Commands.CommandDescriptor! descriptor) -> Nickelony.Toolkit.Undo.UndoGroup?
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Attach(Nickelony.Toolkit.Commands.CommandRunner! runner) -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Dispose() -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet.RaiseCommandStateChanged() -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Description.get -> string?
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Description.init -> void
 Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>

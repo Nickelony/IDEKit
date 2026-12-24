@@ -665,7 +665,10 @@ public sealed class EditorUndoRecorder : IDisposable
 		_ = await runNextAsync(CancellationToken.None).ConfigureAwait(false);
 	}
 
-	private bool CanRunNext(bool redo)
+	// What another view holds back is recorded before the run, where it is the next step to undo and ends the redo list.
+	private bool CanRunNext(bool redo) => _histories.HasPendingChanges(History) ? !redo : HasNext(redo);
+
+	private bool HasNext(bool redo)
 	{
 		if (_options.ResolveAuthor is not { } resolveAuthor)
 			return redo ? History.CanRedo : History.CanUndo;

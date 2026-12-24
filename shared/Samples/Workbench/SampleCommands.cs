@@ -153,6 +153,8 @@ internal sealed partial class SampleCommands : IDisposable
 			}
 		);
 
+		documents.Undo.PendingChangesChanged += (_, _) => _undoCommands.RaiseCommandStateChanged();
+
 		CommandDescriptor openFile = CreateOpenFileCommand();
 		MenuCommands = [.. CreateMenuCommands(openFile).Select(PlaceInMenu)];
 

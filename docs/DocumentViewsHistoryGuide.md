@@ -26,7 +26,27 @@ An undo in another way publishes first too: `PublishAsync(history)` has the view
 and `history.ForAuthor(author).UndoAsync()` then finds all typing. The undo commands of
 [`Nickelony.Toolkit.Undo.Commands`](UndoGuide.md#the-command-bridge) take it as
 `UndoCommandOptions.PrepareAsync`, and `HasPendingChanges(history)` as the option of the same name, so a key,
-a menu item and `UndoAsync` give the same answer.
+a menu item and `UndoAsync` give the same answer:
+
+```csharp
+var undoCommands = new UndoCommandSet(
+    histories.UndoTracker,
+    new UndoCommandOptions
+    {
+        Dispatcher = dispatcher,
+        PrepareAsync = histories.PublishAsync,
+        HasPendingChanges = histories.HasPendingChanges,
+    }
+);
+
+// The history learns of held-back typing when it is published, so the tracker tells of it before that.
+histories.PendingChangesChanged += (_, _) => undoCommands.RaiseCommandStateChanged();
+```
+
+`HasPendingChanges` counts typing that the history has no step of yet. The view that records the document has
+its typing in the history at once, and typing in a conflict waits for the host, so neither counts. While the
+answer is true, the undo is offered and the redo is not, because the typing is the next step and ends the redo
+list.
 
 All of them go on in the synchronization context of the caller once the views published, so an entry without a
 dispatcher runs on the thread that asked for the undo, also when a view belongs to the thread of another window.

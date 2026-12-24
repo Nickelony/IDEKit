@@ -164,7 +164,8 @@ that joined the line of the document first, and the other recorders only route t
 - **An entry plays back in the recording view.** The other views follow through the store, and a run completes
   only after they have followed (section 3.2), so an undo in one view never meets a stale peer.
 - **A gesture in a view that does not record publishes first.** It publishes what the views hold back, so its
-  typing is the newest entry when the undo starts.
+  typing is the newest entry when the undo starts. The key is offered by the same rule as the commands: while
+  another view holds typing back, there is something to undo and nothing to redo.
 - **The recording moves when its view closes.** The history is released with the text that its entries left.
   The recorder of the next view in line takes it over an engine stack that holds none of the earlier groups,
   so the earlier entries become text entries.

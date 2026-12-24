@@ -109,6 +109,96 @@ public sealed class DocumentRecordingLeaseTests
 		_ = Assert.ThrowsExactly<ArgumentException>(() => typist.Type("typed"));
 	}
 
+	[TestMethod]
+	public async Task PendingChangesChanged_IsRaisedWhenTypingBeginsAndEndsToBeHeldBack_AndNotForEveryKey()
+	{
+		List<Exception> faults = [];
+
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator, reportFault: faults.Add);
+
+		var recorder = new RecordingWindowView("recorder", host.Dispatcher);
+		var typist = new RecordingWindowView("typist", host.Dispatcher);
+
+		UndoHistory history = await OpenAsync(host, histories, recorder, typist);
+
+		recorder.Join(histories);
+		typist.Join(histories);
+
+		List<bool> answers = [];
+
+		histories.PendingChangesChanged += (_, _) => throw new InvalidOperationException("The toolbar is gone.");
+		histories.PendingChangesChanged += (_, _) => answers.Add(histories.HasPendingChanges(history));
+
+		recorder.Type("a");
+		Assert.IsEmpty(answers, "The typing of the recording view is a step already.");
+
+		await histories.PublishAsync(history, TestContext.CancellationToken);
+
+		typist.Type("ab");
+		typist.Type("abc");
+		Assert.AreSequenceEqual([true], answers);
+
+		await histories.PublishAsync(history, TestContext.CancellationToken);
+		Assert.AreSequenceEqual([true, false], answers);
+
+		// The typist takes the recording over, which records what it held back.
+		typist.Type("abcd");
+		recorder.Leave();
+		Assert.AreSequenceEqual([true, false, true, false], answers);
+		Assert.HasCount(4, faults);
+	}
+
+	[TestMethod]
+	public async Task HasPendingChanges_KnowsWhatAViewOfAnotherWindowHoldsBack()
+	{
+		using var window = new DedicatedThreadDispatcher("window");
+
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		var recorder = new RecordingWindowView("recorder", host.Dispatcher);
+		var typist = new RecordingWindowView("typist", window);
+
+		UndoHistory history = await OpenAsync(host, histories, recorder, typist);
+
+		recorder.Join(histories);
+		Assert.IsFalse(histories.HasPendingChanges(history));
+
+		await window.InvokeAsync(() => typist.Type("typed"), TestContext.CancellationToken);
+		Assert.IsTrue(histories.HasPendingChanges(history));
+
+		await histories.PublishAsync(history, TestContext.CancellationToken);
+		Assert.IsFalse(histories.HasPendingChanges(history));
+	}
+
+	[TestMethod]
+	public async Task HasPendingChanges_LeavesOutTypingInAConflict_BecauseNoPublicationTakesIt()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		var recorder = new RecordingWindowView("recorder", host.Dispatcher);
+		var typist = new RecordingWindowView("typist", host.Dispatcher);
+
+		UndoHistory history = await OpenAsync(host, histories, recorder, typist);
+
+		recorder.Join(histories);
+		typist.Join(histories);
+
+		typist.Type("mine");
+		recorder.Type("yours");
+
+		int raised = 0;
+		histories.PendingChangesChanged += (_, _) => raised++;
+
+		await histories.PublishAsync(history, TestContext.CancellationToken);
+
+		Assert.IsTrue(typist.HasConflict);
+		Assert.IsFalse(histories.HasPendingChanges(history));
+		Assert.AreEqual(1, raised);
+	}
+
 	private async Task<UndoHistory> OpenAsync(CoordinatorTestHost host, DocumentHistoryTracker histories, params IDocumentView[] views)
 	{
 		foreach (IDocumentView view in views)

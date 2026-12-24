@@ -60,6 +60,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	private long _savedVersion;
 	private LineTerminatorStyle? _savedLineTerminatorStyle;
 	private bool _wasDirty;
+	private volatile bool _wasPending;
 
 	// The text the view synchronized before the conflicting change, against which the typed change is measured until the conflict ends.
 	private string? _conflictBaseText;
@@ -226,6 +227,12 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// Tells who types and in which undo group, or <see langword="null"/> while no recorder of the view needs it.
 	/// </summary>
 	internal Func<DocumentTypingContext>? TypingResolver { get; set; }
+
+	/// <summary>
+	/// Whether the view held typing back after the last change of its text or its snapshot, which any thread can read.
+	/// </summary>
+	/// <remarks>Typing in a conflict does not count, because no publication takes it.</remarks>
+	internal bool HoldsTypingBack => _wasPending && !HasConflict;
 
 	/// <summary>The text of the last snapshot the view acknowledged.</summary>
 	internal string SynchronizedText { get; private set; } = string.Empty;
@@ -851,7 +858,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	private void RaiseDirtyChanged()
 	{
-		bool isDirty = IsDirty;
+		_wasPending = HasPendingEdits;
+		bool isDirty = _wasPending || _synchronized?.IsDirty == true;
 
 		if (isDirty == _wasDirty)
 			return;
