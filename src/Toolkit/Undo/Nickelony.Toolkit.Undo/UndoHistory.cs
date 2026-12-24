@@ -149,7 +149,7 @@ public sealed class UndoHistory
 		get
 		{
 			lock (Gate)
-				return Tracker.Timeline.IsDirty(List);
+				return Timeline.IsDirty(List);
 		}
 	}
 
