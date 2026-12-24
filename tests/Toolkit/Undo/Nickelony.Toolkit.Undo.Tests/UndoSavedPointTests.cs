@@ -439,4 +439,120 @@ public sealed class UndoSavedPointTests
 
 		Assert.IsFalse(history.IsDirty, "The second save holds the state before the entry that the step kept.");
 	}
+
+	// ---- While the entries of a run work, the document is between two states.
+
+	[TestMethod]
+	[DataRow("undo")]
+	[DataRow("redo")]
+	[DataRow("undo here only")]
+	[DataRow("revert")]
+	public async Task ARunOfASavedHistory_ReportsUnsavedChanges_BeforeItsFirstEntryWorks(string call)
+	{
+		UndoTracker tracker = new();
+		UndoHistory level = tracker.CreateHistory("level");
+		UndoHistory tree = tracker.CreateHistory("tree");
+
+		List<string> log = [];
+		string Read() => $"{(level.IsDirty ? "dirty" : "clean")} beside {(tree.IsDirty ? "dirty" : "clean")}";
+
+		IUndoEntry entry = UndoEntryFactory.Create("move", () => log.Add($"entry: {Read()}"), () => log.Add($"entry: {Read()}"));
+		UndoGroup group = tracker.BeginGroup("G");
+
+		level.Record(entry);
+
+		if (call == "undo here only")
+			tree.Record(new RecordingUndoEntry("rest"));
+
+		if (call != "revert")
+			group.Dispose();
+
+		if (call == "redo")
+			_ = await level.UndoAsync();
+
+		level.MarkSaved();
+		tree.MarkSaved();
+		log.Clear();
+
+		level.Changed += (_, _) => log.Add($"told: {Read()}");
+		tree.Changed += (_, _) => log.Add("told the tree");
+
+		UndoResult result = call switch
+		{
+			"undo" => await level.UndoAsync(),
+			"redo" => await level.RedoAsync(),
+			"undo here only" => await level.UndoHereOnlyAsync(level.UndoSteps[0]),
+			_ => await group.RevertAsync(),
+		};
+
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, result.Message);
+		Assert.AreEqual("told: dirty beside clean", log[0]);
+		Assert.AreEqual("entry: dirty beside clean", log[1]);
+		Assert.AreEqual("dirty beside clean", Read());
+	}
+
+	[TestMethod]
+	public async Task AnUndoBackToTheSavedPoint_ReportsUnsavedChanges_UntilItsLastEntryEnded()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		List<bool> answers = [];
+
+		using (tracker.BeginGroup("batch"))
+		{
+			history.Record(new RecordingUndoEntry("first") { OnUndo = () => answers.Add(history.IsDirty) });
+			history.Record(new RecordingUndoEntry("second") { OnUndo = () => answers.Add(history.IsDirty) });
+		}
+
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync()).Outcome);
+		Assert.AreSequenceEqual([true, true], answers);
+		Assert.IsFalse(history.IsDirty);
+	}
+
+	[TestMethod]
+	[DataRow(UndoOutcome.Refused)]
+	[DataRow(UndoOutcome.Canceled)]
+	public async Task ARunThatItsFirstEntryStops_LeavesASavedHistoryClean_AndSaysSo(UndoOutcome outcome)
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		using CancellationTokenSource cancellation = new();
+		List<bool> told = [];
+
+		history.Record(
+			new RecordingUndoEntry("move")
+			{
+				OnUndo = () =>
+				{
+					Assert.IsTrue(history.IsDirty);
+
+					if (outcome == UndoOutcome.Canceled)
+						cancellation.Cancel();
+
+					cancellation.Token.ThrowIfCancellationRequested();
+				},
+				UndoFailure = new UndoRefusedException(UndoReadiness.Blocked("The view is busy.")),
+			}
+		);
+
+		history.MarkSaved();
+		history.Changed += (_, _) => told.Add(history.IsDirty);
+
+		Assert.AreEqual(outcome, (await history.UndoAsync(cancellation.Token)).Outcome);
+		Assert.AreSequenceEqual([true, false], told);
+		Assert.IsFalse(history.IsDirty);
+	}
+
+	[TestMethod]
+	public async Task ARunThatIsRefusedBeforeItsFirstEntry_ChangesNothingAboutTheSavedState()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		bool wasDirty = false;
+
+		history.Record(new RecordingUndoEntry("move") { UndoReadiness = UndoReadiness.Blocked("The view is busy.") });
+		history.MarkSaved();
+		history.Changed += (_, _) => wasDirty |= history.IsDirty;
+
+		Assert.AreEqual(UndoOutcome.Refused, (await history.UndoAsync()).Outcome);
+		Assert.IsFalse(wasDirty || history.IsDirty);
+	}
 }

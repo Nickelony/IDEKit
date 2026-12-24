@@ -363,7 +363,7 @@ later entry that merged into it, undone, redone, joined with others or dropped. 
 author whose undo or redo it was, and an `UndoDropKind` says why a step was dropped, so a journal or a list of activity
 needs nothing else. The events of one call come in the order in which the steps changed. Two threads that change a
 history raise theirs in any order, so a journal gives its lines a time of its own, and a view of the steps reads
-`UndoSteps` and `RedoSteps`. `Changed` says only that the lists or the saved point changed, or that a place became free.
+`UndoSteps` and `RedoSteps`. `Changed` says only that the lists or `IsDirty` changed, or that a place became free.
 
 ## Several histories
 
@@ -407,6 +407,9 @@ A save records the state that the file holds, and `IsDirty` tells whether the hi
 saved point is the set of the steps that are done, so an undo back to the saved step reports no unsaved changes, and a
 redo past it reports some. A new history starts at its saved point, and `MarkUnsaved` is for a document that has no
 file yet.
+
+While an undo, a redo or a revert runs, `IsDirty` is `true` from its first entry to its end, whichever steps are done
+before and after, because the document is between two states. A run that is refused or canceled leaves it as it was.
 
 A barrier loses the point, and so do a record that ends the redo of a saved step and a
 [revert](#taking-a-group-back) of a group that was saved while it was open. `IsDirty` then stays `true` until

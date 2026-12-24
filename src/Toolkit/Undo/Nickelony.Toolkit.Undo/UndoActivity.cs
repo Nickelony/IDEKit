@@ -116,10 +116,15 @@ internal sealed class UndoActivity
 	internal void End(UndoPlayback run) => _ = _runs.Remove(run);
 
 	/// <summary>
+	/// Whether the entries of a run change the document of a history, which then holds a state that no list describes.
+	/// </summary>
+	internal bool IsRunning(UndoStepList list) => _runs.Exists(run => run.HasTurned && run.Part.IsOn(list));
+
+	/// <summary>
 	/// Whether the entries of a run or a capture change the document of a history, which can then hold a half of a change.
 	/// </summary>
 	internal bool IsChanging(UndoStepList list) =>
-		_runs.Exists(run => run.HasTurned && run.Part.IsOn(list)) || _open.Exists(open => open.IsCapture && open.Taken.Exists(taken => taken.List == list));
+		IsRunning(list) || _open.Exists(open => open.IsCapture && open.Taken.Exists(taken => taken.List == list));
 
 	/// <summary>
 	/// The steps whose entries are being undone, which the rules see as undone although the list holds them as done until the

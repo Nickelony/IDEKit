@@ -43,8 +43,8 @@ public sealed class UndoHistory
 	}
 
 	/// <summary>
-	/// Raised after the lists or the saved point changed, and after a group that <see cref="TryBeginGroup"/> opened or a
-	/// capture let go of its places.
+	/// Raised after the lists or <see cref="IsDirty"/> changed, and after a group that <see cref="TryBeginGroup"/> opened or
+	/// a capture let go of its places.
 	/// </summary>
 	/// <remarks>
 	/// <para>
@@ -129,9 +129,15 @@ public sealed class UndoHistory
 	/// reports some, whatever the order. A change of an open group counts as soon as it is recorded. A barrier loses
 	/// the point, and so does a step that leaves the lists in another state than the saved one, such as a saved step
 	/// whose redo a record ended, a save that failed and one in the middle of a change. This stays
-	/// <see langword="true"/> until the next save, and it is <see langword="true"/> while a save of
-	/// <see cref="TryBeginSave"/> is on its way. A document history follows the store, whose content comparison stays
-	/// the authority for a document.
+	/// <see langword="true"/> until the next save.
+	/// </para>
+	/// <para>
+	/// It is also <see langword="true"/> while a save of <see cref="TryBeginSave"/> is on its way, and from the first entry
+	/// of an undo, a redo or a revert to its end, because the document then holds neither the state before nor the one
+	/// after. A run that is refused or canceled leaves it as it was.
+	/// </para>
+	/// <para>
+	/// A document history follows the store, whose content comparison stays the authority for a document.
 	/// </para>
 	/// <para>
 	/// A history that keeps no steps (<see cref="UndoHistoryOptions.MaxDepth"/> of zero) has unsaved changes from the first
@@ -143,7 +149,7 @@ public sealed class UndoHistory
 		get
 		{
 			lock (Gate)
-				return List.IsDirty;
+				return Tracker.Timeline.IsDirty(List);
 		}
 	}
 
