@@ -43,27 +43,7 @@ public static class UndoEntryFactory
 		ArgumentNullException.ThrowIfNull(undo);
 		ArgumentNullException.ThrowIfNull(redo);
 
-		UndoAuthorKey.ThrowIfBlank(author);
-
-		return new UndoDelegateEntry(
-			description,
-
-			_ =>
-			{
-				undo();
-				return ValueTask.CompletedTask;
-			},
-
-			_ =>
-			{
-				redo();
-				return ValueTask.CompletedTask;
-			}
-		)
-		{
-			Author = author,
-			Places = places ?? UndoPlaces.Everything,
-		};
+		return Create(description, ToAsync(undo), ToAsync(redo), places, author);
 	}
 
 	/// <summary>Creates an entry from two asynchronous delegates.</summary>
@@ -127,23 +107,8 @@ public static class UndoEntryFactory
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
 		ArgumentNullException.ThrowIfNull(undo);
-		UndoAuthorKey.ThrowIfBlank(author);
 
-		return new UndoDelegateEntry(
-			description,
-
-			_ =>
-			{
-				undo();
-				return ValueTask.CompletedTask;
-			},
-
-			redoAsync: null
-		)
-		{
-			Author = author,
-			Places = places ?? UndoPlaces.Everything,
-		};
+		return CreateWithoutRedo(description, ToAsync(undo), places, author);
 	}
 
 	/// <summary>Creates an entry that can be undone and never done again, from one asynchronous delegate.</summary>
@@ -177,6 +142,15 @@ public static class UndoEntryFactory
 		{
 			Author = author,
 			Places = places ?? UndoPlaces.Everything,
+		};
+	}
+
+	private static Func<CancellationToken, ValueTask> ToAsync(Action action)
+	{
+		return _ =>
+		{
+			action();
+			return ValueTask.CompletedTask;
 		};
 	}
 }

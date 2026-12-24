@@ -467,4 +467,21 @@ public sealed class UndoGroupTests
 
 		Assert.ThrowsExactly<ArgumentException>(() => history.Record(new RecordingUndoEntry("a"), foreign));
 	}
+
+	[TestMethod]
+	public void AGroupThatNobodyEnds_KeepsASaveOut_UntilItsHistoryIsRemoved()
+	{
+		UndoTracker tracker = new();
+		UndoHistory lost = tracker.CreateHistory("level");
+
+		Task.Run(() => Assert.IsTrue(lost.TryBeginGroup("lost", UndoPlaces.Everything, out _, out _))).GetAwaiter().GetResult();
+
+		Assert.IsFalse(lost.TryBeginSave("Save", out _, out UndoStep? holder));
+		Assert.AreEqual("lost", holder?.Description);
+
+		tracker.RemoveHistory("level");
+
+		Assert.IsTrue(tracker.CreateHistory("level").TryBeginSave("Save", out UndoSaveHandle? save, out _));
+		save.Dispose();
+	}
 }
