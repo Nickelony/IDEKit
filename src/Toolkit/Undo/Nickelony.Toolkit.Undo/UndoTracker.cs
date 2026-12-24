@@ -464,10 +464,10 @@ public sealed class UndoTracker
 	/// <summary>Puts the calling flow into a group until the handle is disposed.</summary>
 	internal IDisposable EnterGroup(UndoGroup group)
 	{
-		object entry = new();
+		FlowEntry entry = new(this);
 		_ = EnterFlow(group, entry);
 
-		return new ActionSubscription(() => _frames.Value = _frames.Value?.Leave(entry)?.SkipClosed());
+		return entry;
 	}
 
 	/// <summary>Finds what the calling flow has open, whose places are free to it.</summary>
@@ -876,4 +876,11 @@ public sealed class UndoTracker
 	}
 
 	private void RaiseActiveHistoryChanged() => Host.Raise(ActiveHistoryChanged, sender: this);
+
+	/// <summary>Takes the calling flow out of the group that it entered.</summary>
+	/// <remarks>A disposal in another flow finds nothing to leave there, and does not use the handle up.</remarks>
+	private sealed class FlowEntry(UndoTracker tracker) : IDisposable
+	{
+		public void Dispose() => tracker._frames.Value = tracker._frames.Value?.Leave(this)?.SkipClosed();
+	}
 }

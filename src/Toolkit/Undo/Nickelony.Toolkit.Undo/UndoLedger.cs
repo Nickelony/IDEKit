@@ -26,7 +26,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <param name="changes">The changes that the caller completes.</param>
 	internal void EndRedo(UndoNode node, UndoChange? extended, UndoChangeSet changes)
 	{
-		IEnumerable<UndoNode> ended = (extended?.Lists ?? node.Lists).SelectMany(list =>
+		IEnumerable<UndoNode> ended = node.Lists.SelectMany(list =>
 		{
 			UndoPlaces places = extended?.Places ?? node.StepIn(list).Places;
 

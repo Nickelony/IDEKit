@@ -415,4 +415,35 @@ public sealed class UndoGroupNestingTests
 		Assert.AreEqual("work", UndoTestHost.Show(Level.UndoSteps), "The run ended before the change, so the change is no part of it.");
 		Assert.IsNull(FindHolder("r1"));
 	}
+
+	[TestMethod]
+	public void AHandle_LeavesTheFlowInAGroupThatItEnteredLater_AndMeansNothingToAFlowThatNeverCameFromIt()
+	{
+		UndoGroup outer = _host.Open("outer", "ada");
+		UndoGroup inner = _host.Open("inner", "bob");
+
+		IDisposable ofOuter = outer.Enter();
+		IDisposable ofInner = inner.Enter();
+
+		_ = _host.InOwnFlow(() =>
+		{
+			using UndoGroup other = _host.Tracker.BeginGroup("other");
+			ofInner.Dispose();
+
+			return _host.Write(null, "r2/a", "in other");
+		});
+
+		Assert.AreEqual("other", UndoTestHost.Show(Level.UndoSteps));
+
+		ofOuter.Dispose();
+		_ = _host.Write(null, "r1/a", "in inner");
+		Assert.HasCount(1, Level.UndoSteps);
+
+		ofInner.Dispose();
+		_ = _host.Write(null, "r1/b", "own");
+		Assert.AreEqual("own | other", UndoTestHost.Show(Level.UndoSteps));
+
+		inner.Dispose();
+		outer.Dispose();
+	}
 }
