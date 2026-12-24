@@ -221,6 +221,46 @@ public sealed class UndoMergeTests
 		Assert.IsTrue(history.IsDirty);
 	}
 
+	// The step was recorded and undone after the record, so the record says nothing about its redo.
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task AStepThatIsUndoneWhileTheOlderEntryIsAsked_KeepsItsRedo_AndOneFromBeforeDoesNot(bool isMerged)
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		Task<UndoResult>? undo = null;
+		string redoWhenAsked = "nothing asked";
+
+		RecordingUndoEntry older = new("older")
+		{
+			Places = UndoPlaces.Of("r1/a"),
+			MergesWith = _ =>
+			{
+				redoWhenAsked = UndoTestHost.Show(history.RedoSteps);
+
+				InAnotherFlow(() =>
+				{
+					history.Record(new RecordingUndoEntry("beside") { Places = UndoPlaces.Of("r1/b") });
+					undo = history.UndoAsync().AsTask();
+				});
+
+				return isMerged;
+			},
+		};
+
+		history.Record(new RecordingUndoEntry("before") { Author = "grace", Places = UndoPlaces.Of("r2/a") });
+		_ = await history.UndoAsync();
+
+		history.Record(older);
+		history.Record(new RecordingUndoEntry("newer") { Places = UndoPlaces.Of("r1/a", "r2/a") });
+
+		Assert.IsNotNull(undo);
+		Assert.AreEqual(UndoOutcome.Applied, (await undo).Outcome);
+		Assert.AreEqual(string.Empty, redoWhenAsked, "The record ended the redo at its own places before anybody was asked.");
+		Assert.AreEqual("beside", UndoTestHost.Show(history.RedoSteps));
+		Assert.AreEqual(isMerged ? "older" : "newer | older", UndoTestHost.Show(history.UndoSteps));
+	}
+
 	[TestMethod]
 	public async Task ACallWhileTheOlderEntryIsAsked_SeesTheRecordAsAChangeInProgress()
 	{

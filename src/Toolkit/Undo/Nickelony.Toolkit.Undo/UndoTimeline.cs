@@ -193,7 +193,12 @@ internal sealed class UndoTimeline
 		Close(group, changes);
 
 		if (group.Changes.Count > 0)
-			_ledger.Enter(group.ToNode(), changes);
+		{
+			UndoNode step = group.ToNode();
+
+			_ledger.EndRedo(step, extended: null, changes);
+			_ledger.Enter(step, changes);
+		}
 
 		group.Release();
 	}
@@ -236,17 +241,30 @@ internal sealed class UndoTimeline
 		if (!lists.Any(list => list.KeepsSteps))
 		{
 			UndoLoss loss = new(UndoDropKind.Barrier, "a history of it keeps no steps");
+			UndoNode lost = new(change.Description, [group is null ? change.Author : group.Author], [change], isGroup: false);
 
 			group?.Lose(loss);
-			_ledger.DropAtOnce(new UndoNode(change.Description, [group is null ? change.Author : group.Author], [change], isGroup: false), loss, changes);
-		}
-		else if (group is not null)
-			group.Changes.Add(change);
-		else if (FindMergeTarget(change, out UndoPlaces? places) is { } target)
-			return Ask(target, change, places);
-		else
-			_ledger.Enter(new UndoNode(change), changes);
+			_ledger.EndRedo(lost, extended: null, changes);
+			_ledger.Leave([lost], loss, changes);
 
+			return null;
+		}
+
+		if (group is not null)
+		{
+			group.Changes.Add(change);
+			return null;
+		}
+
+		UndoNode step = new(change);
+		UndoNode? target = FindMergeTarget(change, out UndoPlaces places);
+
+		_ledger.EndRedo(step, extended: null, changes);
+
+		if (target is not null)
+			return Ask(target, change, places);
+
+		_ledger.Enter(step, changes);
 		return null;
 	}
 
@@ -278,7 +296,7 @@ internal sealed class UndoTimeline
 			changes.Dispose(newer);
 		}
 		else if (loss is not null)
-			_ledger.DropAtOnce(new UndoNode(newer), loss, changes);
+			_ledger.Leave([new UndoNode(newer)], loss, changes);
 		else
 			_ledger.Enter(new UndoNode(newer), changes);
 
@@ -293,10 +311,11 @@ internal sealed class UndoTimeline
 	/// <param name="list">The history that the change went on in.</param>
 	/// <param name="group">The group that would collect it, or <see langword="null"/> for a step of its own.</param>
 	/// <param name="entry">The entry that takes it in.</param>
+	/// <param name="changes">The changes that the caller completes after <see cref="EndAmend"/>.</param>
 	/// <returns>
 	/// The change in progress, which <see cref="EndAmend"/> ends, or <see langword="null"/> when everything stays as it was.
 	/// </returns>
-	internal UndoAmendment? BeginAmend(UndoStepList list, UndoOpenChange? group, IUndoEntry entry)
+	internal UndoAmendment? BeginAmend(UndoStepList list, UndoOpenChange? group, IUndoEntry entry, UndoChangeSet changes)
 	{
 		// A group that holds nothing of this history leaves its steps as they are, and commits later with a later change. A
 		// removed history and one with no depth hold no step, so nothing is found there.
@@ -314,7 +333,10 @@ internal sealed class UndoTimeline
 			_activity.Hold(open, one, change.Places);
 
 		if (step is not null)
+		{
 			_activity.Pin(step);
+			_ledger.EndRedo(step, change, changes);
+		}
 
 		Touch(change);
 		return new UndoAmendment(change, NextNumber(), step, open);

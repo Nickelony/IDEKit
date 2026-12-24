@@ -12,19 +12,30 @@ namespace Nickelony.Toolkit.Undo;
 internal sealed class UndoLedger(UndoActivity activity)
 {
 	/// <summary>Puts a new step on its lists.</summary>
-	internal void Enter(UndoNode node, UndoChangeSet changes)
-	{
-		EndRedo(node, extended: null, changes);
-		Put(Join(node, changes), changes);
-	}
+	/// <remarks>
+	/// Whoever records a change ends the redo with <see cref="EndRedo"/> in that call, and not here, because an answer of
+	/// the host can lie between the two.
+	/// </remarks>
+	internal void Enter(UndoNode node, UndoChangeSet changes) => Put(Join(node, changes), changes);
 
-	/// <summary>
-	/// Drops a change of an author that leaves no step, which ends the redo of the author as every record does.
-	/// </summary>
-	internal void DropAtOnce(UndoNode node, UndoLoss loss, UndoChangeSet changes)
+	/// <summary>Drops the undone steps that a record contradicts.</summary>
+	/// <param name="node">The step that holds what was recorded.</param>
+	/// <param name="extended">
+	/// The change of the step that alone took in something new, or <see langword="null"/> when the whole step is new.
+	/// </param>
+	/// <param name="changes">The changes that the caller completes.</param>
+	internal void EndRedo(UndoNode node, UndoChange? extended, UndoChangeSet changes)
 	{
-		EndRedo(node, extended: null, changes);
-		Leave([node], loss, changes);
+		IEnumerable<UndoNode> ended = (extended?.Lists ?? node.Lists).SelectMany(list =>
+		{
+			UndoPlaces places = extended?.Places ?? node.StepIn(list).Places;
+
+			return list.Undone
+				.Concat(activity.UndoneNow(list))
+				.Where(undone => undone.Authors.Any(node.Authors.Contains) || undone.StepIn(list).Places.Overlaps(places));
+		});
+
+		Leave([.. ended], new UndoLoss(UndoDropKind.RedoEnded, "a new step ended the redo under it"), changes);
 	}
 
 	/// <summary>Makes a change of a step stand for a later one as well.</summary>
@@ -33,7 +44,6 @@ internal sealed class UndoLedger(UndoActivity activity)
 		long bytesBefore = node.Bytes;
 
 		node.Extend(change, places, last, descriptor);
-		EndRedo(node, change, changes);
 
 		foreach (UndoStepList list in node.Lists)
 		{
@@ -294,26 +304,6 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 		changes.Report(node, UndoStepChangeKind.Recorded);
 		KeepLimits(node.Lists, changes);
-	}
-
-	/// <summary>Drops the undone steps that a record contradicts.</summary>
-	/// <param name="node">The step that holds what was recorded.</param>
-	/// <param name="extended">
-	/// The change of the step that alone took in something new, or <see langword="null"/> when the whole step is new.
-	/// </param>
-	/// <param name="changes">The changes that the caller completes.</param>
-	private void EndRedo(UndoNode node, UndoChange? extended, UndoChangeSet changes)
-	{
-		IEnumerable<UndoNode> ended = (extended?.Lists ?? node.Lists).SelectMany(list =>
-		{
-			UndoPlaces places = extended?.Places ?? node.StepIn(list).Places;
-
-			return list.Undone
-				.Concat(activity.UndoneNow(list))
-				.Where(undone => undone.Authors.Any(node.Authors.Contains) || undone.StepIn(list).Places.Overlaps(places));
-		});
-
-		Leave([.. ended], new UndoLoss(UndoDropKind.RedoEnded, "a new step ended the redo under it"), changes);
 	}
 
 	/// <summary>
