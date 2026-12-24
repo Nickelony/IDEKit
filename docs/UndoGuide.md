@@ -673,8 +673,18 @@ if (result.IsPermanent && (result.BlockingStep ?? result.Step) is { IsPermanentl
 `UndoHistoryOptions.MaxDepth` keeps at most 100 steps of each author by default and drops the oldest first. A group
 counts as one, and zero keeps nothing, which turns the history of one context off. `MaxEstimatedBytes` drops the oldest
 steps, done and undone, beyond a budget that the entries estimate, and it keeps the newest step, done or undone, even
-when that step alone is larger. No depth counts all authors together, so a history that many authors pass through, such
-as an agent with a new name for each task, sets `MaxEstimatedBytes` or gives an author who returns the same name.
+when that step alone is larger.
+
+**No depth counts all authors together,** so a history that many authors pass through, such as an agent with a
+new name for each task, grows with their number. Give an author who returns the same name, or set
+`MaxEstimatedBytes`. The budget only counts what the entries tell: `IUndoEntry.EstimatedBytes`,
+`EstimateBytes` of a capture, and the `estimatedBytes` of `UndoEntryFactory`. An entry that tells nothing
+counts as nothing, so a budget alone bounds no such history:
+
+```csharp
+level.Record(UndoEntryFactory.Create("Paint", undo, redo, places, author: task.Name, estimatedBytes:
+before.Length));
+```
 
 `UndoHistory.MaxDepth` changes the depth of a history in use, as a setting of the user does. A smaller value
 drops the oldest steps at once, and a larger one brings none back. A host that offers "undo off" sets zero.

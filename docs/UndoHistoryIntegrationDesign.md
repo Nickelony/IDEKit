@@ -319,7 +319,8 @@ public static class UndoEntryFactory
         UndoPlaces? places = null,
         string? author = null,
         Func<UndoReadiness>? checkUndo = null,
-        Func<UndoReadiness>? checkRedo = null
+        Func<UndoReadiness>? checkRedo = null,
+        long estimatedBytes = 0
     );
 
     public static IUndoEntry CreateWithoutRedo(
@@ -327,7 +328,8 @@ public static class UndoEntryFactory
         Action undo,
         UndoPlaces? places = null,
         string? author = null,
-        Func<UndoReadiness>? checkUndo = null
+        Func<UndoReadiness>? checkUndo = null,
+        long estimatedBytes = 0
     );
 
     // Each has an overload whose delegates are Func<CancellationToken, ValueTask>.

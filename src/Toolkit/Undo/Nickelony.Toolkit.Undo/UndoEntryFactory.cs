@@ -37,6 +37,9 @@ public static class UndoEntryFactory
 	/// Compares what the places hold with what the undo left there and answers whether the redo can run, or
 	/// <see langword="null"/> for an entry that does not look.
 	/// </param>
+	/// <param name="estimatedBytes">
+	/// The number of bytes that the delegates keep alive, which <see cref="UndoHistoryOptions.MaxEstimatedBytes"/> counts.
+	/// </param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="author"/> is
 	/// empty or whitespace-only.
@@ -52,7 +55,8 @@ public static class UndoEntryFactory
 		UndoPlaces? places = null,
 		string? author = null,
 		Func<UndoReadiness>? checkUndo = null,
-		Func<UndoReadiness>? checkRedo = null
+		Func<UndoReadiness>? checkRedo = null,
+		long estimatedBytes = 0
 	)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
@@ -60,7 +64,7 @@ public static class UndoEntryFactory
 		ArgumentNullException.ThrowIfNull(undo);
 		ArgumentNullException.ThrowIfNull(redo);
 
-		return Create(description, ToAsync(undo), ToAsync(redo), places, author, checkUndo, checkRedo);
+		return Create(description, ToAsync(undo), ToAsync(redo), places, author, checkUndo, checkRedo, estimatedBytes);
 	}
 
 	/// <summary>Creates an entry from two asynchronous delegates.</summary>
@@ -82,6 +86,9 @@ public static class UndoEntryFactory
 	/// Compares what the places hold with what the undo left there and answers whether the redo can run, or
 	/// <see langword="null"/> for an entry that does not look.
 	/// </param>
+	/// <param name="estimatedBytes">
+	/// The number of bytes that the delegates keep alive, which <see cref="UndoHistoryOptions.MaxEstimatedBytes"/> counts.
+	/// </param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="author"/> is
 	/// empty or whitespace-only.
@@ -97,7 +104,8 @@ public static class UndoEntryFactory
 		UndoPlaces? places = null,
 		string? author = null,
 		Func<UndoReadiness>? checkUndo = null,
-		Func<UndoReadiness>? checkRedo = null
+		Func<UndoReadiness>? checkRedo = null,
+		long estimatedBytes = 0
 	)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
@@ -112,6 +120,7 @@ public static class UndoEntryFactory
 			Author = author,
 			Places = places ?? UndoPlaces.Everything,
 			CheckUndo = checkUndo,
+			EstimatedBytes = estimatedBytes,
 			CheckRedo = checkRedo,
 		};
 	}
@@ -130,6 +139,9 @@ public static class UndoEntryFactory
 	/// Compares what the places hold with what the change left there and answers whether the undo can run, or
 	/// <see langword="null"/> for an entry that does not look.
 	/// </param>
+	/// <param name="estimatedBytes">
+	/// The number of bytes that the delegates keep alive, which <see cref="UndoHistoryOptions.MaxEstimatedBytes"/> counts.
+	/// </param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="author"/> is
 	/// empty or whitespace-only.
@@ -141,13 +153,14 @@ public static class UndoEntryFactory
 		Action undo,
 		UndoPlaces? places = null,
 		string? author = null,
-		Func<UndoReadiness>? checkUndo = null
+		Func<UndoReadiness>? checkUndo = null,
+		long estimatedBytes = 0
 	)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
 		ArgumentNullException.ThrowIfNull(undo);
 
-		return CreateWithoutRedo(description, ToAsync(undo), places, author, checkUndo);
+		return CreateWithoutRedo(description, ToAsync(undo), places, author, checkUndo, estimatedBytes);
 	}
 
 	/// <summary>Creates an entry that can be undone and never done again, from one asynchronous delegate.</summary>
@@ -164,6 +177,9 @@ public static class UndoEntryFactory
 	/// Compares what the places hold with what the change left there and answers whether the undo can run, or
 	/// <see langword="null"/> for an entry that does not look.
 	/// </param>
+	/// <param name="estimatedBytes">
+	/// The number of bytes that the delegates keep alive, which <see cref="UndoHistoryOptions.MaxEstimatedBytes"/> counts.
+	/// </param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="author"/> is
 	/// empty or whitespace-only.
@@ -175,7 +191,8 @@ public static class UndoEntryFactory
 		Func<CancellationToken, ValueTask> undoAsync,
 		UndoPlaces? places = null,
 		string? author = null,
-		Func<UndoReadiness>? checkUndo = null
+		Func<UndoReadiness>? checkUndo = null,
+		long estimatedBytes = 0
 	)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
@@ -187,6 +204,7 @@ public static class UndoEntryFactory
 			Author = author,
 			Places = places ?? UndoPlaces.Everything,
 			CheckUndo = checkUndo,
+			EstimatedBytes = estimatedBytes,
 		};
 	}
 

@@ -12,6 +12,8 @@ internal sealed class UndoDelegateEntry(string description, Func<CancellationTok
 
 	public bool CanRedo => redoAsync is not null;
 
+	public long EstimatedBytes { get; init; }
+
 	// A check of one direction says nothing about the other one.
 	public bool ChecksContent => CheckUndo is not null && (CheckRedo is not null || !CanRedo);
 

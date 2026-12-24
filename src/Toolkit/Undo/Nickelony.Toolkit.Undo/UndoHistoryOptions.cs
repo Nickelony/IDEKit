@@ -30,7 +30,8 @@ public sealed record UndoHistoryOptions
 	/// </para>
 	/// <para>
 	/// Nothing bounds the steps of all authors together, and the steps of an author who left stay. A history with many
-	/// authors sets <see cref="MaxEstimatedBytes"/>, or gives an author who returns the same name.
+	/// authors gives one who returns the same name, or sets <see cref="MaxEstimatedBytes"/>, which bounds them when the
+	/// entries tell their size.
 	/// </para>
 	/// <para>
 	/// A record and the choice of the next undo take a few milliseconds at most in a history of 10,000 steps. A chain of
@@ -60,7 +61,8 @@ public sealed record UndoHistoryOptions
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
 	/// <remarks>
-	/// The history drops the oldest steps beyond the budget, whoever made them. It keeps the step that an undo would take next
+	/// An entry that tells no size (<see cref="IUndoEntry.EstimatedBytes"/>) counts as nothing, so the budget drops none of
+	/// them. The history drops the oldest steps beyond the budget, whoever made them. It keeps the step that an undo would take next
 	/// and the one that changed last, done or undone, even when that step alone is larger. While an undo or a redo runs, all
 	/// steps stay, and the end of the run brings the budget back. While the oldest step cannot leave without one of the
 	/// steps that stay, as <see cref="MaxDepth"/> describes, the history is above the budget. The estimates are read at the

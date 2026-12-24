@@ -149,4 +149,33 @@ public sealed class UndoEntryFactoryTests
 		Assert.IsTrue(plain.Places.IsEverything);
 		Assert.IsNull(plain.Author);
 	}
+
+	/// <summary>
+	/// An agent with a new name for each task fills a history that no depth bounds, so the byte budget has to work for the
+	/// entries of the factory as well.
+	/// </summary>
+	[TestMethod]
+	[DataRow("synchronous")]
+	[DataRow("asynchronous")]
+	[DataRow("synchronous without a redo")]
+	[DataRow("asynchronous without a redo")]
+	public void TheSizeOfAnEntry_CountsForTheBudgetOfTheHistory(string kind)
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level", new UndoHistoryOptions { MaxEstimatedBytes = 1000 });
+
+		for (int index = 0; index < 50; index++)
+			history.Record(Create(UndoPlaces.Of($"rooms/{index}"), $"task {index}"));
+
+		Assert.HasCount(10, history.UndoSteps);
+
+		IUndoEntry Create(UndoPlaces places, string author) => kind switch
+		{
+			"synchronous" => UndoEntryFactory.Create("edit", () => { }, () => { }, places, author, estimatedBytes: 100),
+			"asynchronous" => UndoEntryFactory.Create("edit", RunAsync, RunAsync, places, author, estimatedBytes: 100),
+			"synchronous without a redo" => UndoEntryFactory.CreateWithoutRedo("edit", () => { }, places, author, estimatedBytes: 100),
+			_ => UndoEntryFactory.CreateWithoutRedo("edit", RunAsync, places, author, estimatedBytes: 100),
+		};
+
+		static ValueTask RunAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
+	}
 }
