@@ -81,18 +81,7 @@ internal sealed class UndoRun(UndoTracker tracker)
 		lock (tracker.Gate)
 			tracker.Lanes.Enter(request);
 
-		if (request.Answered.IsCompleted)
-			return await request.Answered.ConfigureAwait(true);
-
-		using (request.CancellationToken.UnsafeRegister(_ => AskAgain(), state: null))
-			return await UndoHostCalls.LeaveLockAsync(request.Answered).ConfigureAwait(true);
-
-		// The request looks at its token itself, so the canceled one leaves the queue and those behind it move up.
-		void AskAgain()
-		{
-			lock (tracker.Gate)
-				tracker.Lanes.Advance();
-		}
+		return await tracker.AwaitAnswerAsync(request.Answered, request.CancellationToken).ConfigureAwait(true);
 	}
 
 	/// <summary>Takes histories that no run holds; the caller holds the lock of the tracker.</summary>
