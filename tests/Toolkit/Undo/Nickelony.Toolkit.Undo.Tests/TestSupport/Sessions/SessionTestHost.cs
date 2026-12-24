@@ -882,8 +882,8 @@ internal sealed class SessionTestHost
 				Report($"{"xy"[index]} reports no unsaved changes and does not show what was saved");
 
 			CheckLimits(_histories[index]);
-			CheckLastChange(index);
 			CheckNextStep(index);
+			CheckLastChange(index);
 		}
 
 		_drops.Clear();
@@ -963,8 +963,10 @@ internal sealed class SessionTestHost
 
 		if (node is not null && next is not null && _taken.Contains(next) && _drops.SetEquals([(history, UndoDropKind.LimitReached)]))
 		{
-			// The call can have made a step that an undo takes before that one, or taken back what lay over such a step.
-			UndoNode[] steps = [.. history.List.Done.Append(node).OrderByDescending(step => step.Last)];
+			// The call can have made a step that an undo takes before that one, or taken back what lay over such a step. A call
+			// with others inside can have done both, and the limit counted the new step before it was undone.
+			IEnumerable<UndoNode> newAndUndone = history.List.Undone.Where(step => step.First > _lastChanges[index].OfSteps);
+			UndoNode[] steps = [.. history.List.Done.Concat(newAndUndone).Append(node).OrderByDescending(step => step.Last)];
 
 			if (steps.First(step => !steps.Any(other => other != step && other.LiesOver(step))) == node)
 				Report("a limit took the step that an undo takes next");
