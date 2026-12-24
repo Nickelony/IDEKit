@@ -72,7 +72,8 @@ public sealed class UndoHistory
 	/// <para>
 	/// A handler or the disposal of an entry can change a history of the tracker itself, such as a validator that undoes a
 	/// bad step. That call changes the lists at once and returns before its own events and disposals, which come on the same
-	/// thread after those of the change that the handler hears of. So every handler hears of the bad step before its undo.
+	/// thread after those of the change that the handler hears of. So every handler hears of the bad step before its undo. A
+	/// handler that shows a dialog keeps all of it back until the dialog closes, <see cref="UndoTracker.RunCompleted"/> too.
 	/// </para>
 	/// <para>
 	/// A step that left holds nothing of its entries any more, so a journal can keep it.

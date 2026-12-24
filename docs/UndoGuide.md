@@ -465,7 +465,12 @@ or `IsDirty` changed, or that a place became free.
 A handler can call the history itself, such as a validator that undoes a bad step when it is recorded. The
 lists change in that call, and it returns before its own events are raised. They come after those of the
 change that the handler hears of, so a journal writes "Recorded" before "Undone", whichever handler comes
-first. A handler that shows a dialog keeps back the events of the calls that its thread makes meanwhile.
+first.
+
+**A handler shows no dialog.** The thread goes on inside the dialog, and what its calls owe to the host waits
+until the handler returns: the events, `RunCompleted` and the disposals. The lists behind the dialog are
+right, but a menu that follows `Changed` stays as it was, and an entry that left keeps its file or its memory.
+Post the dialog to the dispatcher instead, so the handler returns first.
 
 ## Several histories
 
@@ -698,6 +703,10 @@ history without depth cannot be taken back, so it ends such a step where it chan
 
 - **Recording and reading are thread-safe.** A file operation records on a pool thread, and the UI reads.
 - **Runs continue on the context of the caller**, so an entry that touches an editor resumes where it started.
+- **A window ends its calls before its thread ends.** A call that began on a UI thread goes on there once it
+  has its turn. When that thread is gone by then, the run never goes on, and every later undo of the history
+  waits for it forever. Nobody else can tell that the thread is gone. So cancel the token of the calls of the
+  window and await them before its dispatcher shuts down.
 - **A run waits for the run before it on the same history**, and runs on other histories do not wait. The runs
   of a history keep the order of their calls. One whose step spans several histories waits until all of them
   are free, and later calls on these histories wait behind it.
