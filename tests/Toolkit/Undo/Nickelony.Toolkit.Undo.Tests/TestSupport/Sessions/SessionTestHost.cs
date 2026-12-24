@@ -1047,10 +1047,14 @@ internal sealed class SessionTestHost
 		foreach (string slot in _waiting.Keys.ToArray())
 			StopWaiting(slot);
 
-		foreach ((UndoGroup group, _) in _groups.Values)
-			Close(group);
+		foreach (string slot in _groups.Keys.ToArray())
+		{
+			_ = _groups.Remove(slot, out (UndoGroup Group, ExecutionContext) open);
+			Close(open.Group);
 
-		_groups.Clear();
+			// A limit counts the steps that are there when the group ends, and not those of the groups that end after it.
+			Check();
+		}
 
 		for (int index = 0; index < HistoryCount; index++)
 			EndSave(index, isWritten: false);
