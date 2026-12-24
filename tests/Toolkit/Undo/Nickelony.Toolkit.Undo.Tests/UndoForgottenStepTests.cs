@@ -196,6 +196,33 @@ public sealed class UndoForgottenStepTests
 		Assert.IsFalse(_b.NextUndo?.IsPermanentlyRefused);
 	}
 
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task AStepThatIsRefusedForGood_NamesNothingToDoFirst(bool isFinished)
+	{
+		Rename();
+		_a.Record(WriteA("new and typed"));
+		_a.ClearOwnEntries();
+
+		UndoStep rename = _b.UndoSteps[0];
+
+		// Another author works over the step, and the wait for the end of that work would lead nowhere.
+		UndoGroup work = _tracker.BeginGroup("Work", author: "grace");
+		_b.Record(new RecordingUndoEntry("write") { Author = "grace" }, work);
+
+		if (isFinished)
+			work.Dispose();
+
+		UndoResult result = await _b.UndoAsync(rename, Token);
+
+		Assert.IsTrue(result.IsPermanent);
+		Assert.IsNull(result.BlockingStep);
+		Assert.IsNull(rename.FindBlockingStep());
+
+		work.Dispose();
+	}
+
 	/// <summary>To undo what lies over the step first would not help, so the answer does not send anybody there.</summary>
 	[TestMethod]
 	public async Task AStepUnderANewerOne_NextToAForgottenOne_NamesTheReasonThatStays()

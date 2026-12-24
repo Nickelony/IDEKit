@@ -407,7 +407,8 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
 - **`UndoStep.IsPermanentlyRefused` and `UndoResult.IsPermanent` tell a refusal that never ends** from one
   that passes. A step under a change that no step describes any more stays the next one to undo, so a
   host that could not tell would offer it forever, and an agent would try it again and again.
-  `FindBlockingStep` stops at such a step, because what lies over it does not help.
+  `FindBlockingStep` stops at such a step, because what lies over it does not help, and answers nothing for
+  the step itself.
 - **The command set takes an author.** Undo and redo of `UndoCommandSet` act on the whole history or, with
   `UndoCommandOptions.ResolveAuthor`, which names whoever runs the command, on the steps of that author. The titles, the
   availability and the group of a command follow the same function, and it is the only one, so a title never names

@@ -130,8 +130,9 @@ public sealed class UndoStep
 	/// </summary>
 	/// <returns>
 	/// The step to undo or to redo first, in whose way nothing lies itself, or a change in progress to wait for, whose
-	/// <see cref="History"/> says where; <see langword="null"/> when nothing is in the way or the step left its history. A
-	/// step in the way that <see cref="IsPermanentlyRefused"/> comes before anything that lies in its own way.
+	/// <see cref="History"/> says where; <see langword="null"/> when nothing is in the way, when the step left its
+	/// history and when it <see cref="IsPermanentlyRefused"/> itself. A step in the way that
+	/// <see cref="IsPermanentlyRefused"/> comes before anything that lies in its own way.
 	/// </returns>
 	/// <remarks>
 	/// The answer can change with the next record, so a menu stays enabled and explains the refusal when it comes.
