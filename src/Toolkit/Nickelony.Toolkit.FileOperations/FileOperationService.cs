@@ -296,11 +296,9 @@ public sealed class FileOperationService
 			return;
 
 		FileOperationPlan? inverse = plan.IsReversible ? FileOperationPlanner.CreateInverse(plan.Label, result.CompletedSteps, Messages) : null;
-		Dictionary<string, CreatedItemSnapshot>? copies = inverse is null ? null : CreatedItemSnapshot.CaptureCopies(_fileSystem, result.CompletedSteps);
-
 		UndoPlaces places = FileOperationPlaces.Of(result.CompletedSteps, Planner.NamePolicy.PathComparison);
 
-		if (inverse is null || copies is null)
+		if (inverse is null)
 		{
 			History.RecordBarrier(plan.Label, places);
 			return;
@@ -319,7 +317,6 @@ public sealed class FileOperationService
 			changed: RaiseFoldersChanged,
 			entries: _entries,
 			pathComparer: Planner.NamePolicy.PathComparison.Comparer,
-			copies,
 			places,
 			Messages
 		)

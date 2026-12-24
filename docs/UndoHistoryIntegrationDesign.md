@@ -103,8 +103,8 @@ history design](UndoHistoryDesign.md#28-running-an-entry): a run that was cancel
 cancellation, one whose first step was refused or failed is a refusal that changed nothing, and one that
 stopped after a step is a failure that sets a barrier.
 
-The barrier stays for what cannot be reverted: a permanent delete, a move or a copy that replaces an item, and
-a copy that cannot be snapshotted for its undo. A tree with a trash deletes into it, and that delete undoes.
+The barrier stays for what cannot be reverted: a permanent delete, and a move or a copy that replaces an item.
+A tree with a trash deletes into it, and that delete undoes.
 
 The barrier lands in the history of the tree only, described by the label of the operation. It names the paths
 that the operation touched, so the steps of other files stay. An entry names its paths too, as the file system

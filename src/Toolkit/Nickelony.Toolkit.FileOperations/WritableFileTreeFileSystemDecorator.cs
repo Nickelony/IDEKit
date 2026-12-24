@@ -18,7 +18,8 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <para>
 /// A service without an <see cref="IFileTrash"/> records each delete as a barrier in the undo history, whatever
 /// its file system does with the item, because it plans a delete for good. <see cref="Delete"/> also serves the undo
-/// of a creation, which passes <c>onlyIfEmpty</c>, and the undo of a copy, so an override sees those deletes too.
+/// of a creation, which passes <c>onlyIfEmpty</c>, and the undo of a copy, which deletes the files of a folder one by one
+/// and then the empty folder, so an override sees those deletes too.
 /// </para>
 /// </remarks>
 public abstract class WritableFileTreeFileSystemDecorator : IWritableFileTreeFileSystem
@@ -60,6 +61,12 @@ public abstract class WritableFileTreeFileSystemDecorator : IWritableFileTreeFil
 
 	/// <inheritdoc/>
 	public virtual DateTime GetLastWriteTimeUtc(string path) => Inner.GetLastWriteTimeUtc(path);
+
+	/// <inheritdoc/>
+	public virtual bool HasSameContent(string firstPath, string secondPath) => Inner.HasSameContent(firstPath, secondPath);
+
+	/// <inheritdoc/>
+	public virtual IReadOnlyList<string> ReadEntryPaths(string folderPath) => Inner.ReadEntryPaths(folderPath);
 
 	/// <inheritdoc/>
 	public virtual string? FindHeldItem(string path) => Inner.FindHeldItem(path);

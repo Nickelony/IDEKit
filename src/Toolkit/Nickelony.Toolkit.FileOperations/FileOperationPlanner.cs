@@ -416,7 +416,7 @@ public sealed class FileOperationPlanner
 					break;
 
 				case FileOperationStepKind.Copy when !step.Overwrite:
-					inverse.Add(new FileOperationStep(FileOperationStepKind.Delete, step.TargetPath));
+					inverse.Add(new FileOperationStep(FileOperationStepKind.Delete, step.TargetPath) { Copied = step.Copied });
 					break;
 
 				case FileOperationStepKind.Delete when step.ToTrash && step.TrashToken is { } token:

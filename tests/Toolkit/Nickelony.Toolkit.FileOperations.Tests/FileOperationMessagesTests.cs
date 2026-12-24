@@ -66,7 +66,6 @@ public sealed class FileOperationMessagesTests
 			("ItemGoneFormat", "\"{0}\" is gone."),
 			("ItemHeldFormat", "\"{0}\" is in use by another program, or this program may not change it."),
 			("AlreadyExistsFormat", "\"{0}\" already exists."),
-			("CopyUnverifiableFormat", "\"{0}\" cannot be checked for changes since it was copied."),
 			("CopyChangedFormat", "\"{0}\" changed after it was copied."),
 			("GoneFromTrashFormat", "\"{0}\" is gone from the trash."),
 			("FolderGoneFormat", "The folder \"{0}\" is gone."),

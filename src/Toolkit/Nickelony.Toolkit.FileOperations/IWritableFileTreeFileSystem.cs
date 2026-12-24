@@ -31,15 +31,38 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 	long GetFileLength(string path);
 
 	/// <summary>
-	/// Returns the time a file was last written, which the undo of a copy compares to find a copy
+	/// Returns the time a file was last written, which the undo of a copy compares with that of the source to find a copy
 	/// that was edited afterwards.
 	/// </summary>
 	/// <param name="path">The file.</param>
 	/// <returns>
-	/// The time in UTC; a host that keeps no times returns one value for every file, which leaves the length
-	/// as the only sign of an edit.
+	/// The time in UTC, which a copy takes over from its source; a host that keeps no times returns one value for every file,
+	/// which leaves the length as the only sign of an edit.
 	/// </returns>
+	/// <remarks>
+	/// The undo of a copy with another time than its source needs <see cref="HasSameContent"/>.
+	/// </remarks>
 	DateTime GetLastWriteTimeUtc(string path);
+
+	/// <summary>
+	/// Tells whether two files hold the same bytes, which the undo of a copy asks about a file whose length or time is not
+	/// that of its source, such as one whose edit was taken back.
+	/// </summary>
+	/// <param name="firstPath">The one file.</param>
+	/// <param name="secondPath">The other file.</param>
+	/// <returns>
+	/// <see langword="true"/> when the content is the same; <see langword="false"/> when it is not or the file system cannot
+	/// tell, which is the answer of the default implementation and keeps the copy.
+	/// </returns>
+	bool HasSameContent(string firstPath, string secondPath) => false;
+
+	/// <summary>
+	/// Lists the paths of everything in a folder, with what <see cref="IFileTreeFileSystem.ReadDirectory"/> leaves out, such
+	/// as a link, so an undo does not take a folder for empty that holds one.
+	/// </summary>
+	/// <param name="folderPath">The folder.</param>
+	/// <returns>The paths; the default implementation lists those that a listing shows.</returns>
+	IReadOnlyList<string> ReadEntryPaths(string folderPath) => [.. ReadDirectory(folderPath).Select(entry => entry.FilePath)];
 
 	/// <summary>
 	/// Finds an item that keeps a file or a folder from being moved or deleted now, so an undo asks before it changes
@@ -72,9 +95,9 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 	/// A move that fails leaves the item that <paramref name="overwrite"/>
 	/// would have replaced as it was, except in one case that follows. A move of a folder across volumes copies
 	/// it and then deletes the original. A folder that holds a link is refused before anything changes, because a link
-	/// does not move across volumes, and the exception names the link. When the delete of the original fails,
-	/// the copy stays, because the original can be partly deleted by then, the replaced item is gone, and the exception
-	/// names both folders.
+	/// does not move across volumes, and the exception names the link. When the delete of the original fails, or a file of
+	/// it was changed after it was copied, the copy stays, because the original can be partly deleted by then, the replaced
+	/// item is gone, and the exception names both folders. The changed file stays where it is.
 	/// </remarks>
 	void Move(string sourcePath, string destinationPath, bool overwrite);
 
@@ -89,7 +112,8 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 	/// <remarks>
 	/// A copy of a folder skips the links that a listing leaves out, and fails when a folder
 	/// of it cannot be read, so it is never short. A copy that fails removes what it created, so the path of the copy
-	/// is free again, and leaves the item that <paramref name="overwrite"/> would have replaced as it was.
+	/// is free again unless another program put something there, and leaves the item that <paramref name="overwrite"/>
+	/// would have replaced as it was.
 	/// </remarks>
 	void Copy(string sourcePath, string destinationPath, bool overwrite);
 

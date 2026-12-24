@@ -65,6 +65,8 @@ Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.U
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.UnsavedOthersFormat.init -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.DocumentFileOperationParticipant(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks? hooks = null, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages? messages = null) -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.DocumentWritableFileTreeFileSystem(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.FileOperations.IWritableFileTreeFileSystem? inner = null, Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages? messages = null) -> void
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.HasSameContent(string! firstPath, string! secondPath) -> bool
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.ReadEntryPaths(string! folderPath) -> System.Collections.Generic.IReadOnlyList<string!>!
 override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.ToString() -> string!

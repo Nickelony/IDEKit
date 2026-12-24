@@ -12,34 +12,6 @@ internal sealed class CreatedItemSnapshot
 
 	private CreatedItemSnapshot(string rootPath) => _rootPath = rootPath;
 
-	/// <summary>Takes the snapshots of the copies among the steps that ran.</summary>
-	/// <returns>
-	/// The snapshot of each copy by the path of the copy, or <see langword="null"/> when a copy cannot be read back.
-	/// </returns>
-	internal static Dictionary<string, CreatedItemSnapshot>? CaptureCopies(IWritableFileTreeFileSystem fileSystem, IReadOnlyList<FileOperationStep> steps)
-	{
-		Dictionary<string, CreatedItemSnapshot> copies = new(StringComparer.Ordinal);
-
-		try
-		{
-			foreach (FileOperationStep step in steps)
-			{
-				if (step.Kind != FileOperationStepKind.Copy)
-					continue;
-
-				CreatedItemSnapshot snapshot = new(step.TargetPath);
-				snapshot.Add(fileSystem, step.TargetPath);
-				copies[step.TargetPath] = snapshot;
-			}
-		}
-		catch (Exception)
-		{
-			return null;
-		}
-
-		return copies;
-	}
-
 	/// <summary>Takes the snapshot of a created file or folder, without what the entries of the folder hold.</summary>
 	/// <returns>The snapshot, or <see langword="null"/> when the item is gone or cannot be read.</returns>
 	internal static CreatedItemSnapshot? CaptureItem(IWritableFileTreeFileSystem fileSystem, string path)
@@ -93,7 +65,7 @@ internal sealed class CreatedItemSnapshot
 	}
 
 	private static HashSet<string> ReadEntries(IWritableFileTreeFileSystem fileSystem, string path) =>
-		new(fileSystem.ReadDirectory(path).Select(entry => entry.FilePath), StringComparer.Ordinal);
+		new(fileSystem.ReadEntryPaths(path), StringComparer.Ordinal);
 
 	private void Add(IWritableFileTreeFileSystem fileSystem, string path)
 	{

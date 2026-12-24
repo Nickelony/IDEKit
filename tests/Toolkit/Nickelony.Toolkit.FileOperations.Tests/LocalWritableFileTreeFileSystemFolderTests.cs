@@ -15,6 +15,17 @@ public sealed class LocalWritableFileTreeFileSystemFolderTests
 	private readonly LocalWritableFileTreeFileSystem _fileSystem = LocalWritableFileTreeFileSystem.Instance;
 	private readonly LocalWritableFileTreeFileSystem _crossVolume = new((_, _) => true);
 
+	private static LocalWritableFileTreeFileSystem CreateCrossVolume(Action<string> afterFileCopy) =>
+		new((_, _) => true, testHooks: new LocalWritableFileTreeFileSystemTestHooks { AfterFileCopy = afterFileCopy });
+
+	private static void CreateFiles(string folder)
+	{
+		_ = Directory.CreateDirectory(folder);
+
+		File.WriteAllText(Path.Combine(folder, "a.txt"), "a");
+		File.WriteAllText(Path.Combine(folder, "b.txt"), "b");
+	}
+
 	private static void CreateLink(string link, string target)
 	{
 		if (!TestLinks.TryCreateFolderLink(link, target))
@@ -170,6 +181,80 @@ public sealed class LocalWritableFileTreeFileSystemFolderTests
 
 		Assert.IsFalse(Directory.Exists(source));
 		Assert.AreEqual("a", File.ReadAllText(Path.Combine(target, "sub", "a.txt")));
+	}
+
+	[TestMethod]
+	public void Move_OfAFolderToAnotherVolumeWhoseFileIsWrittenAfterItWasCopied_KeepsTheNewerFileAndSaysSo()
+	{
+		using TemporaryFolder directory = new("localfs-");
+
+		string source = Path.Combine(directory.Path, "src");
+		string target = Path.Combine(directory.Path, "target");
+		string? written = null;
+
+		CreateFiles(source);
+
+		LocalWritableFileTreeFileSystem fileSystem = CreateCrossVolume(afterFileCopy: copied =>
+		{
+			if (written is null)
+				File.WriteAllText(written = copied, "the text of another program");
+		});
+
+		IOException failure = Assert.Throws<IOException>(() => fileSystem.Move(source, target, overwrite: false));
+
+		Assert.Contains(source, failure.Message);
+		Assert.Contains(target, failure.Message);
+		Assert.AreEqual("the text of another program", File.ReadAllText(written!));
+		Assert.AreSequenceEqual([written], Directory.GetFiles(source));
+		Assert.AreSequenceEqual(["a.txt", "b.txt"], Directory.GetFiles(target).Select(Path.GetFileName).Order().ToArray());
+	}
+
+	[TestMethod]
+	public void Move_OfAFolderToAnotherVolumeWhoseCopyFindsAFileOfAnotherProgram_KeepsThatFileAndTheOriginal()
+	{
+		using TemporaryFolder directory = new("localfs-");
+
+		string source = Path.Combine(directory.Path, "src");
+		string target = Path.Combine(directory.Path, "target");
+		string? taken = null;
+
+		CreateFiles(source);
+
+		LocalWritableFileTreeFileSystem fileSystem = CreateCrossVolume(afterFileCopy: copied =>
+		{
+			taken ??= Path.Combine(target, Path.GetFileName(copied) == "a.txt" ? "b.txt" : "a.txt");
+			File.WriteAllText(taken, "the text of another program");
+		});
+
+		_ = Assert.Throws<IOException>(() => fileSystem.Move(source, target, overwrite: false));
+
+		Assert.AreSequenceEqual([taken], Directory.GetFiles(target));
+		Assert.AreEqual("the text of another program", File.ReadAllText(taken!));
+		Assert.AreSequenceEqual(["a.txt", "b.txt"], Directory.GetFiles(source).Select(Path.GetFileName).Order().ToArray());
+	}
+
+	[TestMethod]
+	public void HasSameContent_TellsTheContentOfFilesOfAnyLengthApart()
+	{
+		using TemporaryFolder directory = new("localfs-");
+
+		byte[] bytes = new byte[200_000];
+		string first = Write("first", bytes);
+
+		Assert.IsTrue(_fileSystem.HasSameContent(first, Write("same", bytes)));
+		Assert.IsFalse(_fileSystem.HasSameContent(first, Write("shorter", bytes[1..])));
+
+		bytes[^1] = 1;
+		Assert.IsFalse(_fileSystem.HasSameContent(first, Write("other", bytes)));
+		Assert.IsTrue(_fileSystem.HasSameContent(Write("empty", []), Write("empty too", [])));
+
+		string Write(string name, byte[] content)
+		{
+			string path = Path.Combine(directory.Path, name);
+			File.WriteAllBytes(path, content);
+
+			return path;
+		}
 	}
 
 	[TestMethod]

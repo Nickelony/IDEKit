@@ -65,7 +65,6 @@ public sealed record FileOperationMessages
 	private string _itemGoneFormat = "\"{0}\" is gone.";
 	private string _itemHeldFormat = "\"{0}\" is in use by another program, or this program may not change it.";
 	private string _alreadyExistsFormat = "\"{0}\" already exists.";
-	private string _copyUnverifiableFormat = "\"{0}\" cannot be checked for changes since it was copied.";
 	private string _copyChangedFormat = "\"{0}\" changed after it was copied.";
 	private string _goneFromTrashFormat = "\"{0}\" is gone from the trash.";
 	private string _folderGoneFormat = "The folder \"{0}\" is gone.";
@@ -677,21 +676,6 @@ public sealed record FileOperationMessages
 	{
 		get => _alreadyExistsFormat;
 		init => _alreadyExistsFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(AlreadyExistsFormat)), nameof(AlreadyExistsFormat), 1);
-	}
-
-	/// <summary>
-	/// The composite format of the reason that the undo of a copy cannot tell whether the copy changed; defaults to
-	/// <c>"{0}" cannot be checked for changes since it was copied.</c>.
-	/// </summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
-	/// </exception>
-	/// <remarks><c>{0}</c> is the name of the copy.</remarks>
-	public string CopyUnverifiableFormat
-	{
-		get => _copyUnverifiableFormat;
-		init => _copyUnverifiableFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(CopyUnverifiableFormat)), nameof(CopyUnverifiableFormat), 1);
 	}
 
 	/// <summary>

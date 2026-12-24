@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// The undo of a copy deletes the copy, so it is blocked once the copy differs from what the operation created.
+/// The undo of a copy deletes the copy, so it is blocked once the copy holds what its source did not give it.
 /// </description>
 /// </item>
 /// <item>
@@ -58,8 +58,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IDisposable
 	private readonly FileOperationMessages _messages;
 
 	private FileOperationPlan _inverse;
-	private Dictionary<string, CreatedItemSnapshot> _copies;
-	private Dictionary<string, CreatedItemSnapshot> _created;
+	private readonly Dictionary<string, CreatedItemSnapshot> _created;
 
 	// What a check before the run reads is not what the run will find: the step has not ended, or its other entries change these paths first.
 	private bool _isLeftToTheRun = true;
@@ -73,7 +72,6 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IDisposable
 		Action<FileOperationResult> changed,
 		FileOperationEntryTracker entries,
 		IEqualityComparer<string> pathComparer,
-		Dictionary<string, CreatedItemSnapshot> copies,
 		UndoPlaces places,
 		FileOperationMessages messages
 	)
@@ -86,7 +84,6 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IDisposable
 		_changed = changed;
 		_entries = entries;
 		_pathComparer = pathComparer;
-		_copies = copies;
 		_created = new Dictionary<string, CreatedItemSnapshot>(pathComparer);
 		_messages = messages;
 
@@ -119,7 +116,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IDisposable
 	{
 		RefuseInsideRun();
 
-		_ = await RunAsync(plan: _forward, whileHeld: RefreshAfterRedo, beforeSteps: () => ThrowUnlessReady(CheckSteps(_forward.Steps)), cancellationToken)
+		_ = await RunAsync(plan: _forward, whileHeld: NoteRedo, beforeSteps: () => ThrowUnlessReady(CheckSteps(_forward.Steps)), cancellationToken)
 			.ConfigureAwait(false);
 
 		AwaitStepEnd();
@@ -181,17 +178,10 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IDisposable
 			: readiness;
 	}
 
-	// The redo of a completed run refreshes what the entry keeps for its undo, while the service still holds the run.
-	private void RefreshAfterRedo(FileOperationResult result)
+	// The undo reverts the steps as they ran this time: a redone copy is a new set of files, and the trash gave a redone delete another token.
+	private void NoteRedo(FileOperationResult result)
 	{
-		if (result.Outcome != FileOperationOutcome.Completed)
-			return;
-
-		// The redone copy is a new set of files, so it is captured again; a copy that cannot be read back has no snapshot, and its undo is refused.
-		_copies = CreatedItemSnapshot.CaptureCopies(_fileSystem, _forward.Steps) ?? [];
-
-		// The trash gave the redone delete new tokens, and the undo restores from those.
-		if (_forward.Steps.Any(step => step.ToTrash) && FileOperationPlanner.CreateInverse(_forward.Label, result.CompletedSteps, _messages) is { } inverse)
+		if (result.Outcome == FileOperationOutcome.Completed && FileOperationPlanner.CreateInverse(_forward.Label, result.CompletedSteps, _messages) is { } inverse)
 			_inverse = inverse;
 	}
 
@@ -294,7 +284,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IDisposable
 			if (step.Kind != FileOperationStepKind.Delete)
 				continue;
 
-			if ((step.OnlyIfEmpty ? GetCreationIssue(step.TargetPath, removed, isInRun) : GetCopyIssue(step.TargetPath)) is { } issue)
+			if ((step.Copied is { } copied ? GetCopyIssue(step.TargetPath, copied) : GetCreationIssue(step.TargetPath, removed, isInRun)) is { } issue)
 				return issue;
 
 			_ = removed.Add(step.TargetPath);
@@ -315,7 +305,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IDisposable
 			bool isFolder = _fileSystem.DirectoryExists(path);
 
 			bool isEmpty = isFolder
-				? _fileSystem.ReadDirectory(path).All(entry => removed.Contains(entry.FilePath))
+				? _fileSystem.ReadEntryPaths(path).All(removed.Contains)
 				: _fileSystem.GetFileLength(path) == 0;
 
 			return isEmpty
@@ -330,15 +320,19 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IDisposable
 		}
 	}
 
-	// The undo of a copy deletes it, so it needs the snapshot of the copy to show that nobody added to it or edited it.
-	private UndoReadiness? GetCopyIssue(string copyPath)
+	// The undo of a copy deletes it, so nobody may have added to it or edited it.
+	private UndoReadiness? GetCopyIssue(string path, CopiedContent copied)
 	{
-		if (!_copies.TryGetValue(copyPath, out CreatedItemSnapshot? copy))
-			return UndoReadiness.Blocked(FileOperationMessages.Format(_messages.CopyUnverifiableFormat, Path.GetFileName(copyPath)));
-
-		return copy.FindChange(_fileSystem) is null
-			? null
-			: UndoReadiness.Blocked(FileOperationMessages.Format(_messages.CopyChangedFormat, Path.GetFileName(copyPath)));
+		try
+		{
+			return copied.FindForeign(_fileSystem, path, copied.SourcePath) is null
+				? null
+				: UndoReadiness.Blocked(FileOperationMessages.Format(_messages.CopyChangedFormat, Path.GetFileName(path)));
+		}
+		catch (Exception exception)
+		{
+			return UndoReadiness.Blocked(exception.Message);
+		}
 	}
 
 	private async Task<FileOperationResult> RunAsync(

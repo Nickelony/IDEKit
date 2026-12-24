@@ -74,7 +74,7 @@ first two.
 `LocalWritableFileTreeFileSystem` handles a failed step by its kind:
 
 - **A copy removes what it started.** A failed copy of a folder deletes the partial copy and puts a replaced folder
-  back, so the path of the copy is free again.
+  back, so the path of the copy is free again. A file that another program put into the partial copy stays.
 - **A move across volumes refuses a folder that holds a link.** A link does not move to another volume, because
   creating it again there can need a privilege and can point outside the moved folder, and the delete of the original
   would remove it. The step fails before anything changes, and the message names the link. A move on one volume keeps
@@ -83,13 +83,15 @@ first two.
   then, so the copy is the only whole one, and the message names both folders. By then, a folder that the move replaced is
   already gone, because the copy stands in its place. The step reports `Failed` with no completed step, so
   `FoldersChanged` is not raised although the copy is on the disk, and a retry after the lock is released keeps both
-  under the next free name.
+  under the next free name. The step ends the same way when another program writes a file of the original after it was
+  copied: that file stays in the old folder with its newer text.
 - **A copy reads every folder it copies.** A folder that the user may not list fails the copy and removes the
   partial copy, instead of leaving that folder empty.
 - **A delete of a folder is not undone halfway.** A delete that fails because another program holds a file, a permanent
   one or the trash of another volume, leaves the files it deleted before that file deleted, and reports `Failed` with
   no completed step, so the history keeps no entry and `FoldersChanged` is not raised. The host reloads the folder.
-  The undo of a copy, of a move across volumes and of a trashed delete runs the same delete and can end the same way.
+  The undo of a move across volumes and of a trashed delete can end the same way, and so can the undo of a copy, which
+  keeps its entry, so a second undo takes the rest.
 
 A delete clears the read-only attribute of a file that refuses it and removes the links of the folder, then tries again,
 as a file manager does. It removes a link as the item it is, so it never follows a link, and the target of a link is
@@ -175,8 +177,8 @@ FileOperationService service = OperatingSystem.IsWindows()
 ```
 
 The service plans such a delete as a delete for good, so each one is a barrier in the undo history. The `Delete`
-override also runs for the undo of a copy. `LocationUnknown` means that the item left its place, which is what a delete
-needs.
+override also runs for the undo of a copy, once for each file of a copied folder. `LocationUnknown` means that the item
+left its place, which is what a delete needs.
 
 ## Undo
 
@@ -198,10 +200,13 @@ that command.
 - **A barrier replaces an entry that cannot revert.** A permanent delete and a move that overwrites record a barrier for
   their paths, because an undo of an older entry there would act on a state that is gone. The entries of other paths
   stay.
-- **The undo of a copy can be blocked.** It deletes the copy, so the entry blocks it once a file of the copy was edited
-  or a file was added to it. The check is made again once the service holds the run, so a file that an operation in
-  front of the undo put into the copy blocks the undo too, and the entry stays. `DocumentWritableFileTreeFileSystem`
-  waits for the reload of an open document, and it refuses the delete when a file changed during that wait.
+- **The undo of a copy takes nothing that only the copy has.** It deletes the copy, so the entry blocks it once a file
+  of the copy was edited or something was added to it, such as a file or a link. A file counts as unchanged while it has
+  the length and the write time that its source had when it was copied, or the content that its source has now, so an
+  edit that was taken back does not block. The check is made again right before the copy is deleted, and once more for
+  each file right before its own delete. A file that another program changes in the middle stays with the folders above
+  it, the undo is refused, and a later one takes the rest. Only a write in the moment between the last look at a file and
+  its delete goes unseen, because no system offers the two as one call.
 - **The undo of a creation can be blocked.** It deletes only an empty item, so the entry blocks it while the file has
   content or the folder holds something else, and runs once that is gone. What the other entries of the same step left
   in the item does not block it, because their undo takes it away first.
@@ -220,10 +225,9 @@ that command.
 An undo or a redo of an operation ends in one of three ways that the [undo guide](UndoGuide.md#barriers-and-failures)
 describes: a run that was canceled before its first step is `Canceled`, one whose first step was refused or failed is
 `Refused` and keeps the entry, and one that stopped after a step is `Failed` and sets a barrier, because the disk was
-changed halfway. A first step that failed leaves the disk as it was, except the delete of a folder that
-[fails halfway](#when-a-step-fails), which the undo of a copy runs, and the move of a folder whose original cannot be
-removed. The [undo history design](UndoHistoryDesign.md)
-records the reasons.
+changed halfway. A first step that failed leaves the disk as it was, except the undo of a copied folder that
+[stops halfway](#when-a-step-fails), and the move of a folder whose original cannot be removed. The
+[undo history design](UndoHistoryDesign.md) records the reasons.
 
 ## Reporting changes
 
