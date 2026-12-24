@@ -364,9 +364,11 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
   `MarkUnsaved` stay for a history that follows a document store, which saves and tells the result.
 - **An author is optional in every call that takes one,** and `null` is the author that has no name. A blank name is a
   mistake of the caller, so a call throws for it. A record is never refused, so there it counts as none.
-- **A message names a history by `UndoHistory.DisplayName`,** which the host sets, and only when it is another one than
-  the history of the call. The key is often an object that says nothing to a person. The document history uses the name
-  of the file.
+- **A message names a history by `UndoHistory.DisplayName`,** which the host sets. An undo and a redo name
+  only another history than that of the call. A revert is called in none, so it always names the history.
+  Without a `DisplayName` the message says "in another history", and for the revert of a group over several
+  histories "in one of its histories". The key is often an object that says nothing to a person. The document
+  history uses the name of the file.
 - **`CanUndo` says that a step exists.** Whether something lies in its way can change from one moment to the next,
   so `UndoStep.FindBlockingStep` answers it, and a menu can stay enabled and explain the refusal.
 - **`StepChanged`** reports each step that was recorded, extended, undone, redone, joined or dropped, who asked for it

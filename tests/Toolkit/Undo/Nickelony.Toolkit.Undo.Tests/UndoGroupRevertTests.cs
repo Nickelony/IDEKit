@@ -912,17 +912,27 @@ public sealed class UndoGroupRevertTests
 	}
 
 	[TestMethod]
-	public async Task RevertAsync_ThatIsRefused_NamesTheStepItsAuthorAndItsHistory()
+	[DataRow("Files", true, " in 'Files'")]
+	[DataRow("Files", false, " in 'Files'")]
+	[DataRow(null, true, " in one of its histories")]
+	[DataRow(null, false, "")]
+	public async Task RevertAsync_ThatIsRefused_NamesTheStepItsAuthorAndItsHistory(string? displayName, bool hasOtherHistory, string there)
 	{
 		UndoTestHost host = new();
 		using UndoGroup group = host.Tracker.BeginGroup("Batch", "ada");
 
-		host.Tree.DisplayName = "Files";
-		_ = host.Write("ada", "r1/a", "1");
+		host.Tree.DisplayName = displayName;
+
+		if (hasOtherHistory)
+			_ = host.Write("ada", "r1/a", "1");
+
 		host.Tree.Record(new RecordingUndoEntry("Rename") { Places = UndoPlaces.Of("r1/a") });
 		_ = host.InOwnFlow(() => host.Write("grace", "r1/a", "Type", history: host.Tree));
 
-		Assert.Contains("Undo 'Type' by 'grace' in 'Files' first; it came after 'Batch'.", (await group.RevertAsync(TestContext.CancellationToken)).Message!);
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.Contains($"Undo 'Type' by 'grace'{there} first; it came after 'Batch'.", result.Message!);
+		Assert.AreSame(host.Tree, result.BlockingStep?.History);
 	}
 
 	// Between its two entries, the undo of 'S' lets the group change something. Its second entry then writes over r1/a.

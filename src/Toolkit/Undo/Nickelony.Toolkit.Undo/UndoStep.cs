@@ -96,7 +96,8 @@ public sealed class UndoStep
 	/// <summary>Says what a user does first about this step, which lies in the way of another one.</summary>
 	/// <param name="node">The step that is to run.</param>
 	/// <param name="from">
-	/// The history that the user looks at, whose name says nothing new, or <see langword="null"/> when nobody knows it.
+	/// The history that the user looks at, whose name says nothing new, or <see langword="null"/> for a group that is taken
+	/// back, which is asked for in no history.
 	/// </param>
 	internal string ExplainWay(UndoNode node, UndoHistory? from)
 	{
@@ -106,8 +107,9 @@ public sealed class UndoStep
 		string there =
 			History == from ? string.Empty
 			: History.DisplayName is { } name ? $" in '{name}'"
-			: from is null ? string.Empty
-			: " in another history";
+			: from is not null ? " in another history"
+			: node.IsSpanning ? " in one of its histories"
+			: string.Empty;
 
 		string step = $"'{Description}'{by}{there}";
 

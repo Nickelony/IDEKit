@@ -150,7 +150,8 @@ if (!TryRaiseEveryFloor())
   - The call comes from inside a run that holds a history of the group, or an undo opened the group.
   - Another flow changed a place of the group after the group did, such as an edit of the user. A step in
     another place does not refuse the revert. The message says which step to undo first, who made it and in
-    which history.
+    which history, by its `DisplayName`. Without one, it says "in one of its histories" for a group over
+    several.
 - **A drop before the commit still counts.** A barrier or a clear that lands before the call returns drops entries, and
   the message names it.
 - **A save inside the group writes what the group did so far.** The history is clean until the group goes on. The commit
