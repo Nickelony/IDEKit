@@ -94,10 +94,24 @@ An entry that gives up at a time limit of its own throws `UndoRefusedException` 
 `OperationCanceledException` counts as a cancellation only when the token of the call was canceled, and as a
 failure otherwise.
 
-A check changes nothing, so one that throws loses no step: the exception goes to the `reportFault` of the
-tracker and counts as `Blocked` with its message. A step whose check answers `Blocked` or throws every time
-holds up all that it lies over, and `UndoHistory.Discard` gives it up. The [command
-bridge](#the-command-bridge) has a command for that.
+A check changes nothing, so one that throws loses no step: the exception goes to the `reportFault` that the
+host passes to the constructor of the tracker and counts as `Blocked` with its message. A step whose check
+answers `Blocked` or throws every time holds up all that it lies over, and `UndoHistory.Discard` gives it up.
+The [command bridge](#the-command-bridge) has a command for that.
+
+The factory has one overload for delegates that return nothing and one for asynchronous ones. The rest is
+optional and the same for both: the [places and the author](UndoAuthorsGuide.md), the two checks and the size:
+
+```csharp
+level.Record(
+    UndoEntryFactory.Create(
+        "Export the level",
+        undoAsync: cancellationToken => DeleteExportAsync(path, cancellationToken),
+        redoAsync: cancellationToken => ExportAsync(path, cancellationToken),
+        checkUndo: () => File.Exists(path) ? UndoReadiness.Ready : UndoReadiness.Blocked("The file is gone.")
+    )
+);
+```
 
 ## Groups
 
@@ -105,16 +119,17 @@ bridge](#the-command-bridge) has a command for that.
 group, so a command that calls another command makes one step, and only the outermost call names it.
 
 - **A group commits when it is disposed**, whatever happened inside, because the changes that were made are
-  made. An action that must apply whole or not at all [takes the group
-  back](UndoAuthorsGuide.md#taking-a-group-back) instead.
+  made. An action that must apply whole or not at all calls `UndoGroup.RevertAsync` when a part of it
+  failed, which [takes the group back](UndoAuthorsGuide.md#taking-a-group-back).
 - **A group with no entry adds nothing**, and a group with one entry is that entry under the name of the
   group.
 - **Children undo in reverse order and redo in recorded order**, so a child that needs what an earlier child
   made finds it. A child that is blocked refuses the whole group.
 - **A child that is obsolete is left out, and the others run.** The deletion of a door also cut its link to a
   lever, and the lever is gone for good. The undo then brings the door back without the link. It answers
-  `Incomplete` and names the link, and so does each later undo of the step. A step with no other child is
-  refused and dropped.
+  `Incomplete` and names the link, and so does each later undo of the step. A redo that leaves a child out
+  answers `Incomplete` once. The child has left the step then, so the next undo and redo answer `Applied`. A
+  step with no other child is refused and dropped.
 - **A host that wants both or none says so in the entry.** The entry of the door asks for the link too and
   answers `Obsolete` or `Blocked`, or the host records the two changes as one entry.
 - **An open group holds what it changed.** An undo or a redo from outside the group that would touch it is
@@ -166,9 +181,10 @@ capture.Commit();
   the held one.
 - **`CheckState` receives the held state**, so the entry refuses a state that does not fit the object now.
 - **Equal `MergeKey` values merge** by keeping the older held state, so a drag that records a capture for each
-  move is one step that returns to the state before the drag. Captures that name
-  [places](UndoAuthorsGuide.md#choosing-places) name those of the whole drag in every request, or a drag makes
-  a step for each of them, because the older state brings back nothing else.
+  move is one step that returns to the state before the drag. A key is new for each gesture, such as an
+  `object` that the start of the drag creates, because a key that names only the object makes one step of two
+  drags. Captures that name [places](UndoAuthorsGuide.md#choosing-places) name those of the whole drag in
+  every request, or a drag makes a step for each of them, because the older state brings back nothing else.
 - **The capture reads the state on the thread that begins and ends it,** where the host makes the change, and
   an undo and a redo run on the `Dispatcher` of the request. A host whose object belongs to one thread makes
   the whole capture there, the disposal included.
@@ -295,10 +311,16 @@ cut](UndoAuthorsGuide.md#what-ends-a-step-and-what-holds-it-up).
 
 ## Depth and threads
 
-`UndoHistoryOptions.MaxDepth` keeps at most 100 steps by default and drops the oldest first. A group counts as
-one, and zero keeps nothing, which turns the history of one context off. `MaxEstimatedBytes` drops the oldest
-steps, done and undone, beyond a budget that the entries estimate, and it keeps the newest step, done or
-undone, even when that step alone is larger. An entry that tells no `EstimatedBytes` counts as nothing.
+A history takes its limits when it is created:
+
+```csharp
+UndoHistory level = tracker.CreateHistory("level", new UndoHistoryOptions { MaxDepth = 500 });
+```
+
+`MaxDepth` keeps at most 100 steps by default and drops the oldest first. A group counts
+as one, and zero keeps nothing, which turns the history of one context off. `MaxEstimatedBytes` drops the
+oldest steps, done and undone, beyond a budget that the entries estimate, and it keeps the newest step, done
+or undone, even when that step alone is larger. An entry that tells no `EstimatedBytes` counts as nothing.
 
 `UndoHistory.MaxDepth` changes the depth of a history in use, as a setting of the user does. A smaller value
 drops the oldest steps at once, and a larger one brings none back. A host that offers "undo off" sets zero.

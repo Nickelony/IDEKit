@@ -63,7 +63,8 @@ public sealed record UndoCaptureRequest<TState>
 	/// <remarks>
 	/// The older entry keeps its held state and the newer one is discarded, so a drag that records a capture
 	/// for each move is one step, and the state to return to is the state before the drag. A capture never merges into an
-	/// entry that was recorded while it was open, because the older state is then its own.
+	/// entry that was recorded while it was open, because the older state is then its own. The key is new for each gesture,
+	/// because one that names only the changed object makes one step of two drags.
 	/// </remarks>
 	public object? MergeKey { get; init; }
 
