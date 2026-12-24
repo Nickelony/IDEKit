@@ -278,6 +278,7 @@ overlap:
 | Move object 17 from room 3 to room 4 | `rooms/3/objects/17`, `rooms/4/objects/17` | Other changes of that object, and of either room as a whole |
 | Join rooms 3 and 4 with a portal | `rooms/3/portals`, `rooms/4/portals` | Other changes of the portals of either room |
 | Create room 3 | `rooms/3` | Everything in room 3 |
+| Paint room 3 with the texture `grass` | `rooms/3/geometry`, `textures/grass` | Other changes of that geometry, and each step that adds, changes or uses the texture |
 | Change the settings of the whole level | none, which is `UndoPlaces.Everything` | Every step |
 
 A change that touches two rooms names both, as a portal does. An entry with a class of its own names them there:
@@ -312,6 +313,34 @@ sealed class AddPortalEntry(Level level, Portal portal, string? author) : IUndoE
   key for the history, so show a person `UndoStep.Description` and not the places.
 - **A step without places changes everything,** so it lies in the way of every older step. Name the places in nearly
   all common entries, or the authors keep refusing each other.
+
+A paint does not change the texture, but it needs it. **A change that uses a shared thing names that thing
+too,** such as a texture, the target of a link or the object that a trigger starts:
+
+```csharp
+// "Add texture 'grass'" names textures/grass, and so does everything that uses the texture.
+level.Record(
+    UndoEntryFactory.Create(
+        "Paint room 3",
+        undo: () => room.Texture = before,
+        redo: () => room.Texture = "grass",
+        author: "bob",
+        places: UndoPlaces.Of("rooms/3/geometry", "textures/grass")
+    )
+);
+```
+
+- **The undo of the texture is then refused** while a done step uses it, and `BlockingStep` names the paint to
+  undo first. The rule refuses more often than needed: two paints with one texture overlap as well, so an
+  author waits for the later paint of someone else in another room.
+- **Without the place, the undo is applied.** The texture is gone, room 3 still refers to it, and nothing says
+  so.
+- **An answer of the texture's entry does not replace the place.** The checks of a step all run before its
+  first entry, so in a batch that adds a texture and paints with it, an entry that answers `Blocked` while the
+  texture is used refuses the undo of the batch for good. One that throws from its undo stops the batch
+  halfway, which is a failure.
+- **A texture that has a history of its own** needs a paint on both histories, which
+  `UndoTracker.RecordSpanning` records.
 
 ### Taking places before a change
 

@@ -162,10 +162,10 @@ A group, a capture and a run take time, and other authors work during it. Each o
   meanwhile.
 - **A history with a change in progress is dirty** when a child of a group changed it after the save. A capture says
   what it changed only when it ends, so an open one does not count yet.
-- **A history is dirty while the entries of a run work in it.** From the first entry on, the document holds neither the
-  state before the run nor the one after, so a window that closes then asks about it. `Changed` tells it before the
-  first entry when the history was clean, because an entry can take long. The other histories of a step that is undone
-  here only stay as they are.
+- **A history is dirty while the entries of a run work in it.** From the first entry on, the document holds
+  neither the state before the run nor the one after, so a window that closes then asks about it. `Changed`
+  tells it before the first entry when the history was clean, because an entry can take long. The other
+  histories of a step that is undone here only stay as they are.
 - **A save in the middle of a change saves nothing for sure.** The file can hold a half of it while an entry of a run
   works or a capture is open, so `MarkSaved` then loses the saved point, and the history stays dirty until the next
   save. `TryBeginSave` holds everything while the host reads the document, and answers who keeps it out.
@@ -196,12 +196,13 @@ A group, a capture and a run take time, and other authors work during it. Each o
   while it was open is clean until it goes on, and its later undo makes the history dirty.
 - **A spanning step follows the rules in each history it is on.** It runs when nothing lies over it in any of them.
   Its histories hold it as one step, so it leaves all of them together, and rule 4 goes on in each.
-- **An undo in one history only cuts the step.** `UndoHereOnlyAsync` runs the changes of a group in one history, and
-  the rest stays a step of the other histories at its place in the order. The host hands the step over, as it does to
-  `Discard`, because the refused step of an author need not be the newest one of the history. The step is cut when the
-  first entry starts, and the parts are one step again when no entry changed anything and nobody touched one of them
-  meanwhile. Another flow can have used the rest, and `ClearOwnEntries` can have dropped the part alone, which leaves the
-  rest to the other histories. Every part names all authors of the whole.
+- **An undo in one history only cuts the step.** `UndoHereOnlyAsync` runs the changes of a group in one
+  history, and the rest stays a step of the other histories at its place in the order. The host hands the step
+  over, as it does to `Discard`, because the refused step of an author need not be the newest one of the
+  history. The step is cut when the first entry starts, and the parts are one step again when no entry changed
+  anything and nobody touched one of them meanwhile. Another flow can have used the rest, and
+  `ClearOwnEntries` can have dropped the part alone, which leaves the rest to the other histories. Every part
+  names all authors of the whole.
 - **A merge reaches past the steps of others.** A drag records many entries, and another author can record
   between two of them. The entry merges into the newest step of its own author when no later step overlaps the
   old or the new entry, so the drag stays one step, whose places are those of both. Nothing merges into a step
@@ -316,10 +317,10 @@ them can be undone alone.
 - A step that left holds nothing. `UndoStep`, `StepChanged` and an execution context that a flow kept reach no entry of
   it.
 
-**The saved point is exact or lost.** A save before the first entry of a run starts holds exactly the steps that are
-done. From that moment to the end of the run, or while a capture is open in the history, it loses the point at once.
-The run itself does not touch the point, so one that is refused or canceled by its first entry leaves a clean history
-clean, and `Changed` says so.
+**The saved point is exact or lost.** A save before the first entry of a run starts holds exactly the steps
+that are done. From that moment to the end of the run, or while a capture is open in the history, it loses the
+point at once. The run itself does not touch the point, so one that is refused or canceled by its first entry
+leaves a clean history clean, and `Changed` says so.
 
 - A save that the host has begun is a failed one until the host says that the file was written. Whatever else ends it
   loses the point, because the file can hold a part of it. A host that forgets a call, or an exception that it did not
@@ -436,8 +437,11 @@ because it holds code and objects of its own process. What can be sent is the ne
   the lists hear of them, and a rule that asks only one of them is wrong. A step in use that is pinned needs one order.
 - **A mode for several authors.** Two sets of rules would have to agree, and a host with one author is already the
   simple case of the one set.
-- **Places that are read as well as changed.** Two steps that only refer to the same object would no longer overlap.
-  It allows more, needs a second promise from every entry, and can be added later without a break.
+- **Places that are read as well as changed.** Two steps that only refer to the same object would no longer
+  overlap. It allows more, needs a second promise from every entry, and can be added later without a break.
+  The case is a paint that uses a texture. It names the texture as a changed place today, which is safe: the
+  texture stays while a done step uses it. The cost is that all paints with one texture lie over each other,
+  so an author cannot take back a paint once someone painted another room with the same texture.
 - **Refusing steps that lie over each other for good.** Nobody could undo below them, and dropping them would take
   every older step along that they lie over.
 - **Separate undo inside one text file.** The offsets of an edit move with every edit before it, so a text edit
