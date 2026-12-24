@@ -25,7 +25,10 @@ public sealed class UndoRunOrderTests
 		Task<UndoResult> run = await KeepBusyAsync(Tree);
 		UndoResult? inner = null;
 
-		_host.Tracker.RecordSpanning(Entry("spanning", async _ => inner = await Tree.UndoAsync(Token).AsTask().WaitAsync(s_timeout, Token)), [Level, newest]);
+		async ValueTask UndoTreeAsync(CancellationToken cancellationToken) =>
+			inner = await Tree.UndoAsync(cancellationToken).AsTask().WaitAsync(s_timeout, cancellationToken);
+
+		_host.Tracker.RecordSpanning(Entry("spanning", UndoTreeAsync), [Level, newest]);
 
 		Assert.AreEqual(UndoOutcome.Applied, (await Level.UndoAsync(Token)).Outcome);
 		Assert.AreEqual(UndoOutcome.Refused, inner?.Outcome);

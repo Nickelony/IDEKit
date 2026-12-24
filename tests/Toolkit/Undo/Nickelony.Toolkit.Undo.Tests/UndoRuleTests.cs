@@ -516,9 +516,10 @@ public sealed class UndoRuleTests
 	{
 		UndoHistory history = _host.Tracker.CreateHistory("other");
 		UndoGroup group = _host.Open("group", "ada");
+		RecordingUndoEntry gone = new("over it") { Author = "bob", UndoReadiness = UndoReadiness.Obsolete("It is gone.") };
 
-		history.Record(new RecordingUndoEntry("in the group") { Places = UndoPlaces.Of("r1/a") }, group);
-		history.Record(new RecordingUndoEntry("over it") { Places = UndoPlaces.Of("r1/a"), Author = "bob", UndoReadiness = UndoReadiness.Obsolete("It is gone.") });
+		history.Record(new RecordingUndoEntry("in the group"), group);
+		history.Record(gone);
 
 		using (group.Enter())
 			_ = await history.UndoAsync(TestContext.CancellationToken);

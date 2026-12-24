@@ -626,7 +626,8 @@ public sealed class UndoCaptureTests
 
 		foreach (string? place in new[] { older, newer })
 		{
-			using UndoCaptureHandle<string[]> stroke = host.Level.BeginCapture(host.CreateRequest("stroke", "ada", place) with { MergeKey = "stroke" });
+			UndoCaptureRequest<string[]> request = host.CreateRequest("stroke", "ada", place) with { MergeKey = "stroke" };
+			using UndoCaptureHandle<string[]> stroke = host.Level.BeginCapture(request);
 
 			host.Set("r1/a", $"{host["r1/a"]}x");
 			Assert.AreEqual(UndoCaptureOutcome.Recorded, stroke.Commit());

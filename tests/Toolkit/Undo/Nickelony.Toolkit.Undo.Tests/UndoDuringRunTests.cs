@@ -706,6 +706,28 @@ public sealed class UndoDuringRunTests
 		Assert.IsTrue(Level.IsDirty);
 	}
 
+	[TestMethod]
+	public async Task ASaveBehindAChangeAtThePlaceOfARunningSpanningEntry_IsNoSuchStateInAnyOfItsHistories()
+	{
+		GatedUndoEntry running = new("running") { Places = UndoPlaces.Of("r1/a") };
+		_host.Tracker.RecordSpanning(running, [Level, Tree]);
+
+		ValueTask<UndoResult> run = Level.UndoAsync(TestContext.CancellationToken);
+		await running.UndoStarted;
+
+		RecordOver("r1", "spanning");
+		running.ReleaseUndo();
+		_ = await run;
+
+		Level.MarkSaved();
+		Tree.MarkSaved();
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		_ = await Level.RedoAsync(TestContext.CancellationToken);
+
+		Assert.IsTrue(Level.IsDirty);
+		Assert.IsTrue(Tree.IsDirty);
+	}
 
 	// The older entry stands for the newer change as well, so what is not known about the one is not known about the other.
 	[TestMethod]
