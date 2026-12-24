@@ -693,7 +693,6 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 		if (FindCollector(capture.Group) is { } collector)
 			collector.HasLost = true;
 
-		EndRedo([capture.History], [], new HashSet<string?> { change.Author });
 		EndAt([change], capture.CoveringText ?? $"\"{change.Name}\", which could not be recorded");
 
 		return UndoCaptureOutcome.NoStep;
