@@ -132,6 +132,10 @@ internal sealed class UndoActivity
 	internal IEnumerable<UndoNode> UndoneNow(UndoStepList list) =>
 		_runs.Where(run => run.HasTurned && !run.IsRedo && run.Part.IsOn(list)).Select(run => run.Step).OfType<UndoNode>();
 
+	/// <summary>Whether the entry of a run changes one of the places at this moment.</summary>
+	internal bool IsWorkedOn(UndoStepList list, UndoPlaces places) =>
+		_runs.Exists(run => run.Turning is { } turning && turning.IsOn(list) && turning.Places.Overlaps(places));
+
 	/// <summary>Finds the run whose entry changes a place of a capture at this moment.</summary>
 	internal UndoPlayback? FindTurn(UndoOpenChange capture) =>
 		_runs.Find(run => run.Turning is { } turning && turning.Lists.Any(list => capture.Holds(list, turning.Places)));

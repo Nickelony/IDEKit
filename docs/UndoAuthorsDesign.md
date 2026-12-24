@@ -293,6 +293,7 @@ them can be undone alone.
   meanwhile, the run is refused and names that step, because the answer may be about the new state.
 - A change that is recorded at the places of an entry in its turn counts as made after the turn. No history can tell
   which of the two came first, so a host whose flows work at the same time takes the places before it changes them.
+  For the same reason the history loses its saved point: the undo of that change leads to a state that nobody knows.
 - A step can have several entries, and what other flows recorded over a later one while the first ones worked is written
   over by it. That change leaves for good, and the step with it, so no step is left that would take the change back
   wrongly.

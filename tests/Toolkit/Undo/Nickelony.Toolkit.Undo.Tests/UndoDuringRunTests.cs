@@ -624,6 +624,63 @@ public sealed class UndoDuringRunTests
 		Assert.IsFalse(Level.IsDirty);
 	}
 
+	// The entry can write its place before the change or after it, so the state from before the change is no known one.
+	[TestMethod]
+	[DataRow("record", false)]
+	[DataRow("record", true)]
+	[DataRow("merge", false)]
+	[DataRow("amend", false)]
+	[DataRow("spanning", false)]
+	[DataRow("group", false)]
+	public async Task AChangeAtThePlaceOfARunningEntry_LosesTheSavedPointUntilTheNextSave(string change, bool isRedo)
+	{
+		(GatedUndoEntry running, ValueTask<UndoResult> run) = await StartUndoAsync("r1/a");
+
+		if (isRedo)
+		{
+			running.ReleaseUndo();
+			_ = await run;
+
+			run = Level.RedoAsync(TestContext.CancellationToken);
+			await running.RedoStarted;
+		}
+
+		Assert.IsFalse(Tree.IsDirty);
+		RecordOver("r1", change);
+
+		running.ReleaseUndo();
+		running.ReleaseRedo();
+		Assert.AreEqual(UndoOutcome.Applied, (await run).Outcome);
+
+		await UndoAllAsync();
+		Assert.IsTrue(Level.IsDirty);
+		Assert.IsFalse(Tree.IsDirty, "The entry wrote nothing in the other document.");
+
+		Level.MarkSaved();
+		Assert.IsFalse(Level.IsDirty);
+	}
+
+	[TestMethod]
+	[DataRow("record")]
+	[DataRow("merge")]
+	[DataRow("amend")]
+	[DataRow("spanning")]
+	[DataRow("group")]
+	public async Task AChangeBesideARunningEntry_KeepsTheSavedPoint(string change)
+	{
+		(GatedUndoEntry running, ValueTask<UndoResult> run) = await StartUndoAsync("r2/a");
+
+		RecordOver("r1", change);
+		running.ReleaseUndo();
+		_ = await run;
+
+		Assert.IsTrue(Level.IsDirty);
+
+		await UndoAllAsync();
+		Assert.IsFalse(Level.IsDirty);
+		Assert.IsFalse(Tree.IsDirty);
+	}
+
 	[TestMethod]
 	public async Task ASaveDuringARunOnAnotherHistory_IsExact()
 	{
@@ -714,6 +771,43 @@ public sealed class UndoDuringRunTests
 		await entry.UndoStarted;
 
 		return (entry, run);
+	}
+
+	private async Task UndoAllAsync()
+	{
+		while (Level.CanUndo)
+			Assert.AreEqual(UndoOutcome.Applied, (await Level.UndoAsync(TestContext.CancellationToken)).Outcome);
+	}
+
+	/// <summary>Makes a change of a place in one of the ways in which a history hears of it.</summary>
+	private void RecordOver(string place, string change)
+	{
+		RecordingUndoEntry Create(string name) => new(name) { Author = "ada", Places = UndoPlaces.Of(place), MergesWith = _ => change == "merge" };
+
+		RecordingUndoEntry entry = Create("older");
+
+		switch (change)
+		{
+			case "spanning":
+				_host.Tracker.RecordSpanning(entry, [Level, Tree]);
+				break;
+
+			case "group":
+				using (_host.Tracker.BeginGroup("batch", "ada"))
+					Level.Record(entry);
+
+				break;
+
+			default:
+				Level.Record(entry);
+				break;
+		}
+
+		if (change == "merge")
+			Level.Record(Create("newer"));
+
+		if (change == "amend")
+			Assert.IsTrue(Level.TryAmendNewest(entry, () => { }));
 	}
 
 	/// <summary>Records a step and starts its undo, whose check waits until the test answers it.</summary>

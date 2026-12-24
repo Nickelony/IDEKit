@@ -659,13 +659,19 @@ internal sealed class UndoTimeline
 	private static UndoLoss TurnLoss(UndoPlayback run) =>
 		new UndoLoss(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime").At(run.Part.Lists, $"the {run.Name}");
 
-	/// <summary>Notes in the histories of a change that the document holds it now.</summary>
-	private static void Note(UndoChange change, UndoChangeSet changes)
+	/// <summary>
+	/// Notes in the histories of a change that the document holds it now. An entry that works at its places can write before
+	/// or after it, so no undo of the change is known to bring the saved state back.
+	/// </summary>
+	private void Note(UndoChange change, UndoChangeSet changes)
 	{
 		foreach (UndoStepList list in change.Lists)
 		{
 			bool wasDirty = list.IsDirty;
 			list.Turn(change);
+
+			if (Activity.IsWorkedOn(list, change.Places))
+				list.LoseSavedState();
 
 			if (list.IsDirty != wasDirty)
 				changes.MarkChanged(list);
