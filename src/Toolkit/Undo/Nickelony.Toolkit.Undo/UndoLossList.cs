@@ -16,12 +16,13 @@ internal sealed class UndoLossList
 
 	private UndoLoss? _leavingLoss;
 	private UndoLoss? _clearing;
+	private UndoLoss? _released;
 
 	/// <summary>
 	/// Why a revert cannot take back everything, or <see langword="null"/> while nothing is lost. The first cause counts, but
 	/// one whose change the document still holds comes before the others, because only that one leaves something to repair.
 	/// </summary>
-	internal UndoLoss? First => (_parts.Find(part => part.Loss.IsInDocument) ?? _parts.FirstOrDefault())?.Loss ?? _clearing;
+	internal UndoLoss? First => _released ?? (_parts.Find(part => part.Loss.IsInDocument) ?? _parts.FirstOrDefault())?.Loss ?? _clearing;
 
 	/// <summary>The barriers that the flow of the group recorded, each text once.</summary>
 	internal IEnumerable<UndoBarrierDescriptor> Barriers => _parts.Select(part => part.Barrier).OfType<UndoBarrierDescriptor>().Distinct();
@@ -77,8 +78,18 @@ internal sealed class UndoLossList
 		return all?.ForOthers() ?? _leavingLoss;
 	}
 
-	/// <summary>Lets go of the entries once the group ended.</summary>
-	internal void Release() => _leaving.Clear();
+	/// <summary>
+	/// Lets go of the entries and the histories once the group ended, and keeps what the answer of a revert says.
+	/// </summary>
+	internal void Release()
+	{
+		_released = First?.WithoutHistories();
+
+		_parts.Clear();
+		_leaving.Clear();
+
+		(_leavingLoss, _clearing) = (null, null);
+	}
 
 	/// <param name="lists">The histories in which the part has no undo.</param>
 	private sealed class PartLoss(HashSet<UndoStepList> lists)

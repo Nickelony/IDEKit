@@ -62,6 +62,9 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 	/// </summary>
 	internal UndoLoss ForOthers() => this with { IsAlone = false, IsOwn = false, IsWrittenOver = false, IsCleared = false };
 
+	/// <summary>The loss without the histories that it holds, for a message that is given once they can be gone.</summary>
+	internal UndoLoss WithoutHistories() => this with { BarrierDescriptions = ImmutableDictionary<UndoStepList, string?>.Empty };
+
 	/// <summary>Creates the result of an undo that took back everything but the part that was lost.</summary>
 	internal UndoResult ToIncomplete(string description) => new(
 		UndoOutcome.Incomplete,

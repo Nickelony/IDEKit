@@ -36,6 +36,20 @@ public sealed class UndoReleaseTests
 	}
 
 	[TestMethod]
+	[DataRow("nothing")]
+	[DataRow("a barrier of the group")]
+	[DataRow("a barrier of another flow")]
+	[DataRow("a clear")]
+	[DataRow("a revert after a barrier")]
+	public async Task AFlowThatBeganInsideAGroup_KeepsNoRemovedHistoryAlive_WhateverTheGroupLost(string loss)
+	{
+		(WeakReference history, object[] held) = await RemoveAsync(loss, TestContext.CancellationToken);
+
+		await AssertCollectedAsync(history);
+		GC.KeepAlive(held);
+	}
+
+	[TestMethod]
 	public void AnAuthorWhoseStepsLeft_LeavesNoCounter()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document", new UndoHistoryOptions { MaxEstimatedBytes = 5 });
@@ -79,6 +93,35 @@ public sealed class UndoReleaseTests
 		host.Level.Clear();
 
 		return (new WeakReference(entry), [.. held]);
+	}
+
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static async Task<(WeakReference History, object[] Held)> RemoveAsync(string loss, CancellationToken cancellationToken)
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		ExecutionContext outside = ExecutionContext.Capture() ?? throw new InvalidOperationException("The flow of the test is suppressed.");
+		object? flow;
+
+		using (UndoGroup group = tracker.BeginGroup("batch"))
+		{
+			flow = ExecutionContext.Capture();
+			history.Record(new RecordingUndoEntry("typing"));
+
+			switch (loss)
+			{
+				case "a barrier of the group": history.RecordBarrier("a delete"); break;
+				case "a barrier of another flow": ExecutionContext.Run(outside, _ => history.RecordBarrier("a delete"), state: null); break;
+				case "a clear": history.Clear(); break;
+				case "a revert after a barrier":
+					ExecutionContext.Run(outside, _ => history.RecordBarrier("a delete"), state: null);
+					Assert.AreEqual(UndoOutcome.Incomplete, (await group.RevertAsync(cancellationToken)).Outcome);
+					break;
+			}
+		}
+
+		tracker.RemoveHistory("document");
+		return (new WeakReference(history), [tracker, flow!]);
 	}
 
 	// The entry lives on the stack of this method alone, so the caller holds it only through what the history gave out.
