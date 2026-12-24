@@ -99,8 +99,9 @@ host passes to the constructor of the tracker and counts as `Blocked` with its m
 answers `Blocked` or throws every time holds up all that it lies over, and `UndoHistory.Discard` gives it up.
 The [command bridge](#the-command-bridge) has a command for that.
 
-The factory has one overload for delegates that return nothing and one for asynchronous ones. The rest is
-optional and the same for both: the [places and the author](UndoAuthorsGuide.md), the two checks and the size:
+The factory takes delegates that return nothing, `async` lambdas and methods that return a `Task`, in any
+pair, and asynchronous delegates that take the token of the call and return a `ValueTask`. The rest is
+optional and the same for all: the [places and the author](UndoAuthorsGuide.md), the two checks and the size:
 
 ```csharp
 level.Record(
@@ -112,6 +113,16 @@ level.Record(
     )
 );
 ```
+
+The run waits for the task of each of them:
+
+- **A lambda without the token that returns a `ValueTask`**, such as `() => MoveAsync()`, counts as a delegate
+  that returns nothing, and nobody waits for it. Write `_ => MoveAsync()` or `async () => await MoveAsync()`.
+- **A lambda that starts work and leaves it** has a body in braces, `() => { _work = StartAsync(); }`. Without
+  the braces the lambda returns the task, and the run waits for it. When that work waits for the run in
+  turn, neither ends.
+- **An `async void` method** is refused where the entry is made, and so is an `async` lambda as the
+  `ApplyState` of a [capture](#capture).
 
 ## Groups
 

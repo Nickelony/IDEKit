@@ -106,6 +106,113 @@ public sealed class UndoEntryFactoryTests
 		Assert.IsFalse(history.CanRedo);
 	}
 
+	// Without a token, such a lambda also fits an Action, which nobody could await.
+	[TestMethod]
+	[DataRow("both", true, true)]
+	[DataRow("undo", true, false)]
+	[DataRow("redo", false, true)]
+	[DataRow("without redo", true, false)]
+	public async Task AnAsyncLambdaWithoutAToken_IsAwaited(string call, bool isUndoAwaited, bool isRedoAwaited)
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		TaskCompletionSource gate = new();
+		List<string> calls = [];
+
+		history.Record(
+			call switch
+			{
+				"both" => UndoEntryFactory.Create("Export", async () => await RunAsync("undo"), async () => await RunAsync("redo")),
+				"undo" => UndoEntryFactory.Create("Export", async () => await RunAsync("undo"), () => calls.Add("redo")),
+				"redo" => UndoEntryFactory.Create("Export", () => calls.Add("undo"), async () => await RunAsync("redo")),
+				_ => UndoEntryFactory.CreateWithoutRedo("Export", async () => await RunAsync("undo")),
+			}
+		);
+
+		await CheckAsync(history.UndoAsync(), isUndoAwaited, "undo");
+		Assert.AreEqual(call != "without redo", history.CanRedo);
+
+		if (history.CanRedo)
+			await CheckAsync(history.RedoAsync(), isRedoAwaited, "undo", "redo");
+
+		async Task RunAsync(string name)
+		{
+			await gate.Task;
+			calls.Add(name);
+		}
+
+		async Task CheckAsync(ValueTask<UndoResult> run, bool isAwaited, params string[] expected)
+		{
+			Assert.AreEqual(!isAwaited, run.IsCompleted);
+			gate.SetResult();
+
+			Assert.AreEqual(UndoOutcome.Applied, (await run).Outcome);
+			Assert.AreSequenceEqual(expected, calls);
+			gate = new TaskCompletionSource();
+		}
+	}
+
+	// Each line compiles only while exactly one overload fits best.
+	[TestMethod]
+	public async Task EveryPairOfDelegates_FindsItsOverload_AndRunsInOrder()
+	{
+		List<string> calls = [];
+		Action undo = Undo;
+		Func<Task> redoAsync = RedoAsync;
+
+		IUndoEntry[] entries =
+		[
+			UndoEntryFactory.Create("methods", Undo, Redo),
+			UndoEntryFactory.Create("asynchronous methods", UndoAsync, RedoAsync),
+			UndoEntryFactory.Create("methods with a token", UndoWithTokenAsync, RedoWithTokenAsync),
+			UndoEntryFactory.Create("a method and an asynchronous one", Undo, RedoAsync),
+			UndoEntryFactory.Create("an asynchronous method and a lambda", UndoAsync, () => calls.Add("redo")),
+			UndoEntryFactory.Create("lambdas that answer a task", () => UndoAsync(), () => RedoAsync()),
+			UndoEntryFactory.Create("variables", undo, redoAsync),
+			UndoEntryFactory.Create("named delegates", undo: () => calls.Add("undo"), redo: () => calls.Add("redo")),
+			UndoEntryFactory.Create("a named asynchronous delegate", undo: () => calls.Add("undo"), redoAsync: async () => await RedoAsync()),
+			UndoEntryFactory.Create("lambdas with a token", async token => await UndoWithTokenAsync(token), token => RedoWithTokenAsync(token)),
+			UndoEntryFactory.Create("a place", Undo, RedoAsync, UndoPlaces.Of("rooms/3"), "ada", () => UndoReadiness.Ready, () => UndoReadiness.Ready, 5),
+		];
+
+		foreach (IUndoEntry entry in entries)
+		{
+			calls.Clear();
+			await entry.UndoAsync(CancellationToken.None);
+			await entry.RedoAsync(CancellationToken.None);
+
+			Assert.AreSequenceEqual(["undo", "redo"], calls, entry.Description);
+		}
+
+		IUndoEntry[] throwing =
+		[
+			UndoEntryFactory.Create("both throw", () => throw new NotSupportedException(), () => throw new NotSupportedException()),
+			UndoEntryFactory.Create("the undo throws", () => throw new NotSupportedException(), Redo),
+			UndoEntryFactory.Create("the undo throws, asynchronous", () => throw new NotSupportedException(), RedoAsync),
+			UndoEntryFactory.CreateWithoutRedo("the only one throws", () => throw new NotSupportedException()),
+		];
+
+		foreach (IUndoEntry entry in throwing)
+			await Assert.ThrowsExactlyAsync<NotSupportedException>(async () => await entry.UndoAsync(CancellationToken.None), entry.Description);
+
+		void Undo() => calls.Add("undo");
+		void Redo() => calls.Add("redo");
+
+		async Task UndoAsync()
+		{
+			await Task.Yield();
+			Undo();
+		}
+
+		async Task RedoAsync()
+		{
+			await Task.Yield();
+			Redo();
+		}
+
+		ValueTask UndoWithTokenAsync(CancellationToken token) => new(UndoAsync());
+		ValueTask RedoWithTokenAsync(CancellationToken token) => new(RedoAsync());
+	}
+
 	[TestMethod]
 	public void Create_RejectsAnEmptyDescriptionAndNullDelegates()
 	{

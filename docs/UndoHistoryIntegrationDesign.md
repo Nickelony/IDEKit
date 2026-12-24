@@ -341,7 +341,8 @@ public static class UndoEntryFactory
         long estimatedBytes = 0
     );
 
-    // Each has an overload whose delegates are Func<CancellationToken, ValueTask>.
+    // Each has an overload whose delegates are Func<CancellationToken, ValueTask>, and overloads with
+    // Func<Task> in the place of each Action, which C# prefers for an async lambda.
 }
 
 public sealed record UndoCaptureRequest<TState>
