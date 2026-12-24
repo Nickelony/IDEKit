@@ -66,9 +66,6 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// </remarks>
 	internal long Questions { get; set; }
 
-	/// <summary>The number of the newest change that a step brought here, whatever became of the step since.</summary>
-	internal long LastEntered { get; private set; }
-
 	/// <summary>Counts what changed the document, so a save sees that something came while the host read it.</summary>
 	internal long Revision { get; private set; }
 
@@ -298,7 +295,6 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 			index--;
 
 		_done.Insert(index, node);
-		LastEntered = Math.Max(LastEntered, node.Last);
 		Count(node, 1);
 	}
 

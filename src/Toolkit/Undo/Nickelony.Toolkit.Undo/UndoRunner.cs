@@ -49,9 +49,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 			UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(playback));
 			UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 
-			UndoResult ended = tracker.Change(() => EndLocked(runner, playback, runner.ReviewLocked(result)));
-
-			return Complete(ended with { Step = step });
+			return Complete(tracker.Change(() => NoteLocked(EndLocked(runner, playback, runner.ReviewLocked(result)) with { Step = step })));
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -71,13 +69,18 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 	/// </summary>
 	private UndoResult Complete(UndoResult result)
 	{
-		if (result.Step is { } step)
-		{
-			lock (tracker.Gate)
-				Timeline.NoteRun(step, isRefusedUndo: !IsRedo && result.Outcome == UndoOutcome.Refused);
-		}
-
 		_changes.CompletedRun = new RunCompletedEventArgs(request.History, IsRedo, result);
+		return result;
+	}
+
+	/// <summary>
+	/// Notes how a run of a step ended, in the same moment in which it ends, so what comes later counts as newer.
+	/// </summary>
+	private UndoResult NoteLocked(UndoResult result)
+	{
+		if (result.Step is { } step)
+			UndoTimeline.NoteRun(step, isRefusedUndo: !IsRedo && result.Outcome == UndoOutcome.Refused);
+
 		return result;
 	}
 
@@ -94,7 +97,10 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 		_early = RefuseCall(node) ?? RefuseLocked(node, part);
 
 		if (_early is not null)
+		{
+			_ = NoteLocked(_early);
 			return;
+		}
 
 		_playback = new UndoPlayback(_run, part, IsRedo) { Step = node, RequestedBy = request.Author?.Name };
 		Timeline.Begin(_playback);
@@ -149,12 +155,11 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 	/// <summary>Refuses a call from inside a run that would wait for a lane, which names the step that it would move.</summary>
 	private UndoResult Reentry(string message)
 	{
-		UndoNode? node;
-
 		lock (tracker.Gate)
-			node = request.ChooseLocked();
-
-		return new UndoResult(UndoOutcome.Refused, node?.Description, message) { Step = StepOf(node) };
+		{
+			UndoNode? node = request.ChooseLocked();
+			return NoteLocked(new UndoResult(UndoOutcome.Refused, node?.Description, message) { Step = StepOf(node) });
+		}
 	}
 
 	private UndoResult NothingToApplyLocked()

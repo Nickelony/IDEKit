@@ -115,13 +115,9 @@ internal sealed class UndoNode
 	internal UndoPin? Pin { get; set; }
 
 	/// <summary>
-	/// The number of the timeline at the last undo of the step when that was refused, or <see langword="null"/> when the last
-	/// run ended in another way.
+	/// Whether the last undo of the step was refused, and no newer step of one of its authors or over it came since.
 	/// </summary>
-	internal long? RefusedAt { get; set; }
-
-	/// <summary>Whether the last undo was refused and no newer change came to a history of the step since.</summary>
-	internal bool WasRefused => RefusedAt is { } number && Array.TrueForAll(Lists, list => list.LastEntered <= number);
+	internal bool WasRefused { get; set; }
 
 	/// <summary>Whether a run or a drop ended the merges into the step.</summary>
 	internal bool IsSealed { get; set; }
@@ -277,7 +273,7 @@ internal sealed class UndoNode
 	/// </summary>
 	internal void Adopt(UndoNode other)
 	{
-		RefusedAt ??= other.RefusedAt;
+		WasRefused |= other.WasRefused;
 
 		foreach (UndoStepList list in Lists.Where(other.IsOn))
 		{

@@ -403,8 +403,8 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
   user is never stuck behind a step that is refused each time. `edit.undoHereOnly` calls `UndoHereOnlyAsync`
   and `edit.discardStep` calls `Discard`. Both are available while `UndoStep.WasRefused` of the next step is
   true: its last undo was refused, whatever the reason was, whoever asked and in whichever of its histories,
-  and no newer step came since. A host that asks for a confirmation runs the discard from a command of its
-  own.
+  and no newer step of the same author or over it came since. What other authors do at other places leaves
+  them available. A host that asks for a confirmation runs the discard from a command of its own.
 - **The notifications are coalesced.** A history raises `Changed` for every keystroke, so the set tells the
   runner once for each turn of the dispatcher in `UndoCommandOptions`, and the runner then reads the titles
   again. A set that no `Attach` connected to a runner tells nobody, so the titles and the availability never

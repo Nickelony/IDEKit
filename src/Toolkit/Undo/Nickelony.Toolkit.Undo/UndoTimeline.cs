@@ -477,10 +477,10 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>Notes how the last run of a step ended, for a host that offers a way past a refused undo.</summary>
-	internal void NoteRun(UndoStep step, bool isRefusedUndo)
+	internal static void NoteRun(UndoStep step, bool isRefusedUndo)
 	{
 		if (step.Node is { } node)
-			node.RefusedAt = isRefusedUndo ? _number : null;
+			node.WasRefused = isRefusedUndo;
 	}
 
 	/// <summary>Moves a step whose entries ran to the steps of its new state.</summary>
@@ -860,7 +860,7 @@ internal sealed class UndoTimeline
 			return;
 
 		// The part runs now, and nobody has asked for the rest alone.
-		whole.RefusedAt = null;
+		whole.WasRefused = false;
 
 		run.Rest = [.. whole.Partition().Where(set => !set.Any(run.Part.Lists.Contains)).Select(whole.PartOn)];
 		_ledger.Exchange([whole], [run.Part, .. run.Rest], changes);

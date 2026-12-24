@@ -123,8 +123,9 @@ public sealed class UndoStep
 	/// <see cref="UndoHistory.UndoHereOnlyAsync"/> and <see cref="UndoHistory.Discard"/> beside another try.
 	/// </summary>
 	/// <remarks>
-	/// Any other end of a run of the step makes it <see langword="false"/> again, and so does a newer step in one of its
-	/// histories. <see cref="UndoTracker.RunCompleted"/> tells of each refusal, which changes no history.
+	/// Any other end of a run of the step makes it <see langword="false"/> again, and so does a newer step that lies over it
+	/// or has an author in common with it. What other authors do at other places does not.
+	/// <see cref="UndoTracker.RunCompleted"/> tells of each refusal, which changes no history.
 	/// </remarks>
 	public bool WasRefused => History.Tracker.WasRefused(this);
 
