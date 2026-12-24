@@ -73,33 +73,25 @@ internal sealed class UndoRun(UndoTracker tracker)
 
 	/// <summary>Waits until the run holds what a call asks for.</summary>
 	/// <returns>Why the call may not wait, after which the run holds nothing; <see langword="null"/> once it holds them.</returns>
-	/// <exception cref="OperationCanceledException">The token was canceled before the run held them.</exception>
-	internal async ValueTask<string?> TakeLanesAsync(UndoLaneRequest request, CancellationToken cancellationToken)
+	/// <exception cref="OperationCanceledException">
+	/// The token of the request was canceled before the run held them.
+	/// </exception>
+	internal async ValueTask<string?> TakeLanesAsync(UndoLaneRequest request)
 	{
-		// A call that can never go on is told so, whatever became of its token.
-		if (WouldWaitForItself(request.First))
-			return ReentryMessage;
-
-		// A call that needs no history has nothing to wait for and answers as it is.
-		if (request.First.Count > 0)
-			cancellationToken.ThrowIfCancellationRequested();
-
 		lock (tracker.Gate)
 			tracker.Lanes.Enter(request);
 
 		if (request.Answered.IsCompleted)
 			return await request.Answered.ConfigureAwait(true);
 
-		using (cancellationToken.UnsafeRegister(_ => StopWaiting(), state: null))
+		using (request.CancellationToken.UnsafeRegister(_ => AskAgain(), state: null))
 			return await UndoHostCalls.LeaveLockAsync(request.Answered).ConfigureAwait(true);
 
-		void StopWaiting()
+		// The request looks at its token itself, so the canceled one leaves the queue and those behind it move up.
+		void AskAgain()
 		{
 			lock (tracker.Gate)
-			{
-				if (tracker.Lanes.Leave(request))
-					request.Cancel(cancellationToken);
-			}
+				tracker.Lanes.Advance();
 		}
 	}
 

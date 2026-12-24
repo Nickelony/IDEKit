@@ -411,10 +411,13 @@ public sealed class UndoReentryTests
 	}
 
 	[TestMethod]
-	[DataRow("undo", DisplayName = "an undo whose newest entry spans a held history")]
-	[DataRow("undo here only", DisplayName = "an undo here only whose newest entry spans a held history")]
-	[DataRow("redo", DisplayName = "a redo whose newest entry spans a held history")]
-	public async Task ACallOfAFreeHistoryWhoseNextEntrySpansAHeldHistory_IsRefusedAtOnce(string call)
+	[DataRow("undo", false, DisplayName = "an undo whose newest entry spans a held history")]
+	[DataRow("undo here only", false, DisplayName = "an undo here only whose newest entry spans a held history")]
+	[DataRow("redo", false, DisplayName = "a redo whose newest entry spans a held history")]
+	[DataRow("undo", true, DisplayName = "the same undo with a canceled token")]
+	[DataRow("undo here only", true, DisplayName = "the same undo here only with a canceled token")]
+	[DataRow("redo", true, DisplayName = "the same redo with a canceled token")]
+	public async Task ACallOfAFreeHistoryWhoseNextEntrySpansAHeldHistory_IsRefusedAtOnce(string call, bool isCanceled)
 	{
 		UndoTracker tracker = new();
 
@@ -428,12 +431,14 @@ public sealed class UndoReentryTests
 
 			async cancellationToken =>
 			{
+				CancellationToken token = isCanceled ? new CancellationToken(canceled: true) : cancellationToken;
+
 				nested = await AnswerOrNullAsync(
 					call switch
 					{
-						"undo" => second.UndoAsync(cancellationToken),
-						"undo here only" => second.UndoHereOnlyAsync(second.UndoSteps[0], cancellationToken),
-						_ => second.RedoAsync(cancellationToken),
+						"undo" => second.UndoAsync(token),
+						"undo here only" => second.UndoHereOnlyAsync(second.UndoSteps[0], token),
+						_ => second.RedoAsync(token),
 					}
 				);
 			},

@@ -25,18 +25,7 @@ internal sealed class UndoLaneGate
 		Advance();
 	}
 
-	/// <summary>Takes out a call that no longer waits.</summary>
-	/// <returns>Whether the call was still waiting.</returns>
-	internal bool Leave(UndoLaneRequest request)
-	{
-		if (!_waiting.Remove(request))
-			return false;
-
-		Advance();
-		return true;
-	}
-
-	/// <summary>Answers every call that can go on now or that may not wait any longer.</summary>
+	/// <summary>Answers every call that can go on now, that may not wait any longer or whose token was canceled.</summary>
 	internal void Advance()
 	{
 		if (_waiting.Count == 0)
