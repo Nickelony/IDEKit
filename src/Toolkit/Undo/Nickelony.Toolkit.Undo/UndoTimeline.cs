@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
@@ -89,10 +91,12 @@ internal sealed class UndoTimeline
 
 		foreach (UndoStepList list in node.Lists)
 		{
-			UndoNode? blocking = Choose(list.DoneSince(node.First).Where(other => other != node && other != whole && other.LiesOver(node, list)));
+			IEnumerable<UndoNode> over = list.DoneSince(node.First).Where(other => other != node && other != whole && other.LiesOver(node, list));
 
-			if (!node.IsDone)
-				blocking ??= Choose(Enumerable.Reverse(list.Undone).Where(other => other != node && node.LiesOver(other, list)));
+			// A redo in use leaves at the end of the use, once a record ended it.
+			Debug.Assert(node is { IsDone: true } or { Pin.IfUndone: not null } || !over.Any(), "A record ends the redo of the steps under it.");
+
+			UndoNode? blocking = node.IsDone ? Choose(over) : list.Undone.LastOrDefault(other => other != node && node.LiesOver(other, list));
 
 			if (blocking is not null)
 				return blocking.ShownNear(list);

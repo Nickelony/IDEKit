@@ -371,23 +371,30 @@ public sealed class UndoCheckTests
 	}
 
 	[TestMethod]
-	public async Task ARedoThatARecordEndsWhileItIsChecked_IsRefusedAndRunsNothing()
+	[DataRow("r1/a", "new - -")]
+	[DataRow("r2/a", "- - new")]
+	public async Task ARedoThatARecordEndsWhileItIsChecked_IsRefusedAndRunsNothing(string place, string values)
 	{
 		UndoTestHost host = new();
 		bool isRedo = false;
 
-		void RecordBeside()
+		void RecordMeanwhile()
 		{
 			if (isRedo)
-				_ = host.InOwnFlow(() => host.Write("ada", "r2/a", "new"));
+				_ = host.InOwnFlow(() => host.Write("ada", place, "new"));
 		}
 
-		_ = host.Write("ada", "r1/a", "move", onCheck: RecordBeside);
+		_ = host.Write("ada", "r1/a", "move", onCheck: RecordMeanwhile);
 		_ = await host.Level.UndoAsync();
 		isRedo = true;
 
-		Assert.AreEqual(UndoOutcome.Refused, (await host.Level.RedoAsync()).Outcome);
-		Assert.AreEqual("- - new", host.Values);
+		UndoResult result = await host.Level.RedoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("'move' left the history while its entries were asked.", result.Message);
+		Assert.IsNull(result.BlockingStep, "To undo the new step first would not bring the redo back.");
+
+		Assert.AreEqual(values, host.Values);
 		Assert.AreEqual("new", UndoTestHost.Show(host.Level.UndoSteps));
 		Assert.IsFalse(host.Level.CanRedo);
 	}

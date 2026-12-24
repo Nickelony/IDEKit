@@ -67,8 +67,8 @@ A step **lies over** another one when, in one history, one of its changes came l
 their places overlap. Six rules run the list:
 
 1. **An undo needs nothing in its way.** A done step can be undone when no done step lies over it.
-2. **A redo needs the state it was made for.** An undone step can be redone when it lies over no other undone step
-   and no done step lies over it.
+2. **A redo needs the state it was made for.** An undone step can be redone when it lies over no other undone
+   step.
 3. **A record ends the redo that it contradicts.** The undone steps of the same author leave the list, and so do
    the undone steps of others that the new step overlaps, in the histories it is on. When an entry of a step takes in a
    later change, only the places of that entry count.
@@ -83,8 +83,8 @@ their places overlap. Six rules run the list:
 6. **A failure ends what it may have damaged.** An entry that throws after it changed something ends every step that
    overlaps it, done and undone, and the saved point.
 
-A list that follows rule 3 never holds a done step over an undone one, because the record of that step ended the
-undone one. Rule 2 names the case all the same, so that a redo is safe on its own.
+No list holds a done step over an undone one, because the record of that step ended the undone one. So only
+another undone step, or a change in progress, lies in the way of a redo.
 
 Rule 4 is the one that is easy to miss. Without it, a step that was dropped for its age or by a new record leaves
 others behind that still look ready, and running them gives a state that nobody made. It has two exceptions:
