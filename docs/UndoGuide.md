@@ -78,8 +78,9 @@ a further run.
   the disposal there. An entry that names none uses the dispatcher of its history, and an entry of a history
   without one runs on the caller.
 - **`TryMerge`** lets the newest entry absorb the entry recorded next, so a run of typing is one step. Nothing
-  merges across an undo or a redo, a barrier or a save, and a group never merges. The step then takes the
-  `Description` that the entry has after the merge, so it can say "Move 3 objects".
+  merges across an undo or a redo of a step of the same author, nor across a barrier or a save by anyone, and
+  a group never merges. The step then takes the `Description` that the entry has after the merge, so it can
+  say "Move 3 objects".
 - **`UndoHistory.TryAmendNewest`** lets a recorder extend the newest entry over a change that continued it, so
   the change adds no step. The history calls the action that extends the entry only when it agrees, and reads
   the `Description` and the size of the entry again afterwards. The call returns `false` for an entry that the
@@ -100,8 +101,9 @@ host passes to the constructor of the tracker and counts as `Blocked` with its m
 answers `Blocked` or throws every time holds up all that it lies over, and `UndoHistory.Discard` gives it up.
 The [command bridge](#the-command-bridge) has a command for that.
 
-The factory has one overload for delegates that return nothing and one for asynchronous ones. The rest is
-optional and the same for both: the [places and the author](UndoAuthorsGuide.md), the two checks and the size:
+The factory takes delegates that return nothing, `async` lambdas and methods that return a `Task`, in any
+pair, and asynchronous delegates that take the token of the call and return a `ValueTask`. The rest is
+optional and the same for all: the [places and the author](UndoAuthorsGuide.md), the two checks and the size:
 
 ```csharp
 level.Record(
@@ -113,6 +115,16 @@ level.Record(
     )
 );
 ```
+
+The run waits for the task of each of them:
+
+- **A lambda without the token that returns a `ValueTask`**, such as `() => MoveAsync()`, counts as a delegate
+  that returns nothing, and nobody waits for it. Write `_ => MoveAsync()` or `async () => await MoveAsync()`.
+- **A lambda that starts work and leaves it** has a body in braces, `() => { _work = StartAsync(); }`. Without
+  the braces the lambda returns the task, and the run waits for it. When that work waits for the run in
+  turn, neither ends.
+- **An `async void` method** is refused where the entry is made, and so is an `async` lambda as the
+  `ApplyState` of a [capture](#capture).
 
 ## Groups
 
@@ -404,8 +416,8 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
   user is never stuck behind a step that is refused each time. `edit.undoHereOnly` calls `UndoHereOnlyAsync`
   and `edit.discardStep` calls `Discard`. Both are available while `UndoStep.WasRefused` of the next step is
   true: its last undo was refused, whatever the reason was, whoever asked and in whichever of its histories,
-  and no newer step came since. A host that asks for a confirmation runs the discard from a command of its
-  own.
+  and no newer step of the same author or over it came since. What other authors do at other places leaves
+  them available. A host that asks for a confirmation runs the discard from a command of its own.
 - **The notifications are coalesced.** A history raises `Changed` for every keystroke, so the set tells the
   runner once for each turn of the dispatcher in `UndoCommandOptions`, and the runner then reads the titles
   again. A set that no `Attach` connected to a runner tells nobody, so the titles and the availability never

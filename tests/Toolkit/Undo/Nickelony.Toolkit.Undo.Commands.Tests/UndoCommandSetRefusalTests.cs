@@ -233,6 +233,49 @@ public sealed class UndoCommandSetRefusalTests
 		Assert.IsFalse(_level.NextUndo!.WasRefused);
 	}
 
+	// An agent that records all the time would otherwise leave the user a moment between two of its steps.
+	[TestMethod]
+	public async Task StepsOfAnotherAuthorInOtherPlaces_LeaveTheOffer()
+	{
+		using var commands = new UndoCommandSet(_tracker, new UndoCommandOptions { ResolveAuthor = () => "ada" });
+		CommandRunner runner = CreateRunner(commands);
+
+		_level.Record(RefusingEntry("walls", "ada"));
+
+		for (int step = 0; step < 5; step++)
+		{
+			await RunAsync(runner, UndoCommandSet.UndoCommandId);
+			_level.Record(Entry($"light {step}", "light", "agent"));
+
+			Assert.IsNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId));
+			Assert.IsNull(runner.GetUnavailableReason(UndoCommandSet.UndoHereOnlyCommandId));
+		}
+
+		_ = await _level.ForAuthor("agent").UndoAsync(TestContext.CancellationToken);
+		_ = await _level.ForAuthor("agent").RedoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, (await RunAsync(runner, UndoCommandSet.DiscardStepCommandId)).Outcome);
+		Assert.HasCount(5, _level.UndoSteps);
+	}
+
+	[TestMethod]
+	[DataRow("walls", "agent", DisplayName = "over it")]
+	[DataRow("light", "ada", DisplayName = "of its author")]
+	public async Task ANewerStep_OverTheRefusedOneOrOfItsAuthor_EndsTheOfferForGood(string place, string author)
+	{
+		_level.Record(RefusingEntry("walls", "ada"));
+		_ = await _level.UndoAsync(TestContext.CancellationToken);
+
+		UndoStep walls = _level.UndoSteps.Single();
+		Assert.IsTrue(walls.WasRefused);
+
+		_level.Record(Entry("newer", place, author));
+		Assert.IsFalse(walls.WasRefused);
+
+		_ = await _level.UndoAsync(TestContext.CancellationToken);
+		Assert.IsFalse(walls.WasRefused, "Nobody has asked for it since.");
+	}
+
 	// The part that was undone here leaves a step that nobody has asked for yet.
 	[TestMethod]
 	public async Task AnUndoHereOnly_EndsTheOfferOfTheRest()

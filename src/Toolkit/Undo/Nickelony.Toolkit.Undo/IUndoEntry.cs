@@ -135,8 +135,8 @@ public interface IUndoEntry
 	/// it reads no <see cref="AsyncLocal{T}"/> of the recorder. The history keeps both entries and their places until
 	/// the answer, so an undo there is refused meanwhile, and an exception is reported and counts as
 	/// <see langword="false"/>. Only a plain entry merges: a group never merges into or from another entry, and nothing
-	/// merges across an undo or a redo of the author, a barrier or a save. Steps of other authors between the two do not
-	/// matter when they changed other places than both entries. The step then holds the places of both.
+	/// merges across an undo or a redo of a step of the author, a barrier or a save. Steps of other authors between the
+	/// two do not matter when they changed other places than both entries. The step then holds the places of both.
 	/// </remarks>
 	bool TryMerge(IUndoEntry newer) => false;
 }

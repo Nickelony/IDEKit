@@ -61,6 +61,15 @@ public sealed class UndoArgumentTests
 		["a blank author of an entry with no redo"] = _ => UndoEntryFactory.CreateWithoutRedo("x", s_do, author: " "),
 		["a blank author of an awaited entry with no redo"] = _ => UndoEntryFactory.CreateWithoutRedo("x", s_doAsync, author: " "),
 
+		["an undo that nobody can await"] = _ => UndoEntryFactory.Create("x", undo: async () => await Task.Yield(), redo: s_do),
+		["a redo that nobody can await"] = _ => UndoEntryFactory.Create("x", undo: s_do, redo: async () => await Task.Yield()),
+		["an undo without a redo that nobody can await"] = _ => UndoEntryFactory.CreateWithoutRedo("x", undo: async () => await Task.Yield()),
+		["TryAmendNewest that nobody can await"] = host => host.Level.TryAmendNewest(new RecordingUndoEntry("x"), async () => await Task.Yield()),
+		["BeginCapture that nobody can await"] = host =>
+			host.Level.BeginCapture(Capture(host) with { ApplyState = async _ => await Task.Yield() }),
+		["TryBeginCapture that nobody can await"] = host =>
+			host.Level.TryBeginCapture(Capture(host) with { ApplyState = async _ => await Task.Yield() }, out _, out _),
+
 		["BeginGroup"] = host => host.Tracker.BeginGroup(" "),
 		["ActiveHistory of another tracker"] = host => host.Tracker.ActiveHistory = new UndoTracker().CreateHistory("x"),
 		["RecordSpanning over nothing"] = host => host.Tracker.RecordSpanning(new RecordingUndoEntry("x"), []),

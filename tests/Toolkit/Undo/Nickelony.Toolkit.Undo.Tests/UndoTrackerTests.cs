@@ -133,6 +133,23 @@ public sealed class UndoTrackerTests
 	}
 
 	[TestMethod]
+	public void TryRemoveEmptyHistory_KeepsAHistoryUntilItsSaveEnded()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("a.lua");
+
+		Assert.IsTrue(history.TryBeginSave("Save", out UndoSaveHandle? save, out _));
+		Assert.IsFalse(tracker.TryRemoveEmptyHistory("a.lua"), "The host reads the document.");
+
+		save.EndReading();
+		Assert.IsFalse(tracker.TryRemoveEmptyHistory("a.lua"), "The host writes the file.");
+
+		save.Dispose();
+		Assert.IsTrue(history.IsDirty);
+		Assert.IsTrue(tracker.TryRemoveEmptyHistory("a.lua"));
+	}
+
+	[TestMethod]
 	public void ActiveHistory_RaisesAChangeAndIsClearedWhenTheHistoryIsRemoved()
 	{
 		UndoTracker tracker = new();

@@ -199,7 +199,8 @@ when a holder ends without a step.
 
 These calls are also what protects a change against a run. A history takes in a plain record at any time, and
 while an entry works at the same place, it cannot tell which of the two came first, so it counts the record as
-the later one and [loses the saved point](UndoGuide.md#the-saved-point).
+the later one and [loses the saved point](UndoGuide.md#the-saved-point). When the entry wrote last, the
+recorded change is gone from the document although its step is listed and the run answers `Applied`.
 
 ## Blocking undo while a window is open
 
@@ -475,6 +476,9 @@ one](UndoGuide.md#what-ends-a-step):
   [block](#blocking-undo-while-a-window-is-open) that hold one of the places. A step of several authors is
   held up for the calls of one author, as [several authors](#several-authors) describes. An entry that answers
   `Blocked` holds up its step alone. The step stays whole then, also with an entry that answers `Obsolete`.
+- **A step under an entry that answered `Obsolete`** at its undo runs later without a look at the document,
+  unless its own entries [compare the content](#several-histories). The history takes the word of the entry
+  that the change over the step is gone.
 - **`RecordBarrier` takes the places** of what cannot be reverted, and a call without them covers everything.
 
 ## Following the steps

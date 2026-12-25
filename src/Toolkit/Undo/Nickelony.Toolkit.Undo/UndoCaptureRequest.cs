@@ -45,6 +45,10 @@ public sealed record UndoCaptureRequest<TState>
 	public required Func<TState> CaptureState { get; init; }
 
 	/// <summary>Puts a state back into the object.</summary>
+	/// <remarks>
+	/// The object holds the state when the call returns, so an <c>async</c> lambda is refused. A change that has to wait takes
+	/// the asynchronous delegates of <see cref="UndoEntryFactory"/>.
+	/// </remarks>
 	public required Action<TState> ApplyState { get; init; }
 
 	/// <summary>

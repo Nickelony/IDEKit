@@ -93,7 +93,8 @@ public sealed class UndoReentryTests
 		TaskCompletionSource isEnded = new();
 		Task<UndoResult>? left = null;
 
-		helper.Record(UndoEntryFactory.Create("helper", () => left = UndoAfterAsync(), () => { }));
+		// The body in braces answers nothing, so the undo of the helper does not wait for the flow.
+		helper.Record(UndoEntryFactory.Create("helper", () => { left = UndoAfterAsync(); }, () => { }));
 
 		document.Record(new RecordingUndoEntry("edit"));
 		document.MarkSaved();

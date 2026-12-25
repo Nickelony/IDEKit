@@ -35,6 +35,8 @@ internal sealed class UndoLedger(UndoActivity activity)
 			return;
 
 		UndoNode joined = Join(node, changes);
+
+		EndRefusals(joined);
 		List(joined, changes);
 
 		if (loss is not null)
@@ -106,6 +108,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 		long bytesBefore = node.Bytes;
 
 		node.Extend(change, places, last, descriptor);
+		EndRefusals(node);
 
 		foreach (UndoStepList list in node.Lists)
 		{
@@ -115,6 +118,19 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 		changes.Report(node, UndoStepChangeKind.Extended);
 		Settle(node, changes);
+	}
+
+	/// <summary>Forgets the refused undo of the steps that a new or extended step comes before.</summary>
+	/// <remarks>
+	/// The step of another author at another place keeps nobody from the refused one, so it leaves the way past that open,
+	/// however often that author records.
+	/// </remarks>
+	private static void EndRefusals(UndoNode newer)
+	{
+		IEnumerable<UndoNode> refused = newer.Lists.SelectMany(list => list.Done).Where(node => node.WasRefused);
+
+		foreach (UndoNode node in refused.Where(node => node.Authors.Any(newer.Authors.Contains) || newer.LiesOver(node)))
+			node.WasRefused = false;
 	}
 
 	/// <summary>Takes changes out of a step that is in use, because their entries can never run again.</summary>

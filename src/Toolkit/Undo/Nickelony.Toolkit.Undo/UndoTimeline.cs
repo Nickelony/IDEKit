@@ -477,10 +477,10 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>Notes how the last run of a step ended, for a host that offers a way past a refused undo.</summary>
-	internal void NoteRun(UndoStep step, bool isRefusedUndo)
+	internal static void NoteRun(UndoStep step, bool isRefusedUndo)
 	{
 		if (step.Node is { } node)
-			node.RefusedAt = isRefusedUndo ? _number : null;
+			node.WasRefused = isRefusedUndo;
 	}
 
 	/// <summary>Moves a step whose entries ran to the steps of its new state.</summary>
@@ -699,7 +699,9 @@ internal sealed class UndoTimeline
 	internal bool IsDirty(UndoStepList list) => list.IsDirty || Activity.IsRunning(list);
 
 	/// <summary>Whether a history holds a step, or something in progress has a part in it.</summary>
-	internal bool IsInUse(UndoStepList list) => list.Done.Count > 0 || list.Undone.Count > 0 || Activity.IsInUse(list);
+	/// <remarks>A save holds the places of the history only while the host reads, and it is in progress until the file is written.</remarks>
+	internal bool IsInUse(UndoStepList list) =>
+		list.Done.Count > 0 || list.Undone.Count > 0 || list.PendingSave is not null || Activity.IsInUse(list);
 
 	/// <summary>Begins a save, which holds everything while the host reads the document.</summary>
 	/// <returns>What is in progress in the history, or <see langword="null"/> when the save began.</returns>
@@ -860,7 +862,7 @@ internal sealed class UndoTimeline
 			return;
 
 		// The part runs now, and nobody has asked for the rest alone.
-		whole.RefusedAt = null;
+		whole.WasRefused = false;
 
 		run.Rest = [.. whole.Partition().Where(set => !set.Any(run.Part.Lists.Contains)).Select(whole.PartOn)];
 		_ledger.Exchange([whole], [run.Part, .. run.Rest], changes);

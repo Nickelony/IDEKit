@@ -430,8 +430,9 @@ public sealed class UndoHistory
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <see cref="UndoCaptureRequest{TState}.Description"/> is <see langword="null"/>, empty or whitespace-only,
-	/// <see cref="UndoCaptureRequest{TState}.Author"/> is empty or whitespace-only, or
-	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker.
+	/// <see cref="UndoCaptureRequest{TState}.Author"/> is empty or whitespace-only,
+	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker, or
+	/// <see cref="UndoCaptureRequest{TState}.ApplyState"/> is an <c>async</c> method.
 	/// </exception>
 	/// <remarks>
 	/// The capture holds its places until it is committed or disposed, because its old state is already taken: an undo or a
@@ -448,6 +449,8 @@ public sealed class UndoHistory
 		ArgumentNullException.ThrowIfNull(request.CaptureState);
 		ArgumentNullException.ThrowIfNull(request.ApplyState);
 		ArgumentNullException.ThrowIfNull(request.Places);
+
+		UndoDelegateEntry.ThrowIfAsyncVoid(request.ApplyState, nameof(request));
 
 		return Capture(request, Tracker.BeginCapture(this, request));
 	}
@@ -473,8 +476,9 @@ public sealed class UndoHistory
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <see cref="UndoCaptureRequest{TState}.Description"/> is <see langword="null"/>, empty or whitespace-only,
-	/// <see cref="UndoCaptureRequest{TState}.Author"/> is empty or whitespace-only, or
-	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker.
+	/// <see cref="UndoCaptureRequest{TState}.Author"/> is empty or whitespace-only,
+	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker, or
+	/// <see cref="UndoCaptureRequest{TState}.ApplyState"/> is an <c>async</c> method.
 	/// </exception>
 	/// <remarks>
 	/// The question and the claim are one call, as for <see cref="TryBeginGroup"/>.
@@ -492,6 +496,8 @@ public sealed class UndoHistory
 		ArgumentNullException.ThrowIfNull(request.CaptureState);
 		ArgumentNullException.ThrowIfNull(request.ApplyState);
 		ArgumentNullException.ThrowIfNull(request.Places);
+
+		UndoDelegateEntry.ThrowIfAsyncVoid(request.ApplyState, nameof(request));
 
 		holder = Tracker.TakeCapture(this, request, out UndoOpenChange open);
 		capture = holder is null ? Capture(request, open) : null;
@@ -671,7 +677,9 @@ public sealed class UndoHistory
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="entry"/> or <paramref name="extend"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="group"/> belongs to another tracker.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="group"/> belongs to another tracker, or <paramref name="extend"/> is an <c>async</c> method.
+	/// </exception>
 	/// <remarks>
 	/// <para>
 	/// It is the amendment that <see cref="IUndoEntry.TryMerge"/> makes for a plain entry,
@@ -716,6 +724,7 @@ public sealed class UndoHistory
 	{
 		ArgumentNullException.ThrowIfNull(entry);
 		ArgumentNullException.ThrowIfNull(extend);
+		UndoDelegateEntry.ThrowIfAsyncVoid(extend, nameof(extend));
 
 		return Tracker.TryAmend(this, entry, extend, group);
 	}
