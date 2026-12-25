@@ -216,6 +216,10 @@ that command.
   `IForeseeableFileChange`. Beside an entry that tells nothing, only what changed after the step ended blocks the
   operation, because the rest can be the work of that entry. Each operation is checked again when its turn comes, and an
   obstacle that only then shows fails the step halfway.
+- **The check does not ask about unsaved text.** The undo and the redo of a text leave the document that a view shows
+  unsaved, and the user saves it. A copy later in the same group then takes what the file on the disk holds, and a delete
+  that a participant refuses because of the unsaved text fails the step halfway. A command that edits a shown file, saves
+  it and copies or deletes it records a step for the edit and another one for the file.
 - **An item in use blocks the undo and the redo that would move or delete it,** and so does a folder that may not take
   the item that goes to it. The check asks the file system
   through `IWritableFileTreeFileSystem.FindHeldItem`, so a group is refused before its first entry runs. The
