@@ -265,8 +265,6 @@ These things move or lose the point:
 - **The point is lost until the next save** by a barrier, by a record that ends the redo of a saved step, by a
   change that is recorded at the places of an entry while it works and each undo and redo of such a change,
   and by a [revert](UndoAuthorsGuide.md#taking-a-group-back) of a group that was saved while it was open.
-- **A history with a `MaxDepth` of zero** is dirty after a record of its own, and an undo cannot bring it
-  back.
 
 ## Barriers and failures
 
@@ -288,8 +286,7 @@ tooltip "Nothing to undo after permanent delete", without running an undo:
   once an undo has taken them back.
 - **A later barrier replaces it, and `Clear` and `RemoveHistory` reset it.** So does an entry that leaves the
   oldest end of the undo list without running, because the list then ends at a loss that the barrier did not
-  cause, such as a step beyond a limit, each step of a history with a `MaxDepth` of zero, or an obsolete
-  entry.
+  cause, such as a step beyond a limit or an obsolete entry.
 
 An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 
@@ -333,13 +330,13 @@ A history takes its limits when it is created:
 UndoHistory level = tracker.CreateHistory("level", new UndoHistoryOptions { MaxDepth = 500 });
 ```
 
-`MaxDepth` keeps at most 100 steps by default and drops the oldest first. A group counts
-as one, and zero keeps nothing, which turns the history of one context off. `MaxEstimatedBytes` drops the
-oldest steps, done and undone, beyond a budget that the entries estimate, and it keeps the newest step, done
-or undone, even when that step alone is larger. An entry that tells no `EstimatedBytes` counts as nothing.
+`MaxDepth` keeps at most 100 steps by default and drops the oldest first. A group counts as one, and the
+smallest depth is 1. `MaxEstimatedBytes` drops the oldest steps, done and undone, beyond a budget that the
+entries estimate, and it keeps the newest step, done or undone, even when that step alone is larger. An entry
+that tells no `EstimatedBytes` counts as nothing.
 
 `UndoHistory.MaxDepth` changes the depth of a history in use, as a setting of the user does. A smaller value
-drops the oldest steps at once, and a larger one brings none back. A host that offers "undo off" sets zero.
+drops the oldest steps at once, and a larger one brings none back.
 
 - **Recording and reading are thread-safe.** A file operation records on a pool thread, and the UI reads. The
   history calls your code outside its lock, so an entry, a comparer or a handler can take a lock of the host,

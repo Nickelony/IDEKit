@@ -396,9 +396,8 @@ public sealed class UndoTracker
 	/// <remarks>
 	/// A group that touches several histories makes the same entry from its children, and an entry recorded
 	/// here while a group is open in the flow joins that group as one child over these histories, which the group keeps
-	/// together when it is cut. A history with a <see cref="UndoHistoryOptions.MaxDepth"/> of zero does not show the step,
-	/// and a later change there still counts as one that lies over it. The entry never merges, also when it names one history
-	/// only. A recorder that the ambient group does not reach passes its group to
+	/// together when it is cut. The entry never merges, also when it names one history only. A recorder that the ambient
+	/// group does not reach passes its group to
 	/// <see cref="RecordSpanning(IUndoEntry, IReadOnlyList{UndoHistory}, UndoGroup)"/>.
 	/// </remarks>
 	public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories)

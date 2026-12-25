@@ -24,7 +24,7 @@ internal sealed class UndoChangeSet
 	/// <summary>Queues what happened to a step, for each history that shows it.</summary>
 	internal void Report(UndoNode node, UndoStepChangeKind kind, UndoDropKind? dropKind = null)
 	{
-		foreach (UndoStepList list in node.Lists.Where(list => list.KeepsSteps))
+		foreach (UndoStepList list in node.Lists)
 			Report(node, list, kind, dropKind);
 	}
 

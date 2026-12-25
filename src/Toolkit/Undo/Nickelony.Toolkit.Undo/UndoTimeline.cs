@@ -100,7 +100,7 @@ internal sealed class UndoTimeline
 			UndoNode? blocking = node.IsDone ? Choose(over) : list.Undone.LastOrDefault(other => other != node && node.LiesOver(other, list));
 
 			if (blocking is not null)
-				return blocking.ShownNear(list);
+				return blocking.StepIn(list);
 
 			if (Activity.FindHolder(node, list, caller, whole) is { } holder)
 				return holder.StepIn(list);
@@ -371,7 +371,7 @@ internal sealed class UndoTimeline
 	internal UndoAmendment? BeginAmend(UndoStepList list, UndoOpenChange? group, IUndoEntry entry, UndoChangeSet changes)
 	{
 		// A group that holds nothing of this history leaves its steps as they are, and commits later with a later change. A
-		// removed history and one with no depth hold no step, so nothing is found there.
+		// removed history holds no step, so nothing is found there.
 		UndoChange? change = group?.Changes.LastOrDefault(one => one.IsOn(list));
 		UndoNode? step = change is null ? list.Done.LastOrDefault(node => !node.IsSpanning && ReferenceEquals(node.Changes[^1].Entry, entry)) : null;
 

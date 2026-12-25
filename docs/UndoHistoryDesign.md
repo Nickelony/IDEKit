@@ -320,7 +320,7 @@ changes nothing in these cases:
 - The last save holds the entry, because a save seals the newest entry.
 - A later change touched a place of the entry, also one of a group that is open or one whose step was dropped alone, or an
   open capture holds a place.
-- The history is removed, or its `MaxDepth` is zero.
+- The history is removed.
 - A run, a merge or another amend uses the entry.
 - The step of the entry spans several histories, or no step ends with it.
 
@@ -399,7 +399,6 @@ which two authors who undo beside each other do not have.
   entry is extended, the file can hold a half of the change, and nothing tells the history which half.
   [Section 6 of the design for several authors](UndoAuthorsDesign.md#6-how-the-engine-keeps-the-order) has the
   rule.
-- **A history that keeps no steps** is dirty after a record of its own, although no step can say so.
 - **A document history follows the store.** `IsDirty` of the document store compares content and stays the authority for
   a document, because typed text that equals the saved text is clean whichever steps led there. The document history
   marks nothing in the flow of an undo, because the set of the done steps answers there already. The saved point serves
@@ -486,11 +485,10 @@ never throws for it.
   end of the undo list without running clears it, as a step beyond a limit, a spanning step that another
   history dropped, `ClearOwnEntries` and the drop of an obsolete step do, because the list then ends at a loss
   that the barrier did not cause. A step that an undo uses when a barrier drops it leaves at the end of the
-  undo, and the history then names that barrier. The oldest end is the last step of `UndoSteps`. A history
-  without depth shows no steps, so its text stays until the next barrier, and a removed history has none. The
-  getter returns `null` while the list holds an entry, so a host reads the value without a `CanUndo` guard.
-  The runner's message reads the same field, so "Nothing to undo after" never names a barrier that the list
-  has moved past.
+  undo, and the history then names that barrier. The oldest end is the last step of `UndoSteps`. A removed
+  history has no text. The getter returns `null` while the list holds an entry, so a host reads the value
+  without a `CanUndo` guard. The runner's message reads the same field, so "Nothing to undo after" never names
+  a barrier that the list has moved past.
 - **`Clear()` forgets every entry and any barrier**, as a host does when it closes the folder or replaces the
   level that the history belongs to. It leaves the saved point where it was, unless the document is halfway in a change
   or a save is on its way (section 2.7). An open capture leaves no step then. `UndoTracker.Clear()` does it for every
@@ -503,21 +501,9 @@ never throws for it.
 ### 2.9 Depth and what a host reads
 
 Each history keeps at most `MaxDepth` steps of each author and drops the oldest first. A group counts as one.
-The default is 100, and a negative value throws. Zero keeps nothing: every record is disposed at once and
-`CanUndo` stays `false`, which is how a host turns off the history of one context. An open group keeps its
-entries there until it closes, because another history can keep its step, and a step without them would be
-half of the action.
-
+The default is 100, and a value less than 1 throws, because a history always keeps its newest step.
 `UndoHistory.MaxDepth` changes the depth later. A smaller one drops the oldest steps by the same rule as a
-record does. Zero also drops the newest ones, except the steps that another history shows, which this one
-hides and shows again once it has a depth. `StepChanged` reports the hidden ones as dropped and the shown ones
-as recorded, so a mirror of the lists stays right.
-
-A spanning step over a history with `MaxDepth` zero is a step of the others. It leaves once none of its
-histories shows it, such as the rest of a step that was undone in the only one that did. The history without
-depth shows none and raises no `StepChanged`. It still knows the order of these steps, because their undo
-changes its document: its saved point follows them, and a record or a barrier there ends the ones that it lies
-over.
+record does.
 
 The unit is the step and not the byte, because the step is what the user counts. An entry that holds a large
 state estimates its bytes, and a history with `MaxEstimatedBytes` also drops the oldest steps beyond that

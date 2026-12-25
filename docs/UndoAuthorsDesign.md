@@ -446,10 +446,9 @@ The normal run takes some thousand sessions from fixed seeds. `NICKELONY_UNDO_SE
 session that fails is shortened to the calls that matter before the test prints it.
 
 More tests play every session of a few calls: two authors at nested places, changes in progress, groups inside groups,
-a save on its way, two histories, a history beside one that keeps no steps, and calls that other flows make at each
-moment of a run. The rules answer for each of these sessions that they know. The sessions also check that nobody gets a
-place that a group or a capture still holds. The normal run takes all sessions of four calls, and
-`NICKELONY_UNDO_SESSION_LENGTH` sets another length.
+a save on its way, two histories, and calls that other flows make at each moment of a run. The rules answer for each of
+these sessions that they know. The sessions also check that nobody gets a place that a group or a capture still holds.
+The normal run takes all sessions of four calls, and `NICKELONY_UNDO_SESSION_LENGTH` sets another length.
 
 Two tables cover what a session reaches too seldom. One lists the ways in which a place goes from one holder to the next
 while a group of another author waits for it. The other lists the waits of the package, each beside a host that guards

@@ -114,10 +114,7 @@ internal static class ScriptedSessionGenerator
 		return new ScriptedSession(
 			new UndoHistoryOptions { MaxDepth = Pick(random, 2, 3, 50, 50), MaxEstimatedBytes = Pick<long?>(random, null, null, 4) },
 			[.. Enumerable.Range(0, random.Next(4, 26)).Select(_ => CreateCallWithOthers(random, kinds))]
-		)
-		{
-			IsOtherOff = random.Next(8) == 0,
-		};
+		);
 	}
 
 	/// <summary>
@@ -136,10 +133,7 @@ internal static class ScriptedSessionGenerator
 					.Select(_ => CreateCallWithOthers(random, s_acrossHistories))
 					.Select(call => call with { History = random.Next(2), Slot = call.Slot ?? (random.Next(2) == 0 ? Pick(random, "G", "H", "K") : null) }),
 			]
-		)
-		{
-			IsOtherOff = random.Next(6) == 0,
-		};
+		);
 	}
 
 	/// <summary>
@@ -363,16 +357,13 @@ internal sealed record ScriptedSession(UndoHistoryOptions Options, IReadOnlyList
 	/// <summary>Whether one author who names no places makes the calls, so two plain lists show the same.</summary>
 	public bool IsByOneAuthor { get; init; }
 
-	/// <summary>Whether the second history keeps no steps.</summary>
-	public bool IsOtherOff { get; init; }
-
 	/// <summary>Whether <see cref="FakeRuleHistories"/> can play the session as well.</summary>
-	private bool IsKnownToRules => !IsOtherOff && Options.MaxEstimatedBytes is null && Calls.All(FakeRuleHistories.Knows);
+	private bool IsKnownToRules => Options.MaxEstimatedBytes is null && Calls.All(FakeRuleHistories.Knows);
 
 	/// <summary>Plays the session, and returns the property that broke, or <see langword="null"/> when all held.</summary>
 	public async Task<string?> PlayAsync()
 	{
-		SessionTestHost world = new(Options, otherOptions: IsOtherOff ? Options with { MaxDepth = 0 } : null);
+		SessionTestHost world = new(Options);
 		string? difference = null;
 
 		FakeHistories? model =
@@ -390,6 +381,6 @@ internal sealed record ScriptedSession(UndoHistoryOptions Options, IReadOnlyList
 	}
 
 	public override string ToString() =>
-		$"depth {Options.MaxDepth}, budget {Options.MaxEstimatedBytes?.ToString(CultureInfo.InvariantCulture) ?? "none"}{(IsOtherOff ? ", y keeps no steps" : string.Empty)}\n"
+		$"depth {Options.MaxDepth}, budget {Options.MaxEstimatedBytes?.ToString(CultureInfo.InvariantCulture) ?? "none"}\n"
 		+ string.Join('\n', Calls.Select((call, index) => $"{index + 1, 3}. {call}"));
 }

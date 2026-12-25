@@ -17,7 +17,7 @@ public sealed record UndoHistoryOptions
 	/// The largest number of steps the undo list keeps for each author; a group counts as one.
 	/// <see cref="UndoHistory.MaxDepth"/> changes it later.
 	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is less than 1.</exception>
 	/// <remarks>
 	/// <para>
 	/// The history drops the oldest step of the author who has too many, which is the last one in the order of the undo calls,
@@ -39,18 +39,13 @@ public sealed record UndoHistoryOptions
 	/// step and a barrier at its newest place take a time that grows with the square of its length. That is less than 1 ms
 	/// at 100 steps, about 25 ms at 1,000 and several seconds at 10,000, and every other call of the tracker waits meanwhile.
 	/// </para>
-	/// <para>
-	/// Zero keeps nothing: every step is disposed at its record, a group at its commit, and <see cref="UndoHistory.CanUndo"/> stays
-	/// <see langword="false"/>, which turns the history of one context off. An entry over this and other histories is a step
-	/// of the others. It leaves them when a record here changes its places, because nothing takes that change back.
-	/// </para>
 	/// </remarks>
 	public int MaxDepth
 	{
 		get => _maxDepth;
 		init
 		{
-			ArgumentOutOfRangeException.ThrowIfNegative(value);
+			ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
 			_maxDepth = value;
 		}
 	}

@@ -549,24 +549,6 @@ public sealed class UndoCaptureTests
 		Assert.AreEqual("3", UndoTestHost.Show(host.Level.UndoSteps));
 	}
 
-	// The inner capture read a state that holds a half of the outer change, which the host then took back.
-	[TestMethod]
-	public void Commit_OnAHistoryWithoutSteps_TellsThatThePlacesAreFree()
-	{
-		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 0 });
-		using UndoCaptureHandle<string[]> drag = host.Capture("drag", "ada", "r1/a");
-
-		Assert.IsFalse(host.Level.TryBeginGroup("batch", UndoPlaces.Of("r1/a"), out _, out _));
-
-		int changedCount = 0;
-		host.Level.Changed += (_, _) => changedCount++;
-		host.Set("r1/a", "1");
-
-		Assert.AreEqual(UndoCaptureOutcome.NoStep, drag.Commit());
-		Assert.AreEqual(1, changedCount);
-		Assert.IsTrue(host.Level.IsDirty);
-	}
-
 	// ---- Merges.
 
 	// A brush that goes from one room to the next has one key, and the entry of the first room cannot take back the second.

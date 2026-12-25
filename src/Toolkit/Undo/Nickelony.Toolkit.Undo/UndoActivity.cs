@@ -72,7 +72,7 @@ internal sealed class UndoActivity
 			return holder.StepIn(list);
 
 		if (FindRun(list, places, caller) is { } run)
-			return (run.Step ?? run.Part).ShownNear(list);
+			return (run.Step ?? run.Part).StepIn(list);
 
 		Hold(open, list, places);
 		return null;

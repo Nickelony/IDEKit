@@ -388,25 +388,6 @@ public sealed class UndoObsoleteEntryTests
 	}
 
 	[TestMethod]
-	public async Task WhatIsLeftInAHistoryWithoutSteps_LeavesAsWell()
-	{
-		RecordingUndoEntry other = new("other");
-		_b.MaxDepth = 0;
-
-		using (_tracker.BeginGroup("Rework"))
-		{
-			_a.Record(Gone("delete a texture"));
-			_b.Record(other);
-		}
-
-		Assert.AreEqual(UndoOutcome.Incomplete, (await _a.UndoAsync(Token)).Outcome);
-		_b.MaxDepth = 5;
-
-		Assert.IsEmpty(_b.RedoSteps);
-		Assert.AreSequenceEqual(["check-undo other", "undo other", "dispose other"], other.Log);
-	}
-
-	[TestMethod]
 	public async Task AHistoryThatLosesItsOldestPart_NoLongerEndsAtItsBarrier()
 	{
 		_a.RecordBarrier("a permanent delete");

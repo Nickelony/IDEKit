@@ -852,31 +852,6 @@ public sealed class UndoGroupRevertTests
 		Assert.AreEqual("Batch", UndoTestHost.Show(history.UndoSteps), "The group commits as its disposal would.");
 	}
 
-	[TestMethod]
-	[DataRow(false)]
-	[DataRow(true)]
-	public async Task RevertAsync_OverAHistoryWithoutSteps_TakesBackEverything(bool hasOtherHistory)
-	{
-		UndoTracker tracker = new();
-		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
-		UndoHistory on = tracker.CreateHistory("on");
-		RecordingUndoEntry edit = new("set 5");
-
-		UndoGroup group = tracker.BeginGroup("Batch");
-		off.Record(edit);
-
-		if (hasOtherHistory)
-			on.Record(new RecordingUndoEntry("add room"));
-
-		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
-
-		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
-		Assert.Contains("undo set 5", edit.Log);
-		Assert.AreEqual(1, edit.DisposeCount);
-		Assert.IsFalse(off.IsDirty);
-		Assert.IsFalse(on.CanUndo);
-	}
-
 	// Everything that an action can do at r1/b so that no entry of its group takes it back. Only the last two leave nothing.
 	private static readonly Dictionary<string, Action<UndoTestHost, UndoGroup>> s_changes = new()
 	{

@@ -322,19 +322,6 @@ public sealed class UndoAmendTests
 	}
 
 	[TestMethod]
-	public void TryAmendNewest_OnAHistoryWithNoDepth_AnswersFalse()
-	{
-		UndoHistory off = new UndoTracker().CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
-
-		RecordingUndoEntry entry = new("entry");
-
-		off.Record(entry);
-
-		Assert.IsFalse(off.TryAmendNewest(entry, static () => { }));
-		Assert.IsFalse(off.CanUndo);
-	}
-
-	[TestMethod]
 	public async Task TryAmendNewest_UnderARecordThatSpansTheHistoryAndARunningOne_AnswersFalse()
 	{
 		UndoTracker tracker = new();

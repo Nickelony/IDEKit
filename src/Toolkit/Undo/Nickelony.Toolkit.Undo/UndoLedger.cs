@@ -12,7 +12,6 @@ namespace Nickelony.Toolkit.Undo;
 internal sealed class UndoLedger(UndoActivity activity)
 {
 	private static readonly UndoLoss s_limit = new(UndoDropKind.LimitReached, "a later step over it left the history");
-	private static readonly UndoLoss s_noSteps = new(UndoDropKind.Barrier, "a history of it keeps no steps");
 
 	/// <summary>Puts a new step on its lists.</summary>
 	/// <remarks>
@@ -27,13 +26,6 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <param name="changes">The changes that the caller completes.</param>
 	internal void Enter(UndoNode node, UndoLoss? loss, UndoChangeSet changes)
 	{
-		// A history without steps ends at the step that it does not keep, and no longer at the barrier before it.
-		foreach (UndoStepList list in node.Lists.Where(list => !list.KeepsSteps))
-			list.BarrierDescription = null;
-
-		if (DropHidden([node], loss ?? s_noSteps, changes))
-			return;
-
 		UndoNode joined = Join(node, changes);
 
 		EndRefusals(joined);
@@ -48,36 +40,10 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <summary>
 	/// Changes the depth of a history that has steps already, and drops the oldest ones that are too many now.
 	/// </summary>
-	/// <remarks>
-	/// Without depth, a history keeps no step of its own, also not the newest. It hides the steps that it shares with others
-	/// and shows them again once it has a depth, so its events say so.
-	/// </remarks>
 	internal void ChangeDepth(UndoStepList list, int maxDepth, UndoChangeSet changes)
 	{
-		bool wasShown = list.KeepsSteps;
-
-		if (wasShown && maxDepth == 0)
-		{
-			if (list.Done.Count > 0)
-				list.BarrierDescription = null;
-
-			foreach (UndoNode node in list.Done.Concat(list.Undone))
-				changes.Report(node, list, UndoStepChangeKind.Dropped, UndoDropKind.LimitReached);
-		}
-
 		list.MaxDepth = maxDepth;
 		changes.MarkChanged(list);
-
-		_ = DropHidden([.. list.Done, .. list.Undone], s_limit, changes);
-
-		if (!wasShown && maxDepth > 0)
-		{
-			foreach (UndoNode node in list.Done.Concat(list.Undone))
-				changes.Report(node, list, UndoStepChangeKind.Recorded);
-
-			foreach (UndoNode node in list.Undone)
-				changes.Report(node, list, UndoStepChangeKind.Undone);
-		}
 
 		KeepLimits([list], changes);
 	}
@@ -151,8 +117,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 			if (list.FindLastToUndo(author: null) == node)
 				list.BarrierDescription = null;
 
-			if (list.KeepsSteps)
-				changes.Report(node, list, UndoStepChangeKind.Dropped, loss.Kind);
+			changes.Report(node, list, UndoStepChangeKind.Dropped, loss.Kind);
 		}
 
 		Exchange([node], [rest], changes);
@@ -211,14 +176,11 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 	/// <summary>
 	/// Brings a step under the rules of the lists again, whatever changed it where it is: it joins the steps that lie over
-	/// it and under it by now, it leaves when no history shows it any more, and its histories keep their limits.
+	/// it and under it by now, and its histories keep their limits.
 	/// </summary>
 	/// <remarks>Nothing happens to a step in use, which comes here at the end of the use.</remarks>
 	internal void Settle(UndoNode node, UndoChangeSet changes)
 	{
-		if (node.IsListed && DropHidden([node], s_noSteps, changes))
-			return;
-
 		if (node is { IsListed: true, IsDone: true, Pin: null } && Join(node, changes) is { } joined && joined != node)
 			List(node = joined, changes);
 
@@ -451,19 +413,6 @@ internal sealed class UndoLedger(UndoActivity activity)
 		node.IsListed = true;
 
 		changes.Report(node, UndoStepChangeKind.Recorded);
-	}
-
-	/// <summary>
-	/// Drops those of some steps that no history shows, because each history of them keeps no steps. Nobody could run or drop
-	/// such a step.
-	/// </summary>
-	/// <returns>Whether one of them left.</returns>
-	private bool DropHidden(IEnumerable<UndoNode> nodes, UndoLoss loss, UndoChangeSet changes)
-	{
-		UndoNode[] hidden = [.. nodes.Where(node => !node.Lists.Any(list => list.KeepsSteps))];
-		Leave(hidden, loss, changes);
-
-		return hidden.Length > 0;
 	}
 
 	/// <summary>

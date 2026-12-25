@@ -555,10 +555,6 @@ of the document. The last change is not the last commit, so a group that commits
 at its own commit. A group that began before the other steps and changed something after them is the oldest
 step and has the last change. The history then holds more than its limit until a later step lets the group go.
 
-A step over several histories that includes one with a `MaxDepth` of zero shows in the other ones. A later
-record in the history without depth cannot be taken back, so it ends such a step where it changed the same
-place.
-
 ## The commands of several authors
 
 `UndoCommandOptions.ResolveAuthor` answers who runs a command of the [command

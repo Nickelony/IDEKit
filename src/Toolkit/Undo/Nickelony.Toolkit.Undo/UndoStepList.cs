@@ -33,12 +33,6 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 
 	internal bool IsRemoved { get; set; }
 
-	/// <summary>
-	/// Whether the history keeps steps. One without depth keeps none of its own and shows none, and it still orders the
-	/// steps that it shares with a history that keeps them, because a later change here lies over them as well.
-	/// </summary>
-	internal bool KeepsSteps => MaxDepth > 0;
-
 	/// <summary>The done steps, sorted by their last change.</summary>
 	internal IReadOnlyList<UndoNode> Done => _done;
 
@@ -69,12 +63,10 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>Counts what changed the document, so a save sees that something came while the host read it.</summary>
 	internal long Revision { get; private set; }
 
-	/// <summary>
-	/// The text of the barrier that bounds an empty undo list, which one without depth always is; a removed history has none.
-	/// </summary>
+	/// <summary>The text of the barrier that bounds an empty undo list; a removed history has none.</summary>
 	internal string? BarrierDescription
 	{
-		get => !IsRemoved && (_done.Count == 0 || !KeepsSteps) ? _barrierDescription : null;
+		get => !IsRemoved && _done.Count == 0 ? _barrierDescription : null;
 		set => _barrierDescription = value;
 	}
 
@@ -131,7 +123,7 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	internal IEnumerable<UndoNode> List(bool redo, UndoAuthorKey? author)
 	{
 		// Nobody walks a long list for an author who has no step on it.
-		if (!KeepsSteps || (!redo && author is { } one && DepthOf(one) == 0))
+		if (!redo && author is { } one && DepthOf(one) == 0)
 			return [];
 
 		return (redo ? _undone.AsEnumerable().Reverse() : ListDone(_done.Count)).Where(node => node.IsBy(author));
@@ -165,10 +157,6 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// </returns>
 	internal UndoNode? FindStepBeyondLimits(IEnumerable<UndoOpenChange> openGroups)
 	{
-		// The steps here are those of another history, whose limits count them.
-		if (!KeepsSteps)
-			return null;
-
 		UndoNode[] beyondDepth =
 		[
 			.. Authors.Where(author => DepthOf(author) > MaxDepth).Select(author => FindOldest(author, openGroups)).OfType<UndoNode>().Distinct(),
@@ -189,7 +177,7 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// </returns>
 	internal UndoNode? FindLastToUndo(UndoAuthorKey? author)
 	{
-		int end = KeepsSteps ? _done.FindIndex(node => node.IsBy(author)) : -1;
+		int end = _done.FindIndex(node => node.IsBy(author));
 
 		if (end < 0)
 			return null;

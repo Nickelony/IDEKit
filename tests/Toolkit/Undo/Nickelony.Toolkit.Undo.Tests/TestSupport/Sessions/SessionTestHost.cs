@@ -81,11 +81,11 @@ internal sealed class SessionTestHost
 	private int _entryCount;
 	private string? _broken;
 
-	public SessionTestHost(UndoHistoryOptions options, UndoHistoryOptions? otherOptions = null)
+	public SessionTestHost(UndoHistoryOptions options)
 	{
 		_tracker = new UndoTracker(reportFault: exception => Report($"a fault was contained: {exception.Message}"));
 		_tracker.RunCompleted += (_, run) => _hasCut |= run.Result.Outcome == UndoOutcome.Incomplete;
-		_histories = [_tracker.CreateHistory("x", options), _tracker.CreateHistory("y", otherOptions ?? options)];
+		_histories = [_tracker.CreateHistory("x", options), _tracker.CreateHistory("y", options)];
 		_saved = [ReadHistory(0), ReadHistory(1)];
 
 		foreach (UndoHistory history in _histories)
@@ -921,13 +921,10 @@ internal sealed class SessionTestHost
 				Report("a step waits for another one that cannot run either");
 		}
 
-		if (_histories.SelectMany(history => history.List.Done.Concat(history.List.Undone)).Any(node => !node.Lists.Any(list => list.KeepsSteps)))
-			Report("a list holds a step that no history shows");
-
 		if (listed.Any(step => !step.IsDone && step.Step.IsPermanentlyRefused))
 			Report("a redo can never run");
 
-		if (_histories.Any(history => history.List.KeepsSteps && (history.UndoSteps.Count != history.List.Done.Count || history.RedoSteps.Count != history.List.Undone.Count)))
+		if (_histories.Any(history => history.UndoSteps.Count != history.List.Done.Count || history.RedoSteps.Count != history.List.Undone.Count))
 			Report("a history holds a step that it does not show");
 
 		if (!listed.SetEquals(_stepsOfEvents.Select(step => (step.Key, step.Value))))
@@ -939,17 +936,13 @@ internal sealed class SessionTestHost
 		UndoHistoryOptions options = history.List.Options;
 		IReadOnlyList<UndoNode> done = history.List.Done;
 
-		foreach (string? author in done.SelectMany(node => node.Authors).Distinct().Where(_ => options.MaxDepth > 0))
+		foreach (string? author in done.SelectMany(node => node.Authors).Distinct())
 		{
 			UndoNode[] own = [.. done.Where(node => node.Authors.Contains(author))];
 
 			if (IsBeyond(history, $"depth of {author}", own.Length, options.MaxDepth, own[0], [own[^1], done[^1], history.NextUndo?.Node, history.ForAuthor(author).NextUndo?.Node]))
 				Report("an author has more steps than the depth allows");
 		}
-
-		// A history without depth shows none of the steps that it shares with the other one, whose limits count them.
-		if (options.MaxDepth == 0)
-			return;
 
 		long bytes = history.UndoSteps.Concat(history.RedoSteps).Sum(step => step.Node?.Changes.Sum(change => change.Entry.EstimatedBytes) ?? 0);
 
@@ -974,7 +967,7 @@ internal sealed class SessionTestHost
 		bool isNewestGone = last < _lastChanges[index].OfSteps && lastHere < _lastChanges[index].Here;
 
 		// A step of both histories leaves them together, so the limit of one can take the last step of the other.
-		if (!_hasEndedBrokenGroup && list.KeepsSteps && isNewestGone && _drops.SetEquals([(_histories[index], UndoDropKind.LimitReached)]))
+		if (!_hasEndedBrokenGroup && isNewestGone && _drops.SetEquals([(_histories[index], UndoDropKind.LimitReached)]))
 			Report("a limit took the step with the last change");
 
 		_lastChanges[index] = (last, lastHere);
