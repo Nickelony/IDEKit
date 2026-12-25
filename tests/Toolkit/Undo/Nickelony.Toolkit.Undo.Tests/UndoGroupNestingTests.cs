@@ -265,11 +265,7 @@ public sealed class UndoGroupNestingTests
 		UndoGroup batch = _host.Open("batch", "ada");
 		_ = _host.Write("ada", "r1/a", "1", batch);
 
-		using UndoGroup nested = _host.InOwnFlow(() =>
-		{
-			using IDisposable entered = batch.Enter();
-			return _host.Tracker.BeginGroup("nested", "ada");
-		});
+		using UndoGroup nested = _host.InFlowOf(batch, () => _host.Tracker.BeginGroup("nested", "ada"));
 
 		Assert.IsFalse(Level.TryBeginCapture(_host.CreateRequest("drag", "ada", "r1/a"), out _, out UndoStep? holder));
 		Assert.AreEqual("batch", holder.Description);
@@ -286,15 +282,10 @@ public sealed class UndoGroupNestingTests
 	}
 
 	[TestMethod]
-	public void ACaptureForANamedGroup_IsKeptOutByANestedGroupOfAFlowBeside_AndByAGroupOfAnotherAuthor()
+	public async Task ACaptureForANamedGroup_IsKeptOutByANestedGroupOfAFlowBeside_AndByAGroupOfAnotherAuthor()
 	{
 		using UndoGroup outer = _host.Tracker.BeginGroup("outer", "ada");
-
-		using UndoGroup beside = _host.InOwnFlow(() =>
-		{
-			using IDisposable entered = outer.Enter();
-			return Take("r1", "ada", "beside");
-		});
+		using UndoGroup beside = await Task.Run(() => Take("r1", "ada", "beside"), TestContext.CancellationToken);
 
 		using UndoGroup other = Take("r2", "linus", "other");
 
@@ -409,41 +400,5 @@ public sealed class UndoGroupNestingTests
 
 		Assert.AreEqual("work", UndoTestHost.Show(Level.UndoSteps), "The run ended before the change, so the change is no part of it.");
 		Assert.IsNull(FindHolder("r1"));
-	}
-
-	[TestMethod]
-	public void AHandle_LeavesTheFlowInAGroupThatItEnteredLater_AndMeansNothingToAFlowThatNeverCameFromIt()
-	{
-		UndoGroup outer = _host.Open("outer", "ada");
-
-		UndoGroup inner = _host.InOwnFlow(() =>
-		{
-			using (outer.Enter())
-				return _host.Tracker.BeginGroup("inner", "ada");
-		});
-
-		IDisposable ofOuter = outer.Enter();
-		IDisposable ofInner = inner.Enter();
-
-		_ = _host.InOwnFlow(() =>
-		{
-			using UndoGroup other = _host.Tracker.BeginGroup("other");
-			ofInner.Dispose();
-
-			return _host.Write(null, "r2/a", "in other");
-		});
-
-		Assert.AreEqual("other", UndoTestHost.Show(Level.UndoSteps));
-
-		ofOuter.Dispose();
-		_ = _host.Write(null, "r1/a", "in inner");
-		Assert.HasCount(1, Level.UndoSteps);
-
-		ofInner.Dispose();
-		_ = _host.Write(null, "r1/b", "own");
-		Assert.AreEqual("own | other", UndoTestHost.Show(Level.UndoSteps));
-
-		inner.Dispose();
-		outer.Dispose();
 	}
 }

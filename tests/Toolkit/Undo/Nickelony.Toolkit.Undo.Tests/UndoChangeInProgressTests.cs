@@ -136,8 +136,11 @@ public sealed class UndoChangeInProgressTests
 		_ = _host.Write("linus", "r1", "2", group);
 		_ = _host.Write("linus", "r2/a", "3", group);
 
-		using (group.Enter())
+		_ = _host.InFlowOf(group, () =>
+		{
 			Level.RecordBarrier("a purge of b", UndoPlaces.Of("r1/b"));
+			return true;
+		});
 
 		group.Dispose();
 
@@ -280,8 +283,8 @@ public sealed class UndoChangeInProgressTests
 		_ = host.Write("linus", "r1/a", "3");
 
 		// Only the flow of the group is free to undo at its places.
-		using (group.Enter())
-			Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync(TestContext.CancellationToken)).Outcome);
+		UndoResult undo = await host.InFlowOf(group, () => host.Level.UndoAsync(TestContext.CancellationToken));
+		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
 
 		if (cause == "discard")
 			host.Level.Discard(host.Level.UndoSteps[0], "a discard");

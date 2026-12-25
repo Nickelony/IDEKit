@@ -215,17 +215,13 @@ disposes its group in another execution context:
   the group.
 - **The ambient value misses some cases.** It misses work queued before the group opened, such as a debounce
   timer that started earlier, and code that suppressed the flow of the execution context.
-- **An `async` method keeps its slot to itself.** What it opens does not reach its caller, so `UndoGroup.Enter` puts a
-  flow into a group that another method opened.
-- **A handle of `Enter` finds its own place in the slot.** It takes the group out also when others were opened
-  over it, and with it the closed ones that lie there and the open ones that joined the group. What a flow
-  records after the handle so never goes into a group that it left, where a revert would take it back.
+- **An `async` method keeps its slot to itself.** A group that it opens does not reach its caller, which names the group
+  instead.
 - **A nested dispatcher frame is a miss too.** Input that a nested dispatcher frame handles, such as a modal
   dialog opened inside the run, inherits the group of the code that opened the frame.
 
 A recorder that can be in one of these cases takes the group from the code that started the work and passes it to
-`Record`, as in `history.Record(entry, group)`, or enters the group. The capture request of section 2.4 carries the
-group the same way.
+`Record`, as in `history.Record(entry, group)`. The capture request of section 2.4 carries the group the same way.
 
 ### 2.4 Capture and the swap entry
 

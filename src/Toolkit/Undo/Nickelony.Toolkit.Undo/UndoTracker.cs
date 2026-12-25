@@ -355,9 +355,8 @@ public sealed class UndoTracker
 	/// suppressed the flow of the execution context, and input that a nested dispatcher frame handles. A recorder that
 	/// can be in one of these cases takes the group from the code that started the work and passes it to
 	/// <see cref="UndoHistory.Record"/> or, for an entry over several histories, to
-	/// <see cref="RecordSpanning(IUndoEntry, IReadOnlyList{UndoHistory}, UndoGroup)"/>, or it enters the group with
-	/// <see cref="UndoGroup.Enter"/>. An <c>async</c> method that opens a group and returns it leaves its caller
-	/// outside, so the caller enters the group too.
+	/// <see cref="RecordSpanning(IUndoEntry, IReadOnlyList{UndoHistory}, UndoGroup)"/>. An <c>async</c> method that opens a
+	/// group and returns it leaves its caller outside, so the caller names the group too.
 	/// </para>
 	/// <para>
 	/// An open group holds the places that its entries changed: an undo or a redo there from outside the group is refused
@@ -491,15 +490,6 @@ public sealed class UndoTracker
 
 		save = begun;
 		return holder;
-	}
-
-	/// <summary>Puts the calling flow into a group until the handle is disposed.</summary>
-	internal IDisposable EnterGroup(UndoGroup group)
-	{
-		FlowEntry entry = new(this);
-		_ = EnterFlow(group, entry);
-
-		return entry;
 	}
 
 	/// <summary>Finds what the calling flow has open, whose places are free to it.</summary>
@@ -932,8 +922,8 @@ public sealed class UndoTracker
 		};
 	}
 
-	private UndoGroupFrame EnterFlow(UndoGroup group, object? entry = null) =>
-		_frames.Value = new UndoGroupFrame(group, _frames.Value?.SkipClosed(), entry);
+	private UndoGroupFrame EnterFlow(UndoGroup group) =>
+		_frames.Value = new UndoGroupFrame(group, _frames.Value?.SkipClosed());
 
 	private UndoGroup? OpenAmbient() => _frames.Value?.FindOpen();
 
@@ -954,11 +944,4 @@ public sealed class UndoTracker
 	}
 
 	private void RaiseActiveHistoryChanged() => Host.Announce(() => Host.Raise(ActiveHistoryChanged, sender: this));
-
-	/// <summary>Takes the calling flow out of the group that it entered.</summary>
-	/// <remarks>A disposal in another flow finds nothing to leave there, and does not use the handle up.</remarks>
-	private sealed class FlowEntry(UndoTracker tracker) : IDisposable
-	{
-		public void Dispose() => tracker._frames.Value = tracker._frames.Value?.Leave(this)?.SkipClosed();
-	}
 }

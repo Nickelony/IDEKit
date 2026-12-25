@@ -14,6 +14,7 @@ internal sealed class UndoTestHost
 
 	private readonly ExecutionContext _flow = ExecutionContext.Capture() ?? throw new InvalidOperationException("The flow of the test is suppressed.");
 	private readonly Dictionary<string, string> _values = s_cells.ToDictionary(cell => cell, _ => "-");
+	private readonly Dictionary<UndoGroup, ExecutionContext> _flowsOfGroups = [];
 	private readonly HashSet<(string Cell, string Value)> _seen = [.. s_cells.Select(cell => (cell, "-"))];
 
 	public UndoTestHost(UndoHistoryOptions? options = null)
@@ -94,18 +95,30 @@ internal sealed class UndoTestHost
 		_ = _seen.Add((place, value));
 	}
 
-	/// <summary>Opens a group in a flow of its own, so only what names the group joins it.</summary>
-	public UndoGroup Open(string description, string author) =>
-		InOwnFlow(() => Tracker.BeginGroup(description, author));
+	/// <summary>
+	/// Opens a group in a flow of its own, so only what names the group or goes on in its flow joins it.
+	/// </summary>
+	public UndoGroup Open(string description, string author) => InOwnFlow(() =>
+	{
+		UndoGroup group = Tracker.BeginGroup(description, author);
+		_flowsOfGroups[group] = ExecutionContext.Capture() ?? _flow;
+
+		return group;
+	});
+
+	/// <summary>Goes on in the flow of a group that <see cref="Open"/> opened.</summary>
+	public T InFlowOf<T>(UndoGroup group, Func<T> call) => InFlow(_flowsOfGroups[group], call);
 
 	/// <summary>
 	/// Makes a call in a flow of its own, which sees no group of the test and leaves none open in it.
 	/// </summary>
-	public T InOwnFlow<T>(Func<T> call)
+	public T InOwnFlow<T>(Func<T> call) => InFlow(_flow, call);
+
+	private static T InFlow<T>(ExecutionContext flow, Func<T> call)
 	{
 		T? result = default;
 
-		ExecutionContext.Run(_flow, _ => result = call(), state: null);
+		ExecutionContext.Run(flow, _ => result = call(), state: null);
 		return result!;
 	}
 

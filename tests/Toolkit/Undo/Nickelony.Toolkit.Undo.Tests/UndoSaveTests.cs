@@ -177,7 +177,7 @@ public sealed class UndoSaveTests
 		if (kind != "group")
 			group.Dispose();
 
-		using (UndoSaveHandle save = _host.InOwnFlow(() => group.IsClosed ? Begin() : BeginInside(group)))
+		using (UndoSaveHandle save = _host.InFlowOf(group, () => Begin()))
 		{
 			switch (kind)
 			{
@@ -209,12 +209,6 @@ public sealed class UndoSaveTests
 		Assert.IsTrue(Level.IsDirty);
 		Level.Clear();
 		Assert.IsTrue(Level.IsDirty, "No undo and no loss of a step leads back to what the file holds.");
-
-		UndoSaveHandle BeginInside(UndoGroup open)
-		{
-			using (open.Enter())
-				return Begin();
-		}
 	}
 
 	// The change went on in the documents of both histories, whichever of them the call names.

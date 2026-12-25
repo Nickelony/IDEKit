@@ -738,11 +738,8 @@ public sealed class UndoDuringRunTests
 		_ = _host.Write("ada", "r1/a", "running", onUndo: () => _host.InOwnFlow(() => _host.Write("grace", "r1/a", "typed")));
 
 		// The flow of the group may undo what lies over it, and everyone else waits for its end.
-		using (group.Enter())
-		{
-			Assert.AreEqual("running", (await Level.UndoAsync(TestContext.CancellationToken)).Description);
-			Assert.AreEqual("typed", (await Level.UndoAsync(TestContext.CancellationToken)).Description);
-		}
+		foreach (string step in (string[])["running", "typed"])
+			Assert.AreEqual(step, (await _host.InFlowOf(group, () => Level.UndoAsync(TestContext.CancellationToken))).Description);
 
 		Assert.AreEqual("running - elsewhere", _host.Values);
 		group.Dispose();

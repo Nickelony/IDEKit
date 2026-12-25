@@ -128,8 +128,8 @@ public sealed class UndoCutTests
 		here = _host.InOwnFlow(() => Level.UndoHereOnlyAsync(Level.UndoSteps[0], TestContext.CancellationToken).AsTask());
 		await slow.UndoStarted;
 
-		using (batch.Enter())
-			Assert.AreEqual(UndoOutcome.Refused, (await Tree.UndoAsync(TestContext.CancellationToken)).Outcome);
+		UndoResult undo = await _host.InFlowOf(batch, () => Tree.UndoAsync(TestContext.CancellationToken));
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
 
 		Assert.AreEqual(string.Empty, meanwhile, "None of the two can be undone without the other, and one of them was in use.");
 		Assert.AreEqual("move, batch", UndoTestHost.Show(Tree.UndoSteps));

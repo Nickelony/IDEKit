@@ -222,22 +222,19 @@ beside it stays unsaved.
 
 ## Groups in several flows
 
-`UndoGroup.Enter` puts the calling flow into a group until its handle is disposed, for code that records
-without naming the group. The caller of an `async` method that opens a group and returns it needs this too,
-because what such a method sets in its flow does not reach the caller:
+A group takes in what the async flow that opened it records. Code in another flow, such as a handler of an
+event, work that was queued before, or the caller of an `async` method that opened the group and returned it,
+names the group in the call:
 
 ```csharp
 using UndoGroup group = await OpenImportGroupAsync();
 
-using (group.Enter())
-    ImportRooms();
+level.Record(entry, group);
 ```
 
-The end of the handle takes the flow out of the group, whatever was opened, ended or left open inside. A group
-that was opened inside and joined this one is left with it: it stays open until its own disposal, and only a
-call that names it records into it. One that is a step of its own, as that of another author is, stays the
-group of the flow.
-
+- **`Record`, `RecordSpanning`, `TryAmendNewest` and the request of a capture take a group.** A barrier and a
+  nested group take none, because they belong to the flow that makes them. Make them in the flow that opened
+  the group, or a barrier takes the changes of the group along, and the nested group is a step of its own.
 - **A closed group collects nothing.** A recorder that arrives after the disposal records an entry of its own,
   or into the outer group that the closed one had joined, as long as that one is open. When the outer group
   ends before a nested one, what comes later goes to the nested one, as a step of its own.

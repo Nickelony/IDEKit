@@ -310,8 +310,8 @@ public sealed class UndoHistory
 	/// flow. To an entry of an undo, a redo or a revert, the places of its own run are free as well.
 	/// </para>
 	/// <para>
-	/// An <c>async</c> method that opens the group and returns it leaves its caller outside, so the caller enters it with
-	/// <see cref="UndoGroup.Enter"/>.
+	/// An <c>async</c> method that opens the group and returns it leaves its caller outside, so the caller names the group in
+	/// <see cref="Record"/>.
 	/// </para>
 	/// </remarks>
 	public bool TryBeginGroup(

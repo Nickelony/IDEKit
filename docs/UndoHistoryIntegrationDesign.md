@@ -196,7 +196,6 @@ public sealed class UndoGroup : IDisposable
     public string? Author { get; }
     public bool IsClosed { get; }
     public bool IsNested { get; }
-    public IDisposable Enter();
     public ValueTask<UndoResult> RevertAsync(CancellationToken cancellationToken = default);
 }
 

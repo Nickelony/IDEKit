@@ -569,8 +569,7 @@ public sealed class UndoRuleTests
 		history.Record(new RecordingUndoEntry("in the group"), group);
 		history.Record(gone);
 
-		using (group.Enter())
-			_ = await history.UndoAsync(TestContext.CancellationToken);
+		_ = await _host.InFlowOf(group, () => history.UndoAsync(TestContext.CancellationToken));
 
 		group.Dispose();
 		Assert.AreEqual("group", UndoTestHost.Show(history.UndoSteps));
