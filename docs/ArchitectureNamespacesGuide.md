@@ -311,8 +311,8 @@ nothing:
 
 - The planning, the name rules, the conflicts, the trash and the undo entries of the create, rename, move,
   copy and delete of files are in `Nickelony.Toolkit.FileOperations`. It takes the file enumeration, the
-  local-path rules and `Nickelony.Toolkit.Undo`, and references no tree list and no drag and drop. A host with
-  a menu command and no tree takes it alone.
+  local-path rules, `Nickelony.Toolkit.Undo` and the move of `Nickelony.Toolkit.AtomicFiles` that never replaces a
+  file, and references no tree list and no drag and drop. A host with a menu command and no tree takes it alone.
 - A zip extraction that stays inside its folder is `Nickelony.Toolkit.ArchiveExtraction`, over the atomic files
   and the local-path rules, and the send to the recycle bin of Windows is `Nickelony.Toolkit.RecycleBin`, which
   references no package. The planning package takes neither: a host implements `IFileTrash` over the recycle bin
