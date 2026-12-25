@@ -114,10 +114,13 @@ dispatcher runs on the thread that asked for the undo, also when a view belongs 
 - **The saved point follows the store.** A save, a save-as, a reload from disk or a discard marks the saved
   point of the history, because the store reports the document clean with the text of its file. When a person
   typed on while the file was written, the history has unsaved changes until the next save, because the file
-  lacks that typing. A text that an undo puts back marks none, because the history knows whether that state is
-  the saved one. The `UndoHistory.DisplayName` is the name of the file, which the message of a refused undo
-  then shows. The last view that closes drops the entries that sit on it alone, with `ClearOwnEntries`. A step
-  that spans several histories stays with its history when all of its entries [check the
+  lacks that typing. An undo while the file is written does the same. A point of an earlier text stays while
+  the file still holds that text, such as after a rename while a view holds typing back. A save of a document
+  without unsaved changes writes nothing, but it brings back a point that a barrier took. A text that an undo
+  puts back marks none, because the history knows whether that state is the saved one. The
+  `UndoHistory.DisplayName` is the name of the file, which the message of a refused undo then shows. The last
+  view that closes drops the entries that sit on it alone, with `ClearOwnEntries`. A step that spans several
+  histories stays with its history when all of its entries [check the
   content](UndoAuthorsGuide.md#entries-that-check-the-content), as text entries and workspace edits do. An
   entry of the host in such a step has to declare `ChecksContent`, or the step can leave every history that it
   is on. A document that opens again with other text than it closed with gets a barrier in its history.

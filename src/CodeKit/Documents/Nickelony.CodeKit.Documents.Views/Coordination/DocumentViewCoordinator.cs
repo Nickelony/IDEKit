@@ -116,7 +116,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 			views: _views,
 			dispatch,
 			events: _events,
-			readHandlers: () => AttachedDocumentChanged
+			readHandlers: change => change.IsQuietSave ? QuietSaveHandlers : AttachedDocumentChanged
 		);
 
 		_operations = new CoordinatorOperationRunner(syncRoot: stateLock, stopGate, attachedChanges: _attachedChanges);
@@ -151,6 +151,12 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 
 	/// <inheritdoc/>
 	public event EventHandler<PathMovedEventArgs>? PathMoved;
+
+	/// <summary>
+	/// The handlers of the saves that <see cref="AttachedDocumentChanged"/> does not report, which hear of them in the
+	/// order of that event.
+	/// </summary>
+	internal EventHandler<AttachedDocumentChangedEventArgs>? QuietSaveHandlers { get; set; }
 
 	/// <inheritdoc/>
 	public IDocumentReader Documents => _store;

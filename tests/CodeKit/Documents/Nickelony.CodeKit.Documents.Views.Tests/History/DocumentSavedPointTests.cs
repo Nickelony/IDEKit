@@ -192,12 +192,128 @@ public sealed class DocumentSavedPointTests
 
 		Assert.IsFalse(isEdited);
 		Assert.AreEqual("initial", view.Text);
+		Assert.IsFalse(history.IsDirty, "The view shows the text of the file now.");
 
 		UndoResult undone = await histories.UndoAsync(history, TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
 		Assert.AreEqual("edited", view.Text);
 		Assert.IsTrue(history.IsDirty, "The file holds \"initial\".");
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task TypingThatAViewHoldsBackDuringARename_LeavesThePointBeforeIt(bool isSaveAs)
+	{
+		using var window = new DedicatedThreadDispatcher("window");
+		await using var host = new CoordinatorTestHost(customDispatch: action => window.InvokeAsync(action));
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+		var view = new RecordingWindowView("editor", window, publishDebounceDelay: TimeSpan.FromHours(1));
+
+		DocumentSnapshot opened = (
+			await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, cancellationToken: TestContext.CancellationToken)
+		).Snapshot!;
+
+		window.Invoke(() =>
+		{
+			view.Join(histories);
+			view.Type("typed");
+		});
+
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+		string newPath = Path.Combine(host.FolderPath, "moved.txt");
+
+		_ = isSaveAs
+			? (object)await host.Coordinator.SaveAsAsync(
+				new DocumentSaveAsRequest(opened.Identity, opened.OnDiskStamp, newPath),
+				TestContext.CancellationToken
+			)
+			: await host.Coordinator.RenameAsync(
+				new DocumentRenameRequest(opened.Identity, opened.OnDiskStamp, newPath),
+				TestContext.CancellationToken
+			);
+
+		Assert.AreEqual("initial", await File.ReadAllTextAsync(newPath, TestContext.CancellationToken));
+		Assert.IsTrue(history.IsDirty, "The typing is in no file.");
+
+		UndoResult undone = await histories.UndoAsync(history, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual("initial", view.Text);
+		Assert.IsFalse(history.IsDirty, "The file holds the text under its new name.");
+	}
+
+	[TestMethod]
+	public async Task TheUndoOfTheFirstLineInAnEmptyFile_LeavesTheDocumentClean()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+		var view = new RecordingWindowView("editor", host.Dispatcher);
+
+		await File.WriteAllTextAsync(host.DocumentPath, string.Empty, TestContext.CancellationToken);
+
+		DocumentSnapshot opened = (
+			await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, cancellationToken: TestContext.CancellationToken)
+		).Snapshot!;
+
+		view.Join(histories);
+		view.Type("text\n");
+
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+		UndoResult undone = await histories.UndoAsync(history, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.IsTrue(host.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current));
+		Assert.AreEqual(string.Empty, current.Content);
+		Assert.IsFalse(current.IsDirty);
+		Assert.IsFalse(history.IsDirty);
+	}
+
+	[TestMethod]
+	public async Task ASaveOfADocumentWithoutChanges_BringsALostPointBack()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+		List<AttachedDocumentChangeKind> changes = [];
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+
+		history.RecordBarrier("a purge");
+		Assert.IsTrue(history.IsDirty);
+
+		host.Coordinator.AttachedDocumentChanged += (_, change) => changes.Add(change.Kind);
+		_ = await SaveAsync(host, opened);
+
+		Assert.IsFalse(history.IsDirty);
+		Assert.IsEmpty(changes, "The save wrote nothing, so the event does not report one.");
+	}
+
+	[TestMethod]
+	public async Task AnUndoDuringASave_IsUnsaved()
+	{
+		var files = new GatedDocumentFileSystem(new LocalDocumentFileSystem());
+		await using var host = new CoordinatorTestHost(fileSystem: files);
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+
+		history.Record(histories.CreateTextEntry(history, "first", beforeText: "initial", afterText: "first"));
+		DocumentSnapshot edited = await ReplaceAsync(host, opened, "first");
+
+		Task save = SaveAsync(host, edited);
+		await files.WriteEntered.WaitAsync(s_timeout, TestContext.CancellationToken);
+
+		UndoResult undone = await history.UndoAsync(TestContext.CancellationToken);
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+
+		files.ReleaseWrite();
+		await save;
+
+		Assert.AreEqual("first", await File.ReadAllTextAsync(host.DocumentPath, TestContext.CancellationToken));
+		Assert.IsTrue(history.IsDirty, "The document holds \"initial\" again, and the file does not.");
 	}
 
 	[TestMethod]

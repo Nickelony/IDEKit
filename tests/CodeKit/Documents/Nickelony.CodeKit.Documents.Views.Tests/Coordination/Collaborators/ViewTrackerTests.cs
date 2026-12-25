@@ -626,7 +626,7 @@ public sealed class ViewTrackerTests
 	}
 
 	[TestMethod]
-	public void ObserveWrite_ASnapshotWhoseSavedVersionDidNotMove_QueuesNothing()
+	public void ObserveWrite_ASnapshotWhoseSavedVersionDidNotMove_QueuesAQuietSave()
 	{
 		var fixture = new TestHost();
 		DocumentSnapshot clean = TestSnapshots.Create("doc", "one", version: 2);
@@ -636,7 +636,7 @@ public sealed class ViewTrackerTests
 
 		fixture.Tracker.ObserveWrite(clean, forcedWrite: false);
 
-		Assert.IsEmpty(TakeChanges(fixture.Tracker));
+		Assert.AreSequenceEqual(["Quiet Saved doc"], TakeChanges(fixture.Tracker));
 	}
 
 	[TestMethod]
@@ -675,7 +675,7 @@ public sealed class ViewTrackerTests
 	}
 
 	[TestMethod]
-	public void ObserveWrite_AWriteThatLeftUnsavedChanges_QueuesNoSave()
+	public void ObserveWrite_AWriteThatLeftUnsavedChanges_QueuesQuietSaves()
 	{
 		var fixture = new TestHost();
 		DocumentSnapshot dirty = TestSnapshots.Create("doc", "one", version: 2) with { SavedVersion = 1, IsDirty = true };
@@ -687,11 +687,11 @@ public sealed class ViewTrackerTests
 		fixture.Tracker.ObserveWrite(dirty with { SavedVersion = 1, IsDirty = true }, forcedWrite: true);
 		fixture.Tracker.ObserveWrite(dirty with { SavedVersion = 2, IsDirty = true }, forcedWrite: false);
 
-		Assert.IsEmpty(TakeChanges(fixture.Tracker));
+		Assert.AreSequenceEqual(["Quiet Saved doc", "Quiet Saved doc"], TakeChanges(fixture.Tracker));
 	}
 
 	[TestMethod]
-	public void ObserveWrite_ASnapshotOlderThanTheTrackedOne_QueuesNothing()
+	public void ObserveWrite_ASnapshotOlderThanTheTrackedOne_QueuesAQuietSave()
 	{
 		var fixture = new TestHost();
 		DocumentSnapshot current = TestSnapshots.Create("doc", "two", version: 3) with { SavedVersion = 1, IsDirty = true };
@@ -708,7 +708,7 @@ public sealed class ViewTrackerTests
 			forcedWrite: true
 		);
 
-		Assert.IsEmpty(TakeChanges(fixture.Tracker));
+		Assert.AreSequenceEqual(["Quiet Saved doc"], TakeChanges(fixture.Tracker));
 		Assert.AreEqual(3, fixture.Tracker.GetAttachedDocuments().Single().Version);
 	}
 
@@ -751,7 +751,7 @@ public sealed class ViewTrackerTests
 		{
 			changes.Add(
 				change.OldDocumentUri is null
-					? $"{change.Kind} {NameOf(change.Snapshot.DocumentUri)}"
+					? $"{(change.IsQuietSave ? "Quiet " : string.Empty)}{change.Kind} {NameOf(change.Snapshot.DocumentUri)}"
 					: $"{change.Kind} {NameOf(change.Snapshot.DocumentUri)} from {NameOf(change.OldDocumentUri!)}"
 			);
 		}

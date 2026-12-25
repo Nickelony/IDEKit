@@ -110,6 +110,9 @@ public sealed class DocumentHistoryTracker : IDisposable
 		coordinator.AttachedDocumentChanged += HandleAttachedDocumentChanged;
 		coordinator.PathMoved += HandlePathMoved;
 
+		if (coordinator is DocumentViewCoordinator own)
+			own.QuietSaveHandlers += HandleQuietSave;
+
 		foreach (DocumentSnapshot snapshot in coordinator.AttachedDocuments)
 			_savedPoints.FollowOpen(GetOrCreateHistory(snapshot.DocumentUri), snapshot, isRunning: false);
 	}
@@ -456,7 +459,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		// The token ends the call before the document changes. Once the store applied the text, a canceled token leaves the entry done.
 		cancellationToken.ThrowIfCancellationRequested();
 
-		var request = new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat);
+		var request = new DocumentReplaceRequest(snapshot.Identity, text, _savedPoints.FitFormat(snapshot, text));
 
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await _coordinator
 			.ReplaceWhenFreeAsync(request, cancellationToken)
@@ -645,6 +648,9 @@ public sealed class DocumentHistoryTracker : IDisposable
 		_isDisposed = true;
 		_coordinator.AttachedDocumentChanged -= HandleAttachedDocumentChanged;
 		_coordinator.PathMoved -= HandlePathMoved;
+
+		if (_coordinator is DocumentViewCoordinator own)
+			own.QuietSaveHandlers -= HandleQuietSave;
 	}
 
 	private async ValueTask<UndoResult> RunAfterPublicationAsync(
@@ -698,6 +704,13 @@ public sealed class DocumentHistoryTracker : IDisposable
 		// A view that holds typing back tells it with an edit notice, and that it holds none with a change of the content.
 		if (UndoTracker.TryGetHistory(documentUri, out UndoHistory? history))
 			NotePending(history);
+	}
+
+	// The document can have changed since, so the store tells what the file holds of it now.
+	private void HandleQuietSave(object? sender, AttachedDocumentChangedEventArgs e)
+	{
+		if (!_isDisposed && _coordinator.Documents.TryGetSnapshot(e.Snapshot.DocumentKey, out DocumentSnapshot? current))
+			FollowStore(current.DocumentUri, current);
 	}
 
 	/// <summary>Raises <see cref="PendingChangesChanged"/> when the answer for a history is another one than before.</summary>

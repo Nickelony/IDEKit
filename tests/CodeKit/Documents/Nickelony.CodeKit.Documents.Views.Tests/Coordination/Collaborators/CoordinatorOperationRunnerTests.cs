@@ -33,7 +33,7 @@ public sealed class CoordinatorOperationRunnerTests
 				views: Tracker,
 				dispatch: new ViewDispatcher(Dispatch),
 				events: new ContainedEventForwarder(sender: this, post: static action => action()),
-				readHandlers: () => ChangeRaised
+				readHandlers: _ => ChangeRaised
 			);
 
 			Operations = new CoordinatorOperationRunner(SyncRoot, stopGate: Gate, attachedChanges: changes);

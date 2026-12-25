@@ -109,7 +109,8 @@ internal sealed class AttachedDocumentTracker
 	/// A save that wrote moves the saved version past the one the tracker holds, or brings a file into existence,
 	/// whereas a save of a clean document writes nothing and queues no Saved change. A write that leaves unsaved changes,
 	/// or whose snapshot is older than the tracked one, queues no Saved change either, because the file then holds a text
-	/// other than the one the document carries.
+	/// other than the one the document carries. Those saves queue the quiet notice of
+	/// <see cref="AttachedDocumentChangedEventArgs.IsQuietSave"/>.
 	/// </remarks>
 	internal void ObserveWrite(DocumentSnapshot snapshot, bool forcedWrite)
 	{
@@ -125,7 +126,13 @@ internal sealed class AttachedDocumentTracker
 
 		// A save moves the saved version and leaves the version of the text, so the observation above kept the older snapshot.
 		if (!wroteFile || snapshot.IsDirty || snapshot.Version != document.Snapshot.Version)
+		{
+			_pendingChanges.Enqueue(
+				new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Saved, snapshot, oldDocumentUri: null) { IsQuietSave = true }
+			);
+
 			return;
+		}
 
 		document.Snapshot = snapshot;
 		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Saved, snapshot, oldDocumentUri: null));

@@ -324,7 +324,7 @@ internal sealed class ViewSynchronizer
 				{
 					IDocumentView[] peers = _views.GetPeers(documentUri, sourceView: null);
 
-					// Another operation raises what is queued, and nobody hears of the text before the views on this dispatcher show it.
+					// Another operation raises what is queued, so the change is queued only as the views follow it.
 					_views.ObserveSnapshot(snapshot);
 					RefreshPeerViews(section, views: peers, snapshot, failedViewIssues: null);
 
@@ -377,6 +377,9 @@ internal sealed class ViewSynchronizer
 
 				section =>
 				{
+					// The change is queued together with the calls of the views, so nobody hears of a text that they do not show yet.
+					_views.ObserveSnapshot(result.Snapshot);
+
 					foreach (IDocumentView view in _views.GetPeers(result.Snapshot.DocumentUri, sourceView: null))
 					{
 						if (_views.IsAhead(view, result.Snapshot))
@@ -421,7 +424,12 @@ internal sealed class ViewSynchronizer
 	// Acknowledges a logical replacement: the view that published it learns the outcome, and the peers that fell behind the
 	// replacement or whose synchronization failed earlier are refreshed. A no-change replacement still carries the authoritative
 	// snapshot, so the peers are reconciled against it as well. Returns the views that did not follow, with the failure each reported.
-	internal async Task<List<DocumentViewSynchronizationIssue>> AcknowledgeReplacementAsync(DocumentMutationResult result, IDocumentView? sourceView)
+	// The typing says whose text the replacement holds, or null when no view published it.
+	internal async Task<List<DocumentViewSynchronizationIssue>> AcknowledgeReplacementAsync(
+		DocumentMutationResult result,
+		IDocumentView? sourceView,
+		DocumentTypingContext? typing
+	)
 	{
 		List<DocumentViewSynchronizationIssue> failedViewIssues = [];
 
@@ -431,6 +439,11 @@ internal sealed class ViewSynchronizer
 
 				section =>
 				{
+					_views.ObserveSnapshot(result.Snapshot);
+
+					if (result.Outcome == DocumentMutationOutcome.Changed && result.Snapshot is { } published)
+						_views.NoteTyping(published, typing);
+
 					if (sourceView is not null)
 						AcknowledgeApply(section, view: sourceView, result, failedViewIssues);
 
@@ -540,6 +553,8 @@ internal sealed class ViewSynchronizer
 
 				section =>
 				{
+					_views.ObserveSnapshot(snapshot);
+
 					foreach (IDocumentView view in _views.GetPeersByDocumentKey(oldDocumentKey))
 						AcknowledgeIdentity(section, view, change, failedViewIssues);
 				}

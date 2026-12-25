@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.CodeKit.Documents.Views.History;
@@ -13,7 +14,7 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// publishes it later, so neither the store nor its notice knows of it. The notice of another writer can also come before
 /// a view follows, whose recorder then adds the step after the mark. The state of the history is therefore the one of
 /// the file only when the store holds the text of the file, and every view shows that text and holds no edit back.
-/// Otherwise, the history loses the point.
+/// Otherwise, the history loses the point, unless the file still holds the text of that point.
 /// </para>
 /// <para>
 /// The coordinator calls the views on its dispatcher, where typing cannot land between the look and the mark. A view with
@@ -27,6 +28,7 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordinator, Action<Exception>? reportFault)
 {
 	private readonly ConcurrentDictionary<UndoHistory, (DocumentKey Document, long SavedVersion)> _files = [];
+	private readonly ConcurrentDictionary<UndoHistory, DocumentSnapshot> _points = [];
 	private Task _askingWindows = Task.CompletedTask;
 
 	/// <summary>Follows a document whose first view opened.</summary>
@@ -63,11 +65,30 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 		if (!snapshot.IsDirty && !isRunning)
 			Mark(history, snapshot.DocumentUri);
 		else if (isOtherFile)
-			history.MarkUnsaved();
+			Lose(history, snapshot);
 	}
 
 	/// <summary>Forgets a history that the tracker removed.</summary>
-	internal void Forget(UndoHistory history) => _files.TryRemove(history, out _);
+	internal void Forget(UndoHistory history)
+	{
+		_ = _files.TryRemove(history, out _);
+		_ = _points.TryRemove(history, out _);
+	}
+
+	/// <summary>
+	/// Finds the format that a document has with another text. A text without a line terminator has no line terminator
+	/// style, so it takes the one that the file had with this text, and the document is clean then.
+	/// </summary>
+	/// <param name="document">The document before the change.</param>
+	/// <param name="text">The text that it gets.</param>
+	internal TextFileFormat FitFormat(DocumentSnapshot document, string text)
+	{
+		return
+			LineTerminatorDetector.Detect(text) == LineTerminatorStyle.None
+			&& _points.Values.FirstOrDefault(point => point.DocumentKey == document.DocumentKey && point.Content == text) is { } file
+			? document.FileFormat with { LineTerminatorStyle = file.FileFormat.LineTerminatorStyle }
+			: document.FileFormat;
+	}
 
 	/// <summary>Whether the view holds typing back that <see cref="IDocumentPublishingView.PublishPendingEditsAsync"/> publishes.</summary>
 	internal bool HoldsTypingBack(IDocumentView view) =>
@@ -87,18 +108,38 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 			return;
 		}
 
-		if (HoldsFileText())
+		if (FindShownFile() is not { } file)
 		{
-			history.MarkSaved();
-
-			// Another thread can replace the text and record the step right before the mark, which only a second look shows.
-			if (HoldsFileText())
-				return;
+			Lose(history, FindSnapshot(documentUri));
+			return;
 		}
 
-		history.MarkUnsaved();
+		history.MarkSaved();
+		_points[history] = file;
 
-		bool HoldsFileText() => FindFileText(documentUri) is { } text && !views.Any(view => DiffersFrom(text, view));
+		// Another thread can replace the text and record the step right before the mark, which only a second look shows.
+		if (FindShownFile() is null)
+			Lose(history, file: null);
+
+		DocumentSnapshot? FindShownFile() =>
+			FindSnapshot(documentUri) is { IsDirty: false } found && !views.Any(view => DiffersFrom(found.Content, view)) ? found : null;
+	}
+
+	// The file can hold the text of the point still, such as after a rename of the file while the person types, or after the changes were discarded.
+	private void Lose(UndoHistory history, DocumentSnapshot? file)
+	{
+		if (HasPoint(history, file))
+			return;
+
+		_ = _points.TryRemove(history, out _);
+		history.MarkUnsaved();
+	}
+
+	private bool HasPoint(UndoHistory history, DocumentSnapshot? file)
+	{
+		return file is not null
+			&& _points.TryGetValue(history, out DocumentSnapshot? point)
+			&& (file.IsDirty ? FileOf(file) == FileOf(point) : file.DocumentKey == point.DocumentKey && file.Content == point.Content);
 	}
 
 	// One save after the other, because a history keeps a second save out. The awaits come back to the dispatcher of the
@@ -109,36 +150,49 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 
 		try
 		{
+			// A save that is not completed costs the history its point, so a point that still holds is given up only for a newer one.
+			if (HasPoint(history, FindSnapshot(documentUri)) && await FindShownFileAsync().ConfigureAwait(true) is null)
+				return;
+
 			if (!history.TryBeginSave("Save", out UndoSaveHandle? save, out _))
 			{
-				history.MarkUnsaved();
+				Lose(history, FindSnapshot(documentUri));
 				return;
 			}
 
 			using (save)
 			{
-				if (FindFileText(documentUri) is not { } text)
+				_ = _points.TryRemove(history, out _);
+
+				if (await FindShownFileAsync().ConfigureAwait(true) is not { } file)
 					return;
 
-				foreach (IDocumentView view in views)
-				{
-					if (await DiffersFromAsync(text, view).ConfigureAwait(true))
-						return;
-				}
-
-				if (FindFileText(documentUri) == text)
-					save.Complete();
+				save.Complete();
+				_points[history] = file;
 			}
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{
 			reportFault?.Invoke(exception);
 		}
+
+		async Task<DocumentSnapshot?> FindShownFileAsync()
+		{
+			if (FindSnapshot(documentUri) is not { IsDirty: false } file)
+				return null;
+
+			foreach (IDocumentView view in views)
+			{
+				if (await DiffersFromAsync(file.Content, view).ConfigureAwait(true))
+					return null;
+			}
+
+			return FindSnapshot(documentUri) is { IsDirty: false } last && last.Content == file.Content ? last : null;
+		}
 	}
 
-	/// <summary>Finds the text of a document that its file holds too, or <see langword="null"/> while it has unsaved changes.</summary>
-	private string? FindFileText(DocumentUri documentUri) =>
-		coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot) && !snapshot.IsDirty ? snapshot.Content : null;
+	private DocumentSnapshot? FindSnapshot(DocumentUri documentUri) =>
+		coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot) ? snapshot : null;
 
 	private async Task<bool> DiffersFromAsync(string text, IDocumentView view)
 	{

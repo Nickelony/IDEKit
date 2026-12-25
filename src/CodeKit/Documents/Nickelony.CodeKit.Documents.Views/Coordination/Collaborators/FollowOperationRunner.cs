@@ -68,10 +68,11 @@ internal sealed class FollowOperationRunner
 			}
 
 			DocumentMutationResult result = _store.Discard(request);
-			_views.ObserveSnapshot(result.Snapshot);
 
 			if (result.Snapshot is null || !result.Applied)
 			{
+				_views.ObserveSnapshot(result.Snapshot);
+
 				return DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>.FromStore(
 					result,
 					DocumentViewSynchronizationResult.Synchronized
@@ -103,10 +104,11 @@ internal sealed class FollowOperationRunner
 				_reportMove(oldPath, newPath, false);
 			}
 
-			_views.ObserveSnapshot(result.Snapshot);
-
 			if (result.Outcome != DocumentRenameOutcome.Renamed || result.Snapshot is null)
+			{
+				_views.ObserveSnapshot(result.Snapshot);
 				return DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>.FromStore(result, DocumentViewSynchronizationResult.Synchronized);
+			}
 
 			return DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>.FromStore(
 				result,
@@ -128,10 +130,12 @@ internal sealed class FollowOperationRunner
 		return _operations.RunAsync(async () =>
 		{
 			DocumentSaveAsResult result = await _store.SaveAsAsync(request, cancellationToken).ConfigureAwait(false);
-			_views.ObserveSnapshot(result.Snapshot);
 
 			if (result.Outcome != DocumentSaveAsOutcome.SavedAs || result.Snapshot is null)
+			{
+				_views.ObserveSnapshot(result.Snapshot);
 				return DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult>.FromStore(result, DocumentViewSynchronizationResult.Synchronized);
+			}
 
 			return DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult>.FromStore(
 				result,

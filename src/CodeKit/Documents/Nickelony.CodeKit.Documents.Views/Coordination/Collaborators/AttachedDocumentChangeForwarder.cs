@@ -14,7 +14,7 @@ internal sealed class AttachedDocumentChangeForwarder
 	private readonly ViewTracker _views;
 	private readonly ViewDispatcher _dispatch;
 	private readonly ContainedEventForwarder _events;
-	private readonly Func<EventHandler<AttachedDocumentChangedEventArgs>?> _readHandlers;
+	private readonly Func<AttachedDocumentChangedEventArgs, EventHandler<AttachedDocumentChangedEventArgs>?> _readHandlers;
 
 	private bool _isRaising;
 
@@ -22,13 +22,13 @@ internal sealed class AttachedDocumentChangeForwarder
 	/// <param name="views">The tracker that queues the changes.</param>
 	/// <param name="dispatch">The dispatch that runs actions on the coordinator's dispatcher.</param>
 	/// <param name="events">The forwarder that calls the handlers.</param>
-	/// <param name="readHandlers">Reads the coordinator's current handlers.</param>
+	/// <param name="readHandlers">Reads the coordinator's current handlers of a change.</param>
 	internal AttachedDocumentChangeForwarder(
 		object syncRoot,
 		ViewTracker views,
 		ViewDispatcher dispatch,
 		ContainedEventForwarder events,
-		Func<EventHandler<AttachedDocumentChangedEventArgs>?> readHandlers
+		Func<AttachedDocumentChangedEventArgs, EventHandler<AttachedDocumentChangedEventArgs>?> readHandlers
 	)
 	{
 		_syncRoot = syncRoot;
@@ -73,7 +73,7 @@ internal sealed class AttachedDocumentChangeForwarder
 					}
 				}
 
-				_events.Raise(_readHandlers(), change);
+				_events.Raise(_readHandlers(change), change);
 			}
 		}
 		finally

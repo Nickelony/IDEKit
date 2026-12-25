@@ -242,13 +242,9 @@ internal sealed class PublicationRunner
 			// calls; the synchronizer carries the view acknowledgment and the peer refreshes in one
 			// dispatched action, so no view access runs outside the dispatcher.
 			DocumentMutationResult result = _store.Replace(eventArgs.Request);
-			_views.ObserveSnapshot(result.Snapshot);
-
-			if (result.Outcome == DocumentMutationOutcome.Changed && result.Snapshot is { } published)
-				_views.NoteTyping(published, eventArgs.Typing ?? DocumentTypingContext.FindLast(sourceView));
 
 			List<DocumentViewSynchronizationIssue> failedViewIssues = await _synchronizer
-				.AcknowledgeReplacementAsync(result, sourceView)
+				.AcknowledgeReplacementAsync(result, sourceView, eventArgs.Typing ?? DocumentTypingContext.FindLast(sourceView))
 				.ConfigureAwait(false);
 
 			return DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>.FromStore(result, ComposeSynchronization(failedViewIssues));

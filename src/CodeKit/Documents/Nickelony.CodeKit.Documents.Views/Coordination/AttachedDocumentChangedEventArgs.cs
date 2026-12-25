@@ -39,4 +39,10 @@ public sealed class AttachedDocumentChangedEventArgs : EventArgs
 
 	/// <summary>The URI the document had before a rename, or <see langword="null"/> for any other change.</summary>
 	public DocumentUri? OldDocumentUri { get; }
+
+	/// <summary>
+	/// Whether this is no change but the end of a save that reports none, which only the undo histories hear of: the
+	/// file held the text already, or the document changed while the file was written.
+	/// </summary>
+	internal bool IsQuietSave { get; init; }
 }
