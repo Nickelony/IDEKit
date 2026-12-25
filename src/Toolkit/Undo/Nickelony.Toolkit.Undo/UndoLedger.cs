@@ -225,7 +225,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 			foreach (UndoStepList list in node.Lists)
 			{
 				foreach (UndoChange change in node.Changes.Where(change => node.IsDone && change.IsOn(list)))
-					activity.Cover(list, change.Places, before: change.Last, loss);
+					activity.Cover(list, change.Places, before: change.Last, () => loss);
 
 				if (loss.IsAlone)
 				{

@@ -471,7 +471,7 @@ internal sealed class UndoTimeline
 			return;
 
 		foreach (UndoStepList list in change.Lists)
-			Activity.Cover(list, change.Places, before: long.MaxValue, TurnLoss(run));
+			Activity.Cover(list, change.Places, before: long.MaxValue, () => TurnLoss(run));
 
 		run.Turning = null;
 	}
@@ -671,7 +671,7 @@ internal sealed class UndoTimeline
 		UndoLoss loss = new UndoLoss(UndoDropKind.Cleared, "a history was cleared") { IsCleared = true }.At([list], description: null);
 
 		_ledger.Leave([.. list.Done, .. list.Undone, .. Activity.TakeOutCleared(list, loss)], loss, changes);
-		Activity.Cover(list, UndoPlaces.Everything, before: long.MaxValue, loss);
+		Activity.Cover(list, UndoPlaces.Everything, before: long.MaxValue, () => loss);
 
 		if (list.PendingSave is not null || Activity.IsChanging(list))
 			list.LoseSavedState();
@@ -957,8 +957,8 @@ internal sealed class UndoTimeline
 	{
 		long free = run.FreeUntil ?? throw new InvalidOperationException("The run called no entry yet.");
 
-		// The whole run is asked first and only for what is new, because a step of thousands has as many turns.
-		run.IsUnder = run.IsUnder || IsUnder(run, since: free);
+		// The whole run is asked first and only when something is new, because a step of thousands has as many turns.
+		run.IsUnder = run.IsUnder || (_number > free && IsUnder(run, since: free));
 
 		if (!run.IsUnder)
 		{

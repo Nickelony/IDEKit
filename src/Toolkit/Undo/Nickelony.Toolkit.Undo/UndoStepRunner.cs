@@ -242,7 +242,7 @@ internal sealed class UndoStepRunner(
 			return refusal;
 
 		// A part that was cut off its step, and a group that lost all it had in a history, leave the lanes of the others to them.
-		run.ReleaseLanes(except: playback.Part.Histories);
+		run.ReleaseLanes(except: playback.Part.Lists);
 
 		// The entry can take long, and a host shows the lists and whether anything is unsaved meanwhile.
 		changes.Complete(tracker);

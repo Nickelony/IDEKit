@@ -266,13 +266,16 @@ internal sealed class UndoActivity
 	/// <param name="list">The history of the places.</param>
 	/// <param name="places">What the change touched.</param>
 	/// <param name="before">The number of the change.</param>
-	/// <param name="loss">Why the capture leaves no step.</param>
-	internal void Cover(UndoStepList list, UndoPlaces places, long before, UndoLoss loss)
+	/// <param name="explain">
+	/// Says why the capture leaves no step. It is asked only for a capture that is covered, because a loss can name as many
+	/// histories as the step has turns.
+	/// </param>
+	internal void Cover(UndoStepList list, UndoPlaces places, long before, Func<UndoLoss> explain)
 	{
 		foreach (UndoOpenChange open in _open)
 		{
 			if (open.Began < before && open.Holds(list, places))
-				open.Cover(loss.ForOthers());
+				open.Cover(explain().ForOthers());
 		}
 	}
 

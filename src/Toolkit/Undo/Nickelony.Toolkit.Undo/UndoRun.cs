@@ -120,15 +120,22 @@ internal sealed class UndoRun(UndoTracker tracker, UndoCallContext caller)
 		Volatile.Write(ref _held, [.. histories]);
 	}
 
-	/// <summary>Gives back all histories but some, for which the calls that wait are asked again.</summary>
-	internal void ReleaseLanes(IReadOnlyList<UndoHistory> except)
+	/// <summary>Gives back all histories but some of them, for which the calls that wait are asked again.</summary>
+	internal void ReleaseLanes(IReadOnlyList<UndoStepList> except)
 	{
 		lock (tracker.Gate)
 		{
-			foreach (UndoHistory history in _held.Except(except))
-				history.Holder = null;
+			// A step asks before each of its entries, and one of thousands hardly ever has a history to give back.
+			if (_held.Length != except.Count)
+			{
+				UndoHistory[] kept = [.. except.Select(list => list.History)];
 
-			Volatile.Write(ref _held, [.. _held.Intersect(except)]);
+				foreach (UndoHistory history in _held.Except(kept))
+					history.Holder = null;
+
+				Volatile.Write(ref _held, kept);
+			}
+
 			tracker.Lanes.Advance();
 		}
 	}

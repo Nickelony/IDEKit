@@ -169,24 +169,59 @@ public sealed class UndoGroupSizeTests
 
 	// The check tells each entry what runs before it, and a list of its own for each one would grow with the square.
 	[TestMethod]
-	public async Task ARun_AllocatesInALineWithTheSizeOfTheGroup()
+	public async Task ARun_AllocatesInALineWithTheSizeOfTheGroup() =>
+		await AssertAllocatesInALineAsync(entries =>
+		{
+			Session session = new(entries);
+			session.Step("batch", "ada");
+			return session.Level;
+		});
+
+	[TestMethod]
+	public async Task ARunOfAGroupThatChangedManyHistories_AllocatesInALineWithTheirNumber() =>
+		await AssertAllocatesInALineAsync(count =>
+		{
+			UndoHistory[] histories = CreateHistories(count);
+
+			using (histories[0].Tracker.BeginGroup("batch", "ada"))
+			{
+				foreach (UndoHistory history in histories)
+					history.Record(new RecordingUndoEntry("batch"));
+			}
+
+			return histories[0];
+		});
+
+	[TestMethod]
+	public async Task ARunOfAnEntryOfManyHistories_AllocatesInALineWithTheirNumber() =>
+		await AssertAllocatesInALineAsync(count =>
+		{
+			UndoHistory[] histories = CreateHistories(count);
+			histories[0].Tracker.RecordSpanning(new RecordingUndoEntry("batch") { Author = "ada" }, histories);
+			return histories[0];
+		});
+
+	private static async Task AssertAllocatesInALineAsync(Func<int, UndoHistory> record)
 	{
-		_ = await AllocateAsync(Few);
-		long few = await AllocateAsync(Few);
-		long many = await AllocateAsync(Many);
+		_ = await AllocateAsync(record(Few));
+		long few = await AllocateAsync(record(Few));
+		long many = await AllocateAsync(record(Many));
 
 		Assert.IsLessThanOrEqualTo(6 * few, many, $"{Few} entries: {few} bytes, {Many} entries: {many}");
 	}
 
-	private static async Task<long> AllocateAsync(int entries)
+	private static async Task<long> AllocateAsync(UndoHistory history)
 	{
-		Session session = new(entries);
-		session.Step("batch", "ada");
-
 		// The entries answer at once, so the whole run stays on this thread.
 		long before = GC.GetAllocatedBytesForCurrentThread();
-		Assert.AreEqual(UndoOutcome.Applied, (await session.Level.ForAuthor("ada").UndoAsync()).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await history.ForAuthor("ada").UndoAsync()).Outcome);
 		return GC.GetAllocatedBytesForCurrentThread() - before;
+	}
+
+	private static UndoHistory[] CreateHistories(int count)
+	{
+		UndoTracker tracker = new();
+		return [.. Enumerable.Range(0, count).Select(index => tracker.CreateHistory(index))];
 	}
 
 	private static async Task<long> CountAsync(string call, int entries)
