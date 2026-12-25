@@ -290,13 +290,10 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// Notes in a history that the changes of a step can stay in the document without the step, so no entry under them can
 	/// cover more or take in a newer one. Under forgotten changes, no entry runs without a look either.
 	/// </summary>
-	/// <remarks>
-	/// The doubt can last longer than its cause. The undo of a step between the two can write what the step below had left, and
-	/// nothing here compares the places and the order that would show it. The history then has unsaved changes until the next
-	/// save although the document equals the file, which asks the user once too often and loses nothing.
-	/// </remarks>
 	private void LeaveBehind(UndoNode node, UndoStepList list, bool isForgotten, UndoChangeSet changes)
 	{
+		list.DoubtUntil(node.Last);
+
 		foreach (UndoNode other in list.Done)
 		{
 			if (Mark(other.Changes))
@@ -314,7 +311,6 @@ internal sealed class UndoLedger(UndoActivity activity)
 			foreach (UndoChange under in others.Where(node.LiesOver))
 			{
 				under.IsCovered = true;
-				under.DoubtIn([list]);
 
 				isRefused |= isForgotten && under.ForgetIn(list);
 			}
@@ -333,7 +329,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	private static void TakeAway(UndoNode node, UndoStepList list)
 	{
 		foreach (UndoChange over in list.Undone.SelectMany(other => other.Changes).Where(change => node.LiesUnder(change, list)))
-			over.DoubtIn([list]);
+			list.DoubtUntil(over.Last);
 	}
 
 	/// <summary>Lets a history name what its undo list ends at, whatever ended a step in use there before.</summary>

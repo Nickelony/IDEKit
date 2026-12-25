@@ -63,6 +63,18 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>Counts what changed the document, so a save sees that something came while the host read it.</summary>
 	internal long Revision { get; private set; }
 
+	/// <summary>
+	/// The number of the last change around which the document may hold something else than what the lists describe, although
+	/// no step says so.
+	/// </summary>
+	/// <remarks>
+	/// The undo or the redo of a change that began before writes over that, so the file can hold what the document held there
+	/// before. A save does not end the doubt, because the file then holds that very state. The number knows no places, so the
+	/// history can have unsaved changes although the document equals the file, which asks the user once too often and loses
+	/// nothing.
+	/// </remarks>
+	internal long UnsureUntil { get; private set; }
+
 	/// <summary>The text of the barrier that bounds an empty undo list; a removed history has none.</summary>
 	internal string? BarrierDescription
 	{
@@ -215,6 +227,11 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 		if (_unsaved.Remove(change))
 			_isSavedStateLost = true;
 	}
+
+	/// <summary>
+	/// Notes that nothing tells what the document holds around the changes up to a number, as <see cref="UnsureUntil"/> says.
+	/// </summary>
+	internal void DoubtUntil(long number) => UnsureUntil = Math.Max(UnsureUntil, number);
 
 	/// <summary>
 	/// Whether the last save found the change as it is now, so its entry takes in nothing more. A save that failed or

@@ -733,7 +733,6 @@ public sealed class UndoDuringRunTests
 	{
 		UndoGroup group = _host.Open("older", "ada");
 
-		_ = _host.Write("bob", "r2/a", "elsewhere");
 		_ = _host.Write("ada", "r1/a", "older", isInGroup ? group : null);
 		_ = _host.Write("ada", "r1/a", "running", onUndo: () => _host.InOwnFlow(() => _host.Write("grace", "r1/a", "typed")));
 
@@ -741,13 +740,15 @@ public sealed class UndoDuringRunTests
 		foreach (string step in (string[])["running", "typed"])
 			Assert.AreEqual(step, (await _host.InFlowOf(group, () => Level.UndoAsync(TestContext.CancellationToken))).Description);
 
-		Assert.AreEqual("running - elsewhere", _host.Values);
+		Assert.AreEqual("running - -", _host.Values);
 		group.Dispose();
+
+		_ = _host.Write("bob", "r2/a", "elsewhere");
 		_host.Save();
 
 		_ = await Level.ForAuthor("bob").UndoAsync(TestContext.CancellationToken);
 		_ = await Level.ForAuthor("bob").RedoAsync(TestContext.CancellationToken);
-		Assert.IsFalse(Level.IsDirty, "Nothing wrote over that place.");
+		Assert.IsFalse(Level.IsDirty, "The step came after that change.");
 
 		_ = await Level.ForAuthor("ada").UndoAsync(TestContext.CancellationToken);
 		_ = await Level.ForAuthor("ada").RedoAsync(TestContext.CancellationToken);

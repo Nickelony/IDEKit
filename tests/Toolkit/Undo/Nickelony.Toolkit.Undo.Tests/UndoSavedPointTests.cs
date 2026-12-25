@@ -104,11 +104,7 @@ public sealed class UndoSavedPointTests
 		Assert.IsTrue(host.Level.IsDirty);
 		Assert.IsFalse(host.Tree.IsDirty, "Nothing came over the change there.");
 
-		host.Level.MarkSaved();
-		_ = await host.Level.UndoAsync();
-		_ = await host.Level.RedoAsync();
-
-		Assert.IsFalse(host.Level.IsDirty, "The step wrote both states itself by now.");
+		await CheckALaterStepAsync(host);
 	}
 
 	// The entry over it was made after the change that left, so its undo brings that change back and not what the file holds.
@@ -144,11 +140,20 @@ public sealed class UndoSavedPointTests
 		Assert.IsTrue(host.Level.IsDirty);
 		Assert.IsFalse(host.Tree.IsDirty, "Nothing left from under the change there.");
 
-		host.Level.MarkSaved();
-		_ = await host.Level.RedoAsync();
-		_ = await host.Level.UndoAsync();
+		await CheckALaterStepAsync(host);
+	}
 
-		Assert.IsFalse(host.Level.IsDirty, "The step wrote both states itself by now.");
+	// Only what came before the loss is in doubt.
+	private static async Task CheckALaterStepAsync(UndoTestHost host)
+	{
+		_ = host.Write("ada", "r1/a", "later");
+		host.Level.MarkSaved();
+
+		_ = await host.Level.UndoAsync();
+		Assert.IsTrue(host.Level.IsDirty);
+
+		_ = await host.Level.RedoAsync();
+		Assert.IsFalse(host.Level.IsDirty, "The step came after the loss, so its redo returns to what was saved.");
 	}
 
 	[TestMethod]

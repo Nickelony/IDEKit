@@ -263,8 +263,12 @@ These things move or lose the point:
   to its end, whichever steps are done before and after, because the document is between two states. A run
   that is refused or canceled leaves it as it was.
 - **The point is lost until the next save** by a barrier, by a record that ends the redo of a saved step, by a
-  change that is recorded at the places of an entry while it works and each undo and redo of such a change,
-  and by a [revert](UndoAuthorsGuide.md#taking-a-group-back) of a group that was saved while it was open.
+  change that is recorded at the places of an entry while it works, and by a
+  [revert](UndoAuthorsGuide.md#taking-a-group-back) of a group that was saved while it was open.
+- **Older steps can lose it again after a save.** Once an entry was obsolete, `ClearOwnEntries` left changes
+  in the document, or a change was recorded at the places of an entry while it worked, each undo and redo of
+  that change or of an older step makes the history dirty until the next save. The history does not compare
+  places there, so it can ask the user to save a document that equals its file, and it never does the opposite.
 
 ## Barriers and failures
 

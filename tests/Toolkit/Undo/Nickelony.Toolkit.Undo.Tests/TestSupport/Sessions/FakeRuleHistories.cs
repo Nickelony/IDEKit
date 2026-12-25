@@ -610,19 +610,20 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 
 	/// <summary>
 	/// Lets changes leave that nothing takes back or makes again, while the steps around them stay, except undone ones under a
-	/// change that the document keeps. Nobody knows what the document holds at their places once a change next to them was
-	/// turned.
+	/// change that the document keeps. Nobody knows what the document holds once an older change was turned.
 	/// </summary>
 	private void LeaveAlone(IReadOnlyList<RuleChange> gone, bool isDone)
 	{
-		RuleChange[] left = [.. _steps.Where(step => step.IsDone == isDone).SelectMany(step => step.Changes), .. isDone ? Collected : []];
+		IEnumerable<RuleChange> undone = _steps.Where(step => !step.IsDone).SelectMany(step => step.Changes);
 
 		foreach (RuleChange change in gone)
 		{
 			foreach (int history in change.Histories)
 			{
 				_histories[history].Forget(change, isDone);
-				_histories[history].Unsure.UnionWith(left.Where(other => other.Histories.Contains(history) && (isDone ? change.LiesOver(other) : other.LiesOver(change))));
+				IEnumerable<RuleChange> beside = isDone ? gone : undone.Where(other => other.Histories.Contains(history) && other.LiesOver(change));
+
+				_histories[history].UnsureUntil = beside.Select(other => other.Last).Append(_histories[history].UnsureUntil).Max();
 			}
 
 			foreach (RuleOpenChange capture in _captures.Values.Where(capture => isDone && change.LiesOver(capture.Change)))
@@ -637,7 +638,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 	{
 		foreach (RuleChange change in changes)
 		{
-			foreach (int history in change.Histories.Where(history => _histories[history].Unsure.Remove(change)))
+			foreach (int history in change.Histories.Where(history => change.First <= _histories[history].UnsureUntil))
 				_histories[history].LoseSaved();
 		}
 	}
@@ -1050,8 +1051,8 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 		/// <summary>The save that is on its way.</summary>
 		public RuleSave? Save { get; set; }
 
-		/// <summary>The changes next to one that left alone.</summary>
-		public HashSet<RuleChange> Unsure { get; } = [];
+		/// <summary>When the last change was made that is next to one that left alone.</summary>
+		public long UnsureUntil { get; set; }
 
 		/// <summary>What the history says of the end of its list.</summary>
 		public string? Barrier { get; set; }

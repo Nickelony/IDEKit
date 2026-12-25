@@ -71,18 +71,6 @@ internal sealed class UndoChange
 	internal bool IsCovered { get; set; }
 
 	/// <summary>
-	/// The histories in which an entry worked at the places when the change was recorded. Nothing tells whether the entry
-	/// wrote before or after the change, so nothing tells what the document held before it.
-	/// </summary>
-	internal IReadOnlyCollection<UndoStepList> BlindIn { get; private set; } = [];
-
-	/// <summary>
-	/// The histories whose document may hold something else at the places than what the change wrote, although no step lies
-	/// over it, until an undo of it writes a known state there.
-	/// </summary>
-	internal IReadOnlyCollection<UndoStepList> UnsureIn { get; private set; } = [];
-
-	/// <summary>
 	/// The history that forgot a step over the change, when the undo of the entry would write over what is there without a
 	/// look; <see langword="null"/> while the entry may run.
 	/// </summary>
@@ -125,12 +113,6 @@ internal sealed class UndoChange
 	/// </summary>
 	internal bool CanRedo(Action<Exception> reportFault) => CallbackContainment.RunOrDefault(() => Entry.CanRedo, fallbackValue: false, reportFault);
 
-	/// <summary>Notes that an entry worked at the places in a history when the change was recorded.</summary>
-	internal void BlindTo(UndoStepList list) => BlindIn = [.. BlindIn, list];
-
-	/// <summary>Notes that some histories may hold something else at the places of the change than what it wrote.</summary>
-	internal void DoubtIn(IEnumerable<UndoStepList> lists) => UnsureIn = [.. UnsureIn.Union(lists)];
-
 	/// <summary>Notes that a history forgot a step over the change.</summary>
 	/// <returns>Whether that keeps the entry from running, which it could do before.</returns>
 	internal bool ForgetIn(UndoStepList list)
@@ -140,16 +122,6 @@ internal sealed class UndoChange
 
 		ForgottenIn = list;
 		return true;
-	}
-
-	/// <summary>Notes that the entry of the change wrote its places in a history.</summary>
-	/// <returns>Whether nothing told what the document held before that, or nothing tells what it holds now.</returns>
-	internal bool Settle(UndoStepList list)
-	{
-		bool isUnknown = UnsureIn.Contains(list) || BlindIn.Contains(list);
-		UnsureIn = [.. UnsureIn.Where(other => other != list)];
-
-		return isUnknown;
 	}
 
 	internal bool IsOn(UndoStepList list) => Array.IndexOf(Lists, list) >= 0;

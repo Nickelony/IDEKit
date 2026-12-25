@@ -329,9 +329,9 @@ them can be undone alone.
 - A change that is recorded at the places of an entry in its turn counts as made after the turn. No history
   can tell which of the two came first, so a host whose flows work at the same time takes the places before it
   changes them. For the same reason the history loses its saved point, and each undo and redo of that change
-  loses it again: the change can have been made on what the entry had not taken back yet, so its undo leads to
-  a state that no list describes. A save in between holds such a state, and the older steps at the place do
-  not return to it either.
+  or of an older one loses it again: the change can have been made on what the entry had not taken back yet,
+  so its undo leads to a state that no list describes. A save in between holds such a state, and the older
+  steps at the place do not return to it either.
 - A step can have several entries, and what other flows recorded over a later one while the first ones worked is written
   over by it. That change leaves for good, and the step with it, so no step is left that would take the change back
   wrongly.
@@ -353,8 +353,10 @@ them can be undone alone.
   alike, because a redo would write over the change that stays. Only a step that the host discards during its
   own undo can still be done again, because the undo took its change back.
 - A step that is dropped alone stays in the document. The entries under it can cover no more, neither by a
-  merge nor by an amend, because their undo would take the change over them back. Their next undo loses the
-  saved point, because their redo does not bring back the change that stayed.
+  merge nor by an amend, because their undo would take the change over them back. The undo and the redo of
+  every older change lose the saved point from then on, because their redo does not bring back the change that
+  stayed. One number for each history says which changes are older. It knows no places, so a history can have
+  unsaved changes although its document equals the file, which asks once too often and loses nothing.
 - A limit drops the oldest step with what it lies over, and drops nothing while a newest step is among them. The history
   asks again with the next step that is recorded, extended or run there.
 - A step that left holds nothing. `UndoStep`, `StepChanged` and an execution context that a flow kept reach no entry of

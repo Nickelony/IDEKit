@@ -43,7 +43,7 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 		switch (call.Kind)
 		{
 			case ScriptedCallKind.Record or ScriptedCallKind.RecordSpanning:
-				PlainStep step = new($"#{++_entryCount}", call.Kind == ScriptedCallKind.Record ? [own] : _histories) { Call = call };
+				PlainStep step = new($"#{++_entryCount}", call.Kind == ScriptedCallKind.Record ? [own] : _histories) { Call = call, Number = _entryCount };
 
 				if (_openGroup is null)
 					_ = Record(step);
@@ -198,6 +198,15 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 				lists.LeaveAlone(part, choose(lists).From.Append(step), isDone: !redo);
 		}
 
+		// Nobody knows what the document holds around an entry that is gone, so the turn of what lies next to it loses the file.
+		foreach (PlainLists lists in gone.SelectMany(part => part.Histories).Distinct())
+		{
+			IEnumerable<PlainStep> undone = lists.Undone.Append(step).SelectMany(other => other.Parts).Where(part => part.Histories.Contains(lists));
+			IEnumerable<PlainStep> beside = redo ? undone.Where(part => gone.Any(other => other.Histories.Contains(lists) && other.Number < part.Number)) : gone;
+
+			lists.DoubtUntil(beside.SelectMany(part => part.Merged.Prepend(part)).Select(part => part.Number).DefaultIfEmpty().Max());
+		}
+
 		if (rest.Length == 0)
 			return UndoOutcome.Refused;
 
@@ -305,6 +314,9 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 
 		public ScriptedCall? Call { get; init; }
 
+		/// <summary>The place of an entry in the order of all.</summary>
+		public int Number { get; init; }
+
 		public IReadOnlyList<PlainStep> Parts { get; init; }
 
 		/// <summary>The entries that the entry of the step took in.</summary>
@@ -327,8 +339,7 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 		private readonly HashSet<PlainStep> _unsaved = [];
 		private bool _isSavedStateLost;
 
-		// The changes next to one that left alone, whose turn leaves a state that nobody knows.
-		private readonly HashSet<PlainStep> _unsure = [];
+		private int _unsureUntil;
 
 		public List<PlainStep> Done { get; } = [];
 
@@ -341,8 +352,11 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 			if (!_unsaved.Remove(change))
 				_ = _unsaved.Add(change);
 
-			_isSavedStateLost |= _unsure.Remove(change);
+			_isSavedStateLost |= change.Number <= _unsureUntil;
 		}
+
+		/// <summary>Notes that the turn of any entry up to a number leaves a state that nobody knows.</summary>
+		public void DoubtUntil(int number) => _unsureUntil = Math.Max(_unsureUntil, number);
 
 		/// <summary>Lets a part of the newest step of a list leave, while everything around it stays.</summary>
 		public void LeaveAlone(PlainStep gone, IEnumerable<PlainStep> list, bool isDone)
@@ -350,18 +364,7 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 			Leave(gone);
 
 			foreach (PlainStep step in list)
-			{
-				bool isBeside = !step.Parts.Contains(gone);
-
-				_unsure.UnionWith(step.Parts
-					.Where((_, index) => isBeside || (isDone ? index < IndexOf(step, gone) : index > IndexOf(step, gone)))
-					.SelectMany(part => part.Merged.Prepend(part))
-					.Where(part => part.Histories.Contains(this)));
-
 				step.IsSealed |= isDone;
-			}
-
-			static int IndexOf(PlainStep step, PlainStep part) => step.Parts.TakeWhile(other => other != part).Count();
 		}
 
 		public void Save()
