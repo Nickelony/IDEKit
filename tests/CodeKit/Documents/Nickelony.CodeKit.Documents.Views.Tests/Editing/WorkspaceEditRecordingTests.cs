@@ -1240,6 +1240,39 @@ public sealed class WorkspaceEditRecordingTests
 	}
 
 	[TestMethod]
+	public async Task AChangeOfAnOpenDocumentThatTheEditEmptied_BringsTheFilesBack()
+	{
+		ScriptedDocumentFileSystem fileSystem = new(new LocalDocumentFileSystem());
+		using var host = new TestHost(fileSystem: fileSystem);
+		RecordingWindowView view = await OpenRecordingViewAsync(host, host.First);
+		string created = host.PathOf("created.lua");
+
+		await host.ApplyAsync(
+			new WorkspaceEdit(
+				[
+					new CreateFile(TestDocumentUris.Of(host.First)) { Overwrite = true },
+					new CreateFile(TestDocumentUris.Of(created)),
+					InsertInto(created, "-- b\n"),
+				]
+			),
+			TestContext.CancellationToken
+		);
+
+		ExecutionContext person = ExecutionContext.Capture()!;
+		fileSystem.BeforeChange = () =>
+		{
+			fileSystem.BeforeChange = null;
+			ExecutionContext.Run(person, _ => view.Type("typed"), null);
+		};
+
+		UndoResult refused = await host.Histories.UndoAsync(host.HistoryOf(created), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome, refused.Message);
+		Assert.AreEqual("-- b\n", File.ReadAllText(created));
+		Assert.HasCount(2, host.HistoryOf(host.First).UndoSteps);
+	}
+
+	[TestMethod]
 	public async Task AnOpenDocumentWhosePartWasUndoneAlone_DoesNotKeepTheFiles()
 	{
 		using var host = new TestHost();

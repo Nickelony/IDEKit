@@ -88,7 +88,13 @@ internal sealed class WorkspaceEditRecorder(
 		switch (result.Operation)
 		{
 			case CreateFile { DocumentUri: { LocalPath: { } emptiedPath } emptiedUri } when result.Previous is { } previous:
-				if (previous.Content.Length > 0 && !histories.IsRecorded(histories.GetOrCreateHistory(emptiedUri)))
+				UndoHistory emptied = histories.GetOrCreateHistory(emptiedUri);
+
+				if (histories.IsRecorded(emptied))
+				{
+					_recordedTexts[emptied] = string.Empty;
+				}
+				else if (previous.Content.Length > 0)
 				{
 					Add(
 						emptiedUri,
