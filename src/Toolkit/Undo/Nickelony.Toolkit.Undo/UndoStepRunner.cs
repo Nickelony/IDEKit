@@ -5,9 +5,10 @@ namespace Nickelony.Toolkit.Undo;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The changes undo in reverse order and redo in the order they were made. The check asks each entry in the order in which
-/// they would run. The first blocked answer refuses the run. An entry that is obsolete counts as gone, so the others run
-/// without it, and only a step with no other entry is refused. In a redo, what was made over such an entry is gone as well.
+/// The changes undo in reverse order and redo in the order they were made. The check asks each entry in the order in
+/// which they would run. The first blocked answer refuses the run. An entry that is obsolete counts as gone, so the
+/// others run without it, and only a step with no other entry is refused. What would run after it at the same place is
+/// gone as well.
 /// </para>
 /// <para>
 /// The rules are asked again right before the first entry, on the thread of that entry, so nothing that was recorded while
@@ -34,6 +35,9 @@ internal sealed class UndoStepRunner(
 {
 	private readonly UndoChange[] _changes = playback.IsRedo ? [.. playback.Part.Changes] : [.. playback.Part.Changes.Reverse()];
 
+	// Whether the run undoes a capture with another change in its middle, for which only the way of an undo is known.
+	private readonly bool _isUndoOnly = !playback.IsRedo && !playback.Part.HasWayBack;
+
 	private readonly HashSet<UndoChange> _gone = [];
 
 	// The changes whose entries ran, with the one that runs back first at the top.
@@ -42,15 +46,15 @@ internal sealed class UndoStepRunner(
 	// Whether entries ran and all of them ran back.
 	private bool _isTakenBack;
 
-	// What a redo will never bring back, in each history, up to the change that is asked or run at this moment.
+	// What entries that can never run leave as it is, in each history, up to the change that is asked or run at this moment.
 	private readonly Dictionary<UndoStepList, UndoPlaceSet> _missing = [];
 
 	// Why the first entry that is gone cannot run, which speaks for the others: a step can have thousands.
 	private string? _reason;
 
 	/// <summary>
-	/// The changes whose entries can never run again, because they answered so or because a redo leaves out what they were made
-	/// over. They leave at the end of the run, which <see cref="ReviewLocked"/> decides.
+	/// The changes whose entries can never run again, because they answered so or because one that did would have run
+	/// before them at the same place. They leave at the end of the run, which <see cref="ReviewLocked"/> decides.
 	/// </summary>
 	internal IReadOnlySet<UndoChange> Gone => _gone;
 
@@ -61,7 +65,7 @@ internal sealed class UndoStepRunner(
 	internal bool CanRedo { get; private set; } = true;
 
 	/// <summary>Whether the entries that ran can run back, as far as the entries and their order tell.</summary>
-	private bool HasWayBack => playback.IsRedo || (CanRedo && playback.Part.HasWayBack);
+	private bool HasWayBack => CanRedo && !_isUndoOnly;
 
 	private string Description => playback.Part.Description;
 
@@ -77,25 +81,32 @@ internal sealed class UndoStepRunner(
 			lock (tracker.Gate)
 				Array.ForEach([.. _changes.Except(_gone)], playback.Ahead.Enqueue);
 
-			// The check noted all of them, and only those from before a change count in its turn.
+			// The check saw to them, so from here on only what an entry says as it runs counts.
 			_missing.Clear();
 
 			foreach (UndoChange change in _changes)
 			{
 				if (_gone.Contains(change))
-				{
-					NoteMissing(change);
 					continue;
-				}
 
-				// An entry before it can have answered only as it ran.
-				if (IsMadeOverMissing(change))
+				// An entry before it answered only as it ran, so one that looks at the content looks again.
+				if (IsAtMissing(change))
 				{
-					lock (tracker.Gate)
-						_ = playback.Ahead.Dequeue();
+					UndoReadiness? readiness = change.ChecksContent
+						? await AskAsync(change, playback.IsRedo, _ran.Count > 0 ? CancellationToken.None : cancellationToken).ConfigureAwait(true)
+						: null;
 
-					AddGone(change);
-					continue;
+					if (readiness is { Kind: UndoReadinessKind.Blocked } blocking)
+						return await TakeBackAsync(Refuse(Explain(change, blocking))).ConfigureAwait(true);
+
+					if (readiness is not { Kind: UndoReadinessKind.Ready })
+					{
+						lock (tracker.Gate)
+							_ = playback.Ahead.Dequeue();
+
+						AddGone(change);
+						continue;
+					}
 				}
 
 				try
@@ -228,8 +239,8 @@ internal sealed class UndoStepRunner(
 				{
 					lock (tracker.Gate)
 					{
-						if (!tracker.Timeline.CanTurnBack(playback, change))
-							return $"another change came over '{change.Description}' meanwhile.";
+						if (playback.FindTouch(change) is { } touch)
+							return touch;
 
 						playback.Turning = change;
 					}
@@ -264,7 +275,7 @@ internal sealed class UndoStepRunner(
 
 		foreach (UndoChange change in _changes)
 		{
-			if (IsMadeOverMissing(change))
+			if (!change.ChecksContent && IsAtMissing(change))
 			{
 				AddGone(change);
 				continue;
@@ -365,17 +376,15 @@ internal sealed class UndoStepRunner(
 			if (refuseLocked() is { } refusal)
 				return refusal;
 		}
-		else if (change.ChecksContent && tracker.Timeline.IsUnder(playback, change) && CanTurnBackLocked())
+		else if (change.ChecksContent && playback.FindTouch(change) is { } touch)
 		{
 			// The entry was asked before the other change came, and would write over it now.
-			return Refuse($"Another change came over '{change.Description}' meanwhile.");
+			return Refuse(touch);
 		}
 
 		tracker.Timeline.BeginTurn(playback, change, changes);
 		return null;
 	}
-
-	private bool CanTurnBackLocked() => HasWayBack && _ran.All(change => tracker.Timeline.CanTurnBack(playback, change));
 
 	private UndoResult Refuse(string? reason) => new(UndoOutcome.Refused, Description, reason);
 
@@ -402,9 +411,6 @@ internal sealed class UndoStepRunner(
 
 	private void NoteMissing(UndoChange change)
 	{
-		if (!playback.IsRedo)
-			return;
-
 		foreach (UndoStepList list in change.Lists)
 		{
 			if (!_missing.TryGetValue(list, out UndoPlaceSet? places))
@@ -415,13 +421,16 @@ internal sealed class UndoStepRunner(
 	}
 
 	/// <summary>
-	/// Whether a redo leaves out what the change was made over. Its undo would then bring back a state that the redo did not
-	/// make, and only an entry whose checks compare the content finds that out itself.
+	/// Whether the run leaves another change of the same place out that would have run before this one. An undo would
+	/// then write over what that change left, and a redo would make a state from which no undo leads back. Only an
+	/// entry whose checks compare the content finds that out itself.
 	/// </summary>
-	/// <remarks>The entries are redone in the order they were made, so what is left out by now came before the change.</remarks>
-	private bool IsMadeOverMissing(UndoChange change) =>
-		!change.ChecksContent
-		&& change.Lists.Any(list => _missing.TryGetValue(list, out UndoPlaceSet? places) && places.Overlaps(change.Places));
+	/// <remarks>
+	/// The undo of a capture leads to the state before all that came in its middle, so a step with such a capture runs
+	/// whole.
+	/// </remarks>
+	private bool IsAtMissing(UndoChange change) =>
+		!_isUndoOnly && change.Lists.Any(list => _missing.TryGetValue(list, out UndoPlaceSet? places) && places.Overlaps(change.Places));
 
 	private string? Explain(UndoChange change, UndoReadiness readiness) =>
 		playback.Part.IsGroup ? $"{change.Description}: {readiness.Reason}" : readiness.Reason;

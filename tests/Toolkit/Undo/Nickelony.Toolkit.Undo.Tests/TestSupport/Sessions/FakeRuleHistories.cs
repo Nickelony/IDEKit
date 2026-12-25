@@ -617,21 +617,30 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 	}
 
 	/// <summary>
-	/// Finds the changes that nothing takes back or makes again. A redo leaves out as well what was made over one of them and
-	/// does not look.
+	/// Finds the changes that nothing takes back or makes again, with those that would run after one of them at its
+	/// place and do not look.
 	/// </summary>
 	private static RuleChange[] FindGone(IEnumerable<RuleChange> changes, bool isRedo)
 	{
 		List<RuleChange> gone = [];
 
-		foreach (RuleChange change in changes.OrderBy(change => change.First))
+		// The undo of a capture leads to the state before all that came in its middle.
+		bool isLeavingOut = isRedo || !RuleStep.IsAnyInMiddle([.. changes]);
+
+		foreach (RuleChange change in InOrder(changes, isRedo))
 		{
-			if (change.Fault == (isRedo ? ScriptedFault.IsGoneAtRedo : ScriptedFault.IsGoneAtUndo) || (isRedo && change.IsBlind && gone.Exists(change.Overlaps)))
+			if (change.Fault == (isRedo ? ScriptedFault.IsGoneAtRedo : ScriptedFault.IsGoneAtUndo)
+				|| (isLeavingOut && change.IsBlind && gone.Exists(change.Overlaps)))
+			{
 				gone.Add(change);
+			}
 		}
 
 		return [.. gone];
 	}
+
+	private static IEnumerable<RuleChange> InOrder(IEnumerable<RuleChange> changes, bool isRedo) =>
+		isRedo ? changes.OrderBy(change => change.First) : changes.OrderByDescending(change => change.First);
 
 	/// <summary>
 	/// Lets changes leave that nothing takes back or makes again, while the steps around them stay, except those that would
@@ -697,9 +706,14 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 	}
 
 	/// <summary>Whether an entry finds another document than it needs, once it looks.</summary>
-	private bool IsAnyUnfit(IEnumerable<RuleChange> changes, IReadOnlyList<RuleChange> gone, bool isRedo) => changes
-		.Except(gone)
-		.Any(change => !change.IsBlind && change.IsWriting && (_unfit.Contains(change) || (isRedo && gone.Any(other => other.IsWriting && change.LiesOver(other)))));
+	private bool IsAnyUnfit(IEnumerable<RuleChange> changes, IReadOnlyList<RuleChange> gone, bool isRedo)
+	{
+		return changes
+			.Except(gone)
+			.Any(change => !change.IsBlind && change.IsWriting && (_unfit.Contains(change) || gone.Any(other => IsAfter(change, other))));
+
+		bool IsAfter(RuleChange change, RuleChange other) => other.IsWriting && (isRedo ? change.LiesOver(other) : other.LiesOver(change));
+	}
 
 	private void Turn(IEnumerable<RuleChange> changes)
 	{
@@ -716,7 +730,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 	/// </summary>
 	private static UndoOutcome Play(IEnumerable<RuleChange> changes, bool redo)
 	{
-		RuleChange[] ordered = [.. redo ? changes.OrderBy(change => change.First) : changes.OrderByDescending(change => change.First)];
+		RuleChange[] ordered = [.. InOrder(changes, redo)];
 		ScriptedFault[] faults = redo ? [ScriptedFault.FailsRedo, ScriptedFault.RefusesRedo] : [ScriptedFault.FailsUndo, ScriptedFault.RefusesUndo];
 
 		RuleChange? ending = ordered.FirstOrDefault(change => faults.Contains(change.Fault));

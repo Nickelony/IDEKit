@@ -135,6 +135,13 @@ internal sealed class UndoActivity
 	/// <summary>The runs whose entries change the document of a history.</summary>
 	internal IEnumerable<UndoPlayback> RunningOn(UndoStepList list) => _runs.Where(run => run.HasTurned && run.Part.IsOn(list));
 
+	/// <summary>Tells the runs in a history that something else changed places there.</summary>
+	internal void TouchRuns(UndoStepList list, UndoPlaces places, string what = "Another change came over")
+	{
+		foreach (UndoPlayback run in RunningOn(list))
+			run.Touch(list, places, what);
+	}
+
 	/// <summary>
 	/// Whether a run, a capture or an amendment changes the document of a history, which can then hold a half of a change.
 	/// </summary>

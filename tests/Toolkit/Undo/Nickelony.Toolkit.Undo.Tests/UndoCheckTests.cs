@@ -93,6 +93,8 @@ public sealed class UndoCheckTests
 				history.Record(
 					new RecordingUndoEntry(name)
 					{
+						Places = UndoPlaces.Of(name),
+
 						UndoCheck = () =>
 						{
 							Note(name);
@@ -463,7 +465,7 @@ public sealed class UndoCheckTests
 		UndoResult result = await host.Level.RedoAsync();
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
-		Assert.AreEqual("'move' left the history while its entries were asked.", result.Message);
+		Assert.AreEqual("'move' left the history in the meantime.", result.Message);
 		Assert.IsNull(result.BlockingStep, "To undo the new step first would not bring the redo back.");
 
 		Assert.AreEqual(values, host.Values);

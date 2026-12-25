@@ -121,7 +121,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 			return Refused(node, blocking.ExplainWay(node, request.History)) with { BlockingStep = blocking };
 
 		if ((node.IsDone ? node.Pin?.IfDone : node.Pin?.IfUndone) is not null)
-			return Refused(node, $"'{node.Description}' left the history while its entries were asked.");
+			return Refused(node, $"'{node.Description}' left the history in the meantime.");
 
 		return null;
 	}

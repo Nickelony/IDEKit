@@ -177,10 +177,13 @@ step:
   run. The first `Blocked` refuses the group, and the reason names the child.
 - **A child that is `Obsolete` leaves the group, and the others run.** The run answers `Incomplete` and names
   the child. After an undo, `UndoStep.PartWithoutUndo` names it too, as a barrier of the group, because
-  nothing takes back its change any more. A redo also leaves out the children that were made over it, unless
-  their checks compare the content, because their undo would bring its change back. A group whose children are
-  all obsolete is refused and dropped. To drop the whole group for one child would leave the changes of the
-  others in the document without a step, and the next undo would take back what lies under them.
+  nothing takes back its change any more. The run also leaves out the children at its place that would run
+  after it, unless their checks compare the content. In a redo their undo would bring its change back, and in
+  an undo they would write over that change, which no way back restores. An undo with a capture that has
+  another change in its middle runs the others all the same, because the state before the capture is older
+  than both. A group whose children are all obsolete is refused and dropped. To drop the whole group for one
+  child would leave the changes of the others in the document without a step, and the next undo would take
+  back what lies under them.
 - **An open group holds what it changed.** An undo from outside the group that would touch it is refused, because it
   would run under a change that is not finished ([section 4 of the design for several
   authors](UndoAuthorsDesign.md#4-a-change-in-progress-holds-its-places)).
@@ -466,17 +469,19 @@ never throws for it.
   keeps its place among the steps of others, the saved point holds again, and the only event is the refusal.
   The run keeps its histories meanwhile, so whoever waits for one finds the step where it was.
 - **The way back never writes over a change.** Each child is asked for the other direction first, and the
-  history asks the rules on the thread of the child right before it runs. A change that came over the child
-  since, a barrier there, a child without a redo, one that is blocked or obsolete and one that throws end the
-  way back, and the run is then the failure that it would have been without it. The message names both
-  reasons.
+  history asks on the thread of the child, right before it runs, what came to its places since. The run
+  notes that itself, because a step that came can have left again. A change over the child, a barrier there, a
+  `Clear`, a child without a redo, one that is blocked or obsolete and one that throws end the way back, and
+  the run is then the failure that it would have been without it. The message names both reasons. The loss of
+  the step alone does not end it, because that says nothing about the places of the child.
 - **An exception says nothing about the state,** so a child that threw one of another type counts as half
   done. Only the undo and the redo checks of a child that declares `ChecksContent` can tell, so it is asked
   again. A child that says that it refused after it changed something breaks its promise. The history believes
   it, and only a child before it that checks the content of the same place finds out.
-- **A change over a child that is still to run refuses the run** when that child checks the content and what
-  ran can run back. The child was asked before the change came. Without that declaration, or without a way
-  back, the child writes over the change, because a step half applied is worse.
+- **A change over a child that is still to run stops the run** when that child checks the content, because it
+  was asked before the change came. What ran runs back, and the run fails when that is not possible. A child
+  without that declaration writes over the change, because a step half applied is worse. It can run back
+  later, because its place then holds what it left there itself.
 - **A run that changed state is never canceled halfway.** After a child of a group completes, the later
   children receive a token that is never canceled, because a group half applied is worse than one applied. The
   caller's token reaches the checks and the first child only.
@@ -503,9 +508,11 @@ never throws for it.
   without a `CanUndo` guard. The runner's message reads the same field, so "Nothing to undo after" never names
   a barrier that the list has moved past.
 - **`Clear()` forgets every entry and any barrier**, as a host does when it closes the folder or replaces the
-  level that the history belongs to. It leaves the saved point where it was, unless the document is halfway in a change
-  or a save is on its way (section 2.7). An open capture leaves no step then. `UndoTracker.Clear()` does it for every
-  history.
+  level that the history belongs to. It leaves the saved point where it was, unless the document is halfway in
+  a change or a save is on its way (section 2.7). An open capture leaves no step then, and ends the history at
+  its places like any capture that is covered, because its preview may write into the next document. A call
+  that waits for its turn finds no step, because it was made for the document before. `UndoTracker.Clear()`
+  does it for every history.
 - **A dropped step takes the older steps along that it lies over**, by [rule
   4](UndoAuthorsDesign.md#3-one-list-in-the-order-of-the-changes). An obsolete step and
   those that `ClearOwnEntries` drops leave the ones behind whose entries compare the content.

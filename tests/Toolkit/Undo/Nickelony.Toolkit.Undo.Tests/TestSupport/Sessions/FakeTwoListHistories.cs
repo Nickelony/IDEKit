@@ -183,7 +183,7 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 			: (ScriptedFault.RefusesUndo, ScriptedFault.FailsUndo);
 
 		// An entry that looks finds another document than it needs.
-		if (rest.Any(part => !part.IsBlind && part.IsWriting && (_unfit.Contains(part) || (redo && gone.Any(other => other.IsWriting && part.SharesHistoryWith(other) && other.Number < part.Number)))))
+		if (rest.Any(part => !part.IsBlind && part.IsWriting && (_unfit.Contains(part) || gone.Any(other => IsAfter(part, other)))))
 			return UndoOutcome.Refused;
 
 		if (Array.FindIndex(parts, part => part.Call?.Fault is { } fault && (fault == refusing || fault == failing)) is >= 0 and int ending)
@@ -234,20 +234,26 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 			Drop(step);
 
 		return (redo ? gone.Length > 0 : step.IsIncomplete) ? UndoOutcome.Incomplete : UndoOutcome.Applied;
+
+		bool IsAfter(PlainStep part, PlainStep other) =>
+			other.IsWriting && part.SharesHistoryWith(other) && other.Number < part.Number == redo;
 	}
 
 	/// <summary>
-	/// Finds the entries that never run again, with those that a redo leaves out because they were made over one of them and do
+	/// Finds the entries that never run again, with those that would run after one of them in its history and do
 	/// not look.
 	/// </summary>
 	private static List<PlainStep> FindGone(IReadOnlyList<PlainStep> parts, bool redo)
 	{
 		List<PlainStep> gone = [];
 
-		foreach (PlainStep part in parts)
+		foreach (PlainStep part in redo ? parts : parts.Reverse())
 		{
-			if (part.Call?.Fault == (redo ? ScriptedFault.IsGoneAtRedo : ScriptedFault.IsGoneAtUndo) || (redo && part.IsBlind && gone.Exists(part.SharesHistoryWith)))
+			if (part.Call?.Fault == (redo ? ScriptedFault.IsGoneAtRedo : ScriptedFault.IsGoneAtUndo)
+				|| (part.IsBlind && gone.Exists(part.SharesHistoryWith)))
+			{
 				gone.Add(part);
+			}
 		}
 
 		return gone;

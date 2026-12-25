@@ -60,6 +60,9 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// </remarks>
 	internal long Questions { get; set; }
 
+	/// <summary>Counts the clears, so a call that waits finds out that the document is another one.</summary>
+	internal int Clears { get; set; }
+
 	/// <summary>Counts what happened to the steps, so the result of a run can tell that something came after it.</summary>
 	internal long StepChanges { get; set; }
 

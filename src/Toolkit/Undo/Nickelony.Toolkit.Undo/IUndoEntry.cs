@@ -92,8 +92,9 @@ public interface IUndoEntry
 	/// <see cref="UndoHistory.ClearOwnEntries"/> and an entry that answers <see cref="UndoReadiness.Obsolete"/> to its
 	/// undo leave such a change behind, and a redo that finds an entry obsolete leaves its change out. A step next to
 	/// it stays only when its entries say <see langword="true"/> here, and leaves the history otherwise. A run asks
-	/// such an entry again when it threw after others ran, and refuses instead of calling it when a change came over it
-	/// since its check. The history reads the value once, at the record.
+	/// such an entry again when it threw after others ran or when one before it was obsolete only as it ran. The run
+	/// stops instead of calling it when a change came over it since its check. The history reads the value once, at the
+	/// record.
 	/// </remarks>
 	bool ChecksContent => false;
 

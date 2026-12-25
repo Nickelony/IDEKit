@@ -148,6 +148,10 @@ level.Record(
   same.
 - **A change names what it leaves as well as what it takes.** Its undo puts the old texture back, so a paint
   over `stone` also names `textures/stone/used-by/room3`. The deletion of a room names all that the room used.
+- **The name orders the steps, and it does not say that the thing is there.** A thing can be gone without a
+  step, such as a texture whose file was deleted. An entry that [checks the
+  content](#entries-that-check-the-content) also checks in both directions that the thing it puts back is
+  there, and answers `Blocked` or `Obsolete` otherwise.
 - **Without the place, the undo is applied.** The texture is gone, room 3 still refers to it, and nothing says
   so.
 - **An answer of the texture's entry does not replace the place.** The checks of a step all run before its
@@ -408,11 +412,16 @@ So an entry has to declare it when a user would miss its step in one of these ca
 
 The declaration is a promise. The undo check answers `Blocked` or `Obsolete` when the places do not hold what
 the entry left there, and the redo check does so when they do not hold what the entry found there. An entry
-that declares it without such a check writes over the later change without a word.
+that declares it without such a check writes over the later change without a word. The content includes the
+things that the entry [uses](#choosing-places): the check of a paint that compares only the name of the
+texture lets the room point at a texture that is gone.
 
-A run asks such an entry in two more cases: a change that came over it after its check [refuses the
-run](#runs-in-flight), and its check decides whether an [exception of the entry](UndoGuide.md#entries) left
-everything as it was.
+A run relies on it in three more cases:
+
+- A change that comes over the entry after its check [refuses the run](#runs-in-flight).
+- The entry is asked again when another one at its place, which would have run before it, says only as it runs
+  that it is obsolete.
+- Its check decides whether an [exception of the entry](UndoGuide.md#entries) left everything as it was.
 
 The declaration does not keep a step that an undo, a redo or a merge is using at that moment. The step leaves,
 and a run that has not started its entries yet is refused with a message that says so.
@@ -532,11 +541,12 @@ Post the dialog to the dispatcher instead, so the handler returns first.
   a history that the run holds, waits forever, because nothing finds that circle.
 - **A record from outside takes effect at once,** also while a run is in flight on its history. While the
   entries of a step are checked, a record over the step refuses the run, and `BlockingStep` names it. A record
-  over an entry that is still to run refuses the run too when that entry [checks the
-  content](#entries-that-check-the-content), and the entries that ran [run back](UndoGuide.md#entries). The
-  record ends otherwise, when the entry writes over it, and the history then ends at the undo. A record made
-  in the async flow of the run belongs to the running entry and adds no step, and `UndoTracker.RunningEntry`
-  names that entry. Once the run ended, no flow sees it, not even one that the run forked.
+  over an entry that is still to run stops the run too when that entry [checks the
+  content](#entries-that-check-the-content), and so do a barrier and a `Clear` there. The entries that ran
+  [run back](UndoGuide.md#entries), and the run fails when they cannot. The record ends otherwise, when the
+  entry writes over it, and the history then ends at the undo. A record made in the async flow of the run
+  belongs to the running entry and adds no step, and `UndoTracker.RunningEntry` names that entry. Once the run
+  ended, no flow sees it, not even one that the run forked.
 
 ## Depth with several authors
 

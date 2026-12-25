@@ -99,8 +99,12 @@ An undo does them again and a redo undoes them, each after its check, and no can
 ends as `Failed` and the step is lost only when one of them cannot run back:
 
 - It says `CanRedo` is `false`, its check does not answer `Ready`, or it throws.
-- Somebody else changed its place since it ran, because running back would write over that change.
+- Somebody else changed its place since it ran, or a `Clear` ended the history, because running back would
+  write over that change or into another document.
 - A capture of the group has another entry in its middle, for which only the way of an undo is known.
+
+A step can leave the history meanwhile for a reason elsewhere, such as a barrier at another place. What ran
+runs back all the same, and the message of the refusal then says that the step is gone.
 
 A group that has an entry without a redo and one that can still be refused records the second one last,
 because its undo then runs first.
@@ -134,6 +138,11 @@ level.Record(
 );
 ```
 
+**An entry that is given both checks declares that they [compare the
+content](UndoAuthorsGuide.md#entries-that-check-the-content).** The history trusts them from then on to find a
+change that no step describes. Two checks that look only for an obstacle, such as a file that is held, need an
+entry class of their own, whose `ChecksContent` stays `false`.
+
 The run waits for the task of each of them:
 
 - **A lambda without the token that returns a `ValueTask`**, such as `() => MoveAsync()`, counts as a delegate
@@ -160,10 +169,13 @@ group, so a command that calls another command makes one step, and only the oute
   lever, and the lever is gone for good. The undo then brings the door back without the link. It answers
   `Incomplete` and names the link, and so does each later undo of the step. A step with no other child is
   refused and dropped.
-- **A redo also leaves out what was made over the obsolete child,** such as a tint over an import that nothing
-  brings back, because the undo of the tint would restore the import. Only a child that [checks the
-  content](UndoAuthorsGuide.md#entries-that-check-the-content) is asked itself. The redo answers `Incomplete`
-  once. These children have left the step then, so the next undo and redo answer `Applied`.
+- **The obsolete child takes along the children at its place that would run after it.** At a redo these are
+  the ones that were made over it, such as a tint over an import that nothing brings back, because the undo of
+  the tint would restore the import. At an undo these are the older ones, because they would write over what
+  the obsolete child leaves. Without places, every such child counts. Only a child that [checks the
+  content](UndoAuthorsGuide.md#entries-that-check-the-content) is asked itself, and once more when the other
+  one says that it is obsolete only as it runs. The redo answers `Incomplete` once. These children have left
+  the step then, so the next undo and redo answer `Applied`.
 - **A host that wants both or none says so in the entry.** The entry of the door asks for the link too and
   answers `Obsolete` or `Blocked`, or the host records the two changes as one entry.
 - **An open group holds what it changed.** An undo or a redo from outside the group that would touch it is
@@ -294,7 +306,9 @@ These things move or lose the point:
 lists, and the description is what the host shows when the list ends there: `NothingToApply` carries "Nothing
 to undo after" and the description. One that arrives during a run counts from the call as well, and the step
 that runs leaves when the run ends. `Clear` forgets every entry and any barrier, as a host does when it closes
-the folder.
+the folder. An undo that waited for its turn meanwhile answers `NothingToApply`. The host ends its open
+captures before the call, because one that is still open may write into the next document and so ends the
+history at its places.
 
 `UndoHistory.BarrierDescription` is that description for a host that shows why Undo is disabled, such as a
 tooltip "Nothing to undo after permanent delete", without running an undo:

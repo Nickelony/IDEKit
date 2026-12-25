@@ -155,6 +155,106 @@ public sealed class UndoObsoleteEntryTests
 		Assert.AreEqual(UndoOutcome.Applied, (await _a.RedoAsync(Token)).Outcome);
 	}
 
+	// The paint would put the flat room back over what the glaze made, which nothing could bring back then.
+	[TestMethod]
+	[DataRow(false, false)]
+	[DataRow(true, false)]
+	[DataRow(false, true)]
+	[DataRow(true, true)]
+	public async Task AnUndo_LeavesOutWhatWasMadeUnderAnEntryThatIsGone(bool isGoneAsItRuns, bool isRevert)
+	{
+		UndoReadiness gone = UndoReadiness.Obsolete("The brush is gone.");
+		UndoGroup group = _tracker.BeginGroup("Rework");
+
+		_a.Record(Write("room3", "paint"));
+		_document["room3"] = "glaze";
+
+		_a.Record(
+			new RecordingUndoEntry("glaze")
+			{
+				Places = UndoPlaces.Of("room3"),
+				UndoReadiness = isGoneAsItRuns ? UndoReadiness.Ready : gone,
+				UndoFailure = isGoneAsItRuns ? new UndoRefusedException(gone) : null,
+			}
+		);
+
+		_a.Record(Write("room4", "stairs"));
+
+		if (!isRevert)
+			group.Dispose();
+
+		UndoResult result = isRevert ? await group.RevertAsync(Token) : await _a.UndoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual("glaze", _document["room3"]);
+		Assert.AreEqual("flat", _document["room4"]);
+
+		if (!isRevert)
+			Assert.AreEqual("paint, glaze", _a.NextRedo?.PartWithoutUndo);
+	}
+
+	// Its check said that it can run once the import did, and the import answers only as it runs that it cannot.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task AnEntryThatLooks_LooksAgain_WhenOneBeforeItIsGoneAsItRuns(bool isRedo)
+	{
+		bool isArmed = false;
+
+		using (_tracker.BeginGroup("Import and tint"))
+		{
+			Step("import");
+			_a.Record(Write("room4", "stairs"));
+			Step("tint");
+		}
+
+		if (isRedo)
+			Assert.AreEqual(UndoOutcome.Applied, (await _a.UndoAsync(Token)).Outcome);
+
+		(string room3, string room4) = (_document["room3"], _document["room4"]);
+		isArmed = true;
+
+		UndoResult result = isRedo ? await _a.RedoAsync(Token) : await _a.UndoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual($"{(isRedo ? "tint" : "import")}: room3 changed meanwhile.", result.Message);
+		Assert.AreEqual((room3, room4), (_document["room3"], _document["room4"]), "What ran before it ran back.");
+
+		isArmed = false;
+		Assert.AreEqual(UndoOutcome.Applied, (isRedo ? await _a.RedoAsync(Token) : await _a.UndoAsync(Token)).Outcome);
+
+		void Step(string text)
+		{
+			string before = _document["room3"];
+			_document["room3"] = text;
+
+			_a.Record(
+				UndoEntryFactory.Create(
+					text,
+					() => Turn(before, isGone: !isRedo && text == "tint"),
+					() => Turn(text, isGone: isRedo && text == "import"),
+					UndoPlaces.Of("room3"),
+					author: null,
+					() => Expect(text),
+					() => Expect(before)
+				)
+			);
+		}
+
+		void Turn(string text, bool isGone)
+		{
+			if (isArmed && isGone)
+				throw new UndoRefusedException(UndoReadiness.Obsolete("It is gone."));
+
+			_document["room3"] = text;
+		}
+
+		UndoReadiness Expect(string text) =>
+			_tracker.EntriesAhead.Any(entry => entry.Places.Overlaps(UndoPlaces.Of("room3"))) || _document["room3"] == text
+				? UndoReadiness.Ready
+				: UndoReadiness.Blocked("room3 changed meanwhile.");
+	}
+
 	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
@@ -303,8 +403,13 @@ public sealed class UndoObsoleteEntryTests
 	[TestMethod]
 	public async Task ABlockedEntry_KeepsTheWholeStep_AlsoTheEntriesThatAreGone()
 	{
-		RecordingUndoEntry blocked = new("save a file") { UndoReadiness = UndoReadiness.Blocked("A program holds the file.") };
-		RecordingUndoEntry gone = Gone("delete a texture");
+		RecordingUndoEntry blocked = new("save a file")
+		{
+			Places = UndoPlaces.Of("files"),
+			UndoReadiness = UndoReadiness.Blocked("A program holds the file.")
+		};
+
+		RecordingUndoEntry gone = Gone("delete a texture", "textures");
 
 		using (_tracker.BeginGroup("Rework"))
 		{

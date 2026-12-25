@@ -127,7 +127,7 @@ public sealed class UndoDuringRunTests
 		UndoResult result = await run;
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
-		Assert.AreEqual("'checked' left the history while its entries were asked.", result.Message);
+		Assert.AreEqual("'checked' left the history in the meantime.", result.Message);
 		Assert.DoesNotContain("undo checked", entry.Log);
 		Assert.AreEqual(1, entry.DisposeCount);
 		Assert.IsEmpty(Level.UndoSteps, "The step lies under a change that stays for good.");

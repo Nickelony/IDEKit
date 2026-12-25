@@ -145,7 +145,7 @@ public sealed class UndoTakeBackTests
 		UndoResult result = await RunAsync(redo: false);
 
 		Assert.AreEqual(UndoOutcome.Failed, result.Outcome);
-		Assert.EndsWith("another change came over '2' meanwhile.", result.Message);
+		Assert.EndsWith("Another change came over '2' meanwhile.", result.Message);
 		Assert.AreEqual("1 typed -", _host.Values);
 		Assert.IsEmpty(Level.UndoSteps);
 
@@ -195,6 +195,108 @@ public sealed class UndoTakeBackTests
 		Assert.AreEqual("- - -", _host.Values);
 
 		void Type() => _ = isArmed && _host.InOwnFlow(() => _host.Write("grace", "r1/a", "typed")) is not null;
+	}
+
+	// The step leaves both lists meanwhile, and with it the step over it, which no list tells of any more.
+	[TestMethod]
+	[DataRow("barrier")]
+	[DataRow("clear")]
+	[DataRow("remove")]
+	public async Task AChangeOverAnEntryThatLooksAndIsStillToRun_Stays_AlsoWhenTheStepIsGone(string end)
+	{
+		using (_host.Tracker.BeginGroup("step", "ada"))
+		{
+			_ = _host.Write("ada", "r1/a", "1", checksContent: true);
+			_ = _host.Write("ada", "r2/a", "2", history: Tree, onUndo: () => _host.InOwnFlow(TypeAndEnd));
+		}
+
+		UndoResult result = await RunAsync(redo: false);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome, result.Message);
+		Assert.AreEqual("typed - 2", _host.Values);
+		Assert.Contains($"{(end == "clear" ? "A clear ended the history of" : "Another change came over")} '1' meanwhile.", result.Message);
+
+		bool TypeAndEnd()
+		{
+			if (end == "clear")
+			{
+				_host.Set("r1/a", "typed");
+				Level.Clear();
+
+				return true;
+			}
+
+			_ = _host.Write("grace", "r1/a", "typed");
+
+			switch (end)
+			{
+				case "barrier":
+					Level.RecordBarrier("a conversion");
+					break;
+				default:
+					_host.Tracker.RemoveHistory(Tree.Key);
+					break;
+			}
+
+			return true;
+		}
+	}
+
+	[TestMethod]
+	[DataRow("barrier")]
+	[DataRow("clear own")]
+	[DataRow("record and discard")]
+	public async Task AnEntryWhosePlaceNobodyChanged_RunsBack_AlsoWhenTheStepIsGone(string end)
+	{
+		using (_host.Tracker.BeginGroup("step", "ada"))
+		{
+			_ = _host.Write("ada", "r1/a", "1", onUndo: RefuseIfBusy);
+			_ = _host.Write("ada", "r1/b", "2", onUndo: () => _host.InOwnFlow(End));
+		}
+
+		UndoResult result = await RunAsync(redo: false);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome, result.Message);
+		Assert.AreEqual("The file is busy. 'step' left the history in the meantime.", result.Message);
+		Assert.AreEqual(end == "record and discard" ? "1 2 elsewhere" : "1 2 -", _host.Values);
+		Assert.DoesNotContain("step", UndoTestHost.Show(Level.UndoSteps));
+
+		bool End()
+		{
+			switch (end)
+			{
+				case "barrier":
+					Level.RecordBarrier("a permanent delete", UndoPlaces.Of("r1/a"));
+					break;
+				case "clear own":
+					Level.ClearOwnEntries();
+					break;
+				default:
+					_ = _host.Write("ada", "r2/a", "elsewhere");
+					Level.Discard(Level.UndoSteps[1], "a reload");
+					break;
+			}
+
+			return true;
+		}
+	}
+
+	// Its place holds what it left there itself, because what came before its turn is gone.
+	[TestMethod]
+	public async Task AnEntryThatWroteOverAChange_RunsBack()
+	{
+		using (_host.Tracker.BeginGroup("step", "ada"))
+		{
+			_ = _host.Write("ada", "r1/a", "1", onUndo: RefuseIfBusy);
+			_ = _host.Write("ada", "r1/b", "2");
+			_ = _host.Write("ada", "r2/a", "3", onUndo: () => _host.InOwnFlow(() => _host.Write("grace", "r1/b", "typed")));
+		}
+
+		UndoResult result = await RunAsync(redo: false);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome, result.Message);
+		Assert.AreEqual("1 2 3", _host.Values);
+		Assert.IsTrue(Level.IsDirty);
 	}
 
 	[TestMethod]

@@ -5,6 +5,8 @@ public sealed class UndoConcurrencyTests
 {
 	private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(10);
 
+	public required TestContext TestContext { get; set; }
+
 	[TestMethod]
 	public async Task UndoAsync_Twice_QueuesTheSecondRunBehindTheFirstOnOneHistory()
 	{
@@ -213,6 +215,37 @@ public sealed class UndoConcurrencyTests
 
 		import.ReleaseUndo();
 		_ = await running.WaitAsync(s_timeout);
+	}
+
+	// The call was made for the document before, and the step on the list now belongs to another one.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task AnUndoThatWaitsOverAClear_RunsNoStepOfTheNextDocument(bool isOwn)
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		GatedUndoEntry slow = new("slow");
+		RecordingUndoEntry next = new("next") { Author = "ada" };
+
+		history.Record(new RecordingUndoEntry("under") { Author = "ada" });
+		history.Record(slow);
+
+		ValueTask<UndoResult> first = history.UndoAsync(TestContext.CancellationToken);
+		await slow.UndoStarted;
+
+		ValueTask<UndoResult> waiting = isOwn
+			? history.ForAuthor("ada").UndoAsync(TestContext.CancellationToken)
+			: history.UndoAsync(TestContext.CancellationToken);
+
+		history.Clear();
+		history.Record(next);
+		slow.ReleaseUndo();
+
+		_ = await first;
+
+		Assert.AreEqual(UndoOutcome.NothingToApply, (await waiting).Outcome);
+		Assert.IsEmpty(next.Log);
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync(TestContext.CancellationToken)).Outcome);
 	}
 
 	[TestMethod]
