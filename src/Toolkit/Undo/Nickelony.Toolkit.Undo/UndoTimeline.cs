@@ -224,12 +224,14 @@ internal sealed class UndoTimeline
 	internal void Commit(UndoOpenChange group, UndoChangeSet changes)
 	{
 		Close(group, changes);
+		(UndoNode Step, UndoLoss Loss)? broken = group.TakeOutBroken();
 
-		if (group.TakeOutBroken() is { } broken)
-			Enter(broken.Step, broken.Loss);
-
+		// The rest is a step before the broken part leaves, because what lies over that part can lie over the rest too.
 		if (group.Changes.Count > 0)
 			Enter(group.ToNode(), loss: null);
+
+		if (broken is { } lost)
+			Enter(lost.Step, lost.Loss);
 
 		group.Release();
 

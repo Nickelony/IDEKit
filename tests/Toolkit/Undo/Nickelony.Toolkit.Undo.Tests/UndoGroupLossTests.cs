@@ -268,6 +268,33 @@ public sealed class UndoGroupLossTests
 		Assert.AreEqual("1 2 -", _host.Values);
 	}
 
+	// The two groups lie over each other in turn, so the part that the clear broke takes the step of the other author along, and
+	// that step lies over the rest of the group.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task AClearOfTheOtherHistory_LeavesNothingThatWritesOverAnotherAuthor(bool closesFirst)
+	{
+		UndoGroup ada = _host.Open("Build", "ada");
+		UndoGroup grace = _host.Open("Edit", "grace");
+
+		_ = _host.Write("ada", "r2/a", "text", ada, _host.Tree);
+		_ = _host.Write("ada", "r1/a", "1", ada);
+		_ = _host.Write("grace", "r1/a", "2", grace);
+		_ = _host.Write("ada", "r1/a", "3", ada);
+		_host.Tree.Clear();
+		_ = _host.Write("ada", "r1/b", "10", ada);
+		_ = _host.Write("grace", "r1/b", "99", grace);
+
+		(closesFirst ? ada : grace).Dispose();
+		(closesFirst ? grace : ada).Dispose();
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("99", _host["r1/b"], "Grace wrote last there.");
+		Assert.IsEmpty(Level.UndoSteps);
+	}
+
 	[TestMethod]
 	public void AClear_EndsTheTroubleOfTheDocumentThatIsGone()
 	{
