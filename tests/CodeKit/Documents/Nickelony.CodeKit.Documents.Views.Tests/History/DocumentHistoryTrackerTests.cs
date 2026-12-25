@@ -843,6 +843,62 @@ public sealed class DocumentHistoryTrackerTests
 		Assert.AreEqual(1, gone.UndoSteps.Count);
 	}
 
+	// A notice, an edit and an undo look a history up on threads of their own, and each follows a move that it finds first.
+	[TestMethod]
+	public async Task AMoveThatSeveralThreadsFollow_IsFollowedOnce()
+	{
+		const int ThreadCount = 4;
+
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot current = (
+			await host.Coordinator.OpenAsync(host.DocumentPath, s_openOptions, TestContext.CancellationToken)
+		).Snapshot!;
+
+		UndoHistory history = histories.GetOrCreateHistory(current.DocumentUri);
+		history.Record(histories.CreateTextEntry(history, "Edit", beforeText: "before", afterText: "initial"));
+
+		for (int round = 0; round < 300; round++)
+		{
+			string newPath = Path.Combine(host.FolderPath, $"name-{round}.lua");
+
+			// The store tells no tracker of the move, so each lookup finds it.
+			DocumentRenameResult moved = await host.Store.RenameAsync(
+				new DocumentRenameRequest(current.Identity, current.OnDiskStamp, newPath),
+				TestContext.CancellationToken
+			);
+
+			DocumentUri oldUri = current.DocumentUri;
+			current = moved.Snapshot!;
+			using var start = new Barrier(ThreadCount);
+
+			UndoHistory[] found = await Task.WhenAll(
+				Enumerable
+					.Range(0, ThreadCount)
+					.Select(index => Task.Factory.StartNew(
+						() =>
+						{
+							start.SignalAndWait();
+
+							if (index % 2 == 1)
+								_ = histories.TryGetHistory(oldUri, out _);
+
+							return histories.GetOrCreateHistory(current.DocumentUri);
+						},
+
+						TestContext.CancellationToken,
+						TaskCreationOptions.LongRunning,
+						TaskScheduler.Default
+					))
+			);
+
+			Assert.IsTrue(found.All(each => ReferenceEquals(each, history)), $"Round {round} lost the history of the document.");
+		}
+
+		Assert.AreEqual(1, history.UndoSteps.Count);
+	}
+
 	// The view of a host with no editor engine records an entry for each change, and the host can add one of its own.
 	[TestMethod]
 	public async Task AStepWithAChangeOfTheHostOverATextEntry_IsCheckedByWhatTheChangeWillLeave()

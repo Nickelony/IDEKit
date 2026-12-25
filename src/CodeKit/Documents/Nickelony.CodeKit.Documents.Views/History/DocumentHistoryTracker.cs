@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
@@ -58,6 +59,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 	private readonly Dictionary<UndoHistory, DocumentKey> _documents = [];
 	private readonly Dictionary<DocumentKey, UndoHistory> _historiesByDocument = [];
 	private readonly HashSet<UndoHistory> _pending = [];
+
+	// Two threads can learn of one move, so whoever follows it looks a history up and moves it under this lock, which is taken before the others.
+	private readonly object _moveGate = new();
+	private readonly ConcurrentQueue<UndoHistory> _newlyDisplaced = [];
 	private readonly DocumentSavedPointTracker _savedPoints;
 
 	// The histories whose place went to the document of another file, each with the place that it gets back once that document leaves it. The newest is last.
@@ -141,10 +146,11 @@ public sealed class DocumentHistoryTracker : IDisposable
 		ArgumentNullException.ThrowIfNull(documentUri);
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-		FollowUnseenMoves(documentUri);
-
-		bool exists = UndoTracker.TryGetHistory(documentUri, out _);
-		UndoHistory history = UndoTracker.GetOrCreateHistory(documentUri, _historyOptions);
+		(bool exists, UndoHistory history) = FollowMoves(() =>
+		{
+			FollowUnseenMoves(documentUri);
+			return (UndoTracker.TryGetHistory(documentUri, out _), UndoTracker.GetOrCreateHistory(documentUri, _historyOptions));
+		});
 
 		if (!exists)
 		{
@@ -172,7 +178,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		ArgumentNullException.ThrowIfNull(documentUri);
 
 		if (!_isDisposed)
-			FollowUnseenMoves(documentUri);
+			FollowMoves(() => FollowUnseenMoves(documentUri));
 
 		return UndoTracker.TryGetHistory(documentUri, out history);
 	}
@@ -536,7 +542,9 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 	/// <summary>Finds where the document of a history is now, whatever name it had when an entry was recorded.</summary>
 	/// <param name="history">The history of a document.</param>
-	internal DocumentUri LocateDocument(UndoHistory history)
+	internal DocumentUri LocateDocument(UndoHistory history) => FollowMoves(() => Locate(history));
+
+	private DocumentUri Locate(UndoHistory history)
 	{
 		if (history.Key is not DocumentUri documentUri)
 			return FindPlace(history);
@@ -678,7 +686,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 				break;
 
 			case AttachedDocumentChangeKind.Renamed:
-				FollowDocument(e.Snapshot);
+				FollowMoves(() => FollowDocument(e.Snapshot));
 				FollowStore(documentUri, e.Snapshot);
 				break;
 
@@ -755,7 +763,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 		if (!e.IsFolder)
 		{
-			FollowFile(DocumentUri.FromLocalPath(e.OldPath), DocumentUri.FromLocalPath(e.NewPath));
+			FollowMoves(() => FollowFile(DocumentUri.FromLocalPath(e.OldPath), DocumentUri.FromLocalPath(e.NewPath)));
 			return;
 		}
 
@@ -770,10 +778,8 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 		foreach (string oldPath in oldPaths.ToList())
 		{
-			FollowFile(
-				DocumentUri.FromLocalPath(oldPath),
-				DocumentUri.FromLocalPath(LocalPath.Rebase(oldPath, oldFolder, newFolder, pathComparison))
-			);
+			var newUri = DocumentUri.FromLocalPath(LocalPath.Rebase(oldPath, oldFolder, newFolder, pathComparison));
+			FollowMoves(() => FollowFile(DocumentUri.FromLocalPath(oldPath), newUri));
 		}
 	}
 
@@ -794,11 +800,40 @@ public sealed class DocumentHistoryTracker : IDisposable
 		}
 	}
 
+	private void FollowMoves(Action follow)
+	{
+		_ = FollowMoves(() =>
+		{
+			follow();
+			return true;
+		});
+	}
+
+	// Follows moves as the only one, and raises what the removal of a history raises once the lock is free.
+	private TResult FollowMoves<TResult>(Func<TResult> follow)
+	{
+		TResult result;
+
+		lock (_moveGate)
+			result = follow();
+
+		while (!Monitor.IsEntered(_moveGate) && _newlyDisplaced.TryDequeue(out UndoHistory? displaced))
+		{
+			if (!IsDisplaced(displaced) || !TryForget(displaced))
+				continue;
+
+			lock (_syncRoot)
+				_ = _displaced.RemoveAll(other => other.History == displaced);
+		}
+
+		return result;
+	}
+
 	private void FollowFile(DocumentUri oldDocumentUri, DocumentUri newDocumentUri)
 	{
 		// The document of the history there may have left the file with a save-as.
 		if (UndoTracker.TryGetHistory(oldDocumentUri, out UndoHistory? present))
-			_ = LocateDocument(present);
+			_ = Locate(present);
 
 		// The lookup followed the move already when the store tracks the document.
 		if (
@@ -832,7 +867,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	private void FollowUnseenMoves(DocumentUri documentUri)
 	{
 		if (UndoTracker.TryGetHistory(documentUri, out UndoHistory? present))
-			_ = LocateDocument(present);
+			_ = Locate(present);
 
 		if (_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
 			FollowDocument(snapshot);
@@ -897,9 +932,6 @@ public sealed class DocumentHistoryTracker : IDisposable
 	// is free again, such as after the undo of the move, so the history waits for that beside the keys of the documents.
 	private void Displace(UndoHistory history, DocumentUri place)
 	{
-		if (TryForget(history))
-			return;
-
 		lock (_syncRoot)
 		{
 			_displaced.Add((history, place));
@@ -907,6 +939,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		}
 
 		UndoTracker.Rekey(place, new DisplacedKey(place));
+		_newlyDisplaced.Enqueue(history);
 	}
 
 	private bool TryGiveBack(DocumentUri place)
