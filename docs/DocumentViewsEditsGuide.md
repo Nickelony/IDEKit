@@ -316,10 +316,11 @@ authors](UndoAuthorsGuide.md#several-authors) passes the function that it gives 
   this process may not change blocks the step too when a file goes back to it or is written there again.
 - **Each change expects the text that the one before it left.** An edit can change, rename and delete one
   file, and its undo and its redo compare the file with the first text that they will find. Each change looks
-  again when it runs, so a text that another program wrote meanwhile stays: the run is refused when it changed
-  nothing yet, and it fails with a barrier afterwards. A document gets its text back when its file could not be written,
-  so a step that is refused for a full disk runs once there is space again.
-- **A failure after the first change sets a barrier.** The files are then in no state that an entry describes.
+  again when it runs, so a text that another program wrote meanwhile stays.
+- **A change that fails takes back the ones before it.** The undo or the redo is then refused with all files as they were,
+  so a step that met a full disk runs once there is space again. Views that closed with a deleted file stay closed. The
+  run fails with a barrier only when a change before it cannot be taken back either, because the files are then in no
+  state that an entry describes.
 - **A cancellation counts before the first change only.** The entry checks the token once, and the changes
   after it run to their end, because files that a canceled run left half changed match no step.
 

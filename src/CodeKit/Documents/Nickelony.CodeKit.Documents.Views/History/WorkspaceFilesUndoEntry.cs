@@ -30,9 +30,9 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// </para>
 /// <para>
 /// The entry reads and changes files through the store, and it closes the documents its run opened when it left
-/// them clean and shown by no view, so no result carries a list of opened documents. A failure after the first
-/// change sets a barrier, because the files are then in no state that an entry describes, and a cancellation counts
-/// only before the first change for the same reason.
+/// them clean and shown by no view, so no result carries a list of opened documents. A run takes back what it did when
+/// one of its changes fails, so the step stays. When that fails too, the files are in no state that an entry describes, and
+/// the failure sets a barrier. A cancellation counts only before the first change.
 /// </para>
 /// </remarks>
 internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChange
@@ -122,35 +122,63 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 		try
 		{
 			// The entries before this one ran by now, so nothing is ahead.
+			List<LocatedAction> done = [];
+
 			foreach (LocatedAction located in ListActions(redo, new FileForecast(_pathComparison)))
 			{
-				DocumentOperationFailure? failure = await (
-					located.Action switch
-					{
-						TextChangeAction text => WriteTextAsync(text, run),
-						FileCreationAction created => CreateFileAsync(created, run),
-						FileRenameAction renamed => RenameAsync(renamed, run),
-						FileDeletionAction deleted => DeleteFileAsync(deleted, run),
-						FolderCreationAction or FolderDeletionAction => Task.FromResult(ChangeFolder(located, run)),
-						_ => throw new InvalidOperationException("The action is of no known kind."),
-					}
-				).ConfigureAwait(false);
+				DocumentOperationFailure? failure = await ChangeAsync(located, run).ConfigureAwait(false);
 
 				if (failure is null)
-					continue;
+				{
+					if (run.HasChanged)
+						done.Add(located);
 
-				if (run.HasChanged)
-					throw new IOException(failure.Message);
+					continue;
+				}
 
 				// The step stays while the files are as the check found them.
-				TakeFoldersBack(run);
-				throw new UndoRefusedException(UndoReadiness.Blocked(failure.Message));
+				if (!run.HasChanged && await TryTakeBackAsync(done, run).ConfigureAwait(false))
+					throw new UndoRefusedException(UndoReadiness.Blocked(failure.Message));
+
+				throw new IOException(failure.Message);
 			}
 		}
 		finally
 		{
 			await run.Documents.CloseAsync().ConfigureAwait(false);
 		}
+	}
+
+	private async Task<DocumentOperationFailure?> ChangeAsync(LocatedAction change, RunState run)
+	{
+		run.HasChanged = false;
+
+		return await (
+			change.Action switch
+			{
+				TextChangeAction text => WriteTextAsync(text, run),
+				FileCreationAction created => CreateFileAsync(created, run),
+				FileRenameAction renamed => RenameAsync(renamed, run),
+				FileDeletionAction deleted => DeleteFileAsync(deleted, run),
+				FolderCreationAction or FolderDeletionAction => Task.FromResult(ChangeFolder(change, run)),
+				_ => throw new InvalidOperationException("The action is of no known kind."),
+			}
+		).ConfigureAwait(false);
+	}
+
+	// Each change expects the file as the run left it, so a text that another program wrote since then stops the way back.
+	private async Task<bool> TryTakeBackAsync(IReadOnlyList<LocatedAction> done, RunState run)
+	{
+		// The change that failed can have left a document open at a place that the way back needs.
+		await run.Documents.CloseAsync().ConfigureAwait(false);
+
+		foreach (LocatedAction change in done.Reverse())
+		{
+			if (await ChangeAsync(change with { Action = change.Action.Invert() }, run).ConfigureAwait(false) is not null)
+				return false;
+		}
+
+		return true;
 	}
 
 	// The changes in the order in which a run makes them. A text goes to its document, which can have moved to another name after the edit, and a
@@ -474,7 +502,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 			if (LocalFolder.DeleteIfEmpty(left))
 			{
 				_ = _deletedFolders.Add(change.Index);
-				run.Folders.Add(change);
+				run.HasChanged = true;
 			}
 
 			return null;
@@ -487,15 +515,9 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 			return failure;
 
 		_ = _deletedFolders.Remove(change.Index);
-		run.Folders.Add(change);
+		run.HasChanged = true;
 
 		return null;
-	}
-
-	private void TakeFoldersBack(RunState run)
-	{
-		foreach (LocatedAction change in Enumerable.Reverse(run.Folders).ToArray())
-			_ = ChangeFolder(change with { Action = change.Action.Invert() }, run);
 	}
 
 	// The snapshot of a file as it is now: the tracked document after its views published, or the file opened from disk. A file that is gone gives null.
@@ -528,16 +550,13 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 	/// <param name="LaterPath">The path that the document got after the edit, or <see langword="null"/> when it is where the edit left it.</param>
 	private sealed record LocatedAction(WorkspaceEditAction Action, int Index, string? LaterPath);
 
-	/// <summary>What a run did until now.</summary>
+	/// <summary>What the changes of a run share.</summary>
 	private sealed class RunState(OpenedDocumentTracker documents)
 	{
 		/// <summary>The documents that the run opened, which it closes at its end.</summary>
 		internal OpenedDocumentTracker Documents { get; } = documents;
 
-		/// <summary>The folders that the run made or deleted, which go back when it is refused.</summary>
-		internal List<LocatedAction> Folders { get; } = [];
-
-		/// <summary>Whether a file or a document can be another one than at the begin of the run.</summary>
+		/// <summary>Whether a file, a folder or a document can be another one than before the last change.</summary>
 		internal bool HasChanged { get; set; }
 	}
 }

@@ -773,6 +773,85 @@ public sealed class WorkspaceEditRecordingTests
 			string.Join('\n', new[] { host.First, created }.Select(path => File.Exists(path) ? File.ReadAllText(path) : "none"));
 	}
 
+	// Each change to the disk fails once, one after the other, until the step has none left that could.
+	[TestMethod]
+	[DataRow("deletions", false)]
+	[DataRow("deletions", true)]
+	[DataRow("moves", false)]
+	[DataRow("moves", true)]
+	[DataRow("texts", false)]
+	[DataRow("texts", true)]
+	public async Task AStepWhoseChangeFails_TakesBackWhatItDidAndRunsOnceItCan(string edit, bool isRedo)
+	{
+		for (int failing = 0; ; failing++)
+		{
+			var fileSystem = new ScriptedDocumentFileSystem(new LocalDocumentFileSystem());
+			using var host = new TestHost(fileSystem: fileSystem);
+
+			string made = host.PathOf(Path.Combine("made", "first.lua"));
+			string folder = host.PathOf("folder");
+			string renamed = host.PathOf("renamed");
+			_ = Directory.CreateDirectory(folder);
+			File.WriteAllText(Path.Combine(folder, "inner.lua"), "inner");
+
+			WorkspaceChange[] changes = edit switch
+			{
+				"deletions" => [new DeleteFile(TestDocumentUris.Of(host.First)), new DeleteFile(TestDocumentUris.Of(host.Second))],
+
+				"moves" =>
+				[
+					new RenameFile(TestDocumentUris.Of(host.First), TestDocumentUris.Of(made)),
+					new RenameFile(TestDocumentUris.Of(host.Second), TestDocumentUris.Of(made)) { Overwrite = true },
+					new RenameFile(TestDocumentUris.Of(folder), TestDocumentUris.Of(renamed)),
+					InsertInto(Path.Combine(renamed, "inner.lua"), "-- a\n"),
+				],
+
+				_ => [InsertInto(host.First, "-- a\n"), new CreateFile(TestDocumentUris.Of(made)), InsertInto(host.Second, "-- b\n")],
+			};
+
+			string first = host.ReadFiles();
+			Assert.IsTrue((await host.ApplyAsync(new WorkspaceEdit(changes), TestContext.CancellationToken)).Succeeded);
+			string second = host.ReadFiles();
+
+			foreach (DocumentSnapshot open in host.Store.GetSnapshots())
+				await host.CloseAsync(open.DocumentUri.LocalPath!);
+
+			UndoHistory history = host.HistoryOf(edit == "moves" ? made : host.First);
+
+			if (isRedo)
+				Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync(TestContext.CancellationToken)).Outcome);
+
+			int change = 0;
+			fileSystem.BeforeChange = () =>
+			{
+				if (change++ == failing)
+					throw new IOException("The device failed.");
+			};
+
+			UndoResult failed = await RunAsync();
+			string label = $"the change {failing}: {failed.Message}";
+
+			if (change <= failing)
+			{
+				Assert.AreEqual(UndoOutcome.Applied, failed.Outcome, label);
+				Assert.IsGreaterThan(1, failing);
+				return;
+			}
+
+			Assert.AreEqual(UndoOutcome.Refused, failed.Outcome, label);
+			Assert.AreEqual(isRedo ? first : second, host.ReadFiles(), label);
+			Assert.IsEmpty(host.Store.GetSnapshots(), label);
+
+			UndoResult applied = await RunAsync();
+
+			Assert.AreEqual(UndoOutcome.Applied, applied.Outcome, $"{label} {applied.Message}");
+			Assert.AreEqual(isRedo ? second : first, host.ReadFiles(), label);
+
+			ValueTask<UndoResult> RunAsync() =>
+				isRedo ? history.RedoAsync(TestContext.CancellationToken) : history.UndoAsync(TestContext.CancellationToken);
+		}
+	}
+
 	[TestMethod]
 	public async Task AnUndo_WhoseFileAnotherProgramWritesBeforeTheSave_IsRefusedAndLeavesNoDocumentWithTheOldText()
 	{
@@ -1142,6 +1221,14 @@ public sealed class WorkspaceEditRecordingTests
 		internal DocumentHistoryTracker Histories { get; }
 
 		internal string PathOf(string name) => Path.Combine(_directory.Path, name);
+
+		internal string ReadFiles() => string.Join(
+			'\n',
+			Directory
+				.EnumerateFileSystemEntries(_directory.Path, "*", SearchOption.AllDirectories)
+				.Order(StringComparer.Ordinal)
+				.Select(path => File.Exists(path) ? $"{path}: {File.ReadAllText(path)}" : path)
+		);
 
 		internal UndoHistory HistoryOf(string path) => Histories.GetOrCreateHistory(DocumentUri.FromLocalPath(path));
 
