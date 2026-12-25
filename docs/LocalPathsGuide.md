@@ -181,8 +181,9 @@ bool? isTaken = files.WillExist(old, File.Exists);      // false: the move leave
 - **A forecast never changes.** Each change gives a new one that shares with the first what stays the same.
 - **`Find` asks for a place and `Follow` for an item.** Another item can take the old path of a moved one, so a caller that
   knows a file by its path follows it.
-- **A copy and a restored item come with content that nobody knows.** `ForeseenItem.IsUnknown` says so, and `WillExist`
-  answers `null` below such a folder. A caller that needs the content looks when its change runs.
+- **A copy comes with content that nobody knows.** `ForeseenItem.IsUnknown` says so, and `WillExist` answers `null` below
+  such a folder. A caller that needs the content looks when its change runs. An item that comes back from a trash counts
+  the same, unless `AfterReturn` gets the path where the trash keeps it: that path is its `DiskPath` until then.
 - **An undo entry tells its part with `IForeseeableFileChange`.** The entries of
   [file operations](FileOperationsGuide.md#undo), [workspace edits](DocumentViewsEditsGuide.md#undoing-an-edit-across-files)
   and [documents](DocumentViewsHistoryGuide.md) do. An entry of a host that moves or writes files implements it when

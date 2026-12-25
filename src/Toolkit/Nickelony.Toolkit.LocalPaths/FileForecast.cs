@@ -148,10 +148,11 @@ public sealed class FileForecast
 			if (!(isLost ? _returned : _places).TryGetValue(above, out int node))
 				continue;
 
-			ForeseenItem? item = FindPath(node) is { } place ? Find(place + path[above.Length..]) : null;
+			string below = path[above.Length..];
+			ForeseenItem? item = FindPath(node) is { } place ? Find(place + below) : null;
 
 			// Another item of the disk can have come to the place.
-			return item?.DiskPath is { } diskPath && !_pathComparison.Comparer.Equals(diskPath, path) ? null : item;
+			return item?.DiskPath is { } diskPath && !_pathComparison.Comparer.Equals(diskPath, _nodes[node].DiskPath + below) ? null : item;
 		}
 
 		return isLost ? null : Find(path);
@@ -228,13 +229,12 @@ public sealed class FileForecast
 	}
 
 	/// <summary>
-	/// Foresees a change that brings a file or a folder with content that nobody knows, such as a copy or the restore of a
-	/// deleted one.
+	/// Foresees a change that brings a file or a folder, such as a copy or the restore of a deleted one.
 	/// </summary>
 	/// <param name="path">The path of the item.</param>
 	/// <param name="storePath">
-	/// Where the item is kept until then, such as its path in a trash folder, so <see cref="Follow"/> finds it from there too;
-	/// <see langword="null"/> for a copy or an unknown place.
+	/// Where the item is kept until then, such as its path in a trash folder; <see langword="null"/> for a copy or an unknown
+	/// place, so nobody knows the content of the item.
 	/// </param>
 	/// <returns>What the change leaves.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
@@ -243,10 +243,10 @@ public sealed class FileForecast
 		ArgumentNullException.ThrowIfNull(path);
 
 		FileForecast files = new(this);
-		int node = files.Put(path, text: null, isUnknown: true);
+		int item = files.Put(path, text: null, isUnknown: storePath is null, diskPath: storePath);
 
 		if (storePath is not null)
-			files._places = files._places.SetItem(storePath, node);
+			files._places = files._places.SetItem(storePath, item);
 
 		return files;
 	}
@@ -374,7 +374,7 @@ public sealed class FileForecast
 		return item;
 	}
 
-	private int Put(string path, string? text, bool isUnknown)
+	private int Put(string path, string? text, bool isUnknown, string? diskPath = null)
 	{
 		int item = GetOrAddNode(Split(path));
 		Node node = _nodes[item];
@@ -384,7 +384,7 @@ public sealed class FileForecast
 
 		Set(
 			item,
-			node with { DiskPath = null, IsUnknown = isUnknown, IsGone = false, Text = text, SavedText = text, Children = node.Children.Clear() }
+			node with { DiskPath = diskPath, IsUnknown = isUnknown, IsGone = false, Text = text, SavedText = text, Children = node.Children.Clear() }
 		);
 
 		return item;

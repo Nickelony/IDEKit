@@ -130,6 +130,21 @@ public sealed class FileForecastTests
 	}
 
 	[TestMethod]
+	public void AStoredFolderThatAChangeBringsBack_HoldsWhatTheStoreHas()
+	{
+		string stored = Path.Combine(s_other, "stored", "folder");
+
+		_files = _files.AfterDelete(s_folder);
+		_files = _files.AfterReturn(s_folder, stored);
+
+		Assert.AreEqual(Path.Combine(stored, "a.txt"), _files.Find(s_file)?.DiskPath);
+		Assert.AreEqual(s_file, _files.Follow(s_file)?.Path);
+
+		_files = _files.AfterMove(s_file, Path.Combine(s_other, "a.txt"));
+		Assert.IsEmpty(_files.ListEntries(s_folder, now => now == stored ? [Path.Combine(stored, "a.txt")] : []));
+	}
+
+	[TestMethod]
 	public void Follow_OfALostFile_IgnoresTheOneThatHasItsPlace()
 	{
 		Assert.IsNull(_files.Follow(s_file, isLost: true));
@@ -196,6 +211,8 @@ public sealed class FileForecastTests
 		[
 			.. from path in paths from kind in new[] { StepKind.Create, StepKind.Bring, StepKind.Delete } select new Step(kind, path, path),
 			.. from source in paths from target in paths where source != target select new Step(StepKind.Move, source, target),
+			new Step(StepKind.Restore, paths[0], paths[0]),
+			new Step(StepKind.Restore, paths[2], paths[2]),
 		];
 
 		List<Step> order = [];
@@ -207,7 +224,7 @@ public sealed class FileForecastTests
 		void Compare(int depth)
 		{
 			TestTree tree = new(paths[0], paths[1], paths[2]);
-			IReadOnlySet<string> before = tree.Paths;
+			IReadOnlySet<string> before = tree.Paths.Concat(TestTree.Stored).ToHashSet();
 			FileForecast files = new(LocalPathComparisonPolicy.CaseSensitive);
 
 			// A change that cannot run is none of a step.
@@ -231,6 +248,12 @@ public sealed class FileForecastTests
 					Assert.AreEqual(moved, files.Follow(path)?.Path, $"{label}: the new place of {path}");
 			}
 
+			foreach (string stored in TestTree.Stored)
+			{
+				if (tree.Follow(stored) is { } restored)
+					Assert.AreEqual(restored, files.Follow(stored)?.Path, $"{label}: the new place of {stored}");
+			}
+
 			if (depth == 4)
 				return;
 
@@ -249,6 +272,7 @@ public sealed class FileForecastTests
 		Bring,
 		Delete,
 		Move,
+		Restore,
 	}
 
 	private sealed record Step(StepKind Kind, string Path, string NewPath);
@@ -258,12 +282,17 @@ public sealed class FileForecastTests
 		public FileForecast Foresee(FileForecast files, bool isRedo) => foresee(files);
 	}
 
-	/// <summary>A tree of files in memory that knows where each item was at first.</summary>
+	/// <summary>A tree of files in memory that knows where each item was at first, beside a store that holds one folder.</summary>
 	private sealed class TestTree
 	{
+		private static readonly string s_store = Path.Combine(s_root, "store", "folder");
+
 		private Dictionary<string, string?> _origins;
+		private bool _isStoreEmpty;
 
 		internal TestTree(params string[] paths) => _origins = paths.ToDictionary(path => path, path => (string?)path);
+
+		internal static IReadOnlyList<string> Stored { get; } = [s_store, Path.Combine(s_store, "a")];
 
 		internal IReadOnlySet<string> Paths => _origins.Keys.ToHashSet();
 
@@ -286,6 +315,14 @@ public sealed class FileForecastTests
 					else
 						files = files.AfterReturn(path);
 
+					return true;
+
+				case StepKind.Restore when isPlace && !_isStoreEmpty:
+					foreach (string stored in Stored)
+						_origins[path + stored[s_store.Length..]] = stored;
+
+					_isStoreEmpty = true;
+					files = files.AfterReturn(path, s_store);
 					return true;
 
 				case StepKind.Delete when _origins.ContainsKey(path):

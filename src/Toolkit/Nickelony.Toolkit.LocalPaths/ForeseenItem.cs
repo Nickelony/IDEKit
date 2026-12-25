@@ -9,14 +9,14 @@ public sealed class ForeseenItem
 	public string Path { get; }
 
 	/// <summary>
-	/// Where the item is now, or <see langword="null"/> for one that a change ahead brings. The forecast does not ask the
-	/// disk, so nothing may be there.
+	/// Where the item is now, such as its path in a trash folder, or <see langword="null"/> for one that a change ahead makes or
+	/// brings from an unknown place. The forecast does not ask the disk, so nothing may be there.
 	/// </summary>
 	public string? DiskPath { get; internal init; }
 
 	/// <summary>
-	/// Whether a change ahead brings the item, or the folder above it, and nobody knows with which content, such as one that
-	/// comes back from a trash.
+	/// Whether a change ahead brings the item, or the folder above it, and nobody knows with which content, such as a copy or
+	/// one that comes back from a trash that does not tell where it is.
 	/// </summary>
 	public bool IsUnknown { get; internal init; }
 

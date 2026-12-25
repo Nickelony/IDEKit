@@ -571,7 +571,16 @@ public sealed class DocumentHistoryTracker : IDisposable
 	internal ForeseenItem? Follow(FileForecast files, UndoHistory history)
 	{
 		DocumentUri documentUri = LocateDocument(history);
-		return files.Follow(documentUri.LocalPath ?? documentUri.ToString(), isLost: IsDisplaced(history));
+		ForeseenItem? item = files.Follow(documentUri.LocalPath ?? documentUri.ToString(), isLost: IsDisplaced(history));
+
+		// What comes from the place of another history, such as one in a trash, is the file of that history.
+		bool isOther =
+			documentUri.LocalPath is not null
+			&& item?.DiskPath is { } diskPath
+			&& UndoTracker.TryGetHistory(DocumentUri.FromLocalPath(diskPath), out UndoHistory? owner)
+			&& owner != history;
+
+		return isOther ? null : item;
 	}
 
 	/// <summary>
@@ -873,8 +882,12 @@ public sealed class DocumentHistoryTracker : IDisposable
 				history.DisplayName = NameOf(newDocumentUri);
 		}
 
-		if (!UndoTracker.TryGetHistory(oldDocumentUri, out _))
-			GiveBack(oldDocumentUri);
+		if (UndoTracker.TryGetHistory(oldDocumentUri, out _) || !TryGiveBack(oldDocumentUri))
+			return;
+
+		// The file that leaves the place gets a history of its own, so nobody takes it for the one that the place was given back to.
+		if (history is null)
+			_ = GetOrCreateHistory(newDocumentUri);
 	}
 
 	// The histories of an edit stand for each of its files at their places, so one of them takes in a file that has no history.
@@ -896,7 +909,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		UndoTracker.Rekey(place, new DisplacedKey(place));
 	}
 
-	private void GiveBack(DocumentUri place)
+	private bool TryGiveBack(DocumentUri place)
 	{
 		UndoHistory? history;
 
@@ -905,13 +918,14 @@ public sealed class DocumentHistoryTracker : IDisposable
 			int index = _displaced.FindLastIndex(displaced => _coordinator.Documents.Options.IdentityPolicy.Comparer.Equals(displaced.Place, place));
 
 			if (index < 0)
-				return;
+				return false;
 
 			history = _displaced[index].History;
 			_displaced.RemoveAt(index);
 		}
 
 		UndoTracker.Rekey(history.Key, place);
+		return true;
 	}
 
 	private DocumentUri FindPlace(UndoHistory history)

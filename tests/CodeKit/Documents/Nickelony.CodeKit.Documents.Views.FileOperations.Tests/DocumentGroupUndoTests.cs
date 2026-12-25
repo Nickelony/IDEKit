@@ -30,6 +30,7 @@ public sealed class DocumentGroupUndoTests
 		new("edit that renames a to d/a", run => run.EditAsync(new RenameFile(run.UriOf("a.txt"), run.UriOf("d/a.txt")))),
 		new("edit that creates e/a", run => run.EditAsync(new CreateFile(run.UriOf("e/a.txt")) { Overwrite = true })),
 		new("edit that renames d to e", run => run.EditAsync(new RenameFile(run.UriOf("d"), run.UriOf("e")))),
+		new("edit that moves d/a over a", run => run.EditAsync(new RenameFile(run.UriOf("d/a.txt"), run.UriOf("a.txt")) { Overwrite = true })),
 		new("create b", run => run.RunAsync(files => files.CreateAsync(run.Folder, "b.txt", isFolder: false))),
 		new("rename a to b", run => run.RunAsync(files => files.RenameAsync(run.PathOf("a.txt"), "b.txt"))),
 		new("rename b to a", run => run.RunAsync(files => files.RenameAsync(run.PathOf("b.txt"), "a.txt"))),
@@ -71,6 +72,22 @@ public sealed class DocumentGroupUndoTests
 
 		Assert.IsEmpty(failures, $"{failures.Count} of {applied} commands failed, such as\n{string.Join('\n', failures.Take(20))}");
 		Assert.IsGreaterThan(100, applied);
+	}
+
+	[TestMethod]
+	[DataRow("delete d", "edit that renames a to d/a", "delete d")]
+	[DataRow("rename d to e", "edit that renames a to d/a", "delete d")]
+	[DataRow("edit that deletes a", "move d/a to the root", "delete a")]
+	[DataRow("edit a", "edit that moves d/a over a", "delete a")]
+	public async Task ACommandThatFillsAndDeletesAPlaceAgain_UndoesAndRedoes(string first, string second, string third)
+	{
+		foreach (bool tellsTrash in new[] { false, true })
+		{
+			await using Run run = new(isOpen: false, tellsTrash);
+
+			Assert.IsTrue(await run.ApplyAsync([.. new[] { first, second, third }.Select(name => s_changes.Single(change => change.Name == name))]));
+			Assert.IsNull(await run.UndoAndRedoAsync(TestContext.CancellationToken), $"The trash tells the documents: {tellsTrash}.");
+		}
 	}
 
 	private sealed record Change(string Name, Func<Run, Task<bool>> ApplyAsync);

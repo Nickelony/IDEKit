@@ -55,7 +55,8 @@ public interface IFileTrash
 	/// </returns>
 	/// <remarks>
 	/// A trash that moves the items through a file system which tells of its moves, such as that of a document store, names the
-	/// path. An undo history that follows a file is at that path then, and the check of a step finds it there.
+	/// path. An undo history that follows a file is at that path then, and the check of a step finds the item and its content
+	/// there.
 	/// </remarks>
 	string? FindPath(string token) => null;
 }
