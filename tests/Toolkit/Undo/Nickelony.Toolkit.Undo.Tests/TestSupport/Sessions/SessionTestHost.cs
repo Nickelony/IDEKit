@@ -61,6 +61,9 @@ internal sealed class SessionTestHost
 	private readonly List<Task> _pending = [];
 	private readonly List<UndoChange[]> _reverted = [];
 
+	// The steps whose runs an entry ended, until the end of the run.
+	private readonly List<IReadOnlyList<UndoChange>> _stopped = [];
+
 	// The captures that read their state, each inside the one before it, and what the last one read.
 	private readonly HashSet<string> _reading = [];
 	private Dictionary<FakeCell, long> _lastRead = [];
@@ -81,8 +84,19 @@ internal sealed class SessionTestHost
 
 	public SessionTestHost(UndoHistoryOptions options)
 	{
-		_tracker = new UndoTracker(reportFault: exception => Report($"a fault was contained: {exception.Message}"));
-		_tracker.RunCompleted += (_, run) => _hasCut |= run.Result.Outcome == UndoOutcome.Incomplete;
+		// What an entry of the session throws on the way back of a run is reported, because the run ended for another reason.
+		_tracker = new UndoTracker(reportFault: exception =>
+		{
+			if (exception is not IOException)
+				Report($"a fault was contained: {exception.Message}");
+		});
+
+		_tracker.RunCompleted += (_, run) =>
+		{
+			_hasCut |= run.Result.Outcome == UndoOutcome.Incomplete;
+			AcceptStop(run.Result.Outcome);
+		};
+
 		_histories = [_tracker.CreateHistory("x", options), _tracker.CreateHistory("y", options)];
 		_saved = [ReadHistory(0), ReadHistory(1)];
 
@@ -221,20 +235,29 @@ internal sealed class SessionTestHost
 			Document.Accept(cells);
 	}
 
-	/// <summary>
-	/// Accepts what a run left behind that ended in the middle of a step. The entries that ran before in a step that holds a
-	/// capture restored states of the time in which the capture was open, which no change of the session made.
-	/// </summary>
-	/// <param name="entry">The entry that ended the run.</param>
-	/// <param name="isRefusal">Whether the entry changed nothing, so the run ended in the middle only when others ran before.</param>
-	public void AcceptFailure(ScriptedUndoEntry entry, bool isRefusal)
+	/// <summary>Notes the step of an entry that ended its run, for which the end of the run tells the rest.</summary>
+	public void NoteStop(ScriptedUndoEntry entry)
 	{
-		IReadOnlyList<UndoChange> step = FindStepOf(entry);
+		lock (_sync)
+			_stopped.Add(FindStepOf(entry));
+	}
 
-		if (!step.Any(change => change.IsCapture) || (isRefusal && step.Where(change => change.Entry is not ScriptedUndoEntry { IsEmpty: true }).MaxBy(change => change.First)?.Entry == entry))
-			return;
+	/// <summary>
+	/// Accepts what a run left behind that ended in the middle of a step. The entries that ran before in a step that
+	/// holds a capture restored states of the time in which the capture was open, which no change of the session made.
+	/// A run that was refused left nothing behind.
+	/// </summary>
+	private void AcceptStop(UndoOutcome outcome)
+	{
+		UndoChange[] left;
 
-		foreach (UndoChange change in step)
+		lock (_sync)
+		{
+			left = outcome == UndoOutcome.Failed ? [.. _stopped.Where(step => step.Any(change => change.IsCapture)).SelectMany(step => step)] : [];
+			_stopped.Clear();
+		}
+
+		foreach (UndoChange change in left)
 		{
 			foreach (UndoStepList list in change.Lists)
 				Document.Accept(FakeCellDocument.CellsOf(Array.IndexOf(_histories, list.History), change.Places));
@@ -418,6 +441,8 @@ internal sealed class SessionTestHost
 				_reverted.Add([.. reverted.Group.Content.Changes]);
 
 				UndoResult result = await reverted.Group.RevertAsync().ConfigureAwait(false);
+				AcceptStop(result.Outcome);
+
 				_hasEndedBrokenGroup |= reverted.Group.Content.Loss is not null;
 
 				return result;

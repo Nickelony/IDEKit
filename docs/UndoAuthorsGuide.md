@@ -410,6 +410,10 @@ The declaration is a promise. The undo check answers `Blocked` or `Obsolete` whe
 the entry left there, and the redo check does so when they do not hold what the entry found there. An entry
 that declares it without such a check writes over the later change without a word.
 
+A run asks such an entry in two more cases: a change that came over it after its check [refuses the
+run](#runs-in-flight), and its check decides whether an [exception of the entry](UndoGuide.md#entries) left
+everything as it was.
+
 The declaration does not keep a step that an undo, a redo or a merge is using at that moment. The step leaves,
 and a run that has not started its entries yet is refused with a message that says so.
 
@@ -528,10 +532,11 @@ Post the dialog to the dispatcher instead, so the handler returns first.
   a history that the run holds, waits forever, because nothing finds that circle.
 - **A record from outside takes effect at once,** also while a run is in flight on its history. While the
   entries of a step are checked, a record over the step refuses the run, and `BlockingStep` names it. A record
-  over an entry that is still to run ends when that entry writes over it, and the history then ends at the
-  undo. A record made in the async flow of the run belongs to the running entry and adds no step, and
-  `UndoTracker.RunningEntry` names that entry. Once the run ended, no flow sees it, not even one that the run
-  forked.
+  over an entry that is still to run refuses the run too when that entry [checks the
+  content](#entries-that-check-the-content), and the entries that ran [run back](UndoGuide.md#entries). The
+  record ends otherwise, when the entry writes over it, and the history then ends at the undo. A record made
+  in the async flow of the run belongs to the running entry and adds no step, and `UndoTracker.RunningEntry`
+  names that entry. Once the run ended, no flow sees it, not even one that the run forked.
 
 ## Depth with several authors
 

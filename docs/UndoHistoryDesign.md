@@ -411,8 +411,8 @@ never throws for it.
 | --- | --- | --- |
 | `Applied` | The entry ran in the asked direction. | The entry moved to the opposite list. |
 | `NothingToApply` | No entry waited; after a barrier, the message names it. | Unchanged. |
-| `Refused` | A check said `Blocked`, every entry is `Obsolete`, an entry threw `UndoRefusedException` before it changed anything, a step or a change in progress is in the way, one author asked for the joint step of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except one whose entries are all `Obsolete`, which is dropped from every history that holds it. A call from inside a run changes nothing. |
-| `Failed` | An entry threw an exception other than `UndoRefusedException` or the cancellation that the token asked for, or a child of a group refused or was canceled after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
+| `Refused` | A check said `Blocked`, every entry is `Obsolete`, an entry threw `UndoRefusedException` before it changed anything and the children before it ran back, a step or a change in progress is in the way, one author asked for the joint step of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except one whose entries are all `Obsolete`, which is dropped from every history that holds it. A call from inside a run changes nothing. |
+| `Failed` | An entry threw an exception other than `UndoRefusedException` or the cancellation that the token asked for, or a child of a group refused and an earlier child could not run back. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
 | `Incomplete` | A part of the action has no way back. An undo answers it for a step whose group recorded a barrier itself, and an undo or a redo for a step with an `Obsolete` entry, and the step moves to the other list. A revert of a group also answers it when a barrier or a clear dropped entries of the group, a step over them left for good, a run of another flow wrote over them or a capture in it could not be recorded. | The entries that remained are undone, and the document keeps what no entry takes back. |
 
@@ -461,6 +461,22 @@ never throws for it.
   maps them to `Refused` and `Canceled`, with no barrier. A cancellation that the caller did not ask for, such as a time
   limit of the entry, is a failure, as it is for a command and for a view: the history cannot tell whether the entry
   had changed something, and an entry that knows refuses.
+- **A step runs as a whole or stays.** When a later child of a group refuses, the children before it run in
+  the other direction, the last one first. The lists never moved, so nothing on them has to go back: the step
+  keeps its place among the steps of others, the saved point holds again, and the only event is the refusal.
+  The run keeps its histories meanwhile, so whoever waits for one finds the step where it was.
+- **The way back never writes over a change.** Each child is asked for the other direction first, and the
+  history asks the rules on the thread of the child right before it runs. A change that came over the child
+  since, a barrier there, a child without a redo, one that is blocked or obsolete and one that throws end the
+  way back, and the run is then the failure that it would have been without it. The message names both
+  reasons.
+- **An exception says nothing about the state,** so a child that threw one of another type counts as half
+  done. Only the undo and the redo checks of a child that declares `ChecksContent` can tell, so it is asked
+  again. A child that says that it refused after it changed something breaks its promise. The history believes
+  it, and only a child before it that checks the content of the same place finds out.
+- **A change over a child that is still to run refuses the run** when that child checks the content and what
+  ran can run back. The child was asked before the change came. Without that declaration, or without a way
+  back, the child writes over the change, because a step half applied is worse.
 - **A run that changed state is never canceled halfway.** After a child of a group completes, the later
   children receive a token that is never canceled, because a group half applied is worse than one applied. The
   caller's token reaches the checks and the first child only.

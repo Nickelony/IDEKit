@@ -17,9 +17,10 @@ public enum UndoOutcome
 	NothingToApply = 2,
 
 	/// <summary>
-	/// The step did not run: another step or a change in progress lies in its way, a check said that an entry is blocked or
-	/// that all of them are obsolete, the entry reported that it changed nothing, the call names one author of a step that
-	/// several made, or the call came from inside a run that holds the history or a history that the step spans.
+	/// The step did not run: another step or a change in progress lies in its way, a check said that an entry is
+	/// blocked or that all of them are obsolete, an entry changed nothing and those that ran before it ran back, the
+	/// call names one author of a step that several made, or the call came from inside a run that holds the history or
+	/// a history that the step spans.
 	/// </summary>
 	/// <remarks>
 	/// A step whose entries are all obsolete is dropped, and in every other case the step stays.
@@ -28,8 +29,9 @@ public enum UndoOutcome
 	Refused = 3,
 
 	/// <summary>
-	/// The entry threw an exception other than a refusal or the cancellation that the token asked for, so the step is
-	/// dropped and every history it was on gets a barrier at the places of the step.
+	/// An entry threw an exception other than a refusal or the cancellation that the token asked for, or one that ran
+	/// before a refusal could not run back, so the step is dropped and every history it was on gets a barrier at the
+	/// places of the step.
 	/// </summary>
 	Failed = 4,
 

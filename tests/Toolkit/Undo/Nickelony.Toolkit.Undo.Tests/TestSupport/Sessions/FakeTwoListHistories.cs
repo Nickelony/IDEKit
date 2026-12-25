@@ -178,19 +178,19 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 		PlainStep[] rest = [.. step.Parts.Except(gone)];
 		PlainStep[] parts = redo ? rest : [.. rest.Reverse()];
 
+		(ScriptedFault refusing, ScriptedFault failing) = redo
+			? (ScriptedFault.RefusesRedo, ScriptedFault.FailsRedo)
+			: (ScriptedFault.RefusesUndo, ScriptedFault.FailsUndo);
+
 		// An entry that looks finds another document than it needs.
 		if (rest.Any(part => !part.IsBlind && part.IsWriting && (_unfit.Contains(part) || (redo && gone.Any(other => other.IsWriting && part.SharesHistoryWith(other) && other.Number < part.Number)))))
 			return UndoOutcome.Refused;
 
-		foreach (PlainStep part in parts)
+		if (Array.FindIndex(parts, part => part.Call?.Fault is { } fault && (fault == refusing || fault == failing)) is >= 0 and int ending)
 		{
-			if (!redo && part.Call?.Fault == ScriptedFault.RefusesUndo && part == parts[0])
+			// An entry that refuses changed nothing, so those before it run back, unless one of them has no way back.
+			if (parts[ending].Call?.Fault == refusing && !Array.Exists(parts[..ending], part => !redo && part.HasNoWayBack))
 				return UndoOutcome.Refused;
-
-			bool isFailing = part.Call?.Fault == (redo ? ScriptedFault.FailsRedo : ScriptedFault.FailsUndo);
-
-			if (!isFailing && (redo || part.Call?.Fault != ScriptedFault.RefusesUndo))
-				continue;
 
 			End(step.Histories);
 			return UndoOutcome.Failed;
@@ -397,6 +397,10 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 		public bool IsBlind => Call?.Fault == ScriptedFault.ChecksNothing;
 
 		public bool IsWriting => Call?.IsEmpty != true;
+
+		/// <summary>Whether the entry cannot be done again once it was undone.</summary>
+		public bool HasNoWayBack =>
+			Call?.Fault is ScriptedFault.HasNoRedo or ScriptedFault.RefusesRedo or ScriptedFault.FailsRedo or ScriptedFault.IsGoneAtRedo;
 
 		/// <summary>The place of the last entry that the entry of the step took in.</summary>
 		public int Last => Merged.Count == 0 ? Number : Merged[^1].Number;

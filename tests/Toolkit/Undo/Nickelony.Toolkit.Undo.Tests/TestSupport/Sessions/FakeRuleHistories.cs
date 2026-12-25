@@ -14,6 +14,10 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 {
 	private const string Barrier = "a change without a way back";
 
+	// The faults with which an undone entry does not run back.
+	private static readonly ScriptedFault[] s_faultsOfRedo =
+		[ScriptedFault.HasNoRedo, ScriptedFault.RefusesRedo, ScriptedFault.FailsRedo, ScriptedFault.IsGoneAtRedo];
+
 	private readonly RuleHistory[] _histories = [new(), new()];
 	private readonly List<RuleStep> _steps = [];
 
@@ -706,17 +710,25 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 		}
 	}
 
-	/// <summary>Runs changes one after another, up to the first that ends the run, and refuses to run none.</summary>
+	/// <summary>
+	/// Runs changes one after another, up to the first that ends the run, and refuses to run none. One that refuses
+	/// changed nothing, so those before it run back, and only when one of them cannot is the run a failure.
+	/// </summary>
 	private static UndoOutcome Play(IEnumerable<RuleChange> changes, bool redo)
 	{
 		RuleChange[] ordered = [.. redo ? changes.OrderBy(change => change.First) : changes.OrderByDescending(change => change.First)];
-		ScriptedFault[] faults = redo ? [ScriptedFault.FailsRedo] : [ScriptedFault.FailsUndo, ScriptedFault.RefusesUndo];
+		ScriptedFault[] faults = redo ? [ScriptedFault.FailsRedo, ScriptedFault.RefusesRedo] : [ScriptedFault.FailsUndo, ScriptedFault.RefusesUndo];
+
 		RuleChange? ending = ordered.FirstOrDefault(change => faults.Contains(change.Fault));
+		RuleChange[] before = [.. ordered.TakeWhile(change => change != ending)];
 
 		return ordered.Length == 0 ? UndoOutcome.Refused
 			: ending is null ? UndoOutcome.Applied
-			: ending.Fault == ScriptedFault.RefusesUndo && ending == ordered[0] ? UndoOutcome.Refused
+			: ending.Fault is ScriptedFault.RefusesUndo or ScriptedFault.RefusesRedo && (redo || HaveWayBack()) ? UndoOutcome.Refused
 			: UndoOutcome.Failed;
+
+		// The order of a capture and of what came in its middle is known for an undo only.
+		bool HaveWayBack() => before.Length == 0 || (!RuleStep.IsAnyInMiddle(ordered) && !before.Any(change => s_faultsOfRedo.Contains(change.Fault)));
 	}
 
 	/// <summary>
@@ -1015,9 +1027,11 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 		/// Whether the changes can be made again, for which no order exists when one came in the middle of a capture.
 		/// </summary>
 		public bool HasRedo =>
-			!Changes.Any(change =>
-				change.Fault == ScriptedFault.HasNoRedo || (change.IsCapture && Changes.Any(other => IsInMiddleOf(other, change)))
-			);
+			!Changes.Any(change => change.Fault == ScriptedFault.HasNoRedo) && !IsAnyInMiddle(Changes);
+
+		/// <summary>Whether one of some changes came in the middle of a capture among them.</summary>
+		public static bool IsAnyInMiddle(IReadOnlyList<RuleChange> changes) =>
+			changes.Any(capture => capture.IsCapture && changes.Any(other => IsInMiddleOf(other, capture)));
 
 		private static bool IsInMiddleOf(RuleChange other, RuleChange capture) =>
 			!other.IsCapture && other.LiesOver(capture) && capture.LiesOver(other);

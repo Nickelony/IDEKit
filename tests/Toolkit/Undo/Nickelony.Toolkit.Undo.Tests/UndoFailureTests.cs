@@ -280,25 +280,6 @@ public sealed class UndoFailureTests
 	}
 
 	[TestMethod]
-	public async Task UndoAsync_OfAGroupWhoseLaterChildRefuses_FailsBecauseAnEarlierChildChanged()
-	{
-		UndoTracker tracker = new();
-		UndoHistory history = tracker.CreateHistory("document");
-
-		using (tracker.BeginGroup("Step"))
-		{
-			history.Record(new RecordingUndoEntry("later") { UndoFailure = new UndoRefusedException(UndoReadiness.Blocked("busy")) });
-			history.Record(new RecordingUndoEntry("earlier"));
-		}
-
-		UndoResult result = await history.UndoAsync();
-
-		Assert.AreEqual(UndoOutcome.Failed, result.Outcome, "The refusal came after the first child changed state.");
-		Assert.AreEqual("An entry stopped after an earlier child of 'Step' had changed state: busy", result.Message);
-		Assert.IsFalse(history.CanUndo);
-	}
-
-	[TestMethod]
 	public async Task RecordBarrier_EmptiesBothListsAndNamesItselfWhereTheListEnds()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");

@@ -6,7 +6,8 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// </summary>
 /// <remarks>
 /// The level has the cells <c>r1/a</c>, <c>r1/b</c> and <c>r2/a</c>. Each entry holds the values before and after its
-/// change and restores them without a look at what is there now, so only the rules of the history keep the level right.
+/// change and restores them without a look at what is there now, so only the rules of the history keep the level right,
+/// unless a test asks for one that looks.
 /// </remarks>
 internal sealed class UndoTestHost
 {
@@ -60,6 +61,8 @@ internal sealed class UndoTestHost
 	/// <param name="bytes">What the entry says that it holds.</param>
 	/// <param name="onCheck">Runs whenever the entry is asked whether it can run.</param>
 	/// <param name="onUndo">Runs at the start of the undo of the entry.</param>
+	/// <param name="onRedo">Runs at the start of the redo of the entry.</param>
+	/// <param name="checksContent">Whether the checks of the entry look for the values that it left or found.</param>
 	public IUndoEntry Write(
 		string? author,
 		string? place,
@@ -71,7 +74,9 @@ internal sealed class UndoTestHost
 		bool hasRedo = true,
 		long bytes = 0,
 		Action? onCheck = null,
-		Action? onUndo = null
+		Action? onUndo = null,
+		Action? onRedo = null,
+		bool checksContent = false
 	)
 	{
 		UndoPlaces places = place is null ? UndoPlaces.Everything : UndoPlaces.Of(place);
@@ -82,6 +87,8 @@ internal sealed class UndoTestHost
 			EstimatedBytes = bytes,
 			OnCheck = onCheck,
 			OnUndo = onUndo,
+			OnRedo = onRedo,
+			ChecksContent = checksContent,
 		};
 
 		(history ?? Level).Record(entry, group);
@@ -188,9 +195,13 @@ internal sealed class UndoTestHost
 
 		public Action? OnUndo { get; init; }
 
-		public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => Check();
+		public Action? OnRedo { get; init; }
 
-		public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => Check();
+		public bool ChecksContent { get; init; }
+
+		public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => Check(_after);
+
+		public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => Check(_before);
 
 		public ValueTask UndoAsync(CancellationToken cancellationToken)
 		{
@@ -208,6 +219,8 @@ internal sealed class UndoTestHost
 
 		public ValueTask RedoAsync(CancellationToken cancellationToken)
 		{
+			OnRedo?.Invoke();
+
 			Restore(_after);
 			return ValueTask.CompletedTask;
 		}
@@ -226,10 +239,12 @@ internal sealed class UndoTestHost
 			return true;
 		}
 
-		private ValueTask<UndoReadiness> Check()
+		private ValueTask<UndoReadiness> Check(Dictionary<string, string> expected)
 		{
 			OnCheck?.Invoke();
-			return new ValueTask<UndoReadiness>(UndoReadiness.Ready);
+
+			bool isReady = !ChecksContent || expected.All(cell => _host._values[cell.Key] == cell.Value);
+			return new ValueTask<UndoReadiness>(isReady ? UndoReadiness.Ready : UndoReadiness.Blocked("The place holds something else."));
 		}
 
 		private void Restore(Dictionary<string, string> values)

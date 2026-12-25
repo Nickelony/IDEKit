@@ -10,11 +10,13 @@ namespace Nickelony.Toolkit.Undo;
 /// the removal of its history.
 /// </para>
 /// <para>
-/// An entry that throws <see cref="UndoRefusedException"/> before its first change leaves the history as it was, unless it
-/// says that it is obsolete, and so does one that throws <see cref="OperationCanceledException"/> there because the token
-/// of the call was canceled. Any other exception ends the run as a failure with a barrier, because the entry may have
-/// changed part of the state. A cancellation that the caller did not ask for is one of them, such as the end of a time
-/// limit that the entry has itself, so an entry that gives up before its first change refuses.
+/// An entry that throws <see cref="UndoRefusedException"/> before its first change leaves the history as it was, unless
+/// it says that it is obsolete, and so does one that throws <see cref="OperationCanceledException"/> there because the
+/// token of the call was canceled. The entries of its step that ran before it run in the other direction then, each
+/// after its check. Any other exception ends the run as a failure with a barrier, because the entry may have changed
+/// part of the state, unless entries ran before it and <see cref="ChecksContent"/> lets its check say that nothing
+/// changed. A cancellation that the caller did not ask for is one of them, such as the end of a time limit that the
+/// entry has itself, so an entry that gives up before its first change refuses.
 /// </para>
 /// <para>
 /// Members added after 1.0 arrive as default interface members, so an entry that the host wrote keeps compiling.
@@ -87,10 +89,11 @@ public interface IUndoEntry
 	/// would write over a change that no step describes.
 	/// </summary>
 	/// <remarks>
-	/// <see cref="UndoHistory.ClearOwnEntries"/> and an entry that answers <see cref="UndoReadiness.Obsolete"/> to its undo
-	/// leave such a change behind, and a redo that finds an entry obsolete leaves its change out. A step next to it stays only
-	/// when its entries say <see langword="true"/> here, and leaves the history otherwise. The history reads the value once, at
-	/// the record.
+	/// <see cref="UndoHistory.ClearOwnEntries"/> and an entry that answers <see cref="UndoReadiness.Obsolete"/> to its
+	/// undo leave such a change behind, and a redo that finds an entry obsolete leaves its change out. A step next to
+	/// it stays only when its entries say <see langword="true"/> here, and leaves the history otherwise. A run asks
+	/// such an entry again when it threw after others ran, and refuses instead of calling it when a change came over it
+	/// since its check. The history reads the value once, at the record.
 	/// </remarks>
 	bool ChecksContent => false;
 

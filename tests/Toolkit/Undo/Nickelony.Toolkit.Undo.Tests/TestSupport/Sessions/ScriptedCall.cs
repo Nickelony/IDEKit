@@ -39,6 +39,7 @@ internal enum ScriptedFault
 	FailsUndo,
 	FailsRedo,
 	RefusesUndo,
+	RefusesRedo,
 	HasNoRedo,
 
 	/// <summary>The entry is obsolete once it is asked for its undo. It writes nothing, so the document does not tell.</summary>

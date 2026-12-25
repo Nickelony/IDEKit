@@ -14,6 +14,10 @@ namespace Nickelony.Toolkit.Undo;
 /// the entries were asked is run over. Until then, a refusal and a cancellation leave everything as it was. A run that has
 /// completed one entry never cancels the later ones, because a step half applied is worse than one applied.
 /// </para>
+/// <para>
+/// When a later entry changes nothing and stops, those that ran run back, the last one first, so the run ends as a
+/// refusal that leaves everything as it was. The histories stay with the run until then, and the lists never moved.
+/// </para>
 /// </remarks>
 /// <param name="tracker">The tracker of the histories.</param>
 /// <param name="run">What the run holds, which marks the flow of each entry.</param>
@@ -31,6 +35,12 @@ internal sealed class UndoStepRunner(
 	private readonly UndoChange[] _changes = playback.IsRedo ? [.. playback.Part.Changes] : [.. playback.Part.Changes.Reverse()];
 
 	private readonly HashSet<UndoChange> _gone = [];
+
+	// The changes whose entries ran, with the one that runs back first at the top.
+	private readonly Stack<UndoChange> _ran = new();
+
+	// Whether entries ran and all of them ran back.
+	private bool _isTakenBack;
 
 	// What a redo will never bring back, in each history, up to the change that is asked or run at this moment.
 	private readonly Dictionary<UndoStepList, UndoPlaceSet> _missing = [];
@@ -50,11 +60,14 @@ internal sealed class UndoStepRunner(
 	/// <summary>Whether every entry that was undone can be done again.</summary>
 	internal bool CanRedo { get; private set; } = true;
 
+	/// <summary>Whether the entries that ran can run back, as far as the entries and their order tell.</summary>
+	private bool HasWayBack => playback.IsRedo || (CanRedo && playback.Part.HasWayBack);
+
 	private string Description => playback.Part.Description;
 
 	internal async ValueTask<UndoResult> RunAsync(CancellationToken cancellationToken)
 	{
-		bool isChanged = false;
+		UndoChange? turning = null;
 
 		try
 		{
@@ -87,10 +100,12 @@ internal sealed class UndoStepRunner(
 
 				try
 				{
-					if (await TurnAsync(change, isChanged ? CancellationToken.None : cancellationToken).ConfigureAwait(true) is { } refusal)
-						return refusal;
+					turning = change;
 
-					isChanged = true;
+					if (await TurnAsync(change, _ran.Count > 0 ? CancellationToken.None : cancellationToken).ConfigureAwait(true) is { } refusal)
+						return await TakeBackAsync(refusal).ConfigureAwait(true);
+
+					_ran.Push(change);
 				}
 				catch (UndoRefusedException refused) when (refused.Readiness.Kind == UndoReadinessKind.Obsolete)
 				{
@@ -104,25 +119,22 @@ internal sealed class UndoStepRunner(
 
 			return IsAllGone ? Refuse(_reason) : new UndoResult(UndoOutcome.Applied, Description, _reason);
 		}
-		catch (UndoRefusedException refused) when (!isChanged)
+		catch (UndoRefusedException refused) when (_ran.Count == 0)
 		{
 			return Refuse(refused.Readiness.Reason);
 		}
-		catch (OperationCanceledException) when (!isChanged && cancellationToken.IsCancellationRequested)
+		catch (OperationCanceledException) when (_ran.Count == 0 && cancellationToken.IsCancellationRequested)
 		{
 			return Cancel();
 		}
 		catch (Exception exception)
 		{
-			// A refusal or a cancellation after an earlier entry changed state leaves the step half applied, which only a failure reports.
-			Exception cause = isChanged && exception is UndoRefusedException or OperationCanceledException
-				? new InvalidOperationException(
-					$"An entry stopped after an earlier child of '{Description}' had changed state: {tracker.Host.ReadMessage(exception)}",
-					exception
-				)
-				: exception;
+			if (_ran.Count > 0 && turning is not null && await IsUnchangedAsync(turning, exception).ConfigureAwait(true))
+				return await TakeBackAsync(Refuse(tracker.Host.ReadMessage(exception)), exception).ConfigureAwait(true);
 
-			return new UndoResult(UndoOutcome.Failed, Description, tracker.Host.ReadMessage(cause)) { Exception = cause };
+			return _ran.Count > 0 && exception is OperationCanceledException
+				? FailHalfway(tracker.Host.ReadMessage(exception), exception)
+				: Fail(exception);
 		}
 	}
 
@@ -137,13 +149,107 @@ internal sealed class UndoStepRunner(
 	/// <returns>What the run answers after all.</returns>
 	internal UndoResult ReviewLocked(UndoResult result)
 	{
-		if (IsAllGone && refuseLocked() is { } covered)
+		if ((IsAllGone || _isTakenBack) && refuseLocked() is { } covered)
 			result = covered with { Message = result.MessageWith(covered.Message) };
 		else if (IsAllGone || result.Outcome == UndoOutcome.Applied)
 			return result;
 
 		_gone.Clear();
 		return result;
+	}
+
+	/// <summary>
+	/// Whether the entry that ended the run changed nothing, as a refusal says. After any other exception only an entry
+	/// whose checks compare the content can tell, by being ready for the same call again.
+	/// </summary>
+	private async ValueTask<bool> IsUnchangedAsync(UndoChange change, Exception exception)
+	{
+		if (exception is UndoRefusedException)
+			return true;
+
+		if (!change.ChecksContent)
+			return false;
+
+		lock (tracker.Gate)
+			tracker.Timeline.EndTurn(playback);
+
+		if (await AskAsync(change, playback.IsRedo, CancellationToken.None).ConfigureAwait(true) is not { Kind: UndoReadinessKind.Ready })
+			return false;
+
+		// A refusal carries no exception, so the host hears of it here.
+		tracker.Host.ReportFault(exception);
+		return true;
+	}
+
+	/// <summary>
+	/// Runs the entries that ran back, the last one first, so a step of which one entry cannot run stays as it was.
+	/// </summary>
+	/// <param name="refusal">What the run answers once everything is back.</param>
+	/// <param name="exception">What the entry threw, or <see langword="null"/> when it was not called.</param>
+	/// <returns><paramref name="refusal"/>, or a failure when one of them did not run back.</returns>
+	private async ValueTask<UndoResult> TakeBackAsync(UndoResult refusal, Exception? exception = null)
+	{
+		lock (tracker.Gate)
+		{
+			playback.Turning = null;
+			playback.Ahead.Clear();
+		}
+
+		// Nothing ran before the first entry, so nothing keeps that one from its refusal.
+		if (_ran.Count == 0)
+			return refusal;
+
+		string? obstacle = HasWayBack ? null : "one of them has no way back.";
+
+		while (obstacle is null && _ran.TryPop(out UndoChange? change))
+			obstacle = await TurnBackAsync(change).ConfigureAwait(true);
+
+		_isTakenBack = obstacle is null;
+		return _isTakenBack ? refusal : FailHalfway(refusal.MessageWith($"What ran before it could not be taken back: {obstacle}"), exception);
+	}
+
+	/// <summary>Runs one entry in the other direction, unless its check or a change over it keeps it from that.</summary>
+	/// <returns>Why the entry did not run back, or <see langword="null"/> once it did.</returns>
+	private async ValueTask<string?> TurnBackAsync(UndoChange change)
+	{
+		UndoReadiness readiness = await AskAsync(change, !playback.IsRedo, CancellationToken.None).ConfigureAwait(true);
+
+		if (readiness.Kind != UndoReadinessKind.Ready)
+			return Explain(change, readiness);
+
+		try
+		{
+			return await UndoEntryInvoker.InvokeAsync(
+				tracker,
+				run,
+				change,
+
+				async () =>
+				{
+					lock (tracker.Gate)
+					{
+						if (!tracker.Timeline.CanTurnBack(playback, change))
+							return $"another change came over '{change.Description}' meanwhile.";
+
+						playback.Turning = change;
+					}
+
+					await CallAsync(change.Entry, !playback.IsRedo, CancellationToken.None).ConfigureAwait(true);
+
+					lock (tracker.Gate)
+						tracker.Timeline.EndTurn(playback);
+
+					return null;
+				}
+			).ConfigureAwait(true);
+		}
+		catch (Exception exception)
+		{
+			if (exception is not UndoRefusedException)
+				tracker.Host.ReportFault(exception);
+
+			return tracker.Host.ReadMessage(exception);
+		}
 	}
 
 	/// <summary>Asks every entry whether it can run, so the run knows all that are gone before the first one runs.</summary>
@@ -164,7 +270,7 @@ internal sealed class UndoStepRunner(
 				continue;
 			}
 
-			UndoReadiness readiness = await AskAsync(change, cancellationToken).ConfigureAwait(true);
+			UndoReadiness readiness = await AskAsync(change, playback.IsRedo, cancellationToken).ConfigureAwait(true);
 
 			if (readiness.Kind == UndoReadinessKind.Obsolete)
 			{
@@ -183,14 +289,14 @@ internal sealed class UndoStepRunner(
 	}
 
 	/// <summary>Asks one entry, where one that throws cannot run now: nothing ran, so nothing is damaged.</summary>
-	private async ValueTask<UndoReadiness> AskAsync(UndoChange change, CancellationToken cancellationToken)
+	private async ValueTask<UndoReadiness> AskAsync(UndoChange change, bool redo, CancellationToken cancellationToken)
 	{
 		IUndoEntry entry = change.Entry;
 
 		try
 		{
 			return await UndoEntryInvoker
-				.InvokeAsync(tracker, run, change, () => playback.IsRedo ? entry.CheckRedoAsync(cancellationToken) : entry.CheckUndoAsync(cancellationToken))
+				.InvokeAsync(tracker, run, change, () => redo ? entry.CheckRedoAsync(cancellationToken) : entry.CheckUndoAsync(cancellationToken))
 				.ConfigureAwait(true);
 		}
 		catch (UndoRefusedException refused)
@@ -218,10 +324,7 @@ internal sealed class UndoStepRunner(
 				if (BeginTurn(change, cancellationToken) is { } refusal)
 					return refusal;
 
-				if (playback.IsRedo)
-					await change.Entry.RedoAsync(cancellationToken).ConfigureAwait(true);
-				else
-					await change.Entry.UndoAsync(cancellationToken).ConfigureAwait(true);
+				await CallAsync(change.Entry, playback.IsRedo, cancellationToken).ConfigureAwait(true);
 
 				lock (tracker.Gate)
 					tracker.Timeline.EndTurn(playback);
@@ -233,6 +336,9 @@ internal sealed class UndoStepRunner(
 			}
 		);
 	}
+
+	private static ValueTask CallAsync(IUndoEntry entry, bool redo, CancellationToken cancellationToken) =>
+		redo ? entry.RedoAsync(cancellationToken) : entry.UndoAsync(cancellationToken);
 
 	private UndoResult? BeginTurn(UndoChange change, CancellationToken cancellationToken)
 	{
@@ -259,12 +365,26 @@ internal sealed class UndoStepRunner(
 			if (refuseLocked() is { } refusal)
 				return refusal;
 		}
+		else if (change.ChecksContent && tracker.Timeline.IsUnder(playback, change) && CanTurnBackLocked())
+		{
+			// The entry was asked before the other change came, and would write over it now.
+			return Refuse($"Another change came over '{change.Description}' meanwhile.");
+		}
 
 		tracker.Timeline.BeginTurn(playback, change, changes);
 		return null;
 	}
 
+	private bool CanTurnBackLocked() => HasWayBack && _ran.All(change => tracker.Timeline.CanTurnBack(playback, change));
+
 	private UndoResult Refuse(string? reason) => new(UndoOutcome.Refused, Description, reason);
+
+	private UndoResult Fail(Exception exception) =>
+		new(UndoOutcome.Failed, Description, tracker.Host.ReadMessage(exception)) { Exception = exception };
+
+	/// <summary>Reports a step that is half applied, although the last entry did no more than stop.</summary>
+	private UndoResult FailHalfway(string? reason, Exception? exception) =>
+		Fail(new InvalidOperationException($"An entry stopped after an earlier child of '{Description}' had changed state: {reason}", exception));
 
 	private UndoResult Cancel() => new(UndoOutcome.Canceled, Description, "The operation was canceled.");
 

@@ -461,6 +461,20 @@ internal sealed class UndoTimeline
 		run.Turning = null;
 	}
 
+	/// <summary>
+	/// Whether an entry that ran in a run finds its place as it left it, because no other change came over it or ended
+	/// the step.
+	/// </summary>
+	/// <remarks>
+	/// A discard by the host and the end of a redo by a record each note one loss, and touch no place of the run.
+	/// </remarks>
+	internal bool CanTurnBack(UndoPlayback run, UndoChange change) =>
+		(run.Step?.Pin ?? run.Group?.Pin) is not { IfDone: not null, IfUndone: not null } && !IsUnder(run, change);
+
+	/// <summary>Whether another change came over a change of a run since the first entry was called.</summary>
+	internal bool IsUnder(UndoPlayback run, UndoChange change) => run.FreeUntil is { } free && _number > free
+		&& (StepsOver(run, change, free).Any() || Activity.OpenChangesSince(free).Any(other => other.LiesOver(change)));
+
 	/// <summary>Moves a step whose entries ran to the steps of its new state.</summary>
 	/// <param name="run">The run, which ends here.</param>
 	/// <param name="gone">The changes that did not run, because their entries can never run again.</param>
@@ -895,6 +909,10 @@ internal sealed class UndoTimeline
 			_ledger.Settle(rest, changes);
 	}
 
+	/// <summary>Finds the steps that came after a number and lie over a change of a run.</summary>
+	private static IEnumerable<UndoNode> StepsOver(UndoPlayback run, UndoChange change, long since) =>
+		change.Lists.SelectMany(list => list.DoneSince(since)).Distinct().Where(node => node != run.Step && node.LiesOver(change));
+
 	/// <summary>Whether something that came after a number lies over a change of a run.</summary>
 	private bool IsUnder(UndoPlayback run, long since) => run.Part.Lists.Any(list =>
 		list.DoneSince(since).Any(node => node != run.Step && node.LiesOver(run.Part, list))
@@ -936,7 +954,7 @@ internal sealed class UndoTimeline
 
 		UndoNode[] over =
 		[
-			.. change.Lists.SelectMany(list => list.DoneSince(free)).Distinct().Where(node => node != run.Step && node.LiesOver(change)),
+			.. StepsOver(run, change, free),
 			.. Activity.TakeOut(other => other.LiesOver(change) && change.Covers(other), loss with { IsWrittenOver = true }, free, except: run.Group),
 			.. Activity.TakeOut(other => other.LiesOver(change), loss, free, except: run.Group),
 		];

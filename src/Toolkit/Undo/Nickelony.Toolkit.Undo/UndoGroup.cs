@@ -124,22 +124,22 @@ public sealed class UndoGroup : IDisposable
 	/// </item>
 	/// <item>
 	/// <description>
-	/// <see cref="UndoOutcome.Refused"/> means no entry ran, because a check answered blocked, every entry is obsolete, an undo
-	/// or a redo opened the group, the call came from inside a run that holds a history of the group, or another flow
-	/// changed a place of the group after the group did, such as a step of the user that an undo of the group would
-	/// overwrite. A change in progress that holds such a place refuses the revert too, except a group around the call
-	/// that did not change the place since. <see cref="UndoResult.BlockingStep"/> names what is in the way,
-	/// and the message says so in words. <see cref="UndoOutcome.Canceled"/> means the token was canceled before any entry
-	/// ran. In both cases nothing was taken back, and the group commits what it holds as its disposal would, except entries
-	/// that are all obsolete, which make no step. A barrier or a clear that lands before the commit still drops entries. When
-	/// one of them dropped entries before the call returned, the message adds that some or all of the group stays with no step
-	/// to undo.
+	/// <see cref="UndoOutcome.Refused"/> means no entry ran or all that did ran back, because a check answered blocked,
+	/// every entry is obsolete, an undo or a redo opened the group, the call came from inside a run that holds a
+	/// history of the group, or another flow changed a place of the group after the group did, such as a step of the
+	/// user that an undo of the group would overwrite. A change in progress that holds such a place refuses the revert
+	/// too, except a group around the call that did not change the place since. <see cref="UndoResult.BlockingStep"/>
+	/// names what is in the way, and the message says so in words. <see cref="UndoOutcome.Canceled"/> means the token
+	/// was canceled before any entry ran. In both cases nothing was taken back, and the group commits what it holds as
+	/// its disposal would, except entries that are all obsolete, which make no step. A barrier or a clear that lands
+	/// before the commit still drops entries. When one of them dropped entries before the call returned, the message
+	/// adds that some or all of the group stays with no step to undo.
 	/// </description>
 	/// </item>
 	/// <item>
 	/// <description>
-	/// <see cref="UndoOutcome.Failed"/> means an entry threw, so the entries are dropped and every history
-	/// they touch gets a barrier at their places, as a failed undo leaves it.
+	/// <see cref="UndoOutcome.Failed"/> means an entry threw or could not run back, so the entries are dropped and
+	/// every history they touch gets a barrier at their places, as a failed undo leaves it.
 	/// </description>
 	/// </item>
 	/// </list>

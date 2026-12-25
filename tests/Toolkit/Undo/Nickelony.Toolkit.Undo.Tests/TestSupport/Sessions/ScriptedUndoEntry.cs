@@ -9,6 +9,8 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 	private readonly Dictionary<FakeCell, long> _after = world.Document.Read(write.Cells);
 	private readonly List<FakeWrite> _writes = [write];
 
+	private bool _isDamaged;
+
 	/// <summary>The name of the entry, which counts the entries of the session.</summary>
 	public required string Description { get; init; }
 
@@ -42,10 +44,7 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 		world.Pass(ScriptedMoment.BeforeChange);
 
 		if (call.Fault == ScriptedFault.RefusesUndo)
-		{
-			world.AcceptFailure(this, isRefusal: true);
-			throw new UndoRefusedException(UndoReadiness.Blocked("The entry refuses."));
-		}
+			throw Refuse();
 
 		Run(undo: true, isFailing: call.Fault == ScriptedFault.FailsUndo);
 		return ValueTask.CompletedTask;
@@ -54,6 +53,10 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 	public ValueTask RedoAsync(CancellationToken cancellationToken)
 	{
 		world.Pass(ScriptedMoment.BeforeChange);
+
+		if (call.Fault == ScriptedFault.RefusesRedo)
+			throw Refuse();
+
 		Run(undo: false, isFailing: call.Fault == ScriptedFault.FailsRedo);
 		return ValueTask.CompletedTask;
 	}
@@ -107,6 +110,7 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 		// The rules have to hold without the help of the entries, so these look at the document only once something outside the rules touched it.
 		UndoReadiness readiness =
 			IsOutdated || call.Fault == gone ? world.AnswerObsolete()
+			: _isDamaged ? UndoReadiness.Blocked("The entry left a part of its change.")
 			: !world.AreEntriesChecking || !ChecksContent || (undo ? _after : _before).All(cell => WillHold(cell.Key, cell.Value, undo)) ? UndoReadiness.Ready
 			: UndoReadiness.Blocked("The document moved on.");
 
@@ -127,6 +131,12 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 		return left == value || world.IsCapturedInStepOf(this, cell);
 	}
 
+	private UndoRefusedException Refuse()
+	{
+		world.NoteStop(this);
+		return new UndoRefusedException(UndoReadiness.Blocked("The entry refuses."));
+	}
+
 	private bool Fits(Dictionary<FakeCell, long> expected) => expected.All(cell => world.Document[cell.Key] == cell.Value);
 
 	private void Run(bool undo, bool isFailing)
@@ -140,7 +150,8 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 			damage.IsDone = false;
 
 			world.Document.Accept(damage.Cells);
-			world.AcceptFailure(this, isRefusal: false);
+			world.NoteStop(this);
+			_isDamaged = true;
 
 			throw new IOException($"{Description} failed.");
 		}

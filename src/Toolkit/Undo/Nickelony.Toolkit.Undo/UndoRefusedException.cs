@@ -2,9 +2,10 @@ namespace Nickelony.Toolkit.Undo;
 
 /// <summary>Tells the history that an entry refused to run before it changed anything.</summary>
 /// <remarks>
-/// An entry throws it from <see cref="IUndoEntry.UndoAsync"/> or <see cref="IUndoEntry.RedoAsync"/> when the state
-/// it needs is not there and no change was made. The run ends as <see cref="UndoOutcome.Refused"/> with no barrier, and an
-/// entry that is obsolete counts as one whose check said so.
+/// An entry throws it from <see cref="IUndoEntry.UndoAsync"/> or <see cref="IUndoEntry.RedoAsync"/> when the state it
+/// needs is not there and no change was made. The entries of the step that ran before it run back, so the run ends as
+/// <see cref="UndoOutcome.Refused"/> with no barrier, and an entry that is obsolete counts as one whose check said so.
+/// The history believes the entry, so one that changed something and throws this leaves a state that no step describes.
 /// An exception thrown after a change is a failure, whatever its type.
 /// </remarks>
 public sealed class UndoRefusedException : Exception
