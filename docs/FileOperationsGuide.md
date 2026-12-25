@@ -204,12 +204,14 @@ that command.
 - **A barrier replaces an entry that cannot revert.** A permanent delete and a move that overwrites record a barrier for
   their paths, because an undo of an older entry there would act on a state that is gone. The entries of other paths
   stay.
-- **The undo of a copy takes nothing that only the copy has.** It deletes the copy, so the entry blocks it once a file
-  of the copy was edited or something was added to it, such as a file or a link. A file counts as unchanged while it has
-  the length and the write time that its source had when it was copied, or the content that its source has now, so an
-  edit that was taken back does not block. The check is made again right before the copy is deleted, and once more for
-  each file right before its own delete. A file that another program changes in the middle stays with the folders above
-  it, the undo is refused, and a later one takes the rest. Only a write in the moment between the last look at a file and
+- **The undo of a copy keeps what was changed in the copy.** It deletes the copy, so the entry blocks it once
+  a file of the copy was edited or something was added to it, such as a file or a link. A file counts as
+  unchanged while it has the length and the write time that its source had when it was copied, or the content
+  that its source has now, so an edit that was taken back does not block. A copy that nobody changed goes also
+  when its source was edited or deleted since, so the text that the source had at the time of the copy goes
+  with it. The check is made again right before the copy is deleted, and once more for each file right before
+  its own delete. A file that another program changes in the middle stays with the folders above it, the undo
+  is refused, and a later one takes the rest. Only a write in the moment between the last look at a file and
   its delete goes unseen, because no system offers the two as one call.
 - **The undo of a creation can be blocked.** It deletes only an empty item, so the entry blocks it while the file has
   content or the folder holds something else, and runs once that is gone.
