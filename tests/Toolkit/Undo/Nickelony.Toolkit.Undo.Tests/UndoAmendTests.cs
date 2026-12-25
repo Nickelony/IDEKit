@@ -57,6 +57,37 @@ public sealed class UndoAmendTests
 		Assert.IsFalse(history.IsDirty);
 	}
 
+	// The amendment is the last that holds the place then, so its end alone can tell an author who waits.
+	[TestMethod]
+	public void TryAmendNewest_OfAnEntryThatLeftItsOpenGroupMeanwhile_TellsThatThePlaceIsFree()
+	{
+		UndoTestHost host = new();
+		UndoGroup open = host.Open("open", "ada");
+		IUndoEntry entry = host.Write("ada", "r1/a", "change", open);
+
+		bool isRefused = false;
+		int raised = 0;
+
+		_ = host.Level.TryAmendNewest(
+			entry,
+			() =>
+			{
+				host.Level.Clear();
+				isRefused = !TryTake();
+				host.Level.Changed += (_, _) => raised++;
+			},
+			open
+		);
+
+		Assert.IsTrue(isRefused, "The amendment holds the place until it ends.");
+		Assert.AreEqual(1, raised);
+		Assert.IsTrue(TryTake());
+
+		open.Dispose();
+
+		bool TryTake() => host.InOwnFlow(() => host.Level.TryBeginGroup("wait", UndoPlaces.Of("r1/a"), out _, out _, "bob"));
+	}
+
 	// Another author took back a change beside the entry, at a place that only the first entry of the group touched.
 	[TestMethod]
 	public async Task TryAmendNewest_OfAnEntryOfAGroup_KeepsTheRedoOfOthersBesideTheEntry()

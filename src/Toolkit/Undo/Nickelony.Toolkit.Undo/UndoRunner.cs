@@ -37,10 +37,10 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 			);
 
 			if (await _run.TakeLanesAsync(lanes).ConfigureAwait(true) is { } refusal)
-				return Complete(Reentry(refusal));
+				return Reentry(refusal);
 
 			if (_early is { } early)
-				return Complete(early);
+				return early;
 
 			if (_playback is not { Step: { } node } playback)
 				throw new InvalidOperationException("The run holds its histories without a step.");
@@ -49,7 +49,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 			UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(playback));
 			UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 
-			return Complete(tracker.Change(() => EndLocked(runner, playback, runner.ReviewLocked(result)) with { Step = step }));
+			return tracker.Change(() => Complete(EndLocked(runner, playback, runner.ReviewLocked(result)) with { Step = step }));
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -65,7 +65,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 
 	/// <summary>
 	/// Lets the changes report the result, so everybody hears of it right after what the run changed and before what others
-	/// change next.
+	/// change next. A result that speaks of the lists comes here under the lock, so it can tell what changed since.
 	/// </summary>
 	private UndoResult Complete(UndoResult result)
 	{
@@ -78,7 +78,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 	{
 		if (request.ChooseLocked() is not { } node)
 		{
-			_early = NothingToApplyLocked();
+			_early = Complete(NothingToApplyLocked());
 			return;
 		}
 
@@ -86,7 +86,10 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 		_early = RefuseCall(node) ?? RefuseLocked(node, part);
 
 		if (_early is not null)
+		{
+			_ = Complete(_early);
 			return;
+		}
 
 		_playback = new UndoPlayback(_run, part, IsRedo) { Step = node, RequestedBy = request.Author?.Name };
 		Timeline.Begin(_playback);
@@ -131,7 +134,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 		lock (tracker.Gate)
 		{
 			UndoNode? node = request.ChooseLocked();
-			return new UndoResult(UndoOutcome.Refused, node?.Description, message) { Step = StepOf(node) };
+			return Complete(new UndoResult(UndoOutcome.Refused, node?.Description, message) { Step = StepOf(node) });
 		}
 	}
 

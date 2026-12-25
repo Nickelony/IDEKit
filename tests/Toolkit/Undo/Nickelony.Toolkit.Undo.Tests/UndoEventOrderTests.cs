@@ -44,6 +44,26 @@ public sealed class UndoEventOrderTests
 		Assert.AreSequenceEqual(["undo returned", "Recorded bad", "Changed", "Undone bad", "Changed", "run Applied"], _log);
 	}
 
+	[TestMethod]
+	public async Task TheResultOfARun_IsOutdated_OnceAStepOfItsHistoryChangedAfterTheRun()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		RunCompletedEventArgs? completed = null;
+
+		tracker.RunCompleted += (_, args) => completed = args;
+		history.Record(new RecordingUndoEntry("one"));
+
+		_ = await history.UndoAsync(Token);
+		Assert.IsFalse(completed?.IsOutdated, "The step that the run moved is a part of its result.");
+
+		tracker.CreateHistory("script").Record(new RecordingUndoEntry("elsewhere"));
+		Assert.IsFalse(completed?.IsOutdated);
+
+		history.Record(new RecordingUndoEntry("two"));
+		Assert.IsTrue(completed?.IsOutdated);
+	}
+
 	/// <summary>A status bar shows the last result that it hears of, so that has to be the one of the later undo.</summary>
 	[TestMethod]
 	public void AnUndoInAHandlerOfAnotherUndo_ReportsItsResultAfterTheOneOfThatUndo()

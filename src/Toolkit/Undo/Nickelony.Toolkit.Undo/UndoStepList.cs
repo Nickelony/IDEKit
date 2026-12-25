@@ -60,6 +60,9 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// </remarks>
 	internal long Questions { get; set; }
 
+	/// <summary>Counts what happened to the steps, so the result of a run can tell that something came after it.</summary>
+	internal long StepChanges { get; set; }
+
 	/// <summary>Counts what changed the document, so a save sees that something came while the host read it.</summary>
 	internal long Revision { get; private set; }
 
@@ -231,7 +234,7 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>
 	/// Notes that nothing tells what the document holds around the changes up to a number, as <see cref="UnsureUntil"/> says.
 	/// </summary>
-	internal void DoubtUntil(long number) => UnsureUntil = Math.Max(UnsureUntil, number);
+	internal void MarkUnsure(long until) => UnsureUntil = Math.Max(UnsureUntil, until);
 
 	/// <summary>
 	/// Whether the last save found the change as it is now, so its entry takes in nothing more. A save that failed or

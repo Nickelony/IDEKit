@@ -248,6 +248,54 @@ public sealed class UndoCommandSetRefusalTests
 		Assert.IsNotNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId), "Nobody has asked for what the step holds now.");
 	}
 
+	/// <param name="isExtended">Whether the refused step takes the change in, or another step comes and is undone.</param>
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task AStepThatChangesBeforeTheSetHearsOfTheRefusal_LeavesNoOffer(bool isExtended)
+	{
+		IUndoEntry walls = RefusingEntry("walls");
+		bool isBusy = true;
+
+		_level.Record(walls);
+
+		// The handler stands before the one of the set, and what another thread changes in it is told there at once.
+		_tracker.RunCompleted += (_, e) =>
+		{
+			if (!isBusy || e.Result.Outcome != UndoOutcome.Refused)
+				return;
+
+			isBusy = false;
+
+			Thread other = new(() =>
+			{
+				if (isExtended)
+				{
+					_ = _level.TryAmendNewest(walls, () => { });
+					return;
+				}
+
+				_level.Record(Entry("floor", "floor"));
+				_ = _level.UndoAsync().AsTask().GetAwaiter().GetResult();
+			});
+
+			other.UnsafeStart();
+			other.Join();
+		};
+
+		using var commands = new UndoCommandSet(_tracker);
+		CommandRunner runner = CreateRunner(commands);
+
+		await RunAsync(runner, UndoCommandSet.UndoCommandId);
+
+		Assert.IsFalse(isBusy);
+		Assert.AreEqual("walls", _level.NextUndo?.Description);
+		Assert.IsNotNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId), "Nobody has asked for it since the change.");
+
+		await RunAsync(runner, UndoCommandSet.UndoCommandId);
+		Assert.IsNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId), "It is refused again.");
+	}
+
 	// An agent that records all the time would otherwise leave the user a moment between two of its steps.
 	[TestMethod]
 	public async Task StepsOfAnotherAuthorInOtherPlaces_LeaveTheOffer()

@@ -402,6 +402,10 @@ public sealed class UndoCommandSet : IDisposable
 		if (e.Result is { Outcome: UndoOutcome.Refused, Step: { } refused })
 			Remember(refused);
 
+		// Nothing told the set of a step that changed before it listened, so it asks now that it does.
+		if (e.IsOutdated)
+			Remember(refused: null);
+
 		ScheduleNotification();
 	}
 

@@ -268,7 +268,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// </summary>
 	private void LeaveBehind(UndoNode node, UndoStepList list)
 	{
-		list.DoubtUntil(node.Last);
+		list.MarkUnsure(until: node.Last);
 
 		foreach (UndoChange under in list.Done.SelectMany(other => other.Changes).Concat(activity.OpenChanges).Where(node.LiesOver))
 			under.IsCovered = true;
@@ -284,7 +284,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	private static void TakeAway(UndoNode node, UndoStepList list)
 	{
 		foreach (UndoChange over in list.Undone.SelectMany(other => other.Changes).Where(change => node.LiesUnder(change, list)))
-			list.DoubtUntil(over.Last);
+			list.MarkUnsure(until: over.Last);
 	}
 
 	/// <summary>Lets a history name what its undo list ends at, whatever ended a step in use there before.</summary>

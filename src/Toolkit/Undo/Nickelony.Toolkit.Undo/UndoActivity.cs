@@ -90,7 +90,7 @@ internal sealed class UndoActivity
 
 	/// <summary>Frees the places of a change that ended.</summary>
 	/// <returns>Whether the change was open until now.</returns>
-	internal bool Close(UndoOpenChange open) => _open.Remove(open);
+	internal bool Remove(UndoOpenChange open) => _open.Remove(open);
 
 	private UndoOpenChange? FindHolder(UndoOpenChange open, UndoStepList list, UndoPlaces places, UndoCallContext caller) =>
 		_open.Find(other => other != open && !caller.Owns(other) && other.Holds(list, places));
@@ -196,7 +196,8 @@ internal sealed class UndoActivity
 	/// <param name="except">A step that stays, or <see langword="null"/> for none.</param>
 	/// <remarks>
 	/// The list holds a step as undone while its redo runs, although the document holds it already. Under a step that left
-	/// alone only the entries can tell what still holds, and a run asked them before.
+	/// alone only the entries can tell what still holds, and a run asked them before. So a step whose entries check the
+	/// content leaves here too, although it stays when nothing uses it.
 	/// </remarks>
 	internal void EndUsesUnder(UndoNode node, UndoLoss loss, UndoNode? except)
 	{

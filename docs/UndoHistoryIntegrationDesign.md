@@ -399,6 +399,7 @@ public sealed class RunCompletedEventArgs : EventArgs
     public UndoHistory History { get; }
     public bool IsRedo { get; }
     public UndoResult Result { get; }
+    public bool IsOutdated { get; }                  // a step changed after the run ended
 }
 
 public sealed class StepChangedEventArgs : EventArgs

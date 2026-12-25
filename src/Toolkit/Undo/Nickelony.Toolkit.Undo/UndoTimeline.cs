@@ -167,7 +167,7 @@ internal sealed class UndoTimeline
 	/// </summary>
 	internal void Close(UndoOpenChange open, UndoChangeSet changes)
 	{
-		if (!Activity.Close(open))
+		if (!Activity.Remove(open))
 			return;
 
 		foreach ((UndoStepList list, _) in open.Taken)
@@ -316,7 +316,7 @@ internal sealed class UndoTimeline
 		(UndoNode step, UndoChange newer, UndoPlaces places, UndoOpenChange open) = question;
 		UndoLoss? loss = open.Pin?.IfDone;
 
-		_ = Activity.Close(open);
+		Close(open, changes);
 
 		if (merged is not null)
 		{
@@ -383,7 +383,8 @@ internal sealed class UndoTimeline
 	internal void EndAmend(UndoAmendment amendment, UndoEntryDescriptor descriptor, UndoChangeSet changes)
 	{
 		(UndoChange change, long last, UndoNode? step, UndoOpenChange? group, UndoOpenChange open) = amendment;
-		_ = Activity.Close(open);
+
+		Close(open, changes);
 		change.IsExtending = false;
 
 		// The group of the change can have become a step meanwhile, and a barrier can have taken the change out of it.
@@ -767,7 +768,7 @@ internal sealed class UndoTimeline
 
 			if (Activity.IsWorkedOn(list, change.Places))
 			{
-				list.DoubtUntil(change.Last);
+				list.MarkUnsure(until: change.Last);
 				list.LoseSavedState();
 			}
 

@@ -13,6 +13,7 @@ Nickelony.Toolkit.Undo.IUndoEntry.TryMerge(Nickelony.Toolkit.Undo.IUndoEntry! ne
 Nickelony.Toolkit.Undo.IUndoEntry.UndoAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 Nickelony.Toolkit.Undo.RunCompletedEventArgs
 Nickelony.Toolkit.Undo.RunCompletedEventArgs.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
+Nickelony.Toolkit.Undo.RunCompletedEventArgs.IsOutdated.get -> bool
 Nickelony.Toolkit.Undo.RunCompletedEventArgs.IsRedo.get -> bool
 Nickelony.Toolkit.Undo.RunCompletedEventArgs.Result.get -> Nickelony.Toolkit.Undo.UndoResult!
 Nickelony.Toolkit.Undo.RunCompletedEventArgs.RunCompletedEventArgs(Nickelony.Toolkit.Undo.UndoHistory! history, bool isRedo, Nickelony.Toolkit.Undo.UndoResult! result) -> void

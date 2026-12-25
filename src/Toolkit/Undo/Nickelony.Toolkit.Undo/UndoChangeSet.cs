@@ -29,8 +29,11 @@ internal sealed class UndoChangeSet
 	}
 
 	/// <summary>Queues what happened to a step in one history.</summary>
-	internal void Report(UndoNode node, UndoStepList list, UndoStepChangeKind kind, UndoDropKind? dropKind = null) =>
+	internal void Report(UndoNode node, UndoStepList list, UndoStepChangeKind kind, UndoDropKind? dropKind = null)
+	{
+		list.StepChanges++;
 		_steps.Add((list, new StepChangedEventArgs(node.StepIn(list), kind) { DropKind = dropKind, RequestedBy = RequestedBy }));
+	}
 
 	/// <summary>
 	/// Queues the disposal of an entry that left. Of the entries that leave together, the one that a run would reach last
