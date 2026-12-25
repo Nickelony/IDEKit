@@ -271,9 +271,9 @@ public sealed class FileOperationServiceSerializationTests
 		var failing = new ThrowingFileSystem(_tree);
 		FileOperationService service = CreateService(failing);
 
-		_ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () =>
-			await CreateFileAsync(service, "a.txt", TestContext.CancellationToken)
-		);
+		FileOperationResult failed = await CreateFileAsync(service, "a.txt", TestContext.CancellationToken);
+
+		Assert.AreEqual(FileOperationOutcome.Failed, failed.Outcome);
 
 		failing.IsThrowing = false;
 

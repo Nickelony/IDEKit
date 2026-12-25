@@ -52,20 +52,6 @@ public sealed class UndoFailureTests
 	}
 
 	[TestMethod]
-	public async Task UndoAsync_OfAnEntryWhoseCheckThrows_FailsWithABarrier()
-	{
-		UndoHistory history = new UndoTracker().CreateHistory("document");
-
-		history.Record(new RecordingUndoEntry("older"));
-		history.Record(new RecordingUndoEntry("entry") { CheckFailure = new InvalidOperationException("The check failed.") });
-
-		UndoResult result = await history.UndoAsync();
-
-		Assert.AreEqual(UndoOutcome.Failed, result.Outcome);
-		Assert.IsFalse(history.CanUndo);
-	}
-
-	[TestMethod]
 	public async Task UndoAsync_OfAFailedChildOfAGroup_FailsTheWholeGroupAndSetsABarrierOnEveryHistory()
 	{
 		UndoTracker tracker = new();
@@ -193,7 +179,6 @@ public sealed class UndoFailureTests
 	// An entry that gives up on its own can have changed something, and only a refusal says that it did not.
 	[TestMethod]
 	[DataRow("undo")]
-	[DataRow("check")]
 	[DataRow("redo")]
 	public async Task ACancellationThatTheCallerDidNotAskFor_IsAFailure(string call)
 	{
@@ -206,7 +191,6 @@ public sealed class UndoFailureTests
 			new RecordingUndoEntry("move")
 			{
 				UndoFailure = call == "undo" ? timeout : null,
-				CheckFailure = call == "check" ? timeout : null,
 				RedoFailure = call == "redo" ? timeout : null,
 			}
 		);
@@ -782,13 +766,13 @@ public sealed class UndoFailureTests
 	}
 
 	[TestMethod]
-	public async Task AnUndoInOneHistoryWhoseCheckThrows_EndsThatPartAlone()
+	public async Task AnUndoInOneHistoryThatFails_EndsThatPartAlone()
 	{
 		UndoTestHost host = new();
 
 		using (host.Tracker.BeginGroup("batch"))
 		{
-			host.Level.Record(new RecordingUndoEntry("here") { CheckFailure = new IOException("The disk is full.") });
+			host.Level.Record(new RecordingUndoEntry("here") { UndoFailure = new IOException("The disk is full.") });
 			host.Tree.Record(new RecordingUndoEntry("there"));
 		}
 

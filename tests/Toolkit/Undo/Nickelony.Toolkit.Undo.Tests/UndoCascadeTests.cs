@@ -47,7 +47,7 @@ public sealed class UndoCascadeTests
 	}
 
 	[TestMethod]
-	public async Task UndoAsync_OfADeletionWhoseLinkOwnerIsGone_RefusesAndDropsTheStepBeforeAnyChildChanged()
+	public async Task UndoAsync_OfADeletionWhoseLinkOwnerIsGone_BringsTheObjectBackAndSaysThatTheLinkIsMissing()
 	{
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("level");
@@ -66,8 +66,33 @@ public sealed class UndoCascadeTests
 
 		UndoResult result = await history.UndoAsync();
 
-		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
-		Assert.IsEmpty(level.Objects, "The checks of every child ran before the first child did, so the object did not come back alone.");
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual(
+			"Part of \"Delete door\" could not be taken back, because nothing undoes cut t0. The rest was taken back. cut t0: The owner left the graph.",
+			result.Message
+		);
+
+		Assert.AreSequenceEqual(["door"], level.Objects);
+	}
+
+	// A host that wants both or none lets the entry of the object ask for the link too.
+	[TestMethod]
+	public async Task UndoAsync_OfADeletionThatAsksForItsLinks_KeepsTheTwoTogether()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> objects = [];
+
+		static UndoReadiness Ask() => UndoReadiness.Obsolete("The owner left the graph.");
+
+		using (tracker.BeginGroup("Delete door"))
+		{
+			history.Record(new RecordingUndoEntry("cut t0") { UndoReadiness = Ask() });
+			history.Record(UndoEntryFactory.Create("Remove door", () => objects.Add("door"), () => objects.Remove("door"), checkUndo: Ask));
+		}
+
+		Assert.AreEqual(UndoOutcome.Refused, (await history.UndoAsync()).Outcome);
+		Assert.IsEmpty(objects);
 		Assert.IsFalse(history.CanUndo);
 	}
 

@@ -29,6 +29,38 @@ public sealed record UndoResult(UndoOutcome Outcome, string? Description, string
 	/// </remarks>
 	public UndoStep? BlockingStep { get; init; }
 
+	/// <summary>
+	/// Whether the same call is refused as long as the step is on the list, so a host offers another way and an agent does not
+	/// try again.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// It is so when <see cref="Step"/>, or <see cref="BlockingStep"/> in its way, lies under a change that no step describes
+	/// any more, as <see cref="UndoStep.IsPermanentlyRefused"/> tells. <see cref="UndoHistory.UndoHereOnlyAsync"/> can still
+	/// undo the part of it in another history, and <see cref="UndoHistory.Discard"/> gives it up.
+	/// </para>
+	/// <para>
+	/// It is so too for a call that asks for what the step does not allow: one author for a step of several, which an undo for
+	/// all authors runs, and <see cref="UndoHistory.UndoHereOnlyAsync"/> for one change across several histories. Every other
+	/// refusal can pass, or make way for the one that stays. An obsolete step has left the list, so the next call takes
+	/// another one.
+	/// </para>
+	/// </remarks>
+	public bool IsPermanent { get; init; }
+
 	/// <summary>The exception that ended the run, when the outcome is <see cref="UndoOutcome.Failed"/>.</summary>
 	public Exception? Exception { get; init; }
+
+	/// <summary>Makes the result of a run that left a part of the step as it was.</summary>
+	/// <param name="message">Which part, before what the entries said about it.</param>
+	internal UndoResult ToIncomplete(string message) =>
+		this with { Outcome = UndoOutcome.Incomplete, Message = Message is { } why ? $"{message} {why}" : message };
+
+	/// <summary>
+	/// Adds a sentence to the message, which can be the reason of a host that does not end as a sentence.
+	/// </summary>
+	internal string? MessageWith(string? further) =>
+		Message is not { Length: > 0 } message ? further
+		: message[^1] is '.' or '!' or '?' or '…' or '。' ? $"{message} {further}"
+		: $"{message}. {further}";
 }

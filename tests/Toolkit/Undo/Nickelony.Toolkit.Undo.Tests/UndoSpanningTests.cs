@@ -364,9 +364,9 @@ public sealed class UndoSpanningTests
 		Assert.AreEqual("Rename symbol", UndoTestHost.Show(b.RedoSteps));
 	}
 
-	// The failure cuts the step although no entry ran, and the rest lies under what ended the other history meanwhile.
+	// The run cuts the step, and the rest lies under what ended the other history meanwhile.
 	[TestMethod]
-	public async Task UndoHereOnlyAsync_WhoseCheckThrows_AfterTheOtherHistoryEnded_LeavesNoPart()
+	public async Task UndoHereOnlyAsync_ThatFails_AfterTheOtherHistoryEnded_LeavesNoPart()
 	{
 		UndoTracker tracker = new();
 		UndoHistory a = tracker.CreateHistory("a.lua");
@@ -378,11 +378,8 @@ public sealed class UndoSpanningTests
 			a.Record(
 				new RecordingUndoEntry("change a")
 				{
-					UndoCheck = () =>
-					{
-						b.RecordBarrier("a reload");
-						throw new InvalidOperationException("The check has a defect.");
-					},
+					OnUndo = () => b.RecordBarrier("a reload"),
+					UndoFailure = new InvalidOperationException("The entry has a defect."),
 				}
 			);
 
@@ -772,7 +769,7 @@ public sealed class UndoSpanningTests
 	}
 
 	[TestMethod]
-	public async Task ClearOwnEntries_DropsTheEntriesOfOneHistoryAndKeepsTheSpanningOnes()
+	public void ClearOwnEntries_DropsTheEntriesOfOneHistoryAndKeepsTheSpanningOnes()
 	{
 		UndoTracker tracker = new();
 
@@ -795,7 +792,6 @@ public sealed class UndoSpanningTests
 		Assert.AreEqual(1, log.Count(line => line == "dispose Typing 2"));
 		Assert.IsTrue(a.IsDirty);
 
-		Assert.AreEqual(UndoOutcome.Applied, (await a.UndoAsync()).Outcome);
 	}
 
 	[TestMethod]

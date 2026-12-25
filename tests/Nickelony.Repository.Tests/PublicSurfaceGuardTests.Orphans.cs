@@ -1358,6 +1358,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents.Views: PathMovedEventArgs",
+			"scenario: A host that keeps something under the path of a file, such as a bookmark, reads it to move that along (DocumentViewsGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views: IDocumentDeleteLeaseView",
 			"scenario: A host view that implements IDocumentView without DocumentTextViewBase implements it and reports its delete lease with the outcome and the result (DocumentViewsLifecycleGuide)."
 		),
@@ -1455,11 +1460,6 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"CodeKit.Documents: DocumentReplacementTargetResult",
 			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreConcurrencyGuide)."
-		),
-
-		(
-			"CodeKit.Documents: DocumentOperationRetry",
-			"scenario: A host whose save races a watcher's reload waits a bounded time for the document instead of writing its own retry loop (DocumentStoreConcurrencyGuide)."
 		),
 
 		(
@@ -1616,18 +1616,8 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Undo: StepChangedEventArgs",
-			"scenario: A host that keeps a journal, shows a list of activity or shares its document reads from it which step was recorded, undone, redone, joined or dropped (UndoGuide)."
-		),
-
-		(
-			"Toolkit.Undo: UndoStepChangeKind",
-			"scenario: A host that keeps a journal of the steps tells a record from an undo and a drop (UndoGuide)."
-		),
-
-		(
 			"Toolkit.Undo: UndoDropKind",
-			"scenario: A host that keeps a journal of the steps writes why a step can no longer be undone (UndoGuide)."
+			"scenario: A host that keeps a journal of the steps writes why a step can no longer be undone (UndoAuthorsGuide)."
 		),
 
 		(

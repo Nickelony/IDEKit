@@ -630,6 +630,37 @@ public sealed class UndoAmendTests
 		Assert.AreSequenceEqual(["move twice", "paint"], history.UndoSteps.Select(step => step.Description).Order());
 	}
 
+	// The file then holds the document from before the extension, or the half of it, and the call that extends writes on.
+	[TestMethod]
+	public void ASaveWhileTheEntryIsExtended_LosesTheSavedPoint()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		RecordingUndoEntry entry = new("move") { Places = UndoPlaces.Of("r1") };
+
+		history.Record(entry);
+		Assert.IsTrue(history.TryAmendNewest(entry, history.MarkSaved));
+
+		Assert.IsTrue(history.IsDirty);
+
+		history.MarkSaved();
+		Assert.IsFalse(history.IsDirty);
+	}
+
+	[TestMethod]
+	public void ASaveOfAnotherHistoryWhileTheEntryIsExtended_KeepsItsSavedPoint()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		UndoHistory other = tracker.CreateHistory("other");
+		RecordingUndoEntry entry = new("move");
+
+		history.Record(entry);
+		other.Record(new RecordingUndoEntry("paint"));
+
+		Assert.IsTrue(history.TryAmendNewest(entry, other.MarkSaved));
+		Assert.IsFalse(other.IsDirty);
+	}
+
 	private static Task<bool> AmendWithoutTheContextAsync(UndoHistory history, IUndoEntry entry, UndoGroup? group)
 	{
 		Task<bool> amending;

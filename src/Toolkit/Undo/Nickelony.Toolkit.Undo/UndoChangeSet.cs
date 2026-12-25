@@ -16,14 +16,21 @@ internal sealed class UndoChangeSet
 	/// </summary>
 	internal string? RequestedBy { get; set; }
 
+	/// <summary>The end of the undo or the redo behind the changes, or <see langword="null"/> for none.</summary>
+	internal RunCompletedEventArgs? CompletedRun { get; set; }
+
 	internal void MarkChanged(UndoStepList list) => _changed.Add(list);
 
 	/// <summary>Queues what happened to a step, for each history that shows it.</summary>
 	internal void Report(UndoNode node, UndoStepChangeKind kind, UndoDropKind? dropKind = null)
 	{
 		foreach (UndoStepList list in node.Lists.Where(list => list.KeepsSteps))
-			_steps.Add((list, new StepChangedEventArgs(node.StepIn(list), kind) { DropKind = dropKind, RequestedBy = RequestedBy }));
+			Report(node, list, kind, dropKind);
 	}
+
+	/// <summary>Queues what happened to a step in one history.</summary>
+	internal void Report(UndoNode node, UndoStepList list, UndoStepChangeKind kind, UndoDropKind? dropKind = null) =>
+		_steps.Add((list, new StepChangedEventArgs(node.StepIn(list), kind) { DropKind = dropKind, RequestedBy = RequestedBy }));
 
 	/// <summary>
 	/// Queues the disposal of an entry that left. Of the entries that leave together, the one that a run would reach last
@@ -45,24 +52,31 @@ internal sealed class UndoChangeSet
 	internal bool Disposes(UndoChange change) => _disposals.Exists(disposal => ReferenceEquals(disposal.Entry, change.Entry));
 
 	/// <summary>
-	/// Disposes the entries that left, then raises <c>StepChanged</c> for each step and <c>Changed</c> of each history that
-	/// changed; the caller holds no lock.
+	/// Disposes the entries that left, then raises <c>StepChanged</c> for each step, <c>Changed</c> of each history that
+	/// changed and <c>RunCompleted</c> for the run; the caller holds no lock.
 	/// </summary>
+	/// <remarks>
+	/// In code of the host that an earlier change called, all of it comes after what that change still owes, so nobody adds
+	/// to a set that was completed.
+	/// </remarks>
 	internal void Complete(UndoTracker tracker)
+	{
+		if (_disposals.Count + _steps.Count + _changed.Count > 0 || CompletedRun is not null)
+			tracker.Host.Announce(() => CallHost(tracker));
+	}
+
+	private void CallHost(UndoTracker tracker)
 	{
 		foreach ((IUndoEntry entry, IUiDispatcher? fallback, _) in _disposals.OrderBy(disposal => disposal.Order))
 			tracker.Host.Dispose(entry, fallback);
 
-		_disposals.Clear();
-
 		foreach ((UndoStepList list, StepChangedEventArgs args) in _steps)
 			list.History.RaiseStepChanged(args);
-
-		_steps.Clear();
 
 		foreach (UndoStepList list in _changed)
 			list.History.RaiseChanged();
 
-		_changed.Clear();
+		if (CompletedRun is { } run)
+			tracker.RaiseRunCompleted(run);
 	}
 }

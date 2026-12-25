@@ -1006,6 +1006,10 @@ internal sealed class SampleTabs : IDisposable
 	// The undo and redo commands act on the history of the part that has the keyboard focus: the explorer, or else the document of the shown pane.
 	private void UpdateActiveHistory()
 	{
+		// A window that closes takes the focus from its controls when the histories are gone already.
+		if (IsStopped)
+			return;
+
 		UndoTracker tracker = _documents.Undo.UndoTracker;
 
 		if (IsExplorerFocused && tracker.TryGetHistory(SampleExplorer.HistoryKey, out UndoHistory? explorer))

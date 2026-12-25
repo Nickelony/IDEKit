@@ -373,7 +373,7 @@ Toolkit packages:
   Toolkit.Commands.Mcp                  -> Toolkit.Commands, Toolkit.UserPipes, ModelContextProtocol.Core
   Toolkit.Commands.Mcp.Lua              -> Toolkit.Commands, Toolkit.Commands.Mcp, LuaCSharp
   Toolkit.FileEnumeration               -> Toolkit.LocalPaths
-  Toolkit.FileOperations                -> Toolkit.AsyncCoordination, Toolkit.FileEnumeration, Toolkit.LocalPaths, Toolkit.Localization, Toolkit.Undo
+  Toolkit.FileOperations                -> Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.FileEnumeration, Toolkit.LocalPaths, Toolkit.Localization, Toolkit.Undo
   Toolkit.ArchiveExtraction             -> Toolkit.AtomicFiles, Toolkit.LocalPaths
   Toolkit.RecycleBin                    no references
   Toolkit.FileSearch                    -> Toolkit.FileEnumeration, Toolkit.LocalPaths, Toolkit.TextFiles, Toolkit.FindPattern

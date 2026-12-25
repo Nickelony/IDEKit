@@ -128,6 +128,25 @@ public sealed class UndoGroupTests
 	}
 
 	[TestMethod]
+	public void CurrentGroup_IsTheInnermostGroupOfTheFlowThatIsStillOpen()
+	{
+		UndoTracker tracker = new();
+		Assert.IsNull(tracker.CurrentGroup);
+
+		using (UndoGroup outer = tracker.BeginGroup("Outer"))
+		{
+			Assert.AreSame(outer, tracker.CurrentGroup);
+
+			using (UndoGroup inner = tracker.BeginGroup("Inner"))
+				Assert.AreSame(inner, tracker.CurrentGroup);
+
+			Assert.AreSame(outer, tracker.CurrentGroup);
+		}
+
+		Assert.IsNull(tracker.CurrentGroup);
+	}
+
+	[TestMethod]
 	public void Record_IntoAClosedGroup_RecordsTheEntryOnItsOwn()
 	{
 		UndoTracker tracker = new();
@@ -466,6 +485,30 @@ public sealed class UndoGroupTests
 		using UndoGroup foreign = new UndoTracker().BeginGroup("Step");
 
 		Assert.ThrowsExactly<ArgumentException>(() => history.Record(new RecordingUndoEntry("a"), foreign));
+	}
+
+	[TestMethod]
+	[DataRow(false, "two")]
+	[DataRow(true, "")]
+	public async Task AnOpenGroup_OfWhichAHistoryIsRemoved_KeepsWhatItDoesAfterward_UnlessThatIsThere(bool recordsThere, string undone)
+	{
+		UndoTracker tracker = new();
+		UndoHistory level = tracker.CreateHistory("level");
+		UndoHistory tree = tracker.CreateHistory("tree");
+		List<string> log = [];
+
+		using (tracker.BeginGroup("Work"))
+		{
+			tree.Record(new RecordingUndoEntry("one"));
+			tracker.RemoveHistory("tree");
+			level.Record(UndoEntryFactory.Create("two", () => log.Add("two"), () => { }));
+
+			if (recordsThere)
+				tree.Record(new RecordingUndoEntry("three"));
+		}
+
+		_ = await level.UndoAsync();
+		Assert.AreEqual(undone, string.Join(", ", log));
 	}
 
 	[TestMethod]

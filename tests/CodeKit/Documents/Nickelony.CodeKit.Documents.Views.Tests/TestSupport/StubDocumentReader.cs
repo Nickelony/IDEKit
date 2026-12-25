@@ -23,6 +23,9 @@ internal sealed class StubDocumentReader : IDocumentReader
 		return documentUri is not null && Snapshots.TryGetValue(documentUri, out snapshot);
 	}
 
+	public bool TryGetSnapshot(DocumentKey documentKey, [NotNullWhen(true)] out DocumentSnapshot? snapshot) =>
+		throw new NotSupportedException();
+
 	public IReadOnlyList<DocumentSnapshot> GetSnapshots() => [.. Snapshots.Values];
 
 	public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderFolder(string? folderPath) => throw new NotSupportedException();

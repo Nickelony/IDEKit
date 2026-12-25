@@ -85,7 +85,7 @@ public sealed class UndoSavedPointTests
 	public async Task ASaveBehindAStepThatLeftAlone_IsNoStateThatTheStepUnderItReturnsTo(string end)
 	{
 		UndoTestHost host = new();
-		host.Tracker.RecordSpanning(new RecordingUndoEntry("shared") { Places = UndoPlaces.Of("r1") }, [host.Level, host.Tree]);
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("shared") { Places = UndoPlaces.Of("r1"), ChecksContent = true }, [host.Level, host.Tree]);
 		host.Level.Record(new RecordingUndoEntry("own") { Places = UndoPlaces.Of("r1"), UndoReadiness = UndoReadiness.Obsolete("The room is gone.") });
 
 		if (end == "obsolete")
@@ -107,6 +107,46 @@ public sealed class UndoSavedPointTests
 		host.Level.MarkSaved();
 		_ = await host.Level.UndoAsync();
 		_ = await host.Level.RedoAsync();
+
+		Assert.IsFalse(host.Level.IsDirty, "The step wrote both states itself by now.");
+	}
+
+	// The entry over it was made after the change that left, so its undo brings that change back and not what the file holds.
+	[TestMethod]
+	[DataRow("forgets its own")]
+	[DataRow("forgets its own during the undo")]
+	[DataRow("obsolete")]
+	public async Task ASaveBeforeAnUndoneStepThatLeftAlone_IsNoStateThatTheStepOverItReturnsTo(string end)
+	{
+		UndoTestHost host = new();
+		RecordingUndoEntry own = new("own") { Places = UndoPlaces.Of("r1"), RedoReadiness = UndoReadiness.Obsolete("The room is gone.") };
+
+		if (end == "forgets its own during the undo")
+			own.OnUndo = host.Level.ClearOwnEntries;
+
+		host.Level.Record(own);
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("shared") { Places = UndoPlaces.Of("r1"), ChecksContent = true }, [host.Level, host.Tree]);
+
+		_ = await host.Level.UndoAsync();
+		_ = await host.Level.UndoAsync();
+
+		if (end == "obsolete")
+			_ = await host.Level.RedoAsync();
+		else if (end == "forgets its own")
+			host.Level.ClearOwnEntries();
+
+		Assert.AreEqual("shared", UndoTestHost.Show(host.Level.RedoSteps));
+		Assert.IsFalse(host.Level.IsDirty);
+
+		_ = await host.Level.RedoAsync();
+		_ = await host.Level.UndoAsync();
+
+		Assert.IsTrue(host.Level.IsDirty);
+		Assert.IsFalse(host.Tree.IsDirty, "Nothing left from under the change there.");
+
+		host.Level.MarkSaved();
+		_ = await host.Level.RedoAsync();
+		_ = await host.Level.UndoAsync();
 
 		Assert.IsFalse(host.Level.IsDirty, "The step wrote both states itself by now.");
 	}

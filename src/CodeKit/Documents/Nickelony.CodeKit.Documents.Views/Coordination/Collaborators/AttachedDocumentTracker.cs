@@ -131,6 +131,28 @@ internal sealed class AttachedDocumentTracker
 		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Saved, snapshot, oldDocumentUri: null));
 	}
 
+	/// <summary>Notes whose typing the text of an attached document holds, until its text changes again.</summary>
+	/// <param name="snapshot">The snapshot that the publication of the typing made.</param>
+	/// <param name="typing">The typing, or <see langword="null"/> when the view did not say.</param>
+	internal void NoteTyping(DocumentSnapshot snapshot, DocumentTypingContext? typing)
+	{
+		AssertLockHeld();
+
+		if (_documents.TryGetValue(snapshot.DocumentKey, out AttachedDocumentEntry? document) && document.Snapshot.Version == snapshot.Version)
+			document.Typing = typing;
+	}
+
+	/// <summary>Finds whose typing the text of a snapshot holds, which only the newest snapshot of a document tells.</summary>
+	/// <param name="snapshot">The snapshot that a view takes over.</param>
+	internal DocumentTypingContext? FindTyping(DocumentSnapshot snapshot)
+	{
+		AssertLockHeld();
+
+		return _documents.TryGetValue(snapshot.DocumentKey, out AttachedDocumentEntry? document) && document.Snapshot.Version == snapshot.Version
+			? document.Typing
+			: null;
+	}
+
 	/// <summary>Queues the notice that a view of an attached document holds edits it has not published.</summary>
 	/// <param name="documentKey">The key of the document the view is attached to.</param>
 	internal void NoteEdited(DocumentKey documentKey)
@@ -171,6 +193,10 @@ internal sealed class AttachedDocumentTracker
 			return;
 
 		document.Snapshot = snapshot;
+
+		// A rename and a change of the file format leave the text, so it still holds the typing of whoever typed it.
+		if (!string.Equals(previous.Content, snapshot.Content, StringComparison.Ordinal))
+			document.Typing = null;
 
 		if (!string.Equals(previous.DocumentUri.ToString(), snapshot.DocumentUri.ToString(), StringComparison.Ordinal))
 			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Renamed, snapshot, previous.DocumentUri));

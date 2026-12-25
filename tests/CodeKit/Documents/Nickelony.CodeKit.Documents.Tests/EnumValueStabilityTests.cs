@@ -84,7 +84,8 @@ public sealed class EnumValueStabilityTests
 			(DocumentFolderDeleteOutcome.OperationInProgress, 3),
 			(DocumentFolderDeleteOutcome.ExternalFileConflict, 4),
 			(DocumentFolderDeleteOutcome.DeleteFailed, 5),
-			(DocumentFolderDeleteOutcome.Canceled, 6)
+			(DocumentFolderDeleteOutcome.Canceled, 6),
+			(DocumentFolderDeleteOutcome.StaleVersion, 7)
 		);
 	}
 

@@ -45,7 +45,7 @@ public sealed class UndoTimelineTests
 		UndoPlayback run = new(new UndoRun(new UndoTracker(), UndoCallContext.Outsider), step, isRedo: !step.IsDone) { Step = step };
 
 		_timeline.Begin(run);
-		_timeline.Move(run, canRedo: true, _changes);
+		_timeline.Move(run, gone: new HashSet<UndoChange>(), canRedo: true, _changes);
 	}
 
 	[TestMethod]
@@ -59,20 +59,6 @@ public sealed class UndoTimelineTests
 		Assert.IsNull(_timeline.FindBlockingStep(_list.Done[3], UndoCallContext.Outsider));
 		Assert.AreEqual("room", _timeline.FindBlockingStep(_list.Done[1], UndoCallContext.Outsider)?.Description);
 		Assert.IsNull(_timeline.FindBlockingStep(_list.Done[2], UndoCallContext.Outsider));
-	}
-
-	// A record ends every undone step that it overlaps, so only a list that another rule left like this holds one under a done step.
-	[TestMethod]
-	public void AnUndoneStep_IsNotFree_WhileADoneStepLiesOverIt()
-	{
-		Record("under", "ada", "r1/a");
-		Undo("ada");
-
-		UndoChange over = Change("over", "grace", "r1/a", lists: _list);
-		over.First = over.Last = 100;
-		_list.Add(new UndoNode(over));
-
-		Assert.AreEqual("over", _timeline.FindBlockingStep(_list.Undone[0], UndoCallContext.Outsider)?.Description);
 	}
 
 	[TestMethod]

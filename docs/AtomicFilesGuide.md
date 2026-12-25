@@ -83,6 +83,9 @@ AtomicWriteResult result = await writer.WriteStreamAsync(
 - **An `IOException` or an `UnauthorizedAccessException` from the callback ends the write as `Failed`**, with the
   destination untouched and the staged file removed. Any other exception propagates after the staged file is removed.
 - **`LastWriteTimeUtc` stamps the staged file**, so the destination never shows the time of the staging.
+- **The result has a `LastWriteTimeUtc` too**, the time of the content that was written. A caller that later looks for a
+  change of another program compares the destination with it, because a time that it reads from the destination after the
+  write can already be that of the other program.
 - **The callback starts on the calling thread and may continue on a pool thread.** The writer calls it before its own
   first await, so it touches no object that a thread owns without marshaling to that thread.
 
@@ -216,7 +219,8 @@ AtomicWriteResult result = await writer.WriteAsync(path, content, options);
 - **It does not close the window between the last check and the publish.** The check detects a change that
   happened before it ran, and nothing coordinates two writers of one destination: the last publish wins. A host
   that writes one file from several processes holds its own lock around the write, or supplies a precondition
-  that detects the change it must not overwrite.
+  that detects the change it must not overwrite. A `CreateNew` publish has no such window, because it leaves the look to the
+  call that moves the file, as the default of `MoveFile` describes.
 
 ## A replace that leaves the destination free
 
@@ -387,7 +391,8 @@ var writer = new AtomicFileWriter(primitives);
 
 - **A substitute keeps the contract of its default.** `ReplaceFile` and `MoveFile` take the staged file and the
   destination, in that order, and `ReplaceFile` accepts the backup path after them. The default replace passes the
-  backup path on Windows and ignores metadata merge errors, and the default move never overwrites.
+  backup path on Windows and ignores metadata merge errors. The default move never overwrites, not even a file that
+  another program creates in the last moment, unless a Unix-like system has no call for that on the volume.
 - **`FileExists` is what picks the replace or the move.** A substitute answers `false` for a path that names a
   folder, as `File.Exists` does.
 - **A `null` operation throws `ArgumentNullException`.**

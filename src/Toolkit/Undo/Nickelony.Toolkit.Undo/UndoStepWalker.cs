@@ -23,33 +23,33 @@ internal static class UndoStepWalker
 	/// under an undone one.
 	/// </summary>
 	/// <param name="node">The step.</param>
-	/// <param name="openChanges">
-	/// The changes of the open groups. The ones under a done step leave with it and take the steps under them along, so a
-	/// step holds another one through them too.
+	/// <param name="openGroups">
+	/// The open groups. One with a change under a done step that leaves is no whole step any more, so it leaves with the step
+	/// once it commits and takes the steps under it along. A step holds another one through it too.
 	/// </param>
-	internal static HashSet<UndoNode> FindHolders(UndoNode node, IEnumerable<UndoChange> openChanges)
+	internal static HashSet<UndoNode> FindHolders(UndoNode node, IEnumerable<UndoOpenChange> openGroups)
 	{
 		if (!node.IsDone)
 			return Reach(node, (reached, list) => list.Undone.Where(other => reached.LiesOver(other, list)));
 
-		// Each change becomes a step once something reaches it, because a long group can hold thousands that nothing reaches.
-		Dictionary<UndoChange, UndoNode> open = [];
+		// Each group becomes a step once something reaches it, because a long one can hold thousands of changes that nothing reaches.
+		Dictionary<UndoOpenChange, UndoNode> open = [];
 
 		return Reach(node, (reached, list) =>
-			FindOver(reached, list).Concat(openChanges.Where(change => reached.LiesUnder(change, list)).Select(AsNode))
+			FindOver(reached, list).Concat(openGroups.Where(group => group.Changes.Any(change => reached.LiesUnder(change, list))).Select(AsNode))
 		);
 
-		UndoNode AsNode(UndoChange change)
+		UndoNode AsNode(UndoOpenChange group)
 		{
-			if (!open.TryGetValue(change, out UndoNode? known))
-				open.Add(change, known = new UndoNode(change));
+			if (!open.TryGetValue(group, out UndoNode? known))
+				open.Add(group, known = group.ToNode());
 
 			return known;
 		}
 	}
 
 	private static IEnumerable<UndoNode> FindOver(UndoNode node, UndoStepList list) =>
-		list.DoneSince(node.First).Where(other => other.LiesOver(node, list));
+		list.DoneSince(node.First).Where(other => other != node && other.LiesOver(node, list));
 
 	/// <summary>Finds the steps that a relation connects to a step, one after the other.</summary>
 	private static HashSet<UndoNode> Reach(UndoNode node, Func<UndoNode, UndoStepList, IEnumerable<UndoNode>> connected)

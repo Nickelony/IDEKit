@@ -17,19 +17,19 @@ public enum UndoOutcome
 	NothingToApply = 2,
 
 	/// <summary>
-	/// The step did not run: another step or a change in progress lies in its way, a check said it is blocked or obsolete,
-	/// the entry reported that it changed nothing, the call names one author of a step that several made, or the call came
-	/// from inside a run that holds the history or a history that the step spans.
+	/// The step did not run: another step or a change in progress lies in its way, a check said that an entry is blocked or
+	/// that all of them are obsolete, the entry reported that it changed nothing, the call names one author of a step that
+	/// several made, or the call came from inside a run that holds the history or a history that the step spans.
 	/// </summary>
 	/// <remarks>
-	/// An obsolete step is dropped, and in every other case the step stays. <see cref="UndoResult.BlockingStep"/> names what
-	/// lies in the way.
+	/// A step whose entries are all obsolete is dropped, and in every other case the step stays.
+	/// <see cref="UndoResult.BlockingStep"/> names what lies in the way.
 	/// </remarks>
 	Refused = 3,
 
 	/// <summary>
-	/// The entry or its check threw an exception other than a refusal or the cancellation that the token asked for, so the
-	/// step is dropped and every history it was on gets a barrier at the places of the step.
+	/// The entry threw an exception other than a refusal or the cancellation that the token asked for, so the step is
+	/// dropped and every history it was on gets a barrier at the places of the step.
 	/// </summary>
 	Failed = 4,
 
@@ -37,11 +37,13 @@ public enum UndoOutcome
 	Canceled = 5,
 
 	/// <summary>
-	/// A group revert took back only a part of what was done in the group, or nothing, and the document keeps the rest.
+	/// The run left a part of the action as it was, or a revert all of it, and no step undoes or redoes that part.
 	/// </summary>
 	/// <remarks>
-	/// Only <see cref="UndoGroup.RevertAsync"/> returns it, and its remarks say what the document can keep. No step undoes
-	/// that part, and the message says whether the revert took back the others.
+	/// An undo returns it for a step with a <see cref="UndoStep.PartWithoutUndo"/>, and an undo or a redo for one in which an
+	/// entry answered that it is <see cref="UndoReadiness.Obsolete"/>. The step ran and moved to the other list as with
+	/// <see cref="Applied"/>, and the message names the part. The remarks of <see cref="UndoGroup.RevertAsync"/> say when a
+	/// revert returns it.
 	/// </remarks>
 	Incomplete = 6,
 }

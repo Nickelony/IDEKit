@@ -24,6 +24,8 @@ public sealed class VocabularyGuardTests
 		[
 			.. Nouns("A lock file or a lock that a process holds on a folder, named as the system names it, which no table word names.", "Lock"),
 
+			.. Nouns("What a run will leave, which is no state yet and which no table word names.", "Forecast"),
+
 			.. Nouns("The recycle bin of Windows, named as the system names it, which no table word names.", "Bin"),
 
 			.. Nouns("The characters that end a line of text, named as text files name them, which no table word names.", "Terminator"),

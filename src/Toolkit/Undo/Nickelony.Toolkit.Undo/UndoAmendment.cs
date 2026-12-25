@@ -8,5 +8,6 @@ namespace Nickelony.Toolkit.Undo;
 /// <param name="Change">The change whose entry continues.</param>
 /// <param name="Last">The number of what the entry takes in.</param>
 /// <param name="Step">The step that ends with the entry, or <see langword="null"/> for a change of an open group.</param>
+/// <param name="Group">The group that held the change, or <see langword="null"/> for none.</param>
 /// <param name="Open">The change in progress.</param>
-internal sealed record UndoAmendment(UndoChange Change, long Last, UndoNode? Step, UndoOpenChange Open);
+internal sealed record UndoAmendment(UndoChange Change, long Last, UndoNode? Step, UndoOpenChange? Group, UndoOpenChange Open);

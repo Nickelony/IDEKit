@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 
 /// <summary>
 /// Turns the steps of one apply into the entries of its undo group: the text that no recorder carries,
-/// created and renamed files, and barriers.
+/// created and renamed files, new folders, and barriers.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -20,9 +20,9 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 /// so typing in any of those files blocks the undo of the edit, and the step of those files cannot be cut apart.
 /// </para>
 /// <para>
-/// A change that cannot be taken back, such as a deleted folder or a file that a rename replaced, records a barrier
-/// in the histories of the files it deleted or overwrote. The text of a deleted file is kept up to the limit
-/// of the options, and a larger file is a barrier too.
+/// A change that cannot be taken back, such as a deleted folder, records a barrier in the histories of the files it
+/// deleted. The text of a deleted or replaced file is kept up to the limit of the options, and a larger file is a
+/// barrier too.
 /// </para>
 /// </remarks>
 internal sealed class WorkspaceEditRecorder(
@@ -32,7 +32,6 @@ internal sealed class WorkspaceEditRecorder(
 ) : IWorkspaceEditObserver
 {
 	private readonly List<WorkspaceEditAction> _actions = [];
-	private readonly List<DocumentUri> _touched = [];
 	private readonly DocumentUriComparer _comparer = coordinator.Documents.Options.IdentityPolicy.Comparer;
 
 	/// <inheritdoc/>
@@ -54,14 +53,14 @@ internal sealed class WorkspaceEditRecorder(
 				continue;
 			}
 
-			Keep(
+			Add(
 				change.DocumentUri,
-
 				new TextChangeAction(
 					filePath,
 					BeforeContent: change.BeforeContent,
 					AfterContent: change.AfterContent,
 					BeforeFormat: change.BeforeFileFormat,
+					AfterFormat: change.AfterFileFormat,
 					WasSaved: saved.Contains(change.DocumentUri)
 				)
 			);
@@ -71,22 +70,28 @@ internal sealed class WorkspaceEditRecorder(
 	/// <inheritdoc/>
 	public void ResourceOperationRan(ResourceOperationResult result)
 	{
+		// A folder and the file at the new name change before the move, so they have changed also when the move then fails.
+		_actions.AddRange(result.MadeFolders.Select(folder => new FolderCreationAction(folder)));
+
+		if (result is { Operation: RenameFile { NewDocumentUri: { LocalPath: { } replacedPath } replacedUri }, Previous: { } replaced })
+			RecordDeletion(replacedUri, replacedPath, replaced, "a file that a rename of the edit replaced");
+
 		if (result.Outcome != ResourceOperationOutcome.Applied)
 			return;
 
 		switch (result.Operation)
 		{
-			case CreateFile { Overwrite: true, DocumentUri: { LocalPath: { } emptiedPath } emptiedUri } when result.Previous is { } previous:
-				if (!histories.IsRecorded(histories.GetOrCreateHistory(emptiedUri)))
+			case CreateFile { DocumentUri: { LocalPath: { } emptiedPath } emptiedUri } when result.Previous is { } previous:
+				if (previous.Content.Length > 0 && !histories.IsRecorded(histories.GetOrCreateHistory(emptiedUri)))
 				{
-					Keep(
+					Add(
 						emptiedUri,
-
 						new TextChangeAction(
 							FilePath: emptiedPath,
 							BeforeContent: previous.Content,
 							AfterContent: string.Empty,
 							BeforeFormat: previous.FileFormat,
+							AfterFormat: previous.FileFormat,
 							WasSaved: true
 						)
 					);
@@ -94,35 +99,23 @@ internal sealed class WorkspaceEditRecorder(
 
 				break;
 
-			case CreateFile { Overwrite: true, DocumentUri: var overwritten }:
-				histories.GetOrCreateHistory(overwritten).RecordBarrier("a file that the edit overwrote");
-				break;
-
 			case CreateFile { DocumentUri: { LocalPath: { } createdPath } createdUri }:
-				Keep(createdUri, new FileCreationAction(createdPath));
+				_actions.Add(new FileCreationAction(createdPath, Content: string.Empty, Format: null));
+				histories.NoteText(createdUri, string.Empty);
 				break;
 
-			case RenameFile { Overwrite: true, NewDocumentUri: var replaced }:
-				histories.GetOrCreateHistory(replaced).RecordBarrier("a file that a rename of the edit replaced");
+			case RenameFile { OldDocumentUri.LocalPath: { } oldPath, NewDocumentUri.LocalPath: { } newPath }:
+				_actions.Add(new FileRenameAction(oldPath, newPath, result.IsFolder));
 				break;
 
-			case RenameFile { OldDocumentUri.LocalPath: { } oldPath, NewDocumentUri: { LocalPath: { } newPath } newUri }:
-				Keep(newUri, new FileRenameAction(oldPath, newPath, IsFolder: Directory.Exists(newPath)));
+			case DeleteFile { DocumentUri: { LocalPath: { } deletedPath } deletedUri } when result.Previous is { } kept:
+				RecordDeletion(deletedUri, deletedPath, kept, "a file that the edit deleted");
 				break;
 
-			case DeleteFile { DocumentUri: { LocalPath: { } deletedPath } deletedUri }
-				when result.Previous is { } kept && Encoding.UTF8.GetByteCount(kept.Content) <= options.MaxKeptContentBytes:
-				Keep(deletedUri, new FileDeletionAction(deletedPath, kept.Content, kept.FileFormat));
-				break;
-
-			case DeleteFile { DocumentUri: { LocalPath: { } deletedFolder } deleted } when result.Previous is null && !File.Exists(deletedFolder):
+			case DeleteFile { DocumentUri: { LocalPath: { } deletedFolder } deleted } when result.IsFolder:
 				RecordFolderBarrier(deletedFolder, "a folder that the edit deleted");
 				histories.GetOrCreateHistory(deleted).RecordBarrier("a file that the edit deleted");
 
-				break;
-
-			case DeleteFile { DocumentUri: var deletedLarge }:
-				histories.GetOrCreateHistory(deletedLarge).RecordBarrier("a file that the edit deleted");
 				break;
 		}
 	}
@@ -137,19 +130,28 @@ internal sealed class WorkspaceEditRecorder(
 
 		var entry = new WorkspaceFilesUndoEntry(
 			coordinator,
+			histories,
 			openOptions: options.OpenOptions,
 			description: options.UndoDescription,
-			actions: [.. _actions],
-			textWritten: histories.NoteText
+			actions: [.. _actions]
 		);
 
-		histories.UndoTracker.RecordSpanning(entry, [.. _touched.Distinct(_comparer).Select(histories.GetOrCreateHistory)]);
+		histories.UndoTracker.RecordSpanning(entry, entry.Histories);
 	}
 
-	private void Keep(DocumentUri documentUri, WorkspaceEditAction action)
+	// The history remembers the text of the file, so a view that opens it later sees no change of another program in this one.
+	private void Add(DocumentUri documentUri, TextChangeAction change)
 	{
-		_actions.Add(action);
-		_touched.Add(documentUri);
+		_actions.Add(change);
+		histories.NoteText(documentUri, change.AfterContent);
+	}
+
+	private void RecordDeletion(DocumentUri documentUri, string path, DocumentSnapshot deleted, string barrier)
+	{
+		if (Encoding.UTF8.GetByteCount(deleted.Content) <= options.MaxKeptContentBytes)
+			_actions.Add(new FileDeletionAction(path, deleted.Content, deleted.FileFormat));
+		else
+			histories.GetOrCreateHistory(documentUri).RecordBarrier(barrier);
 	}
 
 	private void RecordFolderBarrier(string folderPath, string description)

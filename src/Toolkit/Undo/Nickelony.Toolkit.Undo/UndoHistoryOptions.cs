@@ -13,21 +13,25 @@ public sealed record UndoHistoryOptions
 	/// <summary>The default options: 100 steps for each author, no byte budget and no dispatcher.</summary>
 	public static UndoHistoryOptions Default { get; } = new();
 
-	/// <summary>The largest number of steps the undo list keeps for each author; a group counts as one.</summary>
+	/// <summary>
+	/// The largest number of steps the undo list keeps for each author; a group counts as one.
+	/// <see cref="UndoHistory.MaxDepth"/> changes it later.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>
 	/// <para>
-	/// The history drops the oldest step of the author who has too many, with the older steps that it lies over, whoever made
-	/// them. A step that several authors made counts for each, and leaves before an older step that one of them made alone.
+	/// The history drops the oldest step of the author who has too many, which is the last one in the order of the undo calls,
+	/// with the steps of others that it lies over. A step that several authors made counts for each, and leaves before an older step that one of them made alone.
 	/// </para>
 	/// <para>
 	/// The step that an undo would take next and the one that changed last always stay, those of the history and those of the
-	/// author. A long group can end after the oldest step and lie under it, so the oldest step cannot leave without one of
-	/// these. The history then keeps more steps, until a later one lets the oldest step go.
+	/// author. A group that began before the other steps and changed something after them can be the oldest step and the one
+	/// that changed last. The history then keeps more steps, until a later one lets the oldest step go.
 	/// </para>
 	/// <para>
 	/// Nothing bounds the steps of all authors together, and the steps of an author who left stay. A history with many
-	/// authors sets <see cref="MaxEstimatedBytes"/>, or gives an author who returns the same name.
+	/// authors gives one who returns the same name, or sets <see cref="MaxEstimatedBytes"/>, which bounds them when the
+	/// entries tell their size.
 	/// </para>
 	/// <para>
 	/// A record and the choice of the next undo take a few milliseconds at most in a history of 10,000 steps. A chain of
@@ -36,7 +40,7 @@ public sealed record UndoHistoryOptions
 	/// at 100 steps, about 25 ms at 1,000 and several seconds at 10,000, and every other call of the tracker waits meanwhile.
 	/// </para>
 	/// <para>
-	/// Zero keeps nothing: every record is disposed at once and <see cref="UndoHistory.CanUndo"/> stays
+	/// Zero keeps nothing: every step is disposed at its record, a group at its commit, and <see cref="UndoHistory.CanUndo"/> stays
 	/// <see langword="false"/>, which turns the history of one context off. An entry over this and other histories is a step
 	/// of the others. It leaves them when a record here changes its places, because nothing takes that change back.
 	/// </para>
@@ -57,7 +61,8 @@ public sealed record UndoHistoryOptions
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
 	/// <remarks>
-	/// The history drops the oldest steps beyond the budget, whoever made them. It keeps the step that an undo would take next
+	/// An entry that tells no size (<see cref="IUndoEntry.EstimatedBytes"/>) counts as nothing, so the budget drops none of
+	/// them. The history drops the oldest steps beyond the budget, whoever made them. It keeps the step that an undo would take next
 	/// and the one that changed last, done or undone, even when that step alone is larger. While an undo or a redo runs, all
 	/// steps stay, and the end of the run brings the budget back. While the oldest step cannot leave without one of the
 	/// steps that stay, as <see cref="MaxDepth"/> describes, the history is above the budget. The estimates are read at the

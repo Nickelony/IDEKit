@@ -3,8 +3,8 @@ using Nickelony.Toolkit.Commands;
 namespace Nickelony.Toolkit.Undo.Commands;
 
 /// <summary>
-/// Creates the undo and redo commands over the active history of a tracker, for the host to add to its catalog,
-/// and supplies the undo group of a command run and the undo step of a batch.
+/// Creates the undo and redo commands over the active history of a tracker, and the two ways past a refused undo, for the
+/// host to add to its catalog, and supplies the undo group of a command run and the undo step of a batch.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -14,8 +14,9 @@ namespace Nickelony.Toolkit.Undo.Commands;
 /// follows the steps of whoever runs the command.
 /// </para>
 /// <para>
-/// The availability is for the surfaces, which dim a menu item with nothing to undo. A run always starts and answers
-/// <see cref="UndoOutcome.NothingToApply"/> then.
+/// The availability is for the surfaces, which dim a menu item with nothing to undo or with a step that
+/// <see cref="UndoHistory.BlockUndo"/> holds, and show the reason. A run always starts and answers
+/// <see cref="UndoOutcome.NothingToApply"/> or <see cref="UndoOutcome.Refused"/> then.
 /// </para>
 /// <para>
 /// A history raises <see cref="UndoHistory.Changed"/> for every keystroke, so the set tells the runner once for each turn
@@ -30,6 +31,8 @@ public sealed class UndoCommandSet : IDisposable
 {
 	private const string UndoId = "edit.undo";
 	private const string RedoId = "edit.redo";
+	private const string UndoHereOnlyId = "edit.undoHereOnly";
+	private const string DiscardStepId = "edit.discardStep";
 
 	private readonly UndoTracker _tracker;
 	private readonly UndoCommandOptions _options;
@@ -56,8 +59,10 @@ public sealed class UndoCommandSet : IDisposable
 		_options = options ?? UndoCommandOptions.Default;
 
 		Commands = [CreateCommand(redo: false), CreateCommand(redo: true)];
+		RefusalCommands = [CreateUndoHereOnlyCommand(), CreateDiscardStepCommand()];
 
 		_tracker.ActiveHistoryChanged += HandleActiveHistoryChanged;
+		_tracker.RunCompleted += HandleRunCompleted;
 		WatchActiveHistory();
 	}
 
@@ -67,14 +72,39 @@ public sealed class UndoCommandSet : IDisposable
 	/// <summary>The id of the redo command, which is <c>edit.redo</c>.</summary>
 	public static string RedoCommandId => RedoId;
 
+	/// <summary>The id of the command that undoes a refused step in this history alone, which is <c>edit.undoHereOnly</c>.</summary>
+	public static string UndoHereOnlyCommandId => UndoHereOnlyId;
+
+	/// <summary>The id of the command that gives a refused step up, which is <c>edit.discardStep</c>.</summary>
+	public static string DiscardStepCommandId => DiscardStepId;
+
 	/// <summary>The undo and redo commands, which the host adds to its catalog and places in its menus.</summary>
 	public IReadOnlyList<CommandDescriptor> Commands { get; }
 
-	/// <summary>Opens the undo group of a command run, or none for the undo and redo commands.</summary>
+	/// <summary>
+	/// The two ways past a step that an undo refused, which a host adds to its catalog beside <see cref="Commands"/> when it
+	/// wants to offer them: undo the step in this history only, and discard it.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Both are available while <see cref="UndoStep.WasRefused"/> of the next step to undo says that its last undo was refused,
+	/// whatever the reason was, because a step that is refused each time would hold up every older one for good. The refusal
+	/// counts whoever asked for the undo, such as the key of an editor, and in whichever history of the step.
+	/// </para>
+	/// <para>
+	/// The first calls <see cref="UndoHistory.UndoHereOnlyAsync"/> and answers in data as the undo does, a second refusal
+	/// included. The second calls <see cref="UndoHistory.Discard"/>, which drops the step without running it, and the older
+	/// steps that it lies over with it. It asks nothing, so a host that wants a confirmation runs it from a command of its
+	/// own.
+	/// </para>
+	/// </remarks>
+	public IReadOnlyList<CommandDescriptor> RefusalCommands { get; }
+
+	/// <summary>Opens the undo group of a command run, or none for the commands of this set.</summary>
 	/// <param name="descriptor">The command that starts to run.</param>
 	/// <returns>
-	/// The group, which the runner disposes once the handler ended; or <see langword="null"/> for the two
-	/// undo commands.
+	/// The group, which the runner disposes once the handler ended; or <see langword="null"/> for the
+	/// commands of this set.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="descriptor"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -84,8 +114,8 @@ public sealed class UndoCommandSet : IDisposable
 	/// <see cref="UndoCommandOptions.ResolveAuthor"/> names.
 	/// </para>
 	/// <para>
-	/// It opens the group of a run, so every entry recorded in the run joins one step, and it opts the two
-	/// undo commands out so they record nothing. The commands answer in data: an applied, refused or empty undo comes
+	/// It opens the group of a run, so every entry recorded in the run joins one step, and it opts the
+	/// commands of this set out so they record nothing. The commands answer in data: an applied, refused or empty undo comes
 	/// back as the answer, a canceled one ends the run as canceled, and a failed one throws, so the run ends as failed.
 	/// </para>
 	/// </remarks>
@@ -129,6 +159,17 @@ public sealed class UndoCommandSet : IDisposable
 	}
 
 	/// <summary>
+	/// Tells the surfaces to read the titles and the availability of the commands again, for a change that the history
+	/// does not report.
+	/// </summary>
+	/// <remarks>
+	/// The set follows the active history itself. A host calls this when the answer of
+	/// <see cref="UndoCommandOptions.HasPendingChanges"/> or of <see cref="UndoCommandOptions.ResolveAuthor"/> changed. The
+	/// calls of one turn of the dispatcher make one notification, and a call with no attached runner does nothing.
+	/// </remarks>
+	public void RaiseCommandStateChanged() => ScheduleNotification();
+
+	/// <summary>
 	/// Disconnects the commands from the tracker and the runner, after which they raise no notification.
 	/// </summary>
 	public void Dispose()
@@ -143,6 +184,7 @@ public sealed class UndoCommandSet : IDisposable
 		}
 
 		_tracker.ActiveHistoryChanged -= HandleActiveHistoryChanged;
+		_tracker.RunCompleted -= HandleRunCompleted;
 		WatchActiveHistory();
 	}
 
@@ -156,7 +198,7 @@ public sealed class UndoCommandSet : IDisposable
 		return null;
 	}
 
-	private static bool IsUndoCommand(CommandDescriptor descriptor) => descriptor.Id is UndoId or RedoId;
+	private static bool IsUndoCommand(CommandDescriptor descriptor) => descriptor.Id is UndoId or RedoId or UndoHereOnlyId or DiscardStepId;
 
 	// A command that asks for more input ends its title in an ellipsis, which names no part of what the step did.
 	private static string DescribeStep(CommandDescriptor descriptor)
@@ -180,16 +222,97 @@ public sealed class UndoCommandSet : IDisposable
 			.WithDescription(
 				$"{verb}es {(_options.ResolveAuthor is null ? "the" : "your")} newest step of the history that has the focus, such as the last edit or a "
 					+ "rename across files, and answers how it ended: Applied, Refused with the reason when the files moved on or another change lies in "
-					+ "the way, or NothingToApply. When the change in the way is still in progress, the same call can succeed once it ended."
+					+ "the way, or NothingToApply. When the change in the way is still in progress, the same call can succeed once it ended. "
+					+ "When the answer is permanent, it never does."
 			)
-			.WithAvailability(() => FindNext(redo) is not null || (!redo && HasPendingChanges()) ? null : DescribeNothing(redo))
+			.WithAvailability(() => ExplainUnavailable(redo))
 			.WithAnswerWhenUnavailable()
-			.WithContextTitle(() => FindNext(redo) is { } next ? $"{verb} {next.Description}" : null);
+			.WithContextTitle(() => !HasPendingChanges() && FindNext(redo) is { } next ? $"{verb} {next.Description}" : null);
+	}
+
+	private CommandDescriptor CreateUndoHereOnlyCommand()
+	{
+		return CommandDescriptor
+			.Create<UndoCommandResult>(UndoHereOnlyId, CommandKind.Action, (_, cancellationToken) => UndoHereOnlyAsync(cancellationToken))
+			.WithTitle("Undo here only")
+			.WithCategory("Edit")
+			.WithDescription(
+				"Undoes the part of the newest step that belongs to the history that has the focus, after an undo of the whole step was refused, "
+					+ "and answers how it ended as the undo does. The rest stays as a step of the other histories. A change that ties this history to "
+					+ "another one cannot be cut, so such a step is refused again."
+			)
+			.WithAvailability(ExplainNotRefused)
+			.WithContextTitle(() => FindRefused() is { } refused ? $"Undo {refused.Description} here only" : null);
+	}
+
+	private CommandDescriptor CreateDiscardStepCommand()
+	{
+		return CommandDescriptor
+			.CreateWithoutResult(
+				DiscardStepId,
+				CommandKind.Action,
+
+				(_, _) =>
+				{
+					UndoStep refused = RequireRefused();
+
+					refused.History.Discard(refused, $"the discarded step '{refused.Description}'");
+					return Task.CompletedTask;
+				}
+			)
+			.WithTitle("Discard the refused step")
+			.WithCategory("Edit")
+			.WithDescription(
+				"Gives up the undo of the newest step of the history that has the focus, after it was refused. The documents stay as they are. "
+					+ "The older steps that it lies over leave with it, because they were made for the state that it changed, and nothing brings any of them back."
+			)
+			.WithAvailability(ExplainNotRefused)
+			.WithContextTitle(() => FindRefused() is { } refused ? $"Discard {refused.Description}" : null);
+	}
+
+	private string? ExplainNotRefused()
+	{
+		if (FindRefused() is not null)
+			return null;
+
+		return FindNext(redo: false) is null ? DescribeNothing(redo: false) : "No undo of the newest step was refused.";
+	}
+
+	// What the host holds back becomes the newest step first, and nothing refused that one.
+	private UndoStep? FindRefused() => !HasPendingChanges() && FindNext(redo: false) is { WasRefused: true } next ? next : null;
+
+	// The step can leave between the check of the availability and the run.
+	private UndoStep RequireRefused() => FindRefused() ?? throw new CommandUnavailableException(ExplainNotRefused() ?? DescribeNothing(redo: false));
+
+	private string? ExplainUnavailable(bool redo)
+	{
+		if (HasPendingChanges())
+			return redo ? DescribeNothing(redo) : null;
+
+		if (FindNext(redo) is not { } next)
+			return DescribeNothing(redo);
+
+		// A step can lose its block between the two questions, and then nothing holds it any more.
+		return CanRun(redo) || next.FindBlockingStep() is not { IsInProgress: true } blocking ? null : $"'{blocking.Description}' is still going on.";
 	}
 
 	private static string DescribeNothing(bool redo) => redo ? "Nothing to redo." : "Nothing to undo.";
 
+	// What the host holds back is recorded before the run, where it is the next step to undo and ends the redo list.
 	private bool HasPendingChanges() => _tracker.ActiveHistory is { } history && _options.HasPendingChanges?.Invoke(history) == true;
+
+	// A history answers no while the host blocks its next step, which a menu shows for as long as that takes.
+	private bool CanRun(bool redo)
+	{
+		if (_tracker.ActiveHistory is not { } history)
+			return false;
+
+		if (_options.ResolveAuthor is not { } resolveAuthor)
+			return redo ? history.CanRedo : history.CanUndo;
+
+		UndoAuthorHistory own = history.ForAuthor(resolveAuthor());
+		return redo ? own.CanRedo : own.CanUndo;
+	}
 
 	private UndoStep? FindNext(bool redo)
 	{
@@ -203,32 +326,45 @@ public sealed class UndoCommandSet : IDisposable
 		return redo ? own.NextRedo : own.NextUndo;
 	}
 
-	private async Task<UndoCommandResult> RunAsync(bool redo, CancellationToken cancellationToken)
+	private Task<UndoCommandResult> RunAsync(bool redo, CancellationToken cancellationToken)
 	{
-		if (_tracker.ActiveHistory is not { } history)
-			return new UndoCommandResult(UndoOutcome.NothingToApply, Description: null, DescribeNothing(redo));
-
 		// The author is the one of the call, whoever is the current one once the preparation ended.
-		Func<CancellationToken, ValueTask<UndoResult>> runNextAsync = ChooseRun(history, redo);
+		return _tracker.ActiveHistory is { } history
+			? RunAsync(history, ChooseRun(history, redo), cancellationToken)
+			: Task.FromResult(new UndoCommandResult(UndoOutcome.NothingToApply, Description: null, DescribeNothing(redo)));
+	}
 
+	private Task<UndoCommandResult> UndoHereOnlyAsync(CancellationToken cancellationToken)
+	{
+		UndoStep refused = RequireRefused();
+		return RunAsync(refused.History, token => refused.History.UndoHereOnlyAsync(refused, token), cancellationToken);
+	}
+
+	private async Task<UndoCommandResult> RunAsync(
+		UndoHistory history,
+		Func<CancellationToken, ValueTask<UndoResult>> runAsync,
+		CancellationToken cancellationToken
+	)
+	{
 		// The entries of a history with no dispatcher run on the thread of the command, so the wait comes back to it.
 		if (_options.PrepareAsync is { } prepareAsync)
 			await prepareAsync(history, cancellationToken).ConfigureAwait(true);
 
-		UndoResult result = await runNextAsync(cancellationToken).ConfigureAwait(false);
+		UndoResult result = await runAsync(cancellationToken).ConfigureAwait(false);
 
 		return result.Outcome switch
 		{
 			UndoOutcome.Canceled => throw new OperationCanceledException(cancellationToken),
 			UndoOutcome.Failed => throw new InvalidOperationException(result.Message ?? "The undo failed.", result.Exception),
 
-			_ => new UndoCommandResult(result.Outcome, result.Description, result.Message)
+			_ => new UndoCommandResult(result.Outcome, result.Description, result.IsPermanent ? $"{result.Message} The same command is refused again." : result.Message)
 			{
 				Authors = result.Step?.Authors ?? [],
 				BlockingDescription = result.BlockingStep?.Description,
 				BlockingAuthors = result.BlockingStep?.Authors ?? [],
 				BlockingPlaces = result.BlockingStep?.Places.ToString(),
 				IsBlockingInProgress = result.BlockingStep is { IsInProgress: true },
+				IsPermanent = result.IsPermanent,
 			},
 		};
 	}
@@ -246,6 +382,13 @@ public sealed class UndoCommandSet : IDisposable
 	{
 		WatchActiveHistory();
 		ScheduleNotification();
+	}
+
+	// A refusal changes no history, so nothing else tells the surfaces.
+	private void HandleRunCompleted(object? sender, RunCompletedEventArgs e)
+	{
+		if (!e.IsRedo)
+			ScheduleNotification();
 	}
 
 	private void HandleHistoryChanged(object? sender, EventArgs e) => ScheduleNotification();
@@ -292,7 +435,11 @@ public sealed class UndoCommandSet : IDisposable
 			runner = _runner;
 		}
 
-		runner?.RaiseCommandStateChanged(UndoId);
-		runner?.RaiseCommandStateChanged(RedoId);
+		if (runner is null)
+			return;
+
+		// A host that offers no way past a refusal leaves those commands out of its catalog.
+		foreach (CommandDescriptor command in Commands.Concat(RefusalCommands).Where(command => runner.Catalog.TryGetDescriptor(command.Id, out _)))
+			runner.RaiseCommandStateChanged(command.Id);
 	}
 }

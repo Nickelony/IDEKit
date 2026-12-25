@@ -55,7 +55,7 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// </item>
 /// </list>
 /// </remarks>
-internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
+internal sealed class EditorUndoMirrorEntry : IUndoEntry, IForeseeableFileChange, IDisposable
 {
 	private readonly object _gate = new();
 	private readonly DocumentHistoryTracker _histories;
@@ -105,6 +105,11 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 	public string? Author { get; }
 
 	public IUiDispatcher? Dispatcher { get; }
+
+	/// <summary>
+	/// The engine plays the entry only while no group lies over its groups, and the text entry compares the text.
+	/// </summary>
+	public bool ChecksContent => true;
 
 	/// <summary>
 	/// The markers of the engine groups that this entry plays, which are none for an entry that another entry absorbed.
@@ -265,15 +270,19 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 		}
 	}
 
+	public FileForecast Foresee(FileForecast files, bool isRedo) => _histories.ForeseeText(files, _history, isRedo ? AfterText : BeforeText);
+
 	public void Dispose() => _recorder?.Forget(this);
 
 	private IUndoEntry TextEntry =>
 		_textEntry ??= _histories.CreateTextEntry(
-			documentUri: (DocumentUri)_history.Key,
+			history: _history,
 			Description,
-			beforeText: _before.Text,
-			afterText: AfterText
+			BeforeText,
+			AfterText
 		);
+
+	private string BeforeText => _before.Text;
 
 	// The run of a step can read it on another thread than the merge that changed it last.
 	private string AfterText

@@ -103,6 +103,53 @@ public sealed class UndoTrackerTests
 	}
 
 	[TestMethod]
+	public async Task TryRemoveEmptyHistory_KeepsAHistoryThatHoldsAStepOrAChangeInProgress()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("a.lua");
+		UndoHistory other = tracker.CreateHistory("b.lua");
+
+		using (tracker.BeginGroup("Rename"))
+		{
+			history.Record(new RecordingUndoEntry("here"));
+			other.Record(new RecordingUndoEntry("there"));
+
+			Assert.IsFalse(tracker.TryRemoveEmptyHistory("a.lua"), "The group holds a change of it.");
+		}
+
+		Assert.IsFalse(tracker.TryRemoveEmptyHistory("a.lua"), "It has a step to undo.");
+
+		_ = await other.UndoAsync();
+
+		Assert.IsFalse(tracker.TryRemoveEmptyHistory("a.lua"), "It has a step to redo.");
+
+		history.Clear();
+
+		using (history.BlockUndo("The import runs."))
+			Assert.IsTrue(tracker.TryRemoveEmptyHistory("a.lua"));
+
+		Assert.IsFalse(tracker.TryGetHistory("a.lua", out _));
+		Assert.IsTrue(tracker.TryRemoveEmptyHistory("a.lua"), "There is none any more.");
+	}
+
+	[TestMethod]
+	public void TryRemoveEmptyHistory_KeepsAHistoryUntilItsSaveEnded()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("a.lua");
+
+		Assert.IsTrue(history.TryBeginSave("Save", out UndoSaveHandle? save, out _));
+		Assert.IsFalse(tracker.TryRemoveEmptyHistory("a.lua"), "The host reads the document.");
+
+		save.EndReading();
+		Assert.IsFalse(tracker.TryRemoveEmptyHistory("a.lua"), "The host writes the file.");
+
+		save.Dispose();
+		Assert.IsTrue(history.IsDirty);
+		Assert.IsTrue(tracker.TryRemoveEmptyHistory("a.lua"));
+	}
+
+	[TestMethod]
 	public void ActiveHistory_RaisesAChangeAndIsClearedWhenTheHistoryIsRemoved()
 	{
 		UndoTracker tracker = new();

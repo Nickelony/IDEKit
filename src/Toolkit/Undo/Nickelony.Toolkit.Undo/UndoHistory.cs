@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.Undo;
 /// <remarks>
 /// <para>
 /// A tracker creates a history under a key. Recording an entry ends the redo that it contradicts,
-/// and the history keeps at most <see cref="UndoHistoryOptions.MaxDepth"/> steps of each author by dropping the oldest.
+/// and the history keeps at most <see cref="MaxDepth"/> steps of each author by dropping the oldest.
 /// An undo or a redo returns an <see cref="UndoResult"/> and never throws for a canceled token. A run waits for the run
 /// before it on the same history, and a run on another history does not wait. A call from inside a run that holds the
 /// history, or a history that its next step spans, is refused instead of waiting, as
@@ -65,9 +65,15 @@ public sealed class UndoHistory
 	/// <remarks>
 	/// <para>
 	/// It is raised before <see cref="Changed"/>, on the same thread and in the same context, and a handler that throws is
-	/// contained in the same way. The events of one call come in the order in which the steps changed. Two threads that
-	/// change the history raise it at the same time and in any order, and the lists can already show a later state than the
-	/// event tells about, so a journal says what happened and <see cref="UndoSteps"/> says what is so now.
+	/// contained in the same way. The events come in the order in which the steps changed. Two threads that change the
+	/// history raise it at the same time and in any order, and the lists can already show a later state than the event tells
+	/// about, so a journal says what happened and <see cref="UndoSteps"/> says what is so now.
+	/// </para>
+	/// <para>
+	/// A handler or the disposal of an entry can change a history of the tracker itself, such as a validator that undoes a
+	/// bad step. That call changes the lists at once and returns before its own events and disposals, which come on the same
+	/// thread after those of the change that the handler hears of. So every handler hears of the bad step before its undo. A
+	/// handler that shows a dialog keeps all of it back until the dialog closes, <see cref="UndoTracker.RunCompleted"/> too.
 	/// </para>
 	/// <para>
 	/// A step that left holds nothing of its entries any more, so a journal can keep it.
@@ -92,6 +98,31 @@ public sealed class UndoHistory
 	public string? DisplayName { get; set; }
 
 	/// <summary>
+	/// The largest number of steps that the undo list keeps for each author, which starts as
+	/// <see cref="UndoHistoryOptions.MaxDepth"/> and can change while the history is in use, as a setting of the user does.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
+	/// <remarks>
+	/// A smaller value drops the oldest steps at once, by the rules of <see cref="UndoHistoryOptions.MaxDepth"/>, and a larger
+	/// one brings none back. Zero drops every step that no other history shows, with the older ones that it lies over. The
+	/// history hides the others and shows them again once it has a depth.
+	/// </remarks>
+	public int MaxDepth
+	{
+		get
+		{
+			lock (Gate)
+				return List.MaxDepth;
+		}
+
+		set
+		{
+			ArgumentOutOfRangeException.ThrowIfNegative(value);
+			Tracker.Change(changes => Timeline.ChangeDepth(List, value, changes));
+		}
+	}
+
+	/// <summary>
 	/// The step that <see cref="UndoAsync(CancellationToken)"/> takes back, or <see langword="null"/> when none waits.
 	/// </summary>
 	/// <remarks>
@@ -110,15 +141,16 @@ public sealed class UndoHistory
 	/// <summary>The steps that can be done again, in the order in which repeated redo calls take them.</summary>
 	public IReadOnlyList<UndoStep> RedoSteps => Steps(redo: true, author: null);
 
-	/// <summary>Whether a step waits for an undo.</summary>
+	/// <summary>Whether a step waits for an undo, and no <see cref="BlockUndo"/> holds it.</summary>
 	/// <remarks>
-	/// The step can still have something in its way, which <see cref="UndoStep.FindBlockingStep"/> of <see cref="NextUndo"/>
-	/// answers, so a menu stays enabled and explains the refusal.
+	/// The step can still have something else in its way, which can go at any moment, so a menu stays enabled and explains the
+	/// refusal. <see cref="UndoStep.FindBlockingStep"/> of <see cref="NextUndo"/> answers what it is, and which block holds the
+	/// step.
 	/// </remarks>
-	public bool CanUndo => NextUndo is not null;
+	public bool CanUndo => Tracker.CanRun(List, redo: false, author: null);
 
-	/// <summary>Whether a step waits for a redo.</summary>
-	public bool CanRedo => NextRedo is not null;
+	/// <summary>Whether a step waits for a redo, and no <see cref="BlockUndo"/> holds it.</summary>
+	public bool CanRedo => Tracker.CanRun(List, redo: true, author: null);
 
 	/// <summary>
 	/// Whether the history has unsaved changes: other steps are done than at the last save.
@@ -137,10 +169,14 @@ public sealed class UndoHistory
 	/// after. A run that is refused or canceled leaves it as it was.
 	/// </para>
 	/// <para>
+	/// An open capture does not count, because nothing tells whether its host changed anything until it ends. A host that
+	/// asks before it closes a document ends the capture first.
+	/// </para>
+	/// <para>
 	/// A document history follows the store, whose content comparison stays the authority for a document.
 	/// </para>
 	/// <para>
-	/// A history that keeps no steps (<see cref="UndoHistoryOptions.MaxDepth"/> of zero) has unsaved changes from the first
+	/// A history that keeps no steps (<see cref="MaxDepth"/> of zero) has unsaved changes from the first
 	/// record of its own after a save until the next save.
 	/// </para>
 	/// </remarks>
@@ -189,7 +225,10 @@ public sealed class UndoHistory
 		}
 	}
 
-	internal UndoTracker Tracker { get; }
+	/// <summary>
+	/// The tracker that created the history, which an entry asks for <see cref="UndoTracker.EntriesAhead"/> while it is checked.
+	/// </summary>
+	public UndoTracker Tracker { get; }
 
 	/// <summary>The steps of the history and what the file holds of them, which the lock of the tracker guards.</summary>
 	internal UndoStepList List { get; }
@@ -228,7 +267,8 @@ public sealed class UndoHistory
 	/// passes the group it took from the code that started the work. A closed group collects nothing, so the entry then goes
 	/// to the group that the closed one had joined, or is recorded on its own when that one is closed too. A call made while
 	/// an undo or a redo runs in the same async flow records nothing, because what the playback of an entry does belongs to
-	/// that entry. No record is ever refused, because the change was made.
+	/// that entry. A handler that the history calls meanwhile makes a step, as at any other time. No record is ever refused,
+	/// because the change was made.
 	/// </remarks>
 	public void Record(IUndoEntry entry, UndoGroup? group = null)
 	{
@@ -340,6 +380,47 @@ public sealed class UndoHistory
 		return Tracker.AwaitGroupAsync(this, description, author, places, cancellationToken);
 	}
 
+	/// <summary>
+	/// Refuses every undo, redo and revert at some places until the returned value is disposed, as for a window that works on
+	/// what it read and stays open while the user goes on.
+	/// </summary>
+	/// <param name="description">
+	/// What the host does meanwhile, such as "Edit trigger 7", which a refusal names.
+	/// </param>
+	/// <param name="places">The places, or <see langword="null"/> for the whole history.</param>
+	/// <returns>The value whose disposal ends the block, from any thread; a second disposal does nothing.</returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// It holds back the calls of every flow, also of the one that made it. <see cref="CanUndo"/> and <see cref="CanRedo"/> are
+	/// <see langword="false"/> meanwhile when it holds the next step, <see cref="NextUndo"/> still names that step, and
+	/// <see cref="UndoResult.BlockingStep"/> and <see cref="UndoStep.FindBlockingStep"/> name the block as a change in progress
+	/// that nobody made. Several blocks can hold one place, and the step runs once all of them ended.
+	/// </para>
+	/// <para>
+	/// Only what would run a step meets it. Records, groups, captures, barriers and saves go on, and the block makes no step and
+	/// leaves <see cref="IsDirty"/> as it is. Its begin and its end raise <see cref="Changed"/>, also of the histories that share
+	/// a step with it.
+	/// </para>
+	/// <para>
+	/// An undo or a redo that was called before the block ends as if there were none, also one that still waits for its turn.
+	/// So a host that reads the document right after this call and has slow undos reads it again when <see cref="StepChanged"/>
+	/// reports such a step. A call made while the block is there is refused when it has its turn and the block did not end by
+	/// then.
+	/// </para>
+	/// <para>
+	/// <see cref="Clear"/> and <see cref="ClearOwnEntries"/> leave the block, because the window is still open, and
+	/// <see cref="UndoTracker.RemoveHistory"/> ends it.
+	/// </para>
+	/// </remarks>
+	public IDisposable BlockUndo(string description, UndoPlaces? places = null)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(description);
+		return Tracker.Block(this, description, places ?? UndoPlaces.Everything);
+	}
+
 	/// <summary>Reads the state before a change, so the change can record one entry that swaps the states.</summary>
 	/// <typeparam name="TState">The state that the change replaces.</typeparam>
 	/// <param name="request">Says how to read, apply and check the state, and which places it is in.</param>
@@ -349,8 +430,9 @@ public sealed class UndoHistory
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <see cref="UndoCaptureRequest{TState}.Description"/> is <see langword="null"/>, empty or whitespace-only,
-	/// <see cref="UndoCaptureRequest{TState}.Author"/> is empty or whitespace-only, or
-	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker.
+	/// <see cref="UndoCaptureRequest{TState}.Author"/> is empty or whitespace-only,
+	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker, or
+	/// <see cref="UndoCaptureRequest{TState}.ApplyState"/> is an <c>async</c> method.
 	/// </exception>
 	/// <remarks>
 	/// The capture holds its places until it is committed or disposed, because its old state is already taken: an undo or a
@@ -367,6 +449,8 @@ public sealed class UndoHistory
 		ArgumentNullException.ThrowIfNull(request.CaptureState);
 		ArgumentNullException.ThrowIfNull(request.ApplyState);
 		ArgumentNullException.ThrowIfNull(request.Places);
+
+		UndoDelegateEntry.ThrowIfAsyncVoid(request.ApplyState, nameof(request));
 
 		return Capture(request, Tracker.BeginCapture(this, request));
 	}
@@ -392,8 +476,9 @@ public sealed class UndoHistory
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <see cref="UndoCaptureRequest{TState}.Description"/> is <see langword="null"/>, empty or whitespace-only,
-	/// <see cref="UndoCaptureRequest{TState}.Author"/> is empty or whitespace-only, or
-	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker.
+	/// <see cref="UndoCaptureRequest{TState}.Author"/> is empty or whitespace-only,
+	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker, or
+	/// <see cref="UndoCaptureRequest{TState}.ApplyState"/> is an <c>async</c> method.
 	/// </exception>
 	/// <remarks>
 	/// The question and the claim are one call, as for <see cref="TryBeginGroup"/>.
@@ -411,6 +496,8 @@ public sealed class UndoHistory
 		ArgumentNullException.ThrowIfNull(request.CaptureState);
 		ArgumentNullException.ThrowIfNull(request.ApplyState);
 		ArgumentNullException.ThrowIfNull(request.Places);
+
+		UndoDelegateEntry.ThrowIfAsyncVoid(request.ApplyState, nameof(request));
 
 		holder = Tracker.TakeCapture(this, request, out UndoOpenChange open);
 		capture = holder is null ? Capture(request, open) : null;
@@ -430,7 +517,8 @@ public sealed class UndoHistory
 	/// Both lists are emptied and the saved point is lost, because an undo of an older step
 	/// would act on a state that is gone. A spanning step leaves every history it was on, and takes the older steps along
 	/// that it lies over there. What an open group holds of this history is dropped with the steps, including a child that
-	/// touches other histories too, and its other children stay.
+	/// touches other histories too. The remarks of <see cref="RecordBarrier(string, UndoPlaces)"/> say what becomes of the
+	/// rest of the group.
 	/// </remarks>
 	public void RecordBarrier(string description) => RecordBarrier(description, UndoPlaces.Everything);
 
@@ -449,8 +537,12 @@ public sealed class UndoHistory
 	/// <remarks>
 	/// The steps that a dropped step lies over leave with it, and so does what an open group or an open capture holds of
 	/// the places. The saved point is lost, and nothing merges into a step from before the barrier, whatever its places. As
-	/// every record, it is never refused. A step that an undo or a redo runs at that moment leaves when the run ends. A
-	/// group that is open in the flow of the caller counts the change as its own, which no revert of the group takes back.
+	/// every record, it is never refused. A step that an undo or a redo runs at that moment leaves when the run ends.
+	/// <para>
+	/// A group that is open in the flow of the caller counts the change as its own. What it holds of other places stays a
+	/// step, whose <see cref="UndoStep.PartWithoutUndo"/> names the barrier. Any other open group that loses a change is no
+	/// whole action any more, so the rest of it leaves as well when it commits.
+	/// </para>
 	/// </remarks>
 	public void RecordBarrier(string description, UndoPlaces places)
 	{
@@ -467,8 +559,9 @@ public sealed class UndoHistory
 	/// <remarks>
 	/// The saved point stays where it was, so a host that shows another document marks it with <see cref="MarkSaved"/>
 	/// or <see cref="MarkUnsaved"/>. The point is lost where <see cref="MarkSaved"/> would lose it: while an entry of an
-	/// undo or a redo works on the history, while a capture is open there and while a save is on its way. A capture that is
-	/// open leaves no step, because its old state belongs to the document before.
+	/// undo or a redo works on the history, while a capture is open there or an entry is extended, and while a save is on its
+	/// way. A capture that is open leaves no step, because its old state belongs to the document before. An open group with a
+	/// change of the history keeps only what it does afterward.
 	/// </remarks>
 	public void Clear() => Tracker.Change(changes => Timeline.Clear(List, changes));
 
@@ -477,11 +570,18 @@ public sealed class UndoHistory
 	/// view of a document closes.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// The steps of the undo list and the redo list that no other history shares are disposed, and no other step leaves with
-	/// them, so the steps that stay rely on the checks of their entries.
+	/// them, except an undone one that was made over one of them, whose redo could never run. The changes stay in the
+	/// document without a step, so an undo of an older step at the same places would write over them. It is refused with a
+	/// message, and the part of the step in another history is still undone with <see cref="UndoHereOnlyAsync"/>. A step whose
+	/// entries compare the content themselves (<see cref="IUndoEntry.ChecksContent"/>) stays and runs in both cases.
+	/// </para>
+	/// <para>
 	/// The document keeps its state, so a history that is at its saved point stays there, and one that dropped a change
-	/// which the file does not hold loses the point. Nothing merges into a step that stays. A capture during
-	/// which a step was recorded that left commits no step, because its old state is older than that step.
+	/// which the file does not hold loses the point. Nothing merges into an entry under a change that lost its step. A
+	/// capture during which a step was recorded that left commits no step, because its old state is older than that step.
+	/// </para>
 	/// </remarks>
 	public void ClearOwnEntries() => Tracker.Change(changes => Timeline.ClearOwnEntries(List, changes));
 
@@ -498,8 +598,9 @@ public sealed class UndoHistory
 	/// </para>
 	/// <para>
 	/// A document that is read in the middle of a change can hold a half of it. So a call while an entry of an undo or a redo
-	/// works on the history, while a capture is open there or while another save is on its way loses the saved point, and
-	/// <see cref="IsDirty"/> stays <see langword="true"/> until the next save.
+	/// works on the history, while a capture is open there, while <see cref="TryAmendNewest"/> extends an entry there or while
+	/// another save is on its way loses the saved point, and <see cref="IsDirty"/> stays <see langword="true"/> until the
+	/// next save.
 	/// </para>
 	/// </remarks>
 	public void MarkSaved() => Tracker.Change(changes => Timeline.Save(List, changes));
@@ -576,7 +677,9 @@ public sealed class UndoHistory
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="entry"/> or <paramref name="extend"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="group"/> belongs to another tracker.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="group"/> belongs to another tracker, or <paramref name="extend"/> is an <c>async</c> method.
+	/// </exception>
 	/// <remarks>
 	/// <para>
 	/// It is the amendment that <see cref="IUndoEntry.TryMerge"/> makes for a plain entry,
@@ -609,7 +712,7 @@ public sealed class UndoHistory
 	/// </description>
 	/// </item>
 	/// <item>
-	/// <description>The history is removed, or its <see cref="UndoHistoryOptions.MaxDepth"/> is <c>0</c>.</description>
+	/// <description>The history is removed, or its <see cref="MaxDepth"/> is <c>0</c>.</description>
 	/// </item>
 	/// <item><description>An undo, a merge or another amend uses the entry at this moment.</description></item>
 	/// <item>
@@ -621,6 +724,7 @@ public sealed class UndoHistory
 	{
 		ArgumentNullException.ThrowIfNull(entry);
 		ArgumentNullException.ThrowIfNull(extend);
+		UndoDelegateEntry.ThrowIfAsyncVoid(extend, nameof(extend));
 
 		return Tracker.TryAmend(this, entry, extend, group);
 	}

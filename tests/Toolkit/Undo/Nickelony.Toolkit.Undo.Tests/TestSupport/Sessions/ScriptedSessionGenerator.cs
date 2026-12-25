@@ -136,7 +136,10 @@ internal static class ScriptedSessionGenerator
 					.Select(_ => CreateCallWithOthers(random, s_acrossHistories))
 					.Select(call => call with { History = random.Next(2), Slot = call.Slot ?? (random.Next(2) == 0 ? Pick(random, "G", "H", "K") : null) }),
 			]
-		);
+		)
+		{
+			IsOtherOff = random.Next(6) == 0,
+		};
 	}
 
 	/// <summary>
@@ -158,7 +161,7 @@ internal static class ScriptedSessionGenerator
 		{
 			ScriptedCall call = CreateCall(random, kinds);
 			bool isRecord = call.Kind is ScriptedCallKind.Record or ScriptedCallKind.RecordSpanning;
-			bool canBeInGroup = isRecord || IsRun(call.Kind) || call.Kind == ScriptedCallKind.BeginSave;
+			bool canBeInGroup = isRecord || IsRun(call.Kind) || call.Kind is ScriptedCallKind.BeginSave or ScriptedCallKind.Barrier;
 
 			return call with
 			{
@@ -289,7 +292,7 @@ internal static class ScriptedSessionGenerator
 			Slot = isCapture ? Pick(random, "C", "D") : isGroup || (isRecord && random.Next(3) == 0) || (IsRun(kind) && random.Next(8) == 0) ? Pick(random, "G", "H", "K") : null,
 			Group = canBeInside && random.Next(3) == 0 ? Pick(random, "G", "H") : null,
 			MergeKey = isRecord && random.Next(3) == 0 ? "k" : null,
-			Fault = isRecord && random.Next(5) == 0 ? (ScriptedFault)random.Next(1, 5) : ScriptedFault.None,
+			Fault = isRecord && random.Next(5) == 0 ? (ScriptedFault)random.Next(1, 7) : ScriptedFault.None,
 			IsAlternative = random.Next(2) == 0,
 			StepIndex = random.Next(4),
 		};

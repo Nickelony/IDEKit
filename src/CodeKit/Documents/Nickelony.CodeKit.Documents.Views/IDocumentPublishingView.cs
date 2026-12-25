@@ -20,7 +20,8 @@ public interface IDocumentPublishingView : IDocumentView
 	/// and the draft write of a host arm on it. Raise it with the view instance as the sender and on the thread
 	/// of the view, also when the change returned the text to the last snapshot. A view that publishes each change
 	/// raises <see cref="IDocumentView.ApplyRequested"/> instead, and the text of a snapshot that the view adopts
-	/// is no edit.
+	/// is no edit. The undo history notes at the raise who typed, so raise it in the flow of the edit. Typing of several
+	/// people that one publication holds belongs to the last of them.
 	/// </remarks>
 	event EventHandler? Edited;
 

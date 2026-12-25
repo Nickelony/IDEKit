@@ -82,6 +82,8 @@ Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Deconstruct(out Nickelony.Toolki
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Equals(Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? other) -> bool
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Exception.get -> System.Exception?
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Exception.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.LastWriteTimeUtc.get -> System.DateTime?
+Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.LastWriteTimeUtc.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Outcome.get -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Outcome.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.StagedFilePath.get -> string?

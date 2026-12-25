@@ -132,6 +132,21 @@ public sealed partial class AwaitContextGuardTests
 		),
 
 		(
+			"src/Toolkit/Undo/Nickelony.Toolkit.Undo.Commands/UndoableCommandFactory.cs: UndoableCommandFactory.Create",
+			"The entry is recorded on the thread of the runner's handlers, because the history asks the entry before it there whether the two merge."
+		),
+
+		(
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/History/DocumentHistoryTracker.cs: DocumentHistoryTracker.RunAfterPublicationAsync",
+			"The undo runs on the thread of its caller after the views published, and an entry without a dispatcher touches what belongs to that thread."
+		),
+
+		(
+			"shared/Editor.Documents.Views/EditorUndoRecorder.cs: EditorUndoRecorder.RunGestureAsync",
+			"The key runs the undo on the thread of the editor after the views published, and an entry without a dispatcher touches what belongs to that thread."
+		),
+
+		(
 			"src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/History/DocumentSavedPointTracker.cs: DocumentSavedPointTracker.MarkAcrossWindowsAsync",
 			"The mark follows the answers of the views in other windows on the dispatcher of the coordinator, where typing cannot land between the look and the mark, and it raises the events of the history there."
 		),

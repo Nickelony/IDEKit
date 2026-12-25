@@ -57,4 +57,11 @@ public interface IDocumentReader
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	bool TryGetSnapshot(DocumentUri? documentUri, [NotNullWhen(true)] out DocumentSnapshot? snapshot);
+
+	/// <summary>Returns the current snapshot of a document, wherever a rename or a save-as took it.</summary>
+	/// <param name="documentKey">The key of the document.</param>
+	/// <param name="snapshot">The current snapshot when the store tracks the document; otherwise, <see langword="null"/>.</param>
+	/// <returns><see langword="true"/> when the store tracks the document; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
+	bool TryGetSnapshot(DocumentKey documentKey, [NotNullWhen(true)] out DocumentSnapshot? snapshot);
 }

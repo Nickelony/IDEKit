@@ -18,4 +18,7 @@ public sealed class ApplyRequestedEventArgs : EventArgs
 
 	/// <summary>The replacement requested by the view.</summary>
 	public DocumentReplaceRequest Request { get; }
+
+	/// <summary>Whose typing the replacement holds, or <see langword="null"/> when the view does not say.</summary>
+	internal DocumentTypingContext? Typing { get; init; }
 }

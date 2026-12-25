@@ -19,6 +19,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	private readonly ViewTracker _views;
 	private readonly ViewAttacher _attacher;
 	private readonly ReopenTracker _reopens = new();
+	private readonly ContainedEventForwarder _events;
 	private readonly AttachedDocumentChangeForwarder _attachedChanges;
 	private readonly CoordinatorOperationRunner _operations;
 	private readonly CoordinatorTeardown _teardown;
@@ -108,13 +109,14 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 
 		_attacher = new ViewAttacher(views: _views, dispatch, documents: _store, synchronizer);
 
+		_events = new ContainedEventForwarder(sender: this, post: action => dispatcher.Post(action));
+
 		_attachedChanges = new AttachedDocumentChangeForwarder(
 			syncRoot: stateLock,
 			views: _views,
 			dispatch,
-			sender: this,
-			readHandlers: () => AttachedDocumentChanged,
-			post: action => dispatcher.Post(action)
+			events: _events,
+			readHandlers: () => AttachedDocumentChanged
 		);
 
 		_operations = new CoordinatorOperationRunner(syncRoot: stateLock, stopGate, attachedChanges: _attachedChanges);
@@ -131,12 +133,24 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		);
 
 		_recover = new RecoverOperationRunner(store: _store, views: _views, synchronizer, operations: _operations);
-		_follow = new FollowOperationRunner(store: _store, views: _views, synchronizer, deleteLeases, operations: _operations);
+
+		_follow = new FollowOperationRunner(
+			store: _store,
+			views: _views,
+			synchronizer,
+			deleteLeases,
+			operations: _operations,
+			reportMove: ReportMove
+		);
+
 		_publication = new PublicationRunner(store: _store, views: _views, synchronizer, dispatch, operations: _operations);
 	}
 
 	/// <inheritdoc/>
 	public event EventHandler<AttachedDocumentChangedEventArgs>? AttachedDocumentChanged;
+
+	/// <inheritdoc/>
+	public event EventHandler<PathMovedEventArgs>? PathMoved;
 
 	/// <inheritdoc/>
 	public IDocumentReader Documents => _store;
@@ -405,6 +419,15 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		ArgumentNullException.ThrowIfNull(request.DestinationFolderPath);
 
 		return _follow.RenameFolderAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	public void ReportMove(string oldPath, string newPath, bool isFolder)
+	{
+		ArgumentException.ThrowIfNullOrEmpty(oldPath);
+		ArgumentException.ThrowIfNullOrEmpty(newPath);
+
+		_events.Raise(PathMoved, new PathMovedEventArgs(oldPath, newPath, isFolder));
 	}
 
 	/// <inheritdoc/>

@@ -262,7 +262,7 @@ public sealed partial class DocumentStoreTests
 
 		fileSystem.CapturedStamps.Enqueue(initial.OnDiskStamp);
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
-		fileSystem.CapturedStamps.Enqueue(writtenStamp);
+		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.FromContent("changed", s_defaultFormat, writtenStamp)));
 
 		DocumentSaveAsResult result = await store.SaveAsAsync(
 			new DocumentSaveAsRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp, TestPath("folder", "copy.lua")),

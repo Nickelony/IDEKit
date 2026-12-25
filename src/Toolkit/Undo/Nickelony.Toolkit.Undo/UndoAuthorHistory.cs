@@ -56,15 +56,18 @@ public sealed class UndoAuthorHistory
 	/// </summary>
 	public IReadOnlyList<UndoStep> RedoSteps => History.Steps(redo: true, _author);
 
-	/// <summary>Whether a step of the author waits for an undo.</summary>
+	/// <summary>
+	/// Whether a step of the author waits for an undo, and no <see cref="UndoHistory.BlockUndo"/> holds it.
+	/// </summary>
 	/// <remarks>
-	/// The step can still have something in its way, which <see cref="UndoStep.FindBlockingStep"/> of <see cref="NextUndo"/>
-	/// answers, so a menu stays enabled and explains the refusal.
+	/// The step can still have something else in its way, as <see cref="UndoHistory.CanUndo"/> describes.
 	/// </remarks>
-	public bool CanUndo => NextUndo is not null;
+	public bool CanUndo => History.Tracker.CanRun(History.List, redo: false, _author);
 
-	/// <summary>Whether a step of the author waits for a redo.</summary>
-	public bool CanRedo => NextRedo is not null;
+	/// <summary>
+	/// Whether a step of the author waits for a redo, and no <see cref="UndoHistory.BlockUndo"/> holds it.
+	/// </summary>
+	public bool CanRedo => History.Tracker.CanRun(History.List, redo: true, _author);
 
 	/// <summary>Takes back the newest step of the author, whatever others changed elsewhere since.</summary>
 	/// <param name="cancellationToken">A token that can cancel the undo.</param>

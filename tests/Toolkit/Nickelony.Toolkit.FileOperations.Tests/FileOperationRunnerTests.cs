@@ -153,6 +153,26 @@ public sealed class FileOperationRunnerTests
 	}
 
 	[TestMethod]
+	public async Task RunAsync_WhenARollbackThrows_ReportsItAndKeepsTheFailureOfTheStep()
+	{
+		List<Exception> faults = [];
+		var lost = new InvalidOperationException("lock is lost");
+
+		_tree.FailWhen = (verb, _) => verb == "create-file";
+
+		RecordingParticipant faulty = new("faulty", _journal) { OnRollback = _ => throw lost };
+		RecordingParticipant other = new("other", _journal);
+
+		FileOperationRunner runner = new(_tree, [faulty, other], reportFault: faults.Add);
+		FileOperationResult result = await runner.RunAsync(PlanCreate("a.txt"), CancellationToken.None);
+
+		Assert.AreEqual(FileOperationOutcome.Failed, result.Outcome);
+		Assert.AreNotEqual(lost.Message, result.Message);
+		Assert.AreSequenceEqual<Exception>([lost], faults);
+		Assert.Contains("other rollback CreateFile a.txt", _journal);
+	}
+
+	[TestMethod]
 	public async Task RunAsync_WhenAParticipantThrowsBeforeTheStep_RefusesItAndTellsTheOthers()
 	{
 		RecordingParticipant first = new("first", _journal);

@@ -119,7 +119,13 @@ public sealed class EditorUndoRecorder : IDisposable
 		_options = options ?? EditorUndoRecorderOptions.Default;
 		_clock = _options.TimeProvider ?? TimeProvider.System;
 
-		_recording = histories.JoinRecording(view.DocumentUri ?? throw new InvalidOperationException("The view shows no document."), granted: StartRecording);
+		_recording = histories.JoinRecording(
+			view.DocumentUri ?? throw new InvalidOperationException("The view shows no document."),
+			view,
+			granted: StartRecording,
+			resolveAuthor: _options.ResolveAuthor
+		);
+
 		History = _recording.History;
 		RouteGestures();
 
@@ -291,7 +297,7 @@ public sealed class EditorUndoRecorder : IDisposable
 		// The view held typing that it had not published when the recording came to it, and the engine groups of that typing carry no marker,
 		// so a text entry records the difference and takes it back through the store.
 		if (expectedText is not null && _document is { } document && !string.Equals(expectedText, document.Text, StringComparison.Ordinal))
-			History.Record(CreateTextEntry(beforeText: expectedText, afterText: document.Text));
+			RecordText(beforeText: expectedText, afterText: document.Text);
 	}
 
 	private void StopRecording()
@@ -432,28 +438,32 @@ public sealed class EditorUndoRecorder : IDisposable
 			return;
 		}
 
-		var entry = new EditorUndoMirrorEntry(
-			recorder: this,
-			histories: _histories,
-			History,
-			marker,
-			before,
-			after,
-			typing: FindTypingChange(),
-			timestamp: _clock.GetTimestamp(),
-			dispatcher: _view.Dispatcher,
-			author: _options.ResolveAuthor?.Invoke()
-		);
+		_recording.Record(author =>
+		{
+			var entry = new EditorUndoMirrorEntry(
+				recorder: this,
+				histories: _histories,
+				History,
+				marker,
+				before,
+				after,
+				typing: FindTypingChange(),
+				timestamp: _clock.GetTimestamp(),
+				dispatcher: _view.Dispatcher,
+				author
+			);
 
-		_ = _mirrors.Add(entry);
-		_topOwner = entry;
+			_ = _mirrors.Add(entry);
+			_topOwner = entry;
 
-		History.Record(entry);
+			return entry;
+		});
+
 		UpdateSizeLimit();
 	}
 
-	private IUndoEntry CreateTextEntry(string beforeText, string afterText) =>
-		_histories.CreateTextEntry(documentUri: Uri, description: "Edit", beforeText, afterText, author: _options.ResolveAuthor?.Invoke());
+	private void RecordText(string beforeText, string afterText) =>
+		_recording.Record(author => _histories.CreateTextEntry(History, description: "Edit", beforeText, afterText, author));
 
 	// A continued update puts its marker into the engine group before it, so one playback plays both and only the entry that owns that group can own the marker.
 	private void RecordContinuation(EditorUndoMirrorEntry? owner, EditorUndoStep marker, ITextSource before, ITextSource after)
@@ -469,7 +479,7 @@ public sealed class EditorUndoRecorder : IDisposable
 
 		_topOwner = null;
 
-		History.Record(CreateTextEntry(beforeText: before.Text, afterText: after.Text));
+		RecordText(beforeText: before.Text, afterText: after.Text);
 	}
 
 	/// <summary>
@@ -535,7 +545,7 @@ public sealed class EditorUndoRecorder : IDisposable
 
 	private void HandleStackPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 	{
-		if (_isPlayback || e.PropertyName != "CanUndo" || _stack is not { CanUndo: false } || !(History.CanUndo || History.CanRedo))
+		if (_isPlayback || e.PropertyName != "CanUndo" || _stack is not { CanUndo: false } || (History.NextUndo ?? History.NextRedo) is null)
 			return;
 
 		// The undo list went empty with no playback: the editor cleared its stack, as a diff editor does when it loads a text.
@@ -650,11 +660,15 @@ public sealed class EditorUndoRecorder : IDisposable
 		// The author is the one of the gesture, whoever is the current one once the views published.
 		Func<CancellationToken, ValueTask<UndoResult>> runNextAsync = ChooseRun(redo);
 
-		await _histories.PublishAsync(History).ConfigureAwait(false);
+		// An entry with no dispatcher runs on the thread of the caller, so the wait comes back to it.
+		await _histories.PublishAsync(History).ConfigureAwait(true);
 		_ = await runNextAsync(CancellationToken.None).ConfigureAwait(false);
 	}
 
-	private bool CanRunNext(bool redo)
+	// What another view holds back is recorded before the run, where it is the next step to undo and ends the redo list.
+	private bool CanRunNext(bool redo) => _histories.HasPendingChanges(History) ? !redo : HasNext(redo);
+
+	private bool HasNext(bool redo)
 	{
 		if (_options.ResolveAuthor is not { } resolveAuthor)
 			return redo ? History.CanRedo : History.CanUndo;

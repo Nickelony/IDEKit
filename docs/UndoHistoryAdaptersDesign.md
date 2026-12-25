@@ -152,10 +152,20 @@ that joined the line of the document first, and the other recorders only route t
   it, and the store refreshes the recording view with it. The recorder records that refresh like any other
   update, so one change is one entry, and no echo needs to be told from typing.
 - **A view that does not record makes one entry per publication**, not one per keystroke.
+- **The typing keeps its author and its group.** The refresh runs in the flow of whoever published, which can
+  be a save, a workspace edit or the undo of another person. The lease of each view therefore notes the
+  author, the open group and the flow of an edit as the text changes. The publication takes that note along,
+  the coordinator keeps it with the text of the document, and `DocumentRecordingLease.Record` records the
+  refresh with it. A group that ended meanwhile takes nothing, so the typing is a step of its own.
+- **A held-back text is published once for each typist.** `DocumentTextViewBase` keeps the text that a typist
+  left when another author or another group goes on typing, and publishes these texts in order. It drops them
+  when the document changed under the view, because they no longer fit, and the last typist has the whole
+  change then.
 - **An entry plays back in the recording view.** The other views follow through the store, and a run completes
   only after they have followed (section 3.2), so an undo in one view never meets a stale peer.
 - **A gesture in a view that does not record publishes first.** It publishes what the views hold back, so its
-  typing is the newest entry when the undo starts.
+  typing is the newest entry when the undo starts. The key is offered by the same rule as the commands: while
+  another view holds typing back, there is something to undo and nothing to redo.
 - **The recording moves when its view closes.** The history is released with the text that its entries left.
   The recorder of the next view in line takes it over an engine stack that holds none of the earlier groups,
   so the earlier entries become text entries.
@@ -181,8 +191,9 @@ left.
 
 The contract is public because the recorders live in the engine bindings, which read no internals of the
 package that holds the tracker, and because a host view with no editor engine joins the recording as well: it
-records its changes with `CreateTextEntry` only while `IsRecording` is true and disposes the lease when it closes. The
-other members that a recorder calls, such as the text entry and the publication of the views, serve a host as well.
+records its changes with `Record` and `CreateTextEntry` only while `IsRecording` is true and disposes the
+lease when it closes. The other members that a recorder calls, such as the text entry and the publication of
+the views, serve a host as well.
 
 ### 3.5 A change that the store makes
 
@@ -206,10 +217,26 @@ outlives the tracking of the store while it holds an entry that spans histories.
 `Nickelony.CodeKit.Documents.Views` creates the history for the first view of a document and rekeys it with
 the document. It marks the saved point when the document is saved.
 
+An entry of a text belongs to a document and not to a URI, because another file can have the URI later: a save-as leaves
+the old file behind, and a new file can take the name that a rename freed. The entry therefore holds the history of the
+document and asks it for the URI at each check and each run. The coordinator raises an event for a document that a view
+shows. For any other document, the tracker keeps the `DocumentKey` of the store, which stays through a rename and a
+save-as, and finds the document by it before it hands out a history or runs an entry.
+
+A document that is closed and opened again gets a new `DocumentKey`, as one does whose file an undo writes
+back. So whatever moves a file for a workspace edit or its undo tells the tracker, which then looks for no
+event and no key.
+
+A rename can bring a document to a name whose history is that of a file that is gone, such as the undo of a
+rename after the undo of a creation at the old name. The steps of that history are the way back to its file,
+so the tracker keeps the history beside the others, where no document finds it, and gives it its name back
+once the moved document leaves the name. Until then a step of it touches no file at that name.
+
 The tracker drops the entries that sit on the history alone when the last view closes, and it removes the
-history when nothing is left. A view that reopens a file finds the history under its key and compares the text
-it opened with the text the history held when the last view closed. A file that changed while it was closed
-ends the history with a barrier that says so, if the history still holds entries.
+history when nothing is left. An undo or a redo that deletes the file closes the document too, and drops
+nothing, because the steps around it bring the file back. A view that reopens a file finds the history under
+its key and compares the text it opened with the text the history held when the last view closed. A file that
+changed while it was closed ends the history with a barrier that says so, if the history still holds entries.
 
 The tracker remembers the text that an entry of the history left in a document, so an undo or a redo that ran
 while the document was closed does not end the history when the document opens again.

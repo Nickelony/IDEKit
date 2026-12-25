@@ -445,6 +445,11 @@ is retained as [unsynchronized](#unsynchronized-state).
 A view that attached while a folder move was in flight is acknowledged as well, matched to its moved
 document by its document key.
 
+The coordinator raises `PathMoved` right after the file or the folder moved, for every rename through it, whether or not
+a document of the file is open. `PathMovedEventArgs` tells the old and the new path, so a host moves what it keeps under
+a path, such as a bookmark. The event comes on the thread that ended the move, before the views and `AttachedDocumentChanged` learn of it.
+A save-as moves no file and raises none. A host that moves a file without the coordinator reports it with `ReportMove`.
+
 The save-as of an untitled document is such a change: the view keeps its `DocumentKey` and receives the
 snapshot of the `file` document, and a `DocumentTextViewBase` raises `DocumentRenamed`. A save, a reload, a
 conflict resolution or a delete of an untitled document reports the `NotOnDisk` outcome of its store result,

@@ -23,6 +23,8 @@ internal sealed class RecordingUndoEntry(string description, List<string>? log =
 
 	public bool CanRedo { get; init; } = true;
 
+	public bool ChecksContent { get; init; }
+
 	public long EstimatedBytes { get; set; }
 
 	/// <summary>The answer of the next undo check.</summary>
@@ -37,7 +39,7 @@ internal sealed class RecordingUndoEntry(string description, List<string>? log =
 	/// <summary>The exception that the redo throws after it logged, or <see langword="null"/>.</summary>
 	public Exception? RedoFailure { get; set; }
 
-	/// <summary>The exception that the undo check throws, or <see langword="null"/>.</summary>
+	/// <summary>The exception that each check throws, or <see langword="null"/>.</summary>
 	public Exception? CheckFailure { get; set; }
 
 	/// <summary>
@@ -78,6 +80,10 @@ internal sealed class RecordingUndoEntry(string description, List<string>? log =
 	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken)
 	{
 		Note("check-redo");
+
+		if (CheckFailure is { } failure)
+			throw failure;
+
 		return new ValueTask<UndoReadiness>(RedoReadiness);
 	}
 

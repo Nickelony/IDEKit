@@ -135,7 +135,7 @@ public sealed partial class DocumentStoreTests
 
 		fileSystem.CaptureTasks.Enqueue(Task.FromResult(initial.OnDiskStamp));
 		fileSystem.CaptureTasks.Enqueue(Task.FromResult(FileStamp.Missing));
-		fileSystem.CaptureTasks.Enqueue(Task.FromException<FileStamp>(captureFailure));
+		fileSystem.ReadResults.Enqueue(Task.FromException<FileReadResult>(captureFailure));
 
 		DocumentSaveAsResult result = await store.SaveAsAsync(
 			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, TestPath("copy.lua")),

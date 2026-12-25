@@ -6,16 +6,24 @@ namespace Nickelony.Toolkit.Undo;
 internal sealed class UndoNode
 {
 	private readonly Dictionary<UndoStepList, UndoStep> _steps;
+	private readonly Dictionary<UndoStepList, UndoPlaceIndex> _touched = [];
 
 	/// <summary>Makes the step of a change that no group collected.</summary>
 	internal UndoNode(UndoChange change)
 		: this(change.Description, [change.Author], [change], isGroup: false) { }
 
-	internal UndoNode(string description, IReadOnlyList<string?> authors, IEnumerable<UndoChange> changes, bool isGroup)
+	internal UndoNode(
+		string description,
+		IReadOnlyList<string?> authors,
+		IEnumerable<UndoChange> changes,
+		bool isGroup,
+		IReadOnlyList<UndoBarrierDescriptor>? barriers = null
+	)
 	{
 		Description = description;
 		Authors = authors;
 		IsGroup = isGroup;
+		Barriers = barriers ?? [];
 
 		Changes = [.. changes.OrderBy(change => change.First)];
 		Last = Changes.Max(change => change.Last);
@@ -26,7 +34,7 @@ internal sealed class UndoNode
 			.GroupBy(change => change.List, change => change.Places)
 			.ToDictionary(
 				places => places.Key,
-				places => new UndoStep(places.Key, node: this, description, authors, UndoPlaces.Union([.. places]))
+				places => new UndoStep(places.Key, node: this, description, authors, UndoPlaces.Union([.. places])) { PartWithoutUndo = PartWithoutUndo }
 			);
 
 		Lists = [.. _steps.Keys.OrderBy(list => list.Sequence)];
@@ -38,6 +46,15 @@ internal sealed class UndoNode
 
 	/// <summary>Whether the step keeps other entries out, as a group and a joined step do.</summary>
 	internal bool IsGroup { get; }
+
+	/// <summary>
+	/// The changes without an undo that belong to the action of the step, which so takes back only a part of it: the barriers
+	/// of its group, and the changes whose entries can never run again.
+	/// </summary>
+	internal IReadOnlyList<UndoBarrierDescriptor> Barriers { get; }
+
+	/// <summary>The texts of <see cref="Barriers"/>, or <see langword="null"/> for none.</summary>
+	internal string? PartWithoutUndo => Barriers.Count == 0 ? null : UndoStep.NameParts(Barriers.Select(barrier => barrier.Description));
 
 	/// <summary>The changes of the step in the order they began.</summary>
 	internal IReadOnlyList<UndoChange> Changes { get; }
@@ -60,8 +77,31 @@ internal sealed class UndoNode
 	/// An entry that was recorded inside an open capture of the same place holds the state of a moment that the capture
 	/// changed afterward. An undo still ends at the state in which the capture began, but nothing knows the way back.
 	/// </remarks>
-	internal bool HasWayBack =>
-		!Changes.Where(change => change.IsCapture).Any(capture => Changes.Any(inner => !inner.IsCapture && inner.LiesOver(capture) && capture.LiesOver(inner)));
+	internal bool HasWayBack
+	{
+		get
+		{
+			for (int index = 0; index < Changes.Count; index++)
+			{
+				UndoChange outer = Changes[index];
+
+				// The changes are sorted by their begin, so only those right behind this one can have begun before it ended.
+				for (int next = index + 1; next < Changes.Count && Changes[next].First < outer.Last; next++)
+				{
+					if (outer.IsCapture != Changes[next].IsCapture && Changes[next].LiesOver(outer))
+						return false;
+				}
+			}
+
+			return true;
+		}
+	}
+
+	/// <summary>
+	/// The history that forgot a step next to this one, whose entries do not look at what they would write over, or
+	/// <see langword="null"/> for none.
+	/// </summary>
+	internal UndoHistory? ForgottenIn => Changes.Select(change => change.ForgottenIn).FirstOrDefault(list => list is not null)?.History;
 
 	/// <summary>Whether the document holds the changes of the step.</summary>
 	internal bool IsDone { get; set; } = true;
@@ -73,6 +113,11 @@ internal sealed class UndoNode
 	/// What was decided for the step while a run or a merge uses its entries, or <see langword="null"/> while neither does.
 	/// </summary>
 	internal UndoPin? Pin { get; set; }
+
+	/// <summary>
+	/// Whether the last undo of the step was refused, and no newer step of one of its authors or over it came since.
+	/// </summary>
+	internal bool WasRefused { get; set; }
 
 	/// <summary>Whether a run or a drop ended the merges into the step.</summary>
 	internal bool IsSealed { get; set; }
@@ -92,7 +137,7 @@ internal sealed class UndoNode
 	/// Whether, in one history, a change of the step came later than a change of the other one and their places overlap.
 	/// </summary>
 	internal bool LiesOver(UndoNode other, UndoStepList list) =>
-		Last > other.First && Overlaps(other, list) && (First > other.Last || HasChangeOver(other, list));
+		Last > other.First && Overlaps(other, list) && (First > other.Last || TouchedIn(list).LiesOver(other.TouchedIn(list)));
 
 	/// <summary>Whether the step lies over the other one in any history that holds both.</summary>
 	internal bool LiesOver(UndoNode other)
@@ -108,9 +153,12 @@ internal sealed class UndoNode
 
 	internal bool LiesOver(UndoChange change)
 	{
-		foreach (UndoChange above in Changes)
+		if (Last <= change.First)
+			return false;
+
+		foreach (UndoStepList list in change.Lists)
 		{
-			if (above.LiesOver(change))
+			if (IsOn(list) && TouchedIn(list).HasAfter(change.Places, change.First))
 				return true;
 		}
 
@@ -118,25 +166,10 @@ internal sealed class UndoNode
 	}
 
 	/// <summary>Whether a change of one history came later than a change of the step there and touched the same place.</summary>
-	internal bool LiesUnder(UndoChange change, UndoStepList list)
-	{
-		if (change.Last <= First || !change.IsOn(list))
-			return false;
-
-		foreach (UndoChange below in Changes)
-		{
-			if (below.IsOn(list) && change.LiesOver(below))
-				return true;
-		}
-
-		return false;
-	}
+	internal bool LiesUnder(UndoChange change, UndoStepList list) =>
+		change.Last > First && change.IsOn(list) && IsOn(list) && TouchedIn(list).HasBefore(change.Places, change.Last);
 
 	internal bool Overlaps(UndoNode other, UndoStepList list) => StepIn(list).Places.Overlaps(other.StepIn(list).Places);
-
-	// Apart from the question above, which every rule asks for every step of a list and which so makes no garbage.
-	private bool HasChangeOver(UndoNode other, UndoStepList list) =>
-		Changes.Where(change => change.IsOn(list)).Any(change => other.Changes.Any(below => below.IsOn(list) && change.LiesOver(below)));
 
 	/// <summary>Takes in what an entry of the step was extended over.</summary>
 	internal void Extend(UndoChange change, UndoPlaces places, long last, UndoEntryDescriptor descriptor)
@@ -156,6 +189,7 @@ internal sealed class UndoNode
 
 			step.Description = Description;
 			step.Places = UndoPlaces.Union([step.Places, places]);
+			_ = _touched.Remove(list);
 		}
 	}
 
@@ -170,19 +204,68 @@ internal sealed class UndoNode
 			string.Join(", ", ordered.Select(member => member.Description).Distinct()),
 			[.. ordered.SelectMany(member => member.Authors).Distinct()],
 			ordered.SelectMany(member => member.Changes),
-			isGroup: true
+			isGroup: true,
+			[.. ordered.SelectMany(member => member.Barriers).Distinct()]
 		);
 	}
 
 	/// <summary>Makes the part of the step that holds its changes of some of the lists.</summary>
-	internal UndoNode PartOn(IReadOnlyCollection<UndoStepList> lists) =>
-		new(Description, Authors, Changes.Where(change => change.Lists.Any(lists.Contains)), IsGroup) { IsDone = IsDone };
+	/// <remarks>A barrier of a history that the step has no change in belongs to each part.</remarks>
+	internal UndoNode PartOn(IReadOnlyCollection<UndoStepList> lists) => new(
+		Description,
+		Authors,
+		Changes.Where(change => change.Lists.Any(lists.Contains)),
+		IsGroup,
+		[.. Barriers.Where(barrier => lists.Contains(barrier.List) || !IsOn(barrier.List))]
+	)
+	{
+		IsDone = IsDone,
+	};
+
+	/// <summary>Makes the part of the step that holds some of its changes.</summary>
+	/// <returns>The part, or <see langword="null"/> when the step has none of these changes.</returns>
+	internal UndoNode? PartOf(Func<UndoChange, bool> isIn)
+	{
+		UndoChange[] changes = [.. Changes.Where(isIn)];
+		return changes.Length == 0 ? null : new UndoNode(Description, Authors, changes, IsGroup) { IsDone = IsDone };
+	}
+
+	/// <summary>Makes the step without changes whose entries can never run again.</summary>
+	/// <remarks>
+	/// Nothing takes back the done ones, as nothing takes back a barrier, so the step names them in the same way. The undone
+	/// ones stay out of the document, where nothing is left to take back.
+	/// </remarks>
+	internal UndoNode Without(IReadOnlySet<UndoChange> gone) => new(
+		Description,
+		Authors,
+		Changes.Where(change => !gone.Contains(change)),
+		IsGroup,
+		[
+			.. Barriers,
+			.. Changes
+				.Where(change => IsDone && gone.Contains(change))
+				.SelectMany(change => change.Lists, (change, list) => new UndoBarrierDescriptor(list, change.Description)),
+		]
+	)
+	{
+		IsDone = IsDone,
+	};
 
 	/// <summary>Makes the step whose parts were cut from it.</summary>
 	internal static UndoNode Whole(IReadOnlyList<UndoNode> parts)
 	{
 		UndoNode first = parts[0];
-		return new UndoNode(first.Description, first.Authors, parts.SelectMany(part => part.Changes), first.IsGroup) { IsDone = first.IsDone };
+
+		return new UndoNode(
+			first.Description,
+			first.Authors,
+			parts.SelectMany(part => part.Changes),
+			first.IsGroup,
+			[.. parts.SelectMany(part => part.Barriers).Distinct()]
+		)
+		{
+			IsDone = first.IsDone,
+		};
 	}
 
 	/// <summary>
@@ -190,10 +273,17 @@ internal sealed class UndoNode
 	/// </summary>
 	internal void Adopt(UndoNode other)
 	{
+		WasRefused |= other.WasRefused;
+
 		foreach (UndoStepList list in Lists.Where(other.IsOn))
 		{
-			_steps[list] = other.StepIn(list);
-			_steps[list].Node = this;
+			UndoStep step = other.StepIn(list);
+
+			step.Node = this;
+			step.Places = StepIn(list).Places;
+			step.PartWithoutUndo = PartWithoutUndo;
+
+			_steps[list] = step;
 		}
 	}
 
@@ -225,5 +315,14 @@ internal sealed class UndoNode
 		}
 
 		return [.. sets.Select(set => set.OrderBy(list => list.Sequence).ToArray()).OrderBy(set => set[0].Sequence)];
+	}
+
+	/// <summary>The places of the step in a history, which few steps are asked for.</summary>
+	private UndoPlaceIndex TouchedIn(UndoStepList list)
+	{
+		if (!_touched.TryGetValue(list, out UndoPlaceIndex? touched))
+			_touched.Add(list, touched = new UndoPlaceIndex(list, Changes.Where(change => change.IsOn(list))));
+
+		return touched;
 	}
 }

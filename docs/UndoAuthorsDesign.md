@@ -33,9 +33,9 @@ give the plain undo list and redo list, and no host chooses a mode.
 
 ## 2. The places of a step
 
-`IUndoEntry.Places` names what a step changes. A place is a path of names, such as `rooms/3/geometry`, and a path
-covers everything below it. The [undo guide](UndoGuide.md#choosing-places) shows how a host chooses the places of its
-changes, and these are the reasons behind them:
+`IUndoEntry.Places` names what a step changes. A place is a path of names, such as `rooms/3/geometry`, and a
+path covers everything below it. The [guide for several authors](UndoAuthorsGuide.md#choosing-places) shows
+how a host chooses the places of its changes, and these are the reasons behind them:
 
 - **The places are a promise.** The undo, the redo and the checks of an entry read and write only what its places
   name. Two steps whose places do not overlap can then run in either order with the same result, and the rules in
@@ -48,8 +48,9 @@ changes, and these are the reasons behind them:
   holds the whole history while it is open.
 - **A group changes what its children change, in each history.** A rename that also edits a text file holds the path
   in the history of the file tree and the text in the history of the file.
-- **A place names an identity, not a position.** A slot that is freed and used again by another room is another
-  place, so the host gives it another name.
+- **A place names an identity, not a position.** Two rooms that have one slot in turn are two places. An entry
+  that writes the slot too, as the undo of a deletion does, names it as a place beside the room, so it waits
+  for the room that has the slot now.
 - **A place is text.** It holds no reference to an object, so it can be written to a log or sent to another
   process.
 
@@ -66,29 +67,45 @@ A step **lies over** another one when, in one history, one of its changes came l
 their places overlap. Six rules run the list:
 
 1. **An undo needs nothing in its way.** A done step can be undone when no done step lies over it.
-2. **A redo needs the state it was made for.** An undone step can be redone when it lies over no other undone step
-   and no done step lies over it.
+2. **A redo needs the state it was made for.** An undone step can be redone when it lies over no other undone
+   step.
 3. **A record ends the redo that it contradicts.** The undone steps of the same author leave the list, and so do
    the undone steps of others that the new step overlaps, in the histories it is on. When an entry of a step takes in a
    later change, only the places of that entry count.
-4. **A step that leaves takes its dependents along.** When a done step leaves the list, it stays done for good, so
-   the steps that it lies over can never run again and leave with it, and so does what an open group changed below it.
-   The undone steps that were made over it stay, because the document still holds what they were made on. When an
-   undone step leaves, the undone steps that lie over it leave with it.
+4. **A step that leaves takes its dependents along.** When a done step leaves the list, it stays done for
+   good, so the steps that it lies over can never run again and leave with it, and so does what an open group
+   changed below it. An open group that lost a change this way is no whole step any more, so the rest leaves
+   by this rule once it commits. The undone steps that were made over it stay, because the document still
+   holds what they were made on. When an undone step leaves, the undone steps that lie over it leave with it.
 5. **Steps that lie over each other become one step.** Two flows that change one place in turn cannot be separated
    afterward. When the last of them enters the list, they join, and the joined step names all of its authors. This
    goes over any number of steps: three that lie over each other in a circle join as well.
 6. **A failure ends what it may have damaged.** An entry that throws after it changed something ends every step that
    overlaps it, done and undone, and the saved point.
 
-A list that follows rule 3 never holds a done step over an undone one, because the record of that step ended the
-undone one. Rule 2 names the case all the same, so that a redo is safe on its own.
+No list holds a done step over an undone one, because the record of that step ended the undone one. So only
+another undone step, or a change in progress, lies in the way of a redo.
 
 Rule 4 is the one that is easy to miss. Without it, a step that was dropped for its age or by a new record leaves
-others behind that still look ready, and running them gives a state that nobody made. It has two exceptions, a step
-whose check answers that it is obsolete and the steps that `ClearOwnEntries` drops. They leave alone, because the
-document has changed outside the history there, and only the checks of the remaining entries can tell what still
-holds.
+others behind that still look ready, and running them gives a state that nobody made. It has two exceptions:
+
+- **What is gone leaves alone.** An entry that answers `Obsolete` says that something outside the history
+  ended its change, such as a trash that was emptied. The change leaves its step, the other entries run, and
+  the answer names it ([section 2.3 of the history design](UndoHistoryDesign.md#23-groups)). A step with
+  nothing else leaves, and the steps next to it stay, because their own checks know best what still holds.
+  A change of an open group can have undone steps under it, because no commit ended their redo yet. When a
+  revert leaves such a change in the document, these steps leave, as the commit would have ended them. When a
+  redo finds the entry gone, the document never holds its change again. What was made over that change, in the
+  same step or in a later undone one, leaves with it, because its undo would write the lost change. Only
+  entries that compare the content stay.
+- **The done steps that `ClearOwnEntries` drops leave alone,** or a document that closes would take the undo
+  of a shared rename from the other documents. Their changes stay, so the done steps under them no longer know
+  the state that they would write over. The history refuses to undo these, unless the entry says that its
+  checks compare the content (`IUndoEntry.ChecksContent`). The refusal is the default, because an entry
+  without such a check would write over the text without a word. The step stays on the lists, so the host can
+  still undo its part in another history with `UndoHereOnlyAsync`, or give it up with `Discard`. An undone
+  step that `ClearOwnEntries` drops takes the undone ones over it along by the same rule. They
+  could never run, and they would hold up the redo key.
 
 The call chooses the step, and the rules only allow or refuse it:
 
@@ -124,16 +141,23 @@ A group, a capture and a run take time, and other authors work during it. Each o
 
 | In progress | It holds |
 | --- | --- |
-| An open group | What its children have changed, unless `MaxDepth` is zero, and the places it was opened with |
+| An open group | What its children have changed, and the places it was opened with |
 | An open capture | The places it was opened with, because its old state is already taken |
 | An undo or a redo that runs | The places of its step |
 | A group that is taken back | What the group held, until the revert ends |
+| A `BlockUndo` of the host | The places it was made with, against an undo, a redo and a revert alone |
 
 - **An undo, a redo and a revert are refused** while a change in progress holds one of their places. The author does
   not matter, because one author can have two flows.
 - **Calls from inside a group are free where the group holds a place.** They are refused only where the group itself
   changed the place after the step, because that change would lie under the undo. An open capture refuses its own flow
   too, because a change under its old state would be lost.
+- **A block of the host holds nobody but a run.** A window that stays open works on what it read, so nothing
+  may be undone below it, but it has changed nothing, so others record there, save and begin groups of their
+  own. It refuses the calls of every flow, also of its own, because it has none: it begins and ends in the
+  events of a window. A call that was made before it ends as if it were not there. A refusal would come for an
+  undo that the user asked for before the window opened, and halfway through a step whose entry undoes in
+  another history.
 - **`UndoHistory.TryBeginGroup` and `TryBeginCapture` take their places at the start,** or answer who holds them. One
   call takes a place, so two authors cannot both hear that it is free. A host that starts a command for an author opens
   its group this way, and refuses while the place is taken. `BeginGroupAsync` waits for the place instead. `Changed` is
@@ -170,28 +194,33 @@ A group, a capture and a run take time, and other authors work during it. Each o
   histories of a step that is undone here only stay as they are.
 - **The events come before the next entry of a run.** What the start of an entry changes on the lists, such as
   a step that it writes over or a part that is cut off, is told before the entry is called. The lists and the
-  events so agree while the entry works, however long that takes.
-- **A save in the middle of a change saves nothing for sure.** The file can hold a half of it while an entry of a run
-  works or a capture is open, so `MarkSaved` then loses the saved point, and the history stays dirty until the next
-  save. `TryBeginSave` holds everything while the host reads the document, and answers who keeps it out.
+  events so agree while the entry works, however long that takes. When `ClearOwnEntries` forgets a step that
+  an entry of the run will still write over, that step ends as written over at once, because the change is
+  lost in any case.
+- **A save in the middle of a change saves nothing for sure.** The file can hold a half of it while an entry
+  of a run works, a capture is open or a recorder extends an entry with `TryAmendNewest`, so `MarkSaved` then
+  loses the saved point, and the history stays dirty until the next save. `TryBeginSave` holds everything
+  while the host reads the document, and answers who keeps it out.
 - **A revert of a group needs nothing of others in its way.** Records in other places do not refuse it, and a refused
   revert keeps the step of the group in the order of its changes, below the later steps of others. A revert ends the
   undone steps that were made over the group, by rule 4.
 
 ## 5. What the rules mean for the rest of the package
 
-- **The depth counts for each author.** `MaxDepth` drops the oldest step of the author who has too many. The steps
-  of others stay unless the dropped step lies over them. A joined step can put all of its authors above the limit at
-  once. The newest of their oldest steps then leaves first, because it can be the joined one, and the others are back at
-  the limit without it.
-- **A limit never takes a newest step,** which is the one that an undo takes next or the one that changed last. They are
-  two steps where a group began before a step and ended after it: the group changed last, and it waits for the step over
-  it. The oldest step stays while it is one of the newest or would take one of them along by rule 4. The change of a
-  group that is still open can tie the two together as well, because it leaves with the step over it. The history then
-  stays above the limit until a later step lets the oldest one go. The depth keeps the newest steps of the history and
-  those of the author, and the budget keeps those of the history. For the budget, an undone step can be the one that
-  changed last. A step of several histories leaves all of them by the limit of one, which asks for its own newest steps
-  only, because a history that nobody works in would hold up the others for good.
+- **The depth counts for each author.** `MaxDepth` drops the oldest step of the author who has too many, which
+  is the last one in the order of the undo calls. By its last change, a step that a long group lies under
+  would be the oldest one and would take the group along. The steps of others stay unless the dropped step
+  lies over them. A joined step can put all of its authors above the limit at once. The newest of their oldest
+  steps then leaves first, because it can be the joined one, and the others are back at the limit without it.
+- **A limit never takes a newest step,** which is the one that an undo takes next or the one that changed
+  last. They are two steps where a group began before a step and ended after it: the group changed last, and
+  it waits for the step over it. The oldest step stays while it is one of the newest, as such a group is when
+  it lies under all others. It also stays while it would take one of them along by rule 4, which can go
+  through a step of another author or a group that is still open. The history then stays above the limit until
+  a later step lets the oldest one go. The depth keeps the newest steps of the history and those of the
+  author, and the budget keeps those of the history. For the budget, an undone step can be the one that
+  changed last. A step of several histories leaves all of them by the limit of one, which asks for its own
+  newest steps only, because a history that nobody works in would hold up the others for good.
 - **The byte budget counts the whole history, done and undone,** because memory has one owner. It drops the oldest
   step of all, and a newest step stays even when that one alone is larger. While a run uses a step, all steps stay, and
   the end of the run brings the budget back.
@@ -212,9 +241,9 @@ A group, a capture and a run take time, and other authors work during it. Each o
   between two of them. The entry merges into the newest step of its own author when no later step overlaps the
   old or the new entry, so the drag stays one step, whose places are those of both. Nothing merges into a step
   that the last save holds, whatever became of the saved point, or that was there before a barrier, wherever
-  it is. A run ends the merges into its step and into the newest step of each of its authors, and the steps of
-  others go on. A capture never merges into an entry that was recorded while it was open, because the older
-  state is its own, and an entry that the host recorded over a set of histories stays a step of its own.
+  it is. A run ends the merges into its step and into every step of its authors in its histories, and the
+  steps of others go on. A capture never merges into an entry that was recorded while it was open, because the
+  older state is its own, and an entry that the host recorded over a set of histories stays a step of its own.
 - **One run at a time for each history,** in the order of the calls. An undo of one author waits for the undo
   of another to end, as two calls of one author do. Two runs never wait for each other: a call holds nothing
   while it waits, and a call from inside a run waits only for a history that was created after every history
@@ -247,13 +276,15 @@ reporter of faults, the events and the disposals run outside it. So does the syn
 which an `await` posts when it goes on: whoever waits for a place or behind a run first leaves the lock under which the
 wait ended.
 
-**The code of the host runs for itself.** Handlers, `TryMerge` and what is read after it, disposals and the reporter of
-faults run in the execution context that the tracker was made in, also when a dispatcher runs them later. In the flow of
-the author who caused them, a menu would show the steps of that author to somebody else, a record of a handler would
-join the group of that author, and a group that a handler opens would collect what the author does next. The context of
-whoever subscribed is no better one, because an author can open the view that subscribes. Only the mark of the run goes
-along, so a handler that asks for an undo that would wait for itself is refused. What the caller asked for by the call
-runs in its own flow: the members that a record reads, and the checks, the undo and the redo of an entry.
+**The code of the host runs for itself.** Handlers, `TryMerge` and what is read after it, disposals and the
+reporter of faults run in the execution context that the tracker was made in, also when a dispatcher runs them
+later. In the flow of the author who caused them, a menu would show the steps of that author to somebody else,
+a record of a handler would join the group of that author, and a group that a handler opens would collect what
+the author does next. The context of whoever subscribed is no better one, because an author can open the view
+that subscribes. Only the mark of the run goes along, so a handler that asks for an undo that would wait for
+itself is refused. The mark says as well that the call is no part of the running entry, so a record, a group
+and a capture of a handler make steps in the middle of a run too. What the caller asked for by the call runs
+in its own flow: the members that a record reads, and the checks, the undo and the redo of an entry.
 
 **A group ends with its own handle.** Every call that opens a group holds the places that it took until its own handle
 is disposed or reverted, so nobody loses a place in the middle of the work.
@@ -330,9 +361,9 @@ them can be undone alone.
   it.
 
 **The saved point is exact or lost.** A save before the first entry of a run starts holds exactly the steps
-that are done. From that moment to the end of the run, or while a capture is open in the history, it loses the
-point at once. The run itself does not touch the point, so one that is refused or canceled by its first entry
-leaves a clean history clean, and `Changed` says so.
+that are done. From that moment to the end of the run, while a capture is open in the history or while an
+entry there is extended, it loses the point at once. The run itself does not touch the point, so one that is
+refused or canceled by its first entry leaves a clean history clean, and `Changed` says so.
 
 - A save that the host has begun is a failed one until the host says that the file was written. Whatever else ends it
   loses the point, because the file can hold a part of it. A host that forgets a call, or an exception that it did not
@@ -340,9 +371,9 @@ leaves a clean history clean, and `Changed` says so.
 - The state of the save is the one at the end of the reading. A record that comes while the document is read can be in
   the file or not, so the save has no point then. The same holds for a capture that was put back meanwhile, because the
   file can hold a half of it. What comes later is an ordinary change after it.
-- A `Clear` leaves the point where it was, for a host that closes a document. It loses the point where `MarkSaved`
-  would: from the first entry of a run to its end, while a capture is open and while a save is on its way. An open group
-  is none of these, because its changes are whole.
+- A `Clear` leaves the point where it was, for a host that closes a document. It loses the point where
+  `MarkSaved` would: from the first entry of a run to its end, while a capture is open, while an entry is
+  extended and while a save is on its way. An open group is none of these, because its changes are whole.
 - A history is dirty while a save is on its way, and one save at a time is on its way, because two writes can reach the
   file in any order.
 
@@ -369,8 +400,10 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
   Without a `DisplayName` the message says "in another history", and for the revert of a group over several
   histories "in one of its histories". The key is often an object that says nothing to a person. The document
   history uses the name of the file.
-- **`CanUndo` says that a step exists.** Whether something lies in its way can change from one moment to the next,
-  so `UndoStep.FindBlockingStep` answers it, and a menu can stay enabled and explain the refusal.
+- **`CanUndo` says that a step exists and that no block holds it.** Whether something else lies in its way can
+  change from one moment to the next, so `UndoStep.FindBlockingStep` answers it, and a menu can stay enabled
+  and explain the refusal. A block lasts as long as a window is open, so a menu that stayed enabled would
+  offer all that time what is refused.
 - **`StepChanged`** reports each step that was recorded, extended, undone, redone, joined or dropped, who asked for it
   when the call names an author, and why a step was dropped. A journal, a list of activity and a program that shares the
   document all follow it. A merge extends a step and records none, so a drag is one line of a journal.
@@ -378,6 +411,11 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
 - **`UndoResult.Step`** is the step that the call concerned, and `UndoResult.BlockingStep` the one to run first, or the
   change in progress to wait for. The message says the same without the word "place", which a host with one
   author never meets.
+- **`UndoStep.IsPermanentlyRefused` and `UndoResult.IsPermanent` tell a refusal that never ends** from one
+  that passes. A step under a change that no step describes any more stays the next one to undo, so a
+  host that could not tell would offer it forever, and an agent would try it again and again.
+  `FindBlockingStep` stops at such a step, because what lies over it does not help, and answers nothing for
+  the step itself.
 - **The command set takes an author.** Undo and redo of `UndoCommandSet` act on the whole history or, with
   `UndoCommandOptions.ResolveAuthor`, which names whoever runs the command, on the steps of that author. The titles, the
   availability and the group of a command follow the same function, and it is the only one, so a title never names
@@ -451,11 +489,11 @@ because it holds code and objects of its own process. What can be sent is the ne
   the lists hear of them, and a rule that asks only one of them is wrong. A step in use that is pinned needs one order.
 - **A mode for several authors.** Two sets of rules would have to agree, and a host with one author is already the
   simple case of the one set.
-- **Places that are read as well as changed.** Two steps that only refer to the same object would no longer
-  overlap. It allows more, needs a second promise from every entry, and can be added later without a break.
-  The case is a paint that uses a texture. It names the texture as a changed place today, which is safe: the
-  texture stays while a done step uses it. The cost is that all paints with one texture lie over each other,
-  so an author cannot take back a paint once someone painted another room with the same texture.
+- **Places that are read as well as changed.** The case is a paint that uses a texture: the texture has to
+  stay while a done step uses it, and two paints with it must not wait for each other. The tree of the places
+  says both already. Each user names a place of its own below the thing, such as
+  `textures/grass/used-by/room3`, and whoever changes or removes the thing names `textures/grass`, which
+  covers them all. A second kind of place would be a second promise from every entry for the same answer.
 - **Refusing steps that lie over each other for good.** Nobody could undo below them, and dropping them would take
   every older step along that they lie over.
 - **Separate undo inside one text file.** The offsets of an edit move with every edit before it, so a text edit

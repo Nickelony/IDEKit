@@ -105,9 +105,33 @@ public sealed class UndoTracker
 	/// <remarks>
 	/// A recorder that sees a change while a run is in flight asks it, because a change that the run
 	/// makes belongs to the running entry and is no step of its own. For a group, it is the child that is running.
-	/// A flow that the run forked answers <see langword="null"/> once the run ended.
+	/// A flow that the run forked answers <see langword="null"/> once the run ended. So does a handler of an event of the
+	/// tracker or a history, because what it changes is no part of the entry, and its records are steps also while a run
+	/// is in flight.
 	/// </remarks>
 	public IUndoEntry? RunningEntry => ActiveRun?.CurrentEntry;
+
+	/// <summary>
+	/// The entries of the same step that will run before <see cref="RunningEntry"/>, in the order they run, while that entry is
+	/// checked, and none at any other time.
+	/// </summary>
+	/// <remarks>
+	/// The checks of a step all run before its first entry does. An entry that compares what it finds with what it left asks
+	/// here whether another entry will change the same thing first, and then judges by what that entry will leave. One check
+	/// of a step has one list, which grows from entry to entry, so a class whose entries are many in a step can keep with the
+	/// list what it made of the entries in it.
+	/// </remarks>
+	public IReadOnlyList<IUndoEntry> EntriesAhead => ActiveRun?.EntriesAhead ?? [];
+
+	/// <summary>
+	/// The innermost open group of the calling async flow, which a change that is recorded now joins, or
+	/// <see langword="null"/> when none is open.
+	/// </summary>
+	/// <remarks>
+	/// A recorder that learns of a change later than it was made asks it when the change is made, because another
+	/// group can be open when the change is recorded.
+	/// </remarks>
+	public UndoGroup? CurrentGroup => OpenAmbient();
 
 	internal object Gate { get; } = new();
 
@@ -121,9 +145,11 @@ public sealed class UndoTracker
 	internal UndoLaneGate Lanes { get; } = new();
 
 	/// <summary>
-	/// The run of this tracker that the async flow belongs to while it is in flight, or <see langword="null"/> once it ended.
+	/// The run of this tracker whose entry the async flow belongs to while it is in flight, or <see langword="null"/> once it
+	/// ended and in a handler, which belongs to no entry.
 	/// </summary>
-	internal UndoRun? ActiveRun => UndoRun.OfFlow.Value?.FindOf(this) is { IsEnded: false } run ? run : null;
+	internal UndoRun? ActiveRun =>
+		UndoRun.OfFlow.Value is { IsHostCall: false } mark && mark.Run.FindOf(this) is { IsEnded: false } run ? run : null;
 
 	/// <summary>Creates the history of one context.</summary>
 	/// <param name="key">What the host knows the context by, compared with the comparer of the options.</param>
@@ -210,34 +236,68 @@ public sealed class UndoTracker
 	/// The call does nothing when no history exists under the key. The key is free when the call returns, also while a run is
 	/// in flight on the history: the step that it runs then leaves when the run ends. A host stops recording first, because a
 	/// removed history takes in nothing more: a later entry of its own is disposed at once, and a later spanning entry is a
-	/// step of its other histories, which know nothing of what happens here.
+	/// step of its other histories, which know nothing of what happens here. What an open group did before the
+	/// call leaves as with <see cref="UndoHistory.Clear"/>, and the group commits no step at all once it records an entry of
+	/// this history alone afterward, because that is a part without a step.
 	/// </remarks>
 	public void RemoveHistory(object key)
 	{
 		ArgumentNullException.ThrowIfNull(key);
+		_ = TryRemoveHistory(key, onlyEmpty: false);
+	}
 
+	/// <summary>
+	/// Removes the history under a key when nothing would be lost, as a host does after the last view of a document closed.
+	/// </summary>
+	/// <param name="key">What the host knows the context by.</param>
+	/// <returns>
+	/// <see langword="true"/> when no history is under the key any more; <see langword="false"/> when the history stays, because
+	/// it has a step, or a group, a capture, a save or a run in progress has a part in it.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A host that reads the lists and then calls <see cref="RemoveHistory"/> loses what an open group did in the history,
+	/// because no list shows that yet.
+	/// </remarks>
+	public bool TryRemoveEmptyHistory(object key)
+	{
+		ArgumentNullException.ThrowIfNull(key);
+		return TryRemoveHistory(key, onlyEmpty: true);
+	}
+
+	private bool TryRemoveHistory(object key, bool onlyEmpty)
+	{
 		UndoChangeSet changes = new();
 		UndoHistory? history;
 		ImmutableDictionary<object, UndoHistory> before;
 		bool wasActive = false;
+		bool isKept = false;
 
 		do
 		{
 			before = Volatile.Read(ref _histories);
 
 			if (!before.TryGetValue(key, out history))
-				return;
-		} while (!TryReplace(before, before.Remove(key), RemoveLocked));
+				return true;
+		} while (!TryReplace(before, before.Remove(key), RemoveLocked, unless: IsKeptLocked) && !isKept);
+
+		if (isKept)
+			return false;
 
 		changes.Complete(this);
 
 		if (wasActive)
 			RaiseActiveHistoryChanged();
 
+		return true;
+
+		bool IsKeptLocked() => isKept = onlyEmpty && Timeline.IsInUse(history.List);
+
 		void RemoveLocked()
 		{
 			history.List.IsRemoved = true;
 			Timeline.Clear(history.List, changes);
+			Timeline.Activity.EndBlocks(history.List);
 
 			wasActive = ReferenceEquals(_active, history);
 
@@ -618,6 +678,10 @@ public sealed class UndoTracker
 		if (Change(BeginLocked) is not { } amendment)
 			return false;
 
+		// The host can change the lists while it extends the entry, and what the begin ended came before that.
+		changes.Complete(this);
+		changes = new UndoChangeSet();
+
 		try
 		{
 			extend();
@@ -651,12 +715,53 @@ public sealed class UndoTracker
 	}
 
 	/// <summary>
-	/// Finds what lies in the way of a step for a call from this flow, whose own group is free to it.
+	/// Finds what lies in the way of a step for a call from this flow, whose own group is free to it. Nothing that goes first
+	/// helps a step that is refused for good.
 	/// </summary>
 	internal UndoStep? FindBlockingStep(UndoStep step)
 	{
 		lock (Gate)
-			return step.Node is { IsListed: true } node ? Timeline.FindBlockingStep(node, FindCaller()) : null;
+			return step.Node is { IsListed: true, ForgottenIn: null } node ? Timeline.FindBlockingStep(node, FindCaller()) : null;
+	}
+
+	internal bool IsPermanentlyRefused(UndoStep step)
+	{
+		lock (Gate)
+			return step.Node is { IsListed: true, ForgottenIn: not null };
+	}
+
+	internal bool WasRefused(UndoStep step)
+	{
+		lock (Gate)
+			return step.Node is { IsListed: true, WasRefused: true };
+	}
+
+	/// <summary>Whether a step waits for an undo or a redo that no block of the host keeps from it.</summary>
+	internal bool CanRun(UndoStepList list, bool redo, UndoAuthorKey? author)
+	{
+		lock (Gate)
+			return list.Choose(redo, author) is { } node && Timeline.Activity.FindBlock(node, FindCaller()) is null;
+	}
+
+	internal UndoBlock Block(UndoHistory history, string description, UndoPlaces places)
+	{
+		UndoBlock block = new(history.List, places, description);
+		Change(changes => Timeline.Begin(block, changes));
+
+		return block;
+	}
+
+	internal void Unblock(UndoBlock block) => Change(changes => Timeline.End(block, changes));
+
+	internal bool CanRedo(UndoStep step)
+	{
+		UndoChange[] changes;
+
+		lock (Gate)
+			changes = step.Node is { IsListed: true, HasWayBack: true } node ? [.. node.Changes] : [];
+
+		// The entries are code of the host, which runs outside the lock.
+		return changes.Length > 0 && Array.TrueForAll(changes, change => change.CanRedo(Host.ReportFault));
 	}
 
 	internal void CloseGroup(UndoGroup group)
@@ -719,18 +824,11 @@ public sealed class UndoTracker
 		}
 	}
 
-	internal async ValueTask<UndoResult> RunAsync(UndoRunRequest request, CancellationToken cancellationToken)
-	{
-		UndoChangeSet changes = new() { RequestedBy = request.Author?.Name };
-		UndoRunner runner = new(tracker: this, request, changes);
+	internal ValueTask<UndoResult> RunAsync(UndoRunRequest request, CancellationToken cancellationToken) =>
+		new UndoRunner(tracker: this, request).RunAsync(cancellationToken);
 
-		UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
-
-		changes.Complete(this);
-		Host.Raise(RunCompleted, sender: this, new RunCompletedEventArgs(request.History, request.IsRedo, result));
-
-		return result;
-	}
+	/// <summary>Reports the end of a run, which <see cref="UndoChangeSet"/> owes together with what the run changed.</summary>
+	internal void RaiseRunCompleted(RunCompletedEventArgs args) => Host.Raise(RunCompleted, sender: this, args);
 
 	private UndoHistory GetOrAdd(object key, UndoHistoryOptions? options, out bool isNew)
 	{
@@ -760,11 +858,17 @@ public sealed class UndoTracker
 	/// <param name="before">The set that the caller read.</param>
 	/// <param name="after">The set that takes its place.</param>
 	/// <param name="changeLocked">What changes together with the set.</param>
-	private bool TryReplace(ImmutableDictionary<object, UndoHistory> before, ImmutableDictionary<object, UndoHistory> after, Action changeLocked)
+	/// <param name="unless">Whether the set stays as it is after all, or <see langword="null"/> to replace it always.</param>
+	private bool TryReplace(
+		ImmutableDictionary<object, UndoHistory> before,
+		ImmutableDictionary<object, UndoHistory> after,
+		Action changeLocked,
+		Func<bool>? unless = null
+	)
 	{
 		return Change(() =>
 		{
-			if (!ReferenceEquals(_histories, before))
+			if (!ReferenceEquals(_histories, before) || unless?.Invoke() == true)
 				return false;
 
 			Volatile.Write(ref _histories, after);
@@ -851,7 +955,11 @@ public sealed class UndoTracker
 	private UndoCallContext FindContext(UndoAuthorKey? author)
 	{
 		UndoRun? run = ActiveRun;
-		return new UndoCallContext([.. _frames.Value?.OpenContents(author) ?? [], .. run?.Caller.Open ?? []], run);
+
+		return new UndoCallContext([.. _frames.Value?.OpenContents(author) ?? [], .. run?.Caller.Open ?? []], run)
+		{
+			Blocks = run?.Caller.Blocks ?? Timeline.Activity.Blocks,
+		};
 	}
 
 	private UndoGroupFrame EnterFlow(UndoGroup group, object? entry = null) =>
@@ -875,7 +983,7 @@ public sealed class UndoTracker
 		Record([.. histories.Distinct().OrderBy(history => history.List.Sequence)], entry, group, canMerge: false);
 	}
 
-	private void RaiseActiveHistoryChanged() => Host.Raise(ActiveHistoryChanged, sender: this);
+	private void RaiseActiveHistoryChanged() => Host.Announce(() => Host.Raise(ActiveHistoryChanged, sender: this));
 
 	/// <summary>Takes the calling flow out of the group that it entered.</summary>
 	/// <remarks>A disposal in another flow finds nothing to leave there, and does not use the handle up.</remarks>

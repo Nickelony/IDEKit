@@ -529,7 +529,7 @@ public sealed class WorkspaceEditApplier
 			}
 
 			DocumentViewCoordinatorDocumentResult<DocumentSaveResult> result = await _coordinator
-				.SaveAsync(new DocumentSaveRequest(current.Identity, current.OnDiskStamp), cancellationToken)
+				.SaveWhenFreeAsync(current, cancellationToken)
 				.ConfigureAwait(false);
 
 			if (result.StoreResult is { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written })
@@ -556,14 +556,15 @@ public sealed class WorkspaceEditApplier
 	)
 	{
 		List<DocumentUri> notClosed = [];
+		HashSet<DocumentUri> openedByTheApply = new(opened, comparer);
 
 		foreach (DocumentSnapshot saved in applied.SavedDocuments)
 		{
-			if (!opened.Contains(saved.DocumentUri, comparer))
+			if (!openedByTheApply.Contains(saved.DocumentUri))
 				continue;
 
 			DocumentViewCoordinatorDocumentResult<DocumentCloseResult> closed = await _coordinator
-				.CloseAsync(new DocumentCloseRequest(saved.Identity), cancellationToken)
+				.CloseWhenFreeAsync(saved, cancellationToken)
 				.ConfigureAwait(false);
 
 			if (closed.StoreResult is not { Outcome: DocumentCloseOutcome.Closed or DocumentCloseOutcome.DocumentNotFound })
@@ -590,7 +591,7 @@ public sealed class WorkspaceEditApplier
 	}
 
 	// A replacement the store rejects, such as a stale one after the user typed meanwhile, is a target that was not applied; it is not retried,
-	// because the edit addressed the text the plan read.
+	// because the edit addressed the text the plan read. One that another operation holds up waits for it.
 	private async Task<DocumentReplacementAttemptResult> ReplaceAsync(
 		DocumentReplaceRequest request,
 		CancellationTokenSource replacements,
@@ -602,7 +603,7 @@ public sealed class WorkspaceEditApplier
 
 		try
 		{
-			replaced = await _coordinator.ReplaceAsync(request, cancellationToken).ConfigureAwait(false);
+			replaced = await _coordinator.ReplaceWhenFreeAsync(request, cancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{

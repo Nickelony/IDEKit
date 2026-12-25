@@ -456,6 +456,27 @@ public sealed class FileOperationServiceTests
 	}
 
 	[TestMethod]
+	public async Task AHandlerOfFoldersChangedThatThrows_IsReportedAndChangesNoOutcome()
+	{
+		List<Exception> faults = [];
+		FileOperationService service = new(fileSystem: _tree, namePolicy: FileNamePolicy.Windows, reportFault: faults.Add);
+		int later = 0;
+
+		service.FoldersChanged += (_, _) => throw new InvalidOperationException("view is gone");
+		service.FoldersChanged += (_, _) => later++;
+
+		FileOperationResult created = await service.CreateAsync(_tree.Root, "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
+
+		Assert.AreEqual(FileOperationOutcome.Completed, created.Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await service.History.UndoAsync()).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await service.History.RedoAsync()).Outcome);
+
+		Assert.IsTrue(service.History.CanUndo);
+		Assert.AreEqual(3, later, "The other handlers follow every change.");
+		Assert.AreSequenceEqual(["view is gone", "view is gone", "view is gone"], [.. faults.Select(fault => fault.Message)]);
+	}
+
+	[TestMethod]
 	public async Task APartialOperation_RecordsWhatRanSoItCanBeUndone()
 	{
 		FileOperationService service = CreateService();

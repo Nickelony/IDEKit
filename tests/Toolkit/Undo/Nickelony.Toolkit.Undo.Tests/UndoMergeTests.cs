@@ -126,6 +126,22 @@ public sealed class UndoMergeTests
 	}
 
 	[TestMethod]
+	public async Task Record_AfterAnUndoAndARedoOfAnotherAuthorAtAnotherPlace_StillMerges()
+	{
+		UndoTestHost host = new();
+
+		_ = host.Write("ada", "r1/a", "older", key: "drag");
+		_ = host.Write("grace", "r2/a", "elsewhere");
+
+		_ = await host.Level.ForAuthor("grace").UndoAsync();
+		_ = host.Write("ada", "r1/a", "between", key: "drag");
+		_ = await host.Level.ForAuthor("grace").RedoAsync();
+		_ = host.Write("ada", "r1/a", "newer", key: "drag");
+
+		Assert.HasCount(1, host.Level.ForAuthor("ada").UndoSteps);
+	}
+
+	[TestMethod]
 	public void Record_AfterAChangeOfAnOpenGroup_DoesNotMergeUnderIt()
 	{
 		UndoTestHost host = new();
@@ -493,6 +509,29 @@ public sealed class UndoMergeTests
 		_ = host.Write("ada", "r1/a", "3", key: "drag");
 
 		Assert.AreEqual("3 | 1", UndoTestHost.Show(host.Level.UndoSteps), "The redo ended what the author did in one go.");
+	}
+
+	/// <summary>The undo ends the run of merges, also when the newest step of the author at that moment leaves afterward.</summary>
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task Record_AfterAnUndoUnderALaterStep_DoesNotMergeOnceThatOneLeft(bool isRedone)
+	{
+		UndoTestHost host = new();
+
+		_ = host.Write("bob", "r1/a", "1", key: "drag");
+		_ = host.Write("bob", "r1/b", "undone");
+		_ = host.Write("bob", "r2/a", "later");
+
+		_ = await host.Level.UndoAsync(host.Level.UndoSteps[1]);
+
+		if (isRedone)
+			_ = await host.Level.RedoAsync();
+
+		host.Level.Discard(host.Level.UndoSteps[0], "a discard");
+		_ = host.Write("bob", "r1/a", "2", key: "drag");
+
+		Assert.AreEqual(isRedone ? "2 | undone | 1" : "2 | 1", UndoTestHost.Show(host.Level.UndoSteps));
 	}
 
 	[TestMethod]

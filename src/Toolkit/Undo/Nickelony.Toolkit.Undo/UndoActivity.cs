@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
-/// What is in progress in the histories of a tracker: open groups and captures, runs, and the steps whose entries code of
-/// the host uses at this moment.
+/// What is in progress in the histories of a tracker: open groups and captures, runs, the blocks of the host, and the steps
+/// whose entries code of the host uses at this moment.
 /// </summary>
 /// <remarks>
 /// It answers who holds a place, and it notes for everything in progress what happened to the changes under it. The owner of
@@ -15,7 +15,30 @@ internal sealed class UndoActivity
 	private readonly List<UndoNode> _pinned = [];
 	private readonly List<UndoPendingGroup> _pending = [];
 
+	/// <summary>
+	/// The blocks that the host has open. The list itself never changes, so a call reads it without the lock.
+	/// </summary>
+	internal IReadOnlyList<UndoBlock> Blocks { get; private set; } = [];
+
 	// ---- Places.
+
+	internal void Begin(UndoBlock block) => Blocks = [.. Blocks, block];
+
+	/// <returns>Whether the block was there until now.</returns>
+	internal bool End(UndoBlock block)
+	{
+		int before = Blocks.Count;
+		Blocks = [.. Blocks.Where(other => other != block)];
+
+		return Blocks.Count < before;
+	}
+
+	/// <summary>Ends every block of a history that is removed.</summary>
+	internal void EndBlocks(UndoStepList list) => Blocks = [.. Blocks.Where(block => block.List != list)];
+
+	/// <summary>Finds the block that keeps a call from running a step, whatever else lies in the way of the step.</summary>
+	internal UndoBlock? FindBlock(UndoNode node, UndoCallContext caller) =>
+		Blocks.FirstOrDefault(block => block.Holds(node) && caller.Blocks.Contains(block));
 
 	/// <summary>Finds the open change that lies in the way of a step in one of its histories.</summary>
 	/// <param name="node">The step.</param>
@@ -45,10 +68,10 @@ internal sealed class UndoActivity
 	/// <returns>What holds a place already, or <see langword="null"/> when the change holds the places now.</returns>
 	internal UndoStep? Take(UndoOpenChange open, UndoStepList list, UndoPlaces places, UndoCallContext caller)
 	{
-		if (_open.Find(other => other != open && !caller.Owns(other) && other.Holds(list, places)) is { } holder)
+		if (FindHolder(open, list, places, caller) is { } holder)
 			return holder.StepIn(list);
 
-		if (_runs.Find(run => !caller.IsInside(run) && run.Part.IsOn(list) && run.Part.StepIn(list).Places.Overlaps(places)) is { } run)
+		if (FindRun(list, places, caller) is { } run)
 			return (run.Step ?? run.Part).ShownNear(list);
 
 		Hold(open, list, places);
@@ -58,7 +81,7 @@ internal sealed class UndoActivity
 	/// <summary>Holds places for a change that does not ask who else holds them.</summary>
 	internal void Hold(UndoOpenChange open, UndoStepList list, UndoPlaces places)
 	{
-		open.Taken.Add((list, places));
+		open.Take(list, places);
 
 		if (!_open.Contains(open))
 			_open.Add(open);
@@ -87,8 +110,14 @@ internal sealed class UndoActivity
 		{
 			if (pending.CancellationToken.IsCancellationRequested)
 				pending.Cancel();
-			else if (Take(pending.Content, pending.List, pending.Places, pending.Caller) is null)
+			else if (
+				FindHolder(pending.Content, pending.List, pending.Places, pending.Caller) is null
+				&& FindRun(pending.List, pending.Places, pending.Caller) is null
+			)
+			{
+				Hold(pending.Content, pending.List, pending.Places);
 				pending.Grant();
+			}
 			else
 				continue;
 
@@ -96,8 +125,25 @@ internal sealed class UndoActivity
 		}
 	}
 
+	private UndoOpenChange? FindHolder(UndoOpenChange open, UndoStepList list, UndoPlaces places, UndoCallContext caller) =>
+		_open.Find(other => other != open && !caller.Owns(other) && other.Holds(list, places));
+
+	private UndoPlayback? FindRun(UndoStepList list, UndoPlaces places, UndoCallContext caller) =>
+		_runs.Find(run => !caller.IsInside(run) && run.Part.IsOn(list) && run.Part.StepIn(list).Places.Overlaps(places));
+
+	/// <summary>The open groups and undecided merges that hold a change.</summary>
+	internal IEnumerable<UndoOpenChange> OpenGroups => _open.Where(open => open.Changes.Count > 0);
+
 	/// <summary>The changes that open groups and undecided merges hold, which no list holds yet.</summary>
 	internal IEnumerable<UndoChange> OpenChanges => _open.SelectMany(open => open.Changes);
+
+	/// <summary>Whether a run or a change in progress has a part in a history.</summary>
+	internal bool IsInUse(UndoStepList list) =>
+		_runs.Exists(run => run.Part.IsOn(list))
+		|| _open.Exists(open => open.Taken.Any(taken => taken.List == list) || open.Changes.Any(change => change.IsOn(list)));
+
+	/// <summary>Those of <see cref="OpenChanges"/> that came after a number.</summary>
+	internal IEnumerable<UndoChange> OpenChangesSince(long number) => _open.SelectMany(open => open.ChangesSince(number));
 
 	/// <summary>Whether an open capture holds one of the places.</summary>
 	internal bool IsCaptured(UndoStepList list, UndoPlaces places) => _open.Exists(open => open.IsCapture && open.Holds(list, places));
@@ -117,20 +163,23 @@ internal sealed class UndoActivity
 	/// <summary>
 	/// Whether the entries of a run change the document of a history, which then holds a state that no list describes.
 	/// </summary>
-	internal bool IsRunning(UndoStepList list) => _runs.Exists(run => run.HasTurned && run.Part.IsOn(list));
+	internal bool IsRunning(UndoStepList list) => RunningOn(list).Any();
+
+	/// <summary>The runs whose entries change the document of a history.</summary>
+	internal IEnumerable<UndoPlayback> RunningOn(UndoStepList list) => _runs.Where(run => run.HasTurned && run.Part.IsOn(list));
 
 	/// <summary>
-	/// Whether the entries of a run or a capture change the document of a history, which can then hold a half of a change.
+	/// Whether a run, a capture or an amendment changes the document of a history, which can then hold a half of a change.
 	/// </summary>
 	internal bool IsChanging(UndoStepList list) =>
-		IsRunning(list) || _open.Exists(open => open.IsCapture && open.Taken.Exists(taken => taken.List == list));
+		IsRunning(list) || _open.Exists(open => (open.IsCapture || open.IsAmendment) && open.Taken.Any(taken => taken.List == list));
 
 	/// <summary>
 	/// The steps whose entries are being undone, which the rules see as undone although the list holds them as done until the
 	/// run ended.
 	/// </summary>
 	internal IEnumerable<UndoNode> UndoneNow(UndoStepList list) =>
-		_runs.Where(run => run.HasTurned && !run.IsRedo && run.Part.IsOn(list)).Select(run => run.Step).OfType<UndoNode>();
+		RunningOn(list).Where(run => !run.IsRedo).Select(run => run.Step).OfType<UndoNode>();
 
 	/// <summary>Whether the entry of a run changes one of the places at this moment.</summary>
 	internal bool IsWorkedOn(UndoStepList list, UndoPlaces places) =>
@@ -184,24 +233,32 @@ internal sealed class UndoActivity
 		foreach (UndoNode under in _pinned.Where(node.LiesOver))
 			under.Pin?.Lose(loss.ForOthers());
 
-		foreach (UndoOpenChange open in _open.Where(open => open.Pin is not null && open.Changes.Exists(node.LiesOver)))
+		foreach (UndoOpenChange open in _open.Where(open => open.Pin is not null && open.Changes.Any(node.LiesOver)))
 			open.Pin?.Lose(loss.ForOthers());
 	}
 
 	/// <summary>Notes what a history names where its list ends, for the steps and groups in use that leave later.</summary>
 	internal void EndAt(UndoStepList list, string? description)
 	{
-		foreach (UndoPin? pin in _pinned.Select(node => node.Pin).Concat(_open.Select(open => open.Pin)))
-			pin?.EndAt(list, description);
+		foreach (UndoNode node in _pinned)
+			node.Pin?.EndAt(list, description);
+
+		foreach (UndoOpenChange open in _open)
+			open.EndAt(list, description);
 	}
 
 	/// <summary>Takes changes out of the open groups, because they stay in the document for good.</summary>
 	/// <param name="isLost">Which changes the groups lose.</param>
 	/// <param name="loss">Why.</param>
+	/// <param name="since">The number after which all of these changes came.</param>
 	/// <param name="except">A group that keeps its changes, or <see langword="null"/> for none.</param>
 	/// <returns>What each group lost, as a step that leaves at once.</returns>
-	internal UndoNode[] TakeOut(Func<UndoChange, bool> isLost, UndoLoss loss, UndoOpenChange? except = null) =>
-		[.. _open.Where(open => open != except).Select(open => open.TakeOut(isLost, loss)).OfType<UndoNode>()];
+	internal UndoNode[] TakeOut(Func<UndoChange, bool> isLost, UndoLoss loss, long since = 0, UndoOpenChange? except = null) =>
+		[.. _open.Where(open => open != except).Select(open => open.TakeOut(isLost, loss, since)).OfType<UndoNode>()];
+
+	/// <summary>Takes the changes of a history that is cleared out of the open groups.</summary>
+	/// <returns>What each group lost, as a step that leaves at once.</returns>
+	internal UndoNode[] TakeOutCleared(UndoStepList list, UndoLoss loss) => [.. _open.Select(open => open.Clear(list, loss)).OfType<UndoNode>()];
 
 	/// <summary>
 	/// Marks the open captures at some places whose old state is older than a change that stays there for good.
@@ -209,13 +266,16 @@ internal sealed class UndoActivity
 	/// <param name="list">The history of the places.</param>
 	/// <param name="places">What the change touched.</param>
 	/// <param name="before">The number of the change.</param>
-	/// <param name="loss">Why the capture leaves no step.</param>
-	internal void Cover(UndoStepList list, UndoPlaces places, long before, UndoLoss loss)
+	/// <param name="explain">
+	/// Says why the capture leaves no step. It is asked only for a capture that is covered, because a loss can name as many
+	/// histories as the step has turns.
+	/// </param>
+	internal void Cover(UndoStepList list, UndoPlaces places, long before, Func<UndoLoss> explain)
 	{
 		foreach (UndoOpenChange open in _open)
 		{
 			if (open.Began < before && open.Holds(list, places))
-				open.Cover(loss.ForOthers());
+				open.Cover(explain().ForOthers());
 		}
 	}
 

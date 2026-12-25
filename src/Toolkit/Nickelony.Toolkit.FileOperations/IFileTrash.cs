@@ -46,4 +46,17 @@ public interface IFileTrash
 	/// does not.
 	/// </param>
 	void Restore(string token, string path);
+
+	/// <summary>Finds where an item of the trash is.</summary>
+	/// <param name="token">The token <see cref="MoveToTrash"/> returned.</param>
+	/// <returns>
+	/// The full path of the item, or <see langword="null"/>, which the default member answers, when it has none that anybody
+	/// else knows.
+	/// </returns>
+	/// <remarks>
+	/// A trash that moves the items through a file system which tells of its moves, such as that of a document store, names the
+	/// path. An undo history that follows a file is at that path then, and the check of a step finds the item and its content
+	/// there.
+	/// </remarks>
+	string? FindPath(string token) => null;
 }

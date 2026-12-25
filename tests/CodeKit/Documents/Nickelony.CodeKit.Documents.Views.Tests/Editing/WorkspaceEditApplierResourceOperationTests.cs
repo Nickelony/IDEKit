@@ -116,6 +116,70 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 	}
 
 	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ApplyAsync_ACreateOfAFileThatAnotherProgramCreatesAfterTheLook_LeavesThatFile(bool ignoresExisting)
+	{
+		var fileSystem = new ScriptedDocumentFileSystem(new LocalDocumentFileSystem());
+		using var host = new TestHost(fileSystem);
+		string path = host.PathOf("created.lua");
+		int reads = 0;
+
+		// The first read finds that the name is free, and the next one opens the new document.
+		fileSystem.BeforeRead = read =>
+		{
+			if (read == path && ++reads == 2)
+				File.WriteAllText(path, "of another program");
+
+			return Task.CompletedTask;
+		};
+
+		WorkspaceEditApplyResult result = await Applier(host)
+			.ApplyAsync(
+				new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(path)) { IgnoreIfExists = ignoresExisting }]),
+				TestContext.CancellationToken
+			);
+
+		Assert.AreEqual(ignoresExisting ? ResourceOperationOutcome.Ignored : ResourceOperationOutcome.Failed, Only(result).Outcome);
+		Assert.AreEqual(ignoresExisting ? null : DocumentViewOperationFailureCodes.ResourceExists, Only(result).Failure?.Code);
+		Assert.AreEqual("of another program", File.ReadAllText(path));
+		Assert.IsEmpty(host.Store.GetSnapshots());
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ACreateOfAFileThatAnotherProgramCreatesRightBeforeTheWrite_LeavesThatFile()
+	{
+		var fileSystem = new ScriptedDocumentFileSystem(new LocalDocumentFileSystem());
+		using var host = new TestHost(fileSystem);
+		string path = host.PathOf("created.lua");
+
+		fileSystem.BeforeWrite = written => File.WriteAllTextAsync(written, "of another program", TestContext.CancellationToken);
+
+		WorkspaceEditApplyResult result = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(path))]), TestContext.CancellationToken);
+
+		Assert.AreEqual(ResourceOperationOutcome.Failed, Only(result).Outcome);
+		Assert.AreEqual("of another program", File.ReadAllText(path));
+		Assert.IsEmpty(host.Store.GetSnapshots());
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ACreateThatOverwrites_WhoseSaveFails_LeavesTheFileAndNoDocument()
+	{
+		var fileSystem = new ScriptedDocumentFileSystem(new LocalDocumentFileSystem());
+		using var host = new TestHost(fileSystem);
+
+		fileSystem.BeforeWrite = _ => throw new IOException("The disk is full.");
+
+		WorkspaceEditApplyResult result = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(host.First)) { Overwrite = true }]), TestContext.CancellationToken);
+
+		Assert.AreEqual(ResourceOperationOutcome.Failed, Only(result).Outcome);
+		Assert.AreEqual(TestHost.FirstText, File.ReadAllText(host.First));
+		Assert.IsEmpty(host.Store.GetSnapshots());
+	}
+
+	[TestMethod]
 	public async Task ApplyAsync_ACreateOfAnExistingFileThatOverwrites_EmptiesTheFile()
 	{
 		using var host = new TestHost();
@@ -543,7 +607,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 
 		private readonly TemporaryFolder _directory = new();
 
-		internal TestHost()
+		internal TestHost(IDocumentFileSystem? fileSystem = null)
 		{
 			First = PathOf("first.lua");
 			Second = PathOf("second.lua");
@@ -551,7 +615,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 			File.WriteAllText(First, FirstText);
 			File.WriteAllText(Second, SecondText);
 
-			Store = new DocumentStore(new LocalDocumentFileSystem());
+			Store = new DocumentStore(fileSystem ?? new LocalDocumentFileSystem());
 
 			Coordinator = new DocumentViewCoordinator(
 				Store,

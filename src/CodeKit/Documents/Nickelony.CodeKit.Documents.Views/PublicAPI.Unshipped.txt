@@ -58,10 +58,19 @@ Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangedEventArgs.
 Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangedEventArgs.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot!
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinator.CreateUntitledWithViewAsync(string! initialText, Nickelony.CodeKit.Documents.Views.IDocumentView! view, Nickelony.CodeKit.Documents.DocumentOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult!>!
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinator.OpenWithViewAsync(string? filePath, Nickelony.CodeKit.Documents.Views.IDocumentView! view, Nickelony.CodeKit.Documents.DocumentOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult!>!
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinator.PathMoved -> System.EventHandler<Nickelony.CodeKit.Documents.Views.Coordination.PathMovedEventArgs!>?
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinator.ReportMove(string! oldPath, string! newPath, bool isFolder) -> void
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorPublicationResult.IsTracked.get -> bool
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorPublicationResult.IsTracked.init -> void
 Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator.CreateUntitledWithViewAsync(string! initialText, Nickelony.CodeKit.Documents.Views.IDocumentView! view, Nickelony.CodeKit.Documents.DocumentOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult!>!
 Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator.OpenWithViewAsync(string? filePath, Nickelony.CodeKit.Documents.Views.IDocumentView! view, Nickelony.CodeKit.Documents.DocumentOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult!>!
+Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator.PathMoved -> System.EventHandler<Nickelony.CodeKit.Documents.Views.Coordination.PathMovedEventArgs!>?
+Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator.ReportMove(string! oldPath, string! newPath, bool isFolder) -> void
+Nickelony.CodeKit.Documents.Views.Coordination.PathMovedEventArgs
+Nickelony.CodeKit.Documents.Views.Coordination.PathMovedEventArgs.IsFolder.get -> bool
+Nickelony.CodeKit.Documents.Views.Coordination.PathMovedEventArgs.NewPath.get -> string!
+Nickelony.CodeKit.Documents.Views.Coordination.PathMovedEventArgs.OldPath.get -> string!
+Nickelony.CodeKit.Documents.Views.Coordination.PathMovedEventArgs.PathMovedEventArgs(string! oldPath, string! newPath, bool isFolder) -> void
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.DocumentHistoryTracker(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.Undo.UndoHistoryOptions? historyOptions = null, Nickelony.CodeKit.Documents.DocumentOpenOptions? openOptions = null, System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewStartOutcome
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewStartOutcome.Blocked = 4 -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewStartOutcome
@@ -750,14 +759,17 @@ static Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.operato
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.UndoTracker.get -> Nickelony.Toolkit.Undo.UndoTracker!
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.GetOrCreateHistory(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.TryGetHistory(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, out Nickelony.Toolkit.Undo.UndoHistory? history) -> bool
-Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.CreateTextEntry(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! description, string! beforeText, string! afterText, string? author = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.CreateTextEntry(Nickelony.Toolkit.Undo.UndoHistory! history, string! description, string! beforeText, string! afterText, string? author = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.ForeseeText(Nickelony.Toolkit.LocalPaths.FileForecast! files, Nickelony.Toolkit.Undo.UndoHistory! history, string! text) -> Nickelony.Toolkit.LocalPaths.FileForecast!
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.PublishAndReadTextAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.Dispose() -> void
-Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.JoinRecording(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Action<string?>! granted) -> Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease!
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.PendingChangesChanged -> System.EventHandler?
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.JoinRecording(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Documents.Views.IDocumentView! view, System.Action<string?>! granted, System.Func<string?>? resolveAuthor = null) -> Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease!
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Dispose() -> void
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.IsRecording.get -> bool
+Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Record(System.Func<string?, Nickelony.Toolkit.Undo.IUndoEntry!>! createEntry) -> void
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Release(string? expectedText = null) -> void
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.HasPendingChanges(Nickelony.Toolkit.Undo.UndoHistory! history) -> bool
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.PublishAsync(Nickelony.Toolkit.Undo.UndoHistory! history, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask

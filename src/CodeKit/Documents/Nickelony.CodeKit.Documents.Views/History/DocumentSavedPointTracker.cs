@@ -34,9 +34,12 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 	/// <param name="isRunning">Whether an undo or a redo opened it.</param>
 	internal void FollowOpen(UndoHistory history, DocumentSnapshot snapshot, bool isRunning)
 	{
-		if (!_files.TryAdd(history, FileOf(snapshot)))
-			Follow(history, snapshot, isRunning);
-		else if (snapshot.IsDirty)
+		bool isFirst = !_files.ContainsKey(history);
+
+		// The history can have steps already, such as those of a workspace edit that saved the file while no view showed it.
+		Follow(history, snapshot, isRunning);
+
+		if (isFirst && snapshot.IsDirty)
 			history.MarkUnsaved();
 	}
 
@@ -65,11 +68,9 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 	/// <summary>Forgets a history that the tracker removed.</summary>
 	internal void Forget(UndoHistory history) => _files.TryRemove(history, out _);
 
-	/// <summary>
-	/// Whether a view of the document holds edits back, or belongs to another thread and cannot be asked.
-	/// </summary>
-	internal bool HasPendingEdits(DocumentUri documentUri) =>
-		coordinator.GetAttachedViews(documentUri).Any(view => IsElsewhere(view) || HasPendingEdits(view));
+	/// <summary>Whether the view holds typing back that <see cref="IDocumentPublishingView.PublishPendingEditsAsync"/> publishes.</summary>
+	internal bool HoldsTypingBack(IDocumentView view) =>
+		view is DocumentTextViewBase textView ? textView.HoldsTypingBack : view is IDocumentPublishingView && !IsElsewhere(view) && IsPublishable(view);
 
 	private static (DocumentKey Document, long SavedVersion) FileOf(DocumentSnapshot snapshot) => (snapshot.DocumentKey, snapshot.SavedVersion);
 
@@ -148,6 +149,19 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 			// The dispatcher of a window that closed refuses the call, and nobody knows then what the view held.
 			reportFault?.Invoke(exception);
 			return true;
+		}
+	}
+
+	private bool IsPublishable(IDocumentView view)
+	{
+		try
+		{
+			return view.HasPendingEdits && !view.HasConflict;
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			reportFault?.Invoke(exception);
+			return false;
 		}
 	}
 

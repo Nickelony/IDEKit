@@ -25,6 +25,7 @@ internal sealed class DocumentTracker
 	private readonly object _syncRoot;
 	private readonly DocumentUriComparer _comparer;
 	private readonly Dictionary<DocumentUri, LogicalDocument> _documents;
+	private readonly Dictionary<DocumentKey, LogicalDocument> _documentsByKey = [];
 	private readonly Dictionary<DocumentUri, OpenReservation> _openReservations;
 	private readonly Dictionary<DocumentUri, DestinationReservation> _destinationReservations;
 	private readonly Dictionary<LogicalDocument, DeleteReservation> _deleteReservations = [];
@@ -65,6 +66,16 @@ internal sealed class DocumentTracker
 		return _documents.TryGetValue(documentUri, out document);
 	}
 
+	/// <summary>Looks up a tracked document by its key, which a rename keeps.</summary>
+	/// <param name="documentKey">The key of the document.</param>
+	/// <param name="document">Receives the tracked document.</param>
+	/// <returns><see langword="true"/> when the document is tracked; otherwise, <see langword="false"/>.</returns>
+	internal bool TryGetDocument(DocumentKey documentKey, [NotNullWhen(true)] out LogicalDocument? document)
+	{
+		AssertLockHeld();
+		return _documentsByKey.TryGetValue(documentKey, out document);
+	}
+
 	/// <summary>Starts tracking a document under a URI.</summary>
 	/// <param name="documentUri">The document URI.</param>
 	/// <param name="document">The document to track.</param>
@@ -73,6 +84,7 @@ internal sealed class DocumentTracker
 	{
 		AssertLockHeld();
 		_documents.Add(documentUri, document);
+		_documentsByKey.Add(document.DocumentKey, document);
 	}
 
 	/// <summary>Stops tracking the document of a URI.</summary>
@@ -80,7 +92,9 @@ internal sealed class DocumentTracker
 	internal void RemoveDocument(DocumentUri documentUri)
 	{
 		AssertLockHeld();
-		_documents.Remove(documentUri);
+
+		if (_documents.Remove(documentUri, out LogicalDocument? document))
+			_documentsByKey.Remove(document.DocumentKey);
 	}
 
 	/// <summary>Replaces the whole document table.</summary>
@@ -93,9 +107,10 @@ internal sealed class DocumentTracker
 		AssertLockHeld();
 
 		_documents.Clear();
+		_documentsByKey.Clear();
 
-		foreach (KeyValuePair<DocumentUri, LogicalDocument> entry in documents)
-			_documents.Add(entry.Key, entry.Value);
+		foreach ((DocumentUri documentUri, LogicalDocument document) in documents)
+			AddDocument(documentUri, document);
 	}
 
 	/// <summary>Collects the tracked documents inside a folder subtree in deterministic URI order.</summary>
@@ -431,6 +446,7 @@ internal sealed class DocumentTracker
 			document.DiskOperationGate.Dispose();
 
 		_documents.Clear();
+		_documentsByKey.Clear();
 		_openReservations.Clear();
 		_destinationReservations.Clear();
 		_deleteReservations.Clear();

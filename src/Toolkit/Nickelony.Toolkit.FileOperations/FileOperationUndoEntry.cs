@@ -6,12 +6,18 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <remarks>
 /// <para>
 /// The check answers <see cref="UndoReadiness.Obsolete"/> for an item that is gone while no operation runs, and
-/// <see cref="UndoReadiness.Blocked"/> for a path that exists or a copy that changed, because the user can still put that
-/// right.
+/// <see cref="UndoReadiness.Blocked"/> for a path that exists, an item that another program uses or a copy that changed,
+/// because the user can still put that right.
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// The undo of a copy deletes the copy, so it is blocked once the copy differs from what the operation created.
+/// The undo of a copy deletes the copy, so it is blocked once the copy holds what its source did not give it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The undo of a creation deletes the item, so it is blocked while the item holds something that its step did not leave
+/// there.
 /// </description>
 /// </item>
 /// <item>
@@ -27,35 +33,57 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </list>
 /// </para>
 /// <para>
+/// All checks of a step run before its first entry does, so a check judges the disk as the entries before this one will
+/// leave it, which a <see cref="FileForecast"/> tells. An entry of another kind can tell nothing. In a group, this entry
+/// therefore notes what is in its way when the step ends (<see cref="NoteStepEnd"/>): that belongs to the step, and such an
+/// entry may put it right. Every run checks again right before its first change.
+/// </para>
+/// <para>
 /// A run that was canceled before its first step ends as a cancellation, one whose first step was refused
 /// or failed ends as a refusal, and one that stopped after a step ends as a failure, so the history sets a barrier
 /// only when the disk was changed halfway. A first step that failed leaves the disk as it was, except the delete
 /// of a folder that fails halfway, which the undo of a copy runs and cannot roll back.
 /// </para>
 /// </remarks>
-internal sealed class FileOperationUndoEntry : IUndoEntry
+internal sealed class FileOperationUndoEntry : IUndoEntry, IForeseeableFileChange, IDisposable
 {
 	private readonly FileOperationPlan _forward;
 
 	private readonly FileOperationRunner _runner;
-	private readonly IWritableFileTreeFileSystem _fileSystem;
-	private readonly IFileTrash? _trash;
+	private readonly FileStepProbe _probe;
+	private readonly UndoTracker _tracker;
 	private readonly Action<FileOperationResult> _changed;
-	private readonly IEqualityComparer<string> _pathComparer;
+	private readonly FileOperationEntryTracker? _groupEntries;
+	private readonly LocalPathComparisonPolicy _pathComparison;
 	private readonly FileOperationMessages _messages;
 
 	private FileOperationPlan _inverse;
-	private Dictionary<string, CopySnapshot> _copies;
 
+	// What was in the way of the next undo or redo when the step ended, or null while it has not ended.
+	private HashSet<FileStepIssue>? _ownIssues;
+
+	/// <param name="forward">The steps that ran, which a redo runs again.</param>
+	/// <param name="inverse">The steps that take them back.</param>
+	/// <param name="runner">The runner of the service.</param>
+	/// <param name="probe">Finds what keeps the steps from running.</param>
+	/// <param name="tracker">The tracker of the history, which tells what runs before this entry.</param>
+	/// <param name="changed">Receives the result of each undo and redo.</param>
+	/// <param name="groupEntries">
+	/// The tracker that tells when a step ended, for an entry of a group, or <see langword="null"/> for one that is a step of
+	/// its own.
+	/// </param>
+	/// <param name="pathComparison">The policy that compares the paths.</param>
+	/// <param name="places">What the steps change.</param>
+	/// <param name="messages">The texts of the refusals.</param>
 	internal FileOperationUndoEntry(
 		FileOperationPlan forward,
 		FileOperationPlan inverse,
 		FileOperationRunner runner,
-		IWritableFileTreeFileSystem fileSystem,
-		IFileTrash? trash,
+		FileStepProbe probe,
+		UndoTracker tracker,
 		Action<FileOperationResult> changed,
-		IEqualityComparer<string> pathComparer,
-		Dictionary<string, CopySnapshot> copies,
+		FileOperationEntryTracker? groupEntries,
+		LocalPathComparisonPolicy pathComparison,
 		UndoPlaces places,
 		FileOperationMessages messages
 	)
@@ -63,14 +91,15 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 		_forward = forward;
 		_inverse = inverse;
 		_runner = runner;
-		_fileSystem = fileSystem;
-		_trash = trash;
+		_probe = probe;
+		_tracker = tracker;
 		_changed = changed;
-		_pathComparer = pathComparer;
-		_copies = copies;
+		_groupEntries = groupEntries;
+		_pathComparison = pathComparison;
 		_messages = messages;
 
 		Places = places;
+		AwaitStepEnd();
 	}
 
 	public string Description => _forward.Label;
@@ -79,167 +108,130 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 
 	public UndoPlaces Places { get; }
 
-	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Task.Run(CheckUndoBesideRuns, cancellationToken));
+	public bool ChecksContent => true;
+
+	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Task.Run(CheckUndo, cancellationToken));
+
+	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => new(Task.Run(CheckRedo, cancellationToken));
 
 	public async ValueTask UndoAsync(CancellationToken cancellationToken)
 	{
-		RefuseInsideRun();
-
-		_ = await RunAsync(plan: _inverse, whileHeld: null, beforeSteps: CheckUndoAgain, cancellationToken).ConfigureAwait(false);
+		await RunAsync(_inverse, whileHeld: null, cancellationToken).ConfigureAwait(false);
+		AwaitStepEnd();
 	}
 
 	public async ValueTask RedoAsync(CancellationToken cancellationToken)
 	{
-		RefuseInsideRun();
-
-		_ = await RunAsync(plan: _forward, whileHeld: RefreshAfterRedo, beforeSteps: null, cancellationToken).ConfigureAwait(false);
+		await RunAsync(_forward, whileHeld: NoteRedo, cancellationToken).ConfigureAwait(false);
+		AwaitStepEnd();
 	}
 
-	// An undo or a redo that a participant of the same service waits for would wait for the run that waits for it, so the history is told
-	// to keep the entry, as it is for any refusal before a change.
-	private void RefuseInsideRun()
+	public FileForecast Foresee(FileForecast files, bool isRedo) => _probe.Foresee(files, GetSteps(isRedo));
+
+	public void Dispose() => _groupEntries?.Remove(this);
+
+	/// <summary>
+	/// Notes the state of the disk once the step of the entry was recorded, undone or redone as a whole.
+	/// </summary>
+	/// <param name="isUndone">Whether the step was undone, so a redo comes next.</param>
+	internal void NoteStepEnd(bool isUndone) => _ownIssues = [.. _probe.FindIssues(GetSteps(isRedo: isUndone), new FileForecast(_pathComparison))];
+
+	private IReadOnlyList<FileOperationStep> GetSteps(bool isRedo) => (isRedo ? _forward : _inverse).Steps;
+
+	private void AwaitStepEnd()
 	{
-		if (_runner.IsInsideRun)
-			throw new UndoRefusedException(UndoReadiness.Blocked(FileOperationRunner.ReentryMessage));
+		_ownIssues = null;
+		_groupEntries?.Add(this);
+	}
+
+	// The undo reverts the steps as they ran this time: a redone copy is a new set of files, and the trash gave a redone delete another token.
+	private void NoteRedo(FileOperationResult result)
+	{
+		if (result.Outcome == FileOperationOutcome.Completed && FileOperationPlanner.CreateInverse(_forward.Label, result.CompletedSteps, _messages) is { } inverse)
+			_inverse = inverse;
 	}
 
 	// An item that is gone while an operation runs can be gone because of it, and the undo of that operation brings the item back. The history
 	// learns of the operation before the run ends, so once no run is in progress, it knows whether a change lies over this one.
-	private UndoReadiness CheckUndoBesideRuns()
-	{
-		UndoReadiness readiness = CheckUndo();
-
-		return _runner.IsRunning && readiness is { Kind: UndoReadinessKind.Obsolete, Reason: { } reason }
-			? UndoReadiness.Blocked(reason)
-			: readiness;
-	}
-
-	// The history checked the undo before it waited for the run in front of it, and that run may have changed what the check read, such as
-	// a file that it moved into a copy. The check is made again once the run is held, and the history keeps the undo when that run lies over it.
-	private void CheckUndoAgain()
-	{
-		UndoReadiness readiness = CheckUndo();
-
-		if (readiness.Kind != UndoReadinessKind.Ready)
-			throw new UndoRefusedException(readiness);
-	}
-
-	// The redo of a completed run refreshes what the entry keeps for its undo, while the service still holds the run.
-	private void RefreshAfterRedo(FileOperationResult result)
-	{
-		if (result.Outcome != FileOperationOutcome.Completed)
-			return;
-
-		// The redone copy is a new set of files, so it is captured again; a copy that cannot be read back has no snapshot, and its undo is refused.
-		_copies = CopySnapshot.CaptureCopies(_fileSystem, _forward.Steps) ?? [];
-
-		// The trash gave the redone delete new tokens, and the undo restores from those.
-		if (_forward.Steps.Any(step => step.ToTrash) && FileOperationPlanner.CreateInverse(_forward.Label, result.CompletedSteps, _messages) is { } inverse)
-			_inverse = inverse;
-	}
-
-	// Each inverse step is checked against the disk as the steps before it leave it, because a step can need what an earlier one makes, such as the
-	// temporary name of a rename that only changes the case. Paths that differ in case alone name one entry on a case-insensitive file system.
 	private UndoReadiness CheckUndo()
 	{
-		HashSet<string> made = new(_pathComparer);
-		HashSet<string> removed = new(_pathComparer);
+		UndoReadiness readiness = Check(isRedo: false);
+		return _runner.IsRunning ? KeepEntry(readiness) : readiness;
+	}
 
-		bool Exists(string path) =>
-			made.Contains(path) || (!removed.Contains(path) && (_fileSystem.FileExists(path) || _fileSystem.DirectoryExists(path)));
+	// A path that is taken or gone can be put right, and a refused redo has changed nothing, so the history keeps the step.
+	private UndoReadiness CheckRedo() => KeepEntry(Check(isRedo: true));
 
-		foreach (FileOperationStep step in _inverse.Steps)
+	private static UndoReadiness KeepEntry(UndoReadiness readiness) =>
+		readiness is { Kind: UndoReadinessKind.Obsolete, Reason: { } reason } ? UndoReadiness.Blocked(reason) : readiness;
+
+	private UndoReadiness Check(bool isRedo)
+	{
+		IReadOnlyList<FileOperationStep> steps = GetSteps(isRedo);
+		IReadOnlyList<IUndoEntry> ahead = _tracker.EntriesAhead;
+		FileForecast files = FileForecast.Of(ahead, isRedo, _pathComparison);
+		IEnumerable<FileStepIssue> issues = _probe.FindIssues(steps, files);
+
+		if (ahead.Any(entry => entry is not IForeseeableFileChange))
+			issues = _ownIssues is { } own ? issues.Where(issue => !own.Contains(issue)) : [];
+
+		return Judge(steps, files, issues);
+	}
+
+	// What is gone for good says more than what somebody can put right, and both say more than an item in use.
+	private UndoReadiness Judge(IReadOnlyList<FileOperationStep> steps, FileForecast files, IEnumerable<FileStepIssue> issues)
+	{
+		UndoReadiness? blocked = null;
+
+		foreach (FileStepIssue issue in issues)
 		{
-			if (step.Kind == FileOperationStepKind.Delete)
-			{
-				if (!Exists(step.TargetPath))
-					return UndoReadiness.Obsolete(FileOperationMessages.Format(_messages.ItemGoneFormat, Path.GetFileName(step.TargetPath)));
+			if (issue.Readiness.Kind == UndoReadinessKind.Obsolete)
+				return issue.Readiness;
 
-				if (step.OnlyIfEmpty is false && GetCopyIssue(step.TargetPath) is { } issue)
-					return issue;
-
-				_ = made.Remove(step.TargetPath);
-				_ = removed.Add(step.TargetPath);
-
-				continue;
-			}
-
-			if (step.Kind == FileOperationStepKind.Restore)
-			{
-				if (GetRestoreIssue(step, Exists) is { } restoreIssue)
-					return restoreIssue;
-
-				_ = removed.Remove(step.TargetPath);
-				_ = made.Add(step.TargetPath);
-
-				continue;
-			}
-
-			if (step is not { Kind: FileOperationStepKind.Move, SourcePath: { } source })
-				continue;
-
-			if (!Exists(source))
-				return UndoReadiness.Obsolete(FileOperationMessages.Format(_messages.ItemGoneFormat, Path.GetFileName(source)));
-
-			if (!_pathComparer.Equals(source, step.TargetPath) && Exists(step.TargetPath))
-				return UndoReadiness.Blocked(FileOperationMessages.Format(_messages.AlreadyExistsFormat, Path.GetFileName(step.TargetPath)));
-
-			_ = made.Remove(source);
-			_ = removed.Add(source);
-			_ = removed.Remove(step.TargetPath);
-			_ = made.Add(step.TargetPath);
+			blocked ??= issue.Readiness;
 		}
 
-		return UndoReadiness.Ready;
+		return blocked ?? _probe.FindHeld(steps, files)?.Readiness ?? UndoReadiness.Ready;
 	}
 
-	// The undo of a copy deletes it, so it needs the snapshot of the copy to show that nobody added to it or edited it.
-	private UndoReadiness? GetCopyIssue(string copyPath)
+	// The run in front of this one may have changed what the check of the history read, such as a file that it moved into a copy, so the check is
+	// made again once the run is held. The entries before this one ran by then, so nothing is left that one of them would put right.
+	private void ThrowUnlessReady(FileOperationPlan plan)
 	{
-		if (!_copies.TryGetValue(copyPath, out CopySnapshot? copy))
-			return UndoReadiness.Blocked(FileOperationMessages.Format(_messages.CopyUnverifiableFormat, Path.GetFileName(copyPath)));
+		FileForecast nothingAhead = new(_pathComparison);
 
-		return copy.FindChange(_fileSystem) is null
-			? null
-			: UndoReadiness.Blocked(FileOperationMessages.Format(_messages.CopyChangedFormat, Path.GetFileName(copyPath)));
+		if (Judge(plan.Steps, nothingAhead, _probe.FindIssues(plan.Steps, nothingAhead)) is { Kind: not UndoReadinessKind.Ready } refusal)
+			throw new UndoRefusedException(refusal);
 	}
 
-	// A restore needs the item in the trash, a free path, and the folder above the path.
-	private UndoReadiness? GetRestoreIssue(FileOperationStep step, Func<string, bool> exists)
+	private async Task RunAsync(FileOperationPlan plan, Action<FileOperationResult>? whileHeld, CancellationToken cancellationToken)
 	{
-		string name = Path.GetFileName(step.TargetPath);
+		// An undo or a redo that a participant of the same service waits for would wait for the run that waits for it, so the history is told
+		// to keep the entry, as it is for any refusal before a change.
+		if (_runner.IsInsideRun)
+			throw new UndoRefusedException(UndoReadiness.Blocked(FileOperationRunner.ReentryMessage));
 
-		if (_trash is null || step.TrashToken is not { } token || !_trash.CanRestore(token))
-			return UndoReadiness.Obsolete(FileOperationMessages.Format(_messages.GoneFromTrashFormat, name));
+		FileOperationResult result = await _runner
+			.RunAsync(plan, cancellationToken, whileHeld, beforeSteps: () => ThrowUnlessReady(plan))
+			.ConfigureAwait(false);
 
-		if (exists(step.TargetPath))
-			return UndoReadiness.Blocked(FileOperationMessages.Format(_messages.AlreadyExistsFormat, name));
-
-		return Path.GetDirectoryName(step.TargetPath) is { } parent && !exists(parent)
-			? UndoReadiness.Blocked(FileOperationMessages.Format(_messages.FolderGoneFormat, Path.GetFileName(parent)))
-			: null;
-	}
-
-	private async Task<FileOperationResult> RunAsync(
-		FileOperationPlan plan,
-		Action<FileOperationResult>? whileHeld,
-		Action? beforeSteps,
-		CancellationToken cancellationToken
-	)
-	{
-		FileOperationResult result = await _runner.RunAsync(plan, cancellationToken, whileHeld, beforeSteps).ConfigureAwait(false);
 		_changed(result);
 
-		return result.Outcome switch
+		string message = result.Message ?? FileOperationMessages.Format(_messages.OperationFailedFormat, plan.Label);
+
+		switch (result.Outcome)
 		{
-			FileOperationOutcome.Completed => result,
-			FileOperationOutcome.Canceled => throw new OperationCanceledException(cancellationToken),
+			case FileOperationOutcome.Completed:
+				return;
 
-			FileOperationOutcome.Refused or FileOperationOutcome.Failed => throw new UndoRefusedException(
-				UndoReadiness.Blocked(result.Message ?? FileOperationMessages.Format(_messages.OperationFailedFormat, plan.Label))
-			),
+			case FileOperationOutcome.Canceled:
+				throw new OperationCanceledException(cancellationToken);
 
-			_ => throw new IOException(result.Message ?? FileOperationMessages.Format(_messages.OperationFailedFormat, plan.Label)),
-		};
+			case FileOperationOutcome.Refused or FileOperationOutcome.Failed:
+				throw new UndoRefusedException(UndoReadiness.Blocked(message));
+
+			default:
+				throw new IOException(message);
+		}
 	}
 }

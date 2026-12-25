@@ -31,6 +31,7 @@ Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Commands.get -> System.Collection
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.BeginGroup(Nickelony.Toolkit.Commands.CommandDescriptor! descriptor) -> Nickelony.Toolkit.Undo.UndoGroup?
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Attach(Nickelony.Toolkit.Commands.CommandRunner! runner) -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Dispose() -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet.RaiseCommandStateChanged() -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Description.get -> string?
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Description.init -> void
 Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>
@@ -68,3 +69,8 @@ Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingPlaces.get -> string?
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingPlaces.init -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.IsBlockingInProgress.get -> bool
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.IsBlockingInProgress.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.IsPermanent.get -> bool
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.IsPermanent.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet.RefusalCommands.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
+static Nickelony.Toolkit.Undo.Commands.UndoCommandSet.UndoHereOnlyCommandId.get -> string!
+static Nickelony.Toolkit.Undo.Commands.UndoCommandSet.DiscardStepCommandId.get -> string!

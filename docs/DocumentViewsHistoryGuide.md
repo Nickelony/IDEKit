@@ -26,7 +26,30 @@ An undo in another way publishes first too: `PublishAsync(history)` has the view
 and `history.ForAuthor(author).UndoAsync()` then finds all typing. The undo commands of
 [`Nickelony.Toolkit.Undo.Commands`](UndoGuide.md#the-command-bridge) take it as
 `UndoCommandOptions.PrepareAsync`, and `HasPendingChanges(history)` as the option of the same name, so a key,
-a menu item and `UndoAsync` give the same answer.
+a menu item and `UndoAsync` give the same answer:
+
+```csharp
+var undoCommands = new UndoCommandSet(
+    histories.UndoTracker,
+    new UndoCommandOptions
+    {
+        Dispatcher = dispatcher,
+        PrepareAsync = histories.PublishAsync,
+        HasPendingChanges = histories.HasPendingChanges,
+    }
+);
+
+// The history learns of held-back typing when it is published, so the tracker tells of it before that.
+histories.PendingChangesChanged += (_, _) => undoCommands.RaiseCommandStateChanged();
+```
+
+`HasPendingChanges` counts typing that the history has no step of yet. The view that records the document has
+its typing in the history at once, and typing in a conflict waits for the host, so neither counts. While the
+answer is true, the undo is offered and the redo is not, because the typing is the next step and ends the redo
+list.
+
+All of them go on in the synchronization context of the caller once the views published, so an entry without a
+dispatcher runs on the thread that asked for the undo, also when a view belongs to the thread of another window.
 
 - **The engine keeps recording.** It restores the caret and the selection, and the recorder pushes a marker
   into the group of every update and records one entry for it. An undo or a redo of the entry plays the engine
@@ -38,10 +61,17 @@ a menu item and `UndoAsync` give the same answer.
 - **The gesture goes to the history.** The recorder replaces the undo and redo bindings of the editor, so a
   key, a menu item and `TextEditor.Undo()` reach `DocumentHistoryTracker.UndoAsync`. The routed command
   returns before the run ends, and the result reaches the host through `UndoTracker.RunCompleted`.
-- **The recorder can follow one author.** `EditorUndoRecorderOptions.ResolveAuthor` names whoever works in the editor.
-  The changes of the editor then belong to that author, and the gesture undoes and redoes the steps of that author. A
-  host with [several authors](UndoGuide.md#several-authors) passes the function that it gives to `UndoCommandOptions`,
-  so a key and a menu item act on the same step.
+- **The recorder can follow one author.** `EditorUndoRecorderOptions.ResolveAuthor` names whoever works in the
+  editor. The changes of the editor then belong to that author, and the gesture undoes and redoes the steps of
+  that author. A host with [several authors](UndoAuthorsGuide.md#several-authors) passes the function that it
+  gives to `UndoCommandOptions`, so a key and a menu item act on the same step.
+- **Typing belongs to whoever typed it.** A view that holds text back notes the author and the open group as
+  the text changes, whoever publishes it later. A save, a workspace edit or another command that publishes
+  inside its own group therefore leaves that typing a step of its own.
+- **Two who type into one held-back text have a step each.** The view publishes the text that the first one
+  left, then the text of the second one. When it cannot do that, because the document changed meanwhile or an
+  earlier publication is still in flight, the typing is one step of whoever typed last. That also holds for a
+  view that implements `IDocumentPublishingView` without `DocumentTextViewBase`.
 - **One recorder records a document.** The first recorder of a document holds the recording, and the typing in
   another view of the document is recorded when the store refreshes the recording view with it. The other
   recorders only route the gestures, and the next in line takes the recording over when the first is disposed.
@@ -62,18 +92,28 @@ a menu item and `UndoAsync` give the same answer.
 - **A document that the store does not track is undone through its file.** The entry opens the file, writes
   and saves the other text, and closes it again. This applies to a file that the host closed after its
   tab closed.
+- **An entry of the host can stand in a step with text entries.** The checks of a step all run before its first
+  entry does, so a text entry has to know which text the entries before it will leave. A host whose own entry changes the
+  text of a document implements [`IForeseeableFileChange`](LocalPathsGuide.md#what-a-step-will-leave) on it and
+  answers with `DocumentHistoryTracker.ForeseeText`.
 - **Code that bypasses the history ends it.** A call of `UndoStack.Undo()` or `ClearAll()` on the engine
   records a barrier that names it, and an editor that shows another document does the same unless the text
   matches. When the engine replaces the undo stack, the entries of the recorder become text entries without a
   barrier, because the engine clears the old stack when it replaces it, so the entries cannot play their
   groups.
-- **The history follows the document.** A rename moves it to the new URI. A save, a save-as, a reload from disk or a
-  discard marks its saved point, because the store reports the document clean with the text of its file. When a person
-  typed on while the file was written, the history has unsaved changes until the next save, because the file lacks that
-  typing. A text that an undo puts back marks none, because the history knows whether that state is the saved one. The
-  `UndoHistory.DisplayName` is the name of the file, which the message of a refused undo then shows. The last view that
-  closes drops the entries that sit on it alone. An entry that spans several histories stays, as a text entry, with its
-  history. A document that opens again with other text than it closed with gets a barrier in its history.
+- **The history follows the document.** A rename and a save-as move it to the new URI, and its entries with it: an undo
+  changes the document under the name that it has now, and never the file that a save-as left behind or another file
+  that took the old name. A file that no document is open for moves with its history too, whether the coordinator or
+  `DocumentWritableFileTreeFileSystem` renames it or a folder above it. A host that moves such a file itself calls
+  `ReportMove` of the coordinator right after the move, because nobody can tell a move of another program from a delete
+  and a new file. A history whose file is gone when another file moves to its place changes nothing there.
+- **The saved point follows the store.** A save, a save-as, a reload from disk or a discard marks the saved point of
+  the history, because the store reports the document clean with the text of its file. When a person typed on while
+  the file was written, the history has unsaved changes until the next save, because the file lacks that typing. A
+  text that an undo puts back marks none, because the history knows whether that state is the saved one. The
+  `UndoHistory.DisplayName` is the name of the file, which the message of a refused undo then shows. The last view
+  that closes drops the entries that sit on it alone. An entry that spans several histories stays, as a text entry,
+  with its history. A document that opens again with other text than it closed with gets a barrier in its history.
 
 ## Reviewing a change
 

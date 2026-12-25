@@ -60,6 +60,66 @@ public sealed class UndoGroupRevertTests
 	}
 
 	[TestMethod]
+	[DataRow("alone")]
+	[DataRow("with an entry that is taken back")]
+	[DataRow("obsolete as it runs")]
+	public async Task RevertAsync_ThatLeavesAChangeInTheDocument_EndsTheRedoUnderIt(string kind)
+	{
+		UndoTestHost host = new();
+		List<string> dropped = [];
+
+		_ = host.Write("bob", "r1/a", "bob");
+		_ = host.Write("bob", "r1", "over it");
+		_ = host.Write("ada", "r2/a", "of ada");
+		_ = await host.Level.ForAuthor("bob").UndoAsync(TestContext.CancellationToken);
+		_ = await host.Level.ForAuthor("bob").UndoAsync(TestContext.CancellationToken);
+		_ = await host.Level.ForAuthor("ada").UndoAsync(TestContext.CancellationToken);
+
+		host.Level.StepChanged += (_, change) => dropped.Add($"{change.Kind} {change.Step.Description} {change.DropKind}");
+
+		UndoGroup group = host.Open("Ada works", "ada");
+
+		var lost = new RecordingUndoEntry("lost") { Author = "ada", Places = UndoPlaces.Of("r1/a") };
+
+		if (kind == "obsolete as it runs")
+			lost.UndoFailure = new UndoRefusedException(UndoReadiness.Obsolete("The brush is gone."));
+		else
+			lost.UndoReadiness = UndoReadiness.Obsolete("The brush is gone.");
+
+		host.Set("r1/a", "ada");
+		host.Level.Record(lost, group);
+
+		if (kind == "with an entry that is taken back")
+			_ = host.Write("ada", "r1/b", "taken back", group);
+
+		UndoResult reverted = await group.RevertAsync(TestContext.CancellationToken);
+		Assert.AreNotEqual(UndoOutcome.Applied, reverted.Outcome);
+
+		Assert.AreEqual("of ada", UndoTestHost.Show(host.Level.RedoSteps), "A revert keeps the redo that lies elsewhere.");
+		Assert.Contains("Dropped bob RedoEnded", dropped);
+		Assert.Contains("Dropped over it RedoEnded", dropped);
+
+		Assert.AreEqual(UndoOutcome.NothingToApply, (await host.Level.ForAuthor("bob").RedoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("ada", host["r1/a"]);
+	}
+
+	[TestMethod]
+	[DataRow("The asset is gone", "The asset is gone. Some")]
+	[DataRow("The asset is gone.", "The asset is gone. Some")]
+	[DataRow("Is the asset gone?", "Is the asset gone? Some")]
+	public async Task RevertAsync_EndsTheSentenceOfTheHost_BeforeItsOwn(string reason, string expected)
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		UndoGroup group = tracker.BeginGroup("Import");
+
+		history.Record(new RecordingUndoEntry("import") { UndoReadiness = UndoReadiness.Obsolete(reason) });
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.StartsWith($"import: {expected}", result.Message);
+	}
+
+	[TestMethod]
 	public async Task RevertAsync_UndoesTheEntriesOfEveryHistoryTheGroupTouched()
 	{
 		UndoTracker tracker = new();
@@ -434,7 +494,7 @@ public sealed class UndoGroupRevertTests
 
 		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
 		Assert.AreEqual(
-			"\"Batch\" could not be taken back, because a history was cleared, so the document still holds its changes.",
+			"\"Batch\" could not be taken back, because a history was cleared, which forgot its changes.",
 			result.Message
 		);
 
@@ -680,7 +740,7 @@ public sealed class UndoGroupRevertTests
 
 		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
 		Assert.AreEqual(
-			"\"Batch\" could not be taken back, because a history was cleared, so the document still holds its changes.",
+			"\"Batch\" could not be taken back, because a history was cleared, which forgot its changes.",
 			result.Message
 		);
 
@@ -795,7 +855,7 @@ public sealed class UndoGroupRevertTests
 	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
-	public async Task RevertAsync_OverAHistoryWithoutSteps_AnswersIncomplete(bool hasOtherHistory)
+	public async Task RevertAsync_OverAHistoryWithoutSteps_TakesBackEverything(bool hasOtherHistory)
 	{
 		UndoTracker tracker = new();
 		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
@@ -810,10 +870,10 @@ public sealed class UndoGroupRevertTests
 
 		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
 
-		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome, "The document still holds the change.");
-		Assert.Contains("because a history of it keeps no steps, so the document still holds", result.Message!);
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
+		Assert.Contains("undo set 5", edit.Log);
 		Assert.AreEqual(1, edit.DisposeCount);
-		Assert.IsTrue(off.IsDirty);
+		Assert.IsFalse(off.IsDirty);
 		Assert.IsFalse(on.CanUndo);
 	}
 
@@ -908,7 +968,15 @@ public sealed class UndoGroupRevertTests
 		}
 
 		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome, result.Message);
-		Assert.Contains(change.EndsWith("writes over", StringComparison.Ordinal) ? "which wrote over" : "so the document still holds", result.Message!);
+
+		string becauseOf = change switch
+		{
+			"a change that the undo of another flow writes over" => "which wrote over",
+			"a change that is cleared" or "a change of a history that is removed" => "because a history was cleared, which forgot",
+			_ => "so the document still holds",
+		};
+
+		Assert.Contains(becauseOf, result.Message!);
 	}
 
 	[TestMethod]

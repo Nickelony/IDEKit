@@ -1,0 +1,597 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+/// <summary>
+/// Covers entries that answer that they can never run again: they leave their step, the others run, and the answer names the
+/// part that nothing takes back or does again.
+/// </summary>
+[TestClass]
+public sealed class UndoObsoleteEntryTests
+{
+	private readonly UndoTracker _tracker = new();
+	private readonly UndoHistory _a;
+	private readonly UndoHistory _b;
+
+	private readonly Dictionary<string, string> _document = new() { ["room3"] = "flat", ["room4"] = "flat" };
+	private readonly List<string> _events = [];
+
+	public UndoObsoleteEntryTests()
+	{
+		_a = _tracker.CreateHistory("a");
+		_b = _tracker.CreateHistory("b");
+
+		_a.StepChanged += (_, change) => _events.Add($"a: {change.Kind} {change.Step.Description} {change.DropKind}".TrimEnd());
+		_b.StepChanged += (_, change) => _events.Add($"b: {change.Kind} {change.Step.Description} {change.DropKind}".TrimEnd());
+	}
+
+	public required TestContext TestContext { get; set; }
+
+	private CancellationToken Token => TestContext.CancellationToken;
+
+	private static RecordingUndoEntry Gone(string description, string? place = null) => new(description)
+	{
+		Places = PlacesOf(place),
+		UndoReadiness = UndoReadiness.Obsolete("The trash was emptied."),
+	};
+
+	private static UndoPlaces PlacesOf(string? place) => place is null ? UndoPlaces.Everything : UndoPlaces.Of(place);
+
+	private IUndoEntry Write(string room, string text, string? author = null, bool isPlaced = true)
+	{
+		string before = _document[room];
+		_document[room] = text;
+
+		return UndoEntryFactory.Create(text, () => _document[room] = before, () => _document[room] = text, isPlaced ? UndoPlaces.Of(room) : null, author);
+	}
+
+	[TestMethod]
+	public async Task AnUndo_RunsTheOthers_AndNamesThePartThatNothingUndoes()
+	{
+		RecordingUndoEntry gone = Gone("delete a texture");
+
+		using (_tracker.BeginGroup("Rework"))
+		{
+			_a.Record(gone);
+			_a.Record(Write("room3", "stairs"));
+		}
+
+		UndoStep step = _a.UndoSteps[0];
+		UndoResult result = await _a.UndoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual(
+			"Part of \"Rework\" could not be taken back, because nothing undoes delete a texture. The rest was taken back. "
+				+ "delete a texture: The trash was emptied.",
+			result.Message
+		);
+
+		Assert.AreSame(step, result.Step);
+		Assert.AreEqual("flat", _document["room3"]);
+		Assert.AreSequenceEqual(["check-undo delete a texture", "dispose delete a texture"], gone.Log);
+
+		// The redo brings back all that the undo took, and the next undo is as incomplete as the first.
+		Assert.AreSame(step, _a.NextRedo);
+		Assert.AreEqual("delete a texture", step.PartWithoutUndo);
+		Assert.AreEqual("room3", step.Places.ToString());
+
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.RedoAsync(Token)).Outcome);
+		Assert.AreEqual("stairs", _document["room3"]);
+
+		result = await _a.UndoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual("Part of \"Rework\" could not be taken back, because nothing undoes delete a texture. The rest was taken back.", result.Message);
+	}
+
+	[TestMethod]
+	public async Task ARedo_RunsTheOthers_AndTheNextUndoTakesBackAllOfIt()
+	{
+		RecordingUndoEntry gone = new("delete a texture") { Places = UndoPlaces.Of("textures"), RedoReadiness = UndoReadiness.Obsolete("It is gone.") };
+
+		using (_tracker.BeginGroup("Rework"))
+		{
+			_a.Record(gone);
+			_a.Record(Write("room3", "stairs"));
+		}
+
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.UndoAsync(Token)).Outcome);
+
+		UndoResult result = await _a.RedoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual(
+			"Part of \"Rework\" could not be done again, because nothing redoes delete a texture. The rest was done again. delete a texture: It is gone.",
+			result.Message
+		);
+
+		Assert.AreEqual("stairs", _document["room3"]);
+		Assert.AreEqual(1, gone.DisposeCount);
+		Assert.AreEqual("Rework", UndoTestHost.Show(_a.UndoSteps));
+		Assert.AreEqual(1, _a.List.DepthOf(new UndoAuthorKey(null)));
+		Assert.IsNull(_a.NextUndo?.PartWithoutUndo);
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.UndoAsync(Token)).Outcome);
+	}
+
+	/// <summary>The tint would bring the import back with its undo, so it goes with it, unless its check finds out.</summary>
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ARedo_LeavesOutWhatWasMadeOverAnEntryThatIsGone(bool isGoneAsItRuns)
+	{
+		using (_tracker.BeginGroup("Import and tint"))
+		{
+			_a.Record(Import(isGoneAsItRuns));
+			_a.Record(Write("room3", "tint"));
+			_a.Record(new RecordingUndoEntry("glaze") { Places = UndoPlaces.Of("room3/floor") });
+			_a.Record(Write("room4", "stairs"));
+			_a.Record(new RecordingUndoEntry("compare") { Places = UndoPlaces.Of("room3"), ChecksContent = true });
+		}
+
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.UndoAsync(Token)).Outcome);
+
+		UndoResult result = await _a.RedoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual(
+			"Part of \"Import and tint\" could not be done again, because nothing redoes import, tint, glaze. The rest was done again. "
+				+ "import: The file is gone.",
+			result.Message
+		);
+
+		Assert.AreEqual("flat", _document["room3"]);
+		Assert.AreEqual("stairs", _document["room4"]);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.UndoAsync(Token)).Outcome);
+		Assert.AreEqual("flat", _document["room3"], "No undo does what the redo could not do.");
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.RedoAsync(Token)).Outcome);
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ARedo_RunsWhatLiesUnderAnEntryThatIsGone(bool isGoneAsItRuns)
+	{
+		using (_tracker.BeginGroup("Paint and import"))
+		{
+			_a.Record(Write("room3", "paint"));
+			_a.Record(Import(isGoneAsItRuns));
+			_a.Record(Write("room3", "tint"));
+		}
+
+		_ = await _a.UndoAsync(Token);
+		UndoResult result = await _a.RedoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual("paint", _document["room3"]);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.UndoAsync(Token)).Outcome);
+		Assert.AreEqual("flat", _document["room3"]);
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ARedoOfWhichNothingIsLeft_IsRefusedAndDropsTheStep(bool isGoneAsItRuns)
+	{
+		using (_tracker.BeginGroup("Import and tint"))
+		{
+			_a.Record(Import(isGoneAsItRuns));
+			_a.Record(Write("room3", "tint"));
+		}
+
+		_ = await _a.UndoAsync(Token);
+		UndoResult result = await _a.RedoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("import: The file is gone.", result.Message);
+		Assert.AreEqual("flat", _document["room3"]);
+		Assert.IsFalse(_a.CanRedo);
+	}
+
+	[TestMethod]
+	public async Task ARedoOfAStepThatIsGone_EndsTheRedoOfTheStepsOverIt()
+	{
+		_a.Record(Import(isGoneAsItRuns: false));
+		_a.Record(Write("room4", "stairs"));
+		_a.Record(Write("room3", "tint"));
+		_a.Record(Write("room3", "glaze"));
+		_a.Record(new RecordingUndoEntry("compare") { Places = UndoPlaces.Of("room3"), ChecksContent = true });
+
+		for (int count = 0; count < 5; count++)
+			_ = await _a.UndoAsync(Token);
+
+		_events.Clear();
+
+		Assert.AreEqual(UndoOutcome.Refused, (await _a.RedoAsync(Token)).Outcome);
+		Assert.AreSequenceEqual(["a: Dropped import Obsolete", "a: Dropped glaze RedoEnded", "a: Dropped tint RedoEnded"], _events);
+		Assert.AreEqual("stairs | compare", UndoTestHost.Show(_a.RedoSteps));
+	}
+
+	private RecordingUndoEntry Import(bool isGoneAsItRuns)
+	{
+		UndoReadiness gone = UndoReadiness.Obsolete("The file is gone.");
+		string before = _document["room3"];
+
+		_document["room3"] = "import";
+
+		return new RecordingUndoEntry("import")
+		{
+			Places = UndoPlaces.Of("room3"),
+			RedoReadiness = isGoneAsItRuns ? UndoReadiness.Ready : gone,
+			RedoFailure = isGoneAsItRuns ? new UndoRefusedException(gone) : null,
+			OnUndo = () => _document["room3"] = before,
+		};
+	}
+
+	/// <summary>
+	/// The stairs were built on what the older step made. Taking that back first would lose them, and no step would hold them.
+	/// </summary>
+	[TestMethod]
+	[DataRow("user", "agent", true)]
+	[DataRow("user", "user", true)]
+	[DataRow("user", "user", false)]
+	[DataRow("user", "agent", false)]
+	public async Task AStepUnderTheOthers_ComesAfterThem_WhoeverMadeIt(string author, string other, bool isPlaced)
+	{
+		_a.Record(Write("room3", "floor", author, isPlaced));
+
+		using (_tracker.BeginGroup("Rework", other))
+		{
+			_a.Record(Gone("delete a texture", isPlaced ? "textures" : null));
+			_a.Record(Write("room3", "stairs", isPlaced: isPlaced));
+		}
+
+		UndoResult refused = await _a.UndoAsync(_a.UndoSteps[1], Token);
+
+		Assert.AreEqual("Rework", refused.BlockingStep?.Description);
+		Assert.AreEqual(UndoOutcome.Incomplete, (await _a.ForAuthor(other).UndoAsync(Token)).Outcome);
+		Assert.AreEqual("floor", _document["room3"]);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.ForAuthor(author).UndoAsync(Token)).Outcome);
+		Assert.AreEqual("flat", _document["room3"]);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.RedoAsync(Token)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.RedoAsync(Token)).Outcome);
+		Assert.AreEqual("stairs", _document["room3"]);
+	}
+
+	[TestMethod]
+	public async Task AStepWithNothingElse_IsRefusedAndLeavesAlone()
+	{
+		_a.Record(new RecordingUndoEntry("older"));
+
+		using (_tracker.BeginGroup("Clean up"))
+		{
+			_a.Record(Gone("delete 1"));
+			_a.Record(Gone("delete 2"));
+		}
+
+		UndoResult result = await _a.UndoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("delete 2: The trash was emptied.", result.Message, "The first answer in the order of the run gives the reason.");
+		Assert.IsFalse(_a.CanRedo);
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.UndoAsync(Token)).Outcome);
+	}
+
+	[TestMethod]
+	[DataRow(3, "delete 1, delete 2, delete 3")]
+	[DataRow(500, "delete 1, delete 2, delete 3 and 497 more")]
+	public async Task ManyEntries_AreNotAllNamed(int count, string named)
+	{
+		using (_tracker.BeginGroup("Clean up"))
+		{
+			_a.Record(Write("room3", "stairs"));
+
+			for (int index = 1; index <= count; index++)
+				_a.Record(Gone($"delete {index}", $"textures/{index}"));
+		}
+
+		_ = await _a.UndoAsync(Token);
+		Assert.AreEqual(named, _a.NextRedo?.PartWithoutUndo);
+	}
+
+	[TestMethod]
+	public async Task ABlockedEntry_KeepsTheWholeStep_AlsoTheEntriesThatAreGone()
+	{
+		RecordingUndoEntry blocked = new("save a file") { UndoReadiness = UndoReadiness.Blocked("A program holds the file.") };
+		RecordingUndoEntry gone = Gone("delete a texture");
+
+		using (_tracker.BeginGroup("Rework"))
+		{
+			_a.Record(blocked);
+			_a.Record(gone);
+		}
+
+		UndoResult result = await _a.UndoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("save a file: A program holds the file.", result.Message);
+		Assert.AreEqual("Rework", UndoTestHost.Show(_a.UndoSteps));
+		Assert.AreEqual(0, gone.DisposeCount);
+
+		blocked.UndoReadiness = UndoReadiness.Ready;
+
+		Assert.AreEqual(UndoOutcome.Incomplete, (await _a.UndoAsync(Token)).Outcome);
+		Assert.Contains("undo save a file", blocked.Log);
+	}
+
+	// An entry that refuses in its turn changed nothing, so neither what ran before it nor what comes after it is in doubt.
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(1)]
+	[DataRow(2)]
+	public async Task AnEntryThatFindsItInItsTurn_LeavesTheOthersToRun(int place)
+	{
+		List<string> log = [];
+		string[] names = ["one", "two", "three"];
+
+		using (_tracker.BeginGroup("Rework"))
+		{
+			for (int index = 0; index < names.Length; index++)
+			{
+				UndoRefusedException? refusal = index == place ? new UndoRefusedException(UndoReadiness.Obsolete("It is gone.")) : null;
+				_a.Record(new RecordingUndoEntry(names[index], log) { Places = UndoPlaces.Of(names[index]), UndoFailure = refusal });
+			}
+		}
+
+		UndoResult result = await _a.UndoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual(names[place], _a.NextRedo?.PartWithoutUndo);
+		Assert.AreSequenceEqual(["undo three", "undo two", "undo one", $"dispose {names[place]}"], [.. log.Skip(3)]);
+		Assert.IsNull(_a.BarrierDescription);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.RedoAsync(Token)).Outcome);
+	}
+
+	[TestMethod]
+	public async Task AStepWhoseEntriesAllFindItInTheirTurn_IsRefused()
+	{
+		using (_tracker.BeginGroup("Rework"))
+		{
+			_a.Record(new RecordingUndoEntry("one") { UndoFailure = new UndoRefusedException(UndoReadiness.Obsolete("Gone.")) });
+			_a.Record(Gone("two"));
+		}
+
+		Assert.AreEqual(UndoOutcome.Refused, (await _a.UndoAsync(Token)).Outcome);
+		Assert.IsFalse(_a.CanUndo);
+		Assert.IsFalse(_a.CanRedo);
+	}
+
+	[TestMethod]
+	public async Task AStepOverSeveralHistories_LeavesTheOneInWhichNothingOfItIsLeft()
+	{
+		using (_tracker.BeginGroup("Rework"))
+		{
+			_a.Record(Gone("delete a texture"));
+			_b.Record(Write("room3", "stairs"));
+		}
+
+		UndoStep here = _a.UndoSteps[0];
+		UndoStep there = _b.UndoSteps[0];
+		_events.Clear();
+
+		UndoResult result = await _a.UndoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreSame(here, result.Step);
+		Assert.AreSequenceEqual(["a: Dropped Rework Obsolete", "b: Undone Rework"], _events);
+
+		Assert.IsFalse(_a.CanUndo);
+		Assert.IsFalse(_a.CanRedo);
+		Assert.IsNull(here.FindBlockingStep());
+		Assert.AreSame(there, _b.NextRedo);
+		Assert.AreEqual("delete a texture", there.PartWithoutUndo);
+
+		Assert.AreEqual(UndoOutcome.NothingToApply, (await _a.RedoAsync(here, Token)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await _b.RedoAsync(Token)).Outcome);
+	}
+
+	[TestMethod]
+	public async Task WhatIsLeftInAHistoryWithoutSteps_LeavesAsWell()
+	{
+		RecordingUndoEntry other = new("other");
+		_b.MaxDepth = 0;
+
+		using (_tracker.BeginGroup("Rework"))
+		{
+			_a.Record(Gone("delete a texture"));
+			_b.Record(other);
+		}
+
+		Assert.AreEqual(UndoOutcome.Incomplete, (await _a.UndoAsync(Token)).Outcome);
+		_b.MaxDepth = 5;
+
+		Assert.IsEmpty(_b.RedoSteps);
+		Assert.AreSequenceEqual(["check-undo other", "undo other", "dispose other"], other.Log);
+	}
+
+	[TestMethod]
+	public async Task AHistoryThatLosesItsOldestPart_NoLongerEndsAtItsBarrier()
+	{
+		_a.RecordBarrier("a permanent delete");
+
+		using (_tracker.BeginGroup("Rework"))
+		{
+			_a.Record(Gone("delete a texture"));
+			_b.Record(Write("room3", "stairs"));
+		}
+
+		Assert.AreEqual(UndoOutcome.Incomplete, (await _b.UndoAsync(Token)).Outcome);
+		Assert.IsEmpty(_a.UndoSteps);
+		Assert.IsNull(_a.BarrierDescription, "The list ends at a loss that the barrier did not cause.");
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task AnUndoInOneHistory_DecidesForThatPartAlone(bool isAllGone)
+	{
+		RecordingUndoEntry there = Gone("there");
+
+		using (_tracker.BeginGroup("Rework"))
+		{
+			_a.Record(Gone("here"));
+
+			if (!isAllGone)
+				_a.Record(Write("room3", "stairs"));
+
+			_b.Record(there);
+			_b.Record(Write("room4", "table"));
+		}
+
+		UndoResult result = await _a.UndoHereOnlyAsync(_a.UndoSteps[0], Token);
+
+		Assert.AreEqual(isAllGone ? UndoOutcome.Refused : UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual("flat", _document["room3"]);
+		Assert.AreEqual("table", _document["room4"]);
+		Assert.AreEqual(!isAllGone, _a.CanRedo);
+
+		Assert.AreEqual(0, there.DisposeCount);
+		Assert.IsNull(_b.UndoSteps.Single().PartWithoutUndo);
+		Assert.AreEqual(UndoOutcome.Incomplete, (await _b.UndoAsync(Token)).Outcome);
+		Assert.AreEqual("flat", _document["room4"]);
+	}
+
+	[TestMethod]
+	public async Task AnEntryOverSeveralHistories_LeavesAllOfThem_AndTheOthersStayOneStep()
+	{
+		using (_tracker.BeginGroup("Rename"))
+		{
+			_tracker.RecordSpanning(Gone("move the file"), [_a, _b]);
+			_a.Record(Write("room3", "stairs"));
+			_b.Record(Write("room4", "table"));
+		}
+
+		Assert.AreEqual(UndoOutcome.Incomplete, (await _a.UndoAsync(Token)).Outcome);
+		Assert.AreEqual("move the file", _b.NextRedo?.PartWithoutUndo);
+		Assert.AreEqual(UndoOutcome.Applied, (await _b.RedoAsync(Token)).Outcome);
+		Assert.AreEqual("stairs table", string.Join(" ", _document.Values));
+	}
+
+	[TestMethod]
+	public async Task ARevertOfAGroup_TakesBackTheOthers()
+	{
+		UndoGroup group = _tracker.BeginGroup("Rework");
+		RecordingUndoEntry gone = Gone("delete a texture");
+
+		_a.Record(gone);
+		_a.Record(Write("room3", "stairs"));
+
+		UndoResult result = await group.RevertAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual(
+			"Part of \"Rework\" could not be taken back, because nothing undoes delete a texture. The rest was taken back. "
+				+ "delete a texture: The trash was emptied.",
+			result.Message
+		);
+
+		Assert.AreEqual("flat", _document["room3"]);
+		Assert.AreEqual(1, gone.DisposeCount);
+		Assert.IsFalse(_a.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task ARevertOfAGroupWithNothingElse_IsRefusedAndLeavesNoStep()
+	{
+		UndoGroup group = _tracker.BeginGroup("Rework");
+		RecordingUndoEntry gone = Gone("delete a texture");
+
+		_a.Record(gone);
+
+		UndoResult result = await group.RevertAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual(
+			"delete a texture: The trash was emptied. Some or all of \"Rework\" stays in the document with no step to undo, because nothing undoes delete a texture.",
+			result.Message
+		);
+
+		Assert.AreEqual(1, gone.DisposeCount);
+		Assert.IsFalse(_a.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task AGroupThatIsOpenUnderTheOthers_CommitsAStepThatCanBeUndone()
+	{
+		UndoGroup group = _tracker.BeginGroup("user", "user");
+		_a.Record(Write("room3", "floor"));
+
+		using (_tracker.BeginGroup("Rework", "agent"))
+		{
+			_a.Record(Gone("delete a texture", "textures"));
+			_a.Record(Write("room3", "stairs"));
+		}
+
+		Assert.AreEqual(UndoOutcome.Incomplete, (await _a.UndoAsync(Token)).Outcome);
+
+		group.Dispose();
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.UndoAsync(Token)).Outcome);
+		Assert.AreEqual("flat", _document["room3"]);
+	}
+
+	/// <summary>
+	/// The change of a gone entry stays in the document, and an entry that merged into a step under it would reach under it.
+	/// </summary>
+	[TestMethod]
+	[DataRow("textures", 1, DisplayName = "at another place")]
+	[DataRow("room3", 2, DisplayName = "at the same place")]
+	public async Task AGoneEntry_EndsTheMergesIntoTheStepsUnderItAlone(string place, int steps)
+	{
+		RecordingUndoEntry Drag(string description) => new(description) { Author = "ada", Places = UndoPlaces.Of("room3"), MergesWith = _ => true };
+
+		_a.Record(Drag("drag"));
+		_a.Record(new RecordingUndoEntry("delete a texture")
+		{
+			Author = "bob",
+			Places = UndoPlaces.Of(place),
+			UndoReadiness = UndoReadiness.Obsolete("The trash was emptied."),
+		});
+
+		Assert.AreEqual(UndoOutcome.Refused, (await _a.ForAuthor("bob").UndoAsync(Token)).Outcome);
+		Assert.IsEmpty(_a.ForAuthor("bob").UndoSteps);
+
+		_a.Record(Drag("drag on"));
+		Assert.HasCount(steps, _a.UndoSteps);
+	}
+
+	/// <summary>What nothing takes back is still in the document, so only a file without the whole step differs from it.</summary>
+	[TestMethod]
+	public async Task TheSavedPoint_CountsThePartThatStays()
+	{
+		_a.MarkSaved();
+
+		using (_tracker.BeginGroup("Rework"))
+		{
+			_a.Record(Gone("delete a texture", "textures"));
+			_a.Record(Write("room3", "stairs"));
+		}
+
+		_ = await _a.UndoAsync(Token);
+		Assert.IsTrue(_a.IsDirty, "The texture is still gone.");
+
+		_a.MarkSaved();
+		_ = await _a.RedoAsync(Token);
+		Assert.IsTrue(_a.IsDirty);
+
+		_ = await _a.UndoAsync(Token);
+		Assert.IsFalse(_a.IsDirty);
+	}
+
+	[TestMethod]
+	public async Task TheSizeOfTheHistory_CountsTheOthersAlone()
+	{
+		RecordingUndoEntry gone = Gone("delete a texture");
+		gone.EstimatedBytes = 100;
+
+		using (_tracker.BeginGroup("Rework"))
+		{
+			_a.Record(gone);
+			_a.Record(new RecordingUndoEntry("stairs") { EstimatedBytes = 10 });
+		}
+
+		_ = await _a.UndoAsync(Token);
+		Assert.AreEqual(10, _a.List.Bytes);
+	}
+}

@@ -69,6 +69,75 @@ public sealed class UndoReentryTests
 		Assert.AreEqual(UndoOutcome.Applied, inB?.Outcome, "The other call waits for the run, which waits for nobody.");
 	}
 
+	/// <summary>
+	/// A run that a handler starts is no part of the entry around it, so what its entry records in the first tracker is a
+	/// change of its own there, as when nothing runs around it.
+	/// </summary>
+	[TestMethod]
+	[DataRow(false, false)]
+	[DataRow(true, false)]
+	[DataRow(true, true)]
+	public async Task ARecordOfAnEntryOfAnotherTracker_IsAStep_AlsoWhenAHandlerOfARunStartedTheUndo(bool isInHandler, bool isLeftBehind)
+	{
+		UndoTracker tracker = new();
+		UndoHistory document = tracker.CreateHistory("document");
+		UndoHistory notes = tracker.CreateHistory("notes");
+		UndoHistory tool = new UndoTracker().CreateHistory("tool");
+		UndoHistory helper = new UndoTracker().CreateHistory("helper");
+
+		int value = 1;
+
+		tool.Record(UndoEntryFactory.Create("tool", ChangeAndNote, () => { }));
+
+		// The run of the helper ended before the flow that it left behind undoes in the tool.
+		TaskCompletionSource isEnded = new();
+		Task<UndoResult>? left = null;
+
+		// The body in braces answers nothing, so the undo of the helper does not wait for the flow.
+		helper.Record(UndoEntryFactory.Create("helper", () => { left = UndoAfterAsync(); }, () => { }));
+
+		document.Record(new RecordingUndoEntry("edit"));
+		document.MarkSaved();
+
+		if (!isInHandler)
+			_ = await tool.UndoAsync(Token);
+		else
+		{
+			bool isStarted = false;
+
+			document.Changed += (_, _) =>
+			{
+				if (isStarted)
+					return;
+
+				isStarted = true;
+				Assert.IsTrue((isLeftBehind ? helper : tool).UndoAsync(Token).IsCompletedSuccessfully);
+				isEnded.SetResult();
+			};
+
+			_ = await document.UndoAsync(Token);
+		}
+
+		if (left is not null)
+			_ = await left;
+
+		Assert.AreEqual(2, value);
+		Assert.AreEqual("note", UndoTestHost.Show(notes.UndoSteps));
+		Assert.IsTrue(notes.IsDirty);
+
+		void ChangeAndNote()
+		{
+			value++;
+			notes.Record(UndoEntryFactory.Create("note", () => value--, () => value++));
+		}
+
+		async Task<UndoResult> UndoAfterAsync()
+		{
+			await isEnded.Task;
+			return await tool.UndoAsync(Token);
+		}
+	}
+
 	[TestMethod]
 	public async Task ACallThatComesBackThroughAnotherTracker_IsRefusedAtOnce()
 	{

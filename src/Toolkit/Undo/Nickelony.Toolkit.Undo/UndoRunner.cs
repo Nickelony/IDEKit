@@ -7,11 +7,12 @@ namespace Nickelony.Toolkit.Undo;
 /// <remarks>
 /// The step is the one that is next when the run gets its histories, and that moment is also the one in which it begins.
 /// The rules are asked twice, before the entries are checked and right before the first of them runs, because the checks
-/// take time in which others record. An entry that fails after it changed state, a check that throws, and a child that
-/// throws after an earlier child changed state each end the run as a failure with a barrier.
+/// take time in which others record. An entry that fails after it changed state and a child that throws after an earlier
+/// child changed state each end the run as a failure with a barrier. A check that throws ends it as a refusal.
 /// </remarks>
-internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, UndoChangeSet changes)
+internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 {
+	private readonly UndoChangeSet _changes = new() { RequestedBy = request.Author?.Name };
 	private readonly UndoRun _run = new(tracker, tracker.FindCaller());
 
 	private UndoPlayback? _playback;
@@ -36,23 +37,51 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 			);
 
 			if (await _run.TakeLanesAsync(lanes).ConfigureAwait(true) is { } refusal)
-				return Reentry(refusal);
+				return Complete(Reentry(refusal));
 
 			if (_early is { } early)
-				return early;
+				return Complete(early);
 
-			return _playback is { Step: { } node } playback
-				? await PlayAsync(node, playback, cancellationToken).ConfigureAwait(true)
-				: throw new InvalidOperationException("The run holds its histories without a step.");
+			if (_playback is not { Step: { } node } playback)
+				throw new InvalidOperationException("The run holds its histories without a step.");
+
+			UndoStep? step = StepOf(node);
+			UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(playback));
+			UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
+
+			return Complete(tracker.Change(() => NoteLocked(EndLocked(runner, playback, runner.ReviewLocked(result)) with { Step = step })));
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
-			return new UndoResult(UndoOutcome.Canceled, Description: null, "The operation was canceled.");
+			return Complete(new UndoResult(UndoOutcome.Canceled, Description: null, "The operation was canceled."));
 		}
 		finally
 		{
+			// No await comes between the change of the lists and this, so no other work of the thread finds the change before its events.
 			_run.End();
+			_changes.Complete(tracker);
 		}
+	}
+
+	/// <summary>
+	/// Lets the changes report the result, so everybody hears of it right after what the run changed and before what others
+	/// change next.
+	/// </summary>
+	private UndoResult Complete(UndoResult result)
+	{
+		_changes.CompletedRun = new RunCompletedEventArgs(request.History, IsRedo, result);
+		return result;
+	}
+
+	/// <summary>
+	/// Notes how a run of a step ended, in the same moment in which it ends, so what comes later counts as newer.
+	/// </summary>
+	private UndoResult NoteLocked(UndoResult result)
+	{
+		if (result.Step is { } step)
+			UndoTimeline.NoteRun(step, isRefusedUndo: !IsRedo && result.Outcome == UndoOutcome.Refused);
+
+		return result;
 	}
 
 	/// <summary>Chooses the step in the moment in which the run gets its histories, and marks the step as running.</summary>
@@ -68,9 +97,12 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 		_early = RefuseCall(node) ?? RefuseLocked(node, part);
 
 		if (_early is not null)
+		{
+			_ = NoteLocked(_early);
 			return;
+		}
 
-		_playback = new UndoPlayback(_run, part, IsRedo) { Step = node };
+		_playback = new UndoPlayback(_run, part, IsRedo) { Step = node, RequestedBy = request.Author?.Name };
 		Timeline.Begin(_playback);
 	}
 
@@ -80,7 +112,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 		if (request.Author is { } author && node.Authors.Count > 1)
 		{
 			string others = UndoStep.NameAuthors(node.Authors.Where(other => other != author.Name));
-			return Refused(node, $"'{node.Description}' was made together with {others}, so only an undo or a redo for all authors runs it.");
+			return Refused(node, $"'{node.Description}' was made together with {others}, so only an undo or a redo for all authors runs it.") with { IsPermanent = true };
 		}
 
 		if (!request.IsHereOnly || !node.IsSpanning)
@@ -88,19 +120,33 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 
 		// A change on several histories ties them together, so the part of this history is the set of histories that it belongs to.
 		return !node.IsGroup || node.Partition().First(set => set.Contains(request.History.List)).Length > 1
-			? Refused(node, $"'{node.Description}' is one change across several histories, so it cannot be cut.")
+			? Refused(node, $"'{node.Description}' is one change across several histories, so it cannot be cut.") with { IsPermanent = true }
 			: null;
 	}
 
 	/// <summary>Asks the rules whether a step, or the part of it that the call wants, may run now.</summary>
 	private UndoResult? RefuseLocked(UndoNode node, UndoNode part)
 	{
-		if (Timeline.FindBlockingStep(part, _run.Caller, whole: node) is { } blocking)
-			return Refused(node, blocking.ExplainWay(node, request.History)) with { BlockingStep = blocking };
+		// What lies over such a step can go, and the step still does not run.
+		if (part.ForgottenIn is { } forgetful)
+		{
+			string there = UndoStep.NameHistory(forgetful, from: request.History);
+			return Refused(node, $"'{node.Description}' {UndoStep.ExplainForgotten(there)}") with { IsPermanent = true };
+		}
 
-		return (node.IsDone ? node.Pin?.IfDone : node.Pin?.IfUndone) is null
-			? null
-			: Refused(node, $"'{node.Description}' left the history while its entries were asked.");
+		if (Timeline.FindBlockingStep(part, _run.Caller, whole: node) is { } blocking)
+		{
+			return Refused(node, blocking.ExplainWay(node, request.History)) with
+			{
+				BlockingStep = blocking,
+				IsPermanent = blocking.Node?.ForgottenIn is not null,
+			};
+		}
+
+		if ((node.IsDone ? node.Pin?.IfDone : node.Pin?.IfUndone) is not null)
+			return Refused(node, $"'{node.Description}' left the history while its entries were asked.");
+
+		return null;
 	}
 
 	/// <summary>Asks the rules again for a run, whose step is the part alone once the part was cut off.</summary>
@@ -109,12 +155,11 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 	/// <summary>Refuses a call from inside a run that would wait for a lane, which names the step that it would move.</summary>
 	private UndoResult Reentry(string message)
 	{
-		UndoNode? node;
-
 		lock (tracker.Gate)
-			node = request.ChooseLocked();
-
-		return new UndoResult(UndoOutcome.Refused, node?.Description, message) { Step = StepOf(node) };
+		{
+			UndoNode? node = request.ChooseLocked();
+			return NoteLocked(new UndoResult(UndoOutcome.Refused, node?.Description, message) { Step = StepOf(node) });
+		}
 	}
 
 	private UndoResult NothingToApplyLocked()
@@ -128,36 +173,46 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 		return new UndoResult(UndoOutcome.NothingToApply, Description: null, message);
 	}
 
-	/// <summary>Runs the entries, and brings the lists to what they came to.</summary>
-	private async ValueTask<UndoResult> PlayAsync(UndoNode node, UndoPlayback playback, CancellationToken cancellationToken)
-	{
-		UndoStep? step = StepOf(node);
-		UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(playback), request.Author?.Name);
-		UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
-
-		return tracker.Change(() => EndLocked(runner, playback, result)) with { Step = step };
-	}
-
 	/// <summary>Does to the lists what the entries of a run came to.</summary>
 	/// <returns>The result of the run.</returns>
 	private UndoResult EndLocked(UndoStepRunner runner, UndoPlayback playback, UndoResult result)
 	{
-		bool isObsolete = runner.IsObsolete;
+		switch (result.Outcome)
+		{
+			case UndoOutcome.Applied:
+				Timeline.Move(playback, runner.Gone, runner.CanRedo, _changes);
+				return FindPartThatStays(runner, playback) is { } part ? Incomplete(result, part) : result;
 
-		// What came over the step meanwhile can be the reason, and its undo then brings back what the entry needs.
-		if (isObsolete && RefuseLocked(playback) is { } covered)
-			(result, isObsolete) = (covered with { Message = $"{result.Message} {covered.Message}" }, false);
+			case UndoOutcome.Failed:
+				Timeline.Fail(playback, _changes);
+				return result;
 
-		if (result.Outcome == UndoOutcome.Applied)
-			Timeline.Move(playback, runner.CanRedo, changes);
-		else if (result.Outcome == UndoOutcome.Failed)
-			Timeline.Fail(playback, changes);
-		else if (isObsolete)
-			Timeline.Forget(playback, changes);
-		else
-			Timeline.Abandon(playback, changes);
+			default:
+				if (runner.IsAllGone)
+					Timeline.Drop(playback, _changes);
+				else
+					Timeline.Abandon(playback, _changes);
 
-		return result;
+				return result;
+		}
+	}
+
+	/// <summary>
+	/// Names what the run left as it was: what nothing undoes, as the step says after an undo, and what nothing redoes.
+	/// </summary>
+	private string? FindPartThatStays(UndoStepRunner runner, UndoPlayback playback) =>
+		!IsRedo ? playback.Step?.PartWithoutUndo
+		: runner.Gone.Count > 0 ? UndoStep.NameParts(runner.Gone.Select(change => change.Description))
+		: null;
+
+	/// <summary>Says that a run left a part of the step as it was, and why when its entries told it.</summary>
+	private UndoResult Incomplete(UndoResult result, string part)
+	{
+		string message = IsRedo
+			? $"Part of \"{result.Description}\" could not be done again, because nothing redoes {part}. The rest was done again."
+			: $"Part of \"{result.Description}\" could not be taken back, because nothing undoes {part}. The rest was taken back.";
+
+		return result.ToIncomplete(message);
 	}
 
 	/// <summary>The step as the history that received the call shows it.</summary>

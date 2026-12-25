@@ -28,4 +28,9 @@ public sealed record FileOperationStep(FileOperationStepKind Kind, string Target
 
 	/// <summary>Whether a delete removes only an item that holds nothing, as the undo of a creation does.</summary>
 	public bool OnlyIfEmpty { get; init; }
+
+	/// <summary>
+	/// What a copy took from its source: set on a copy once it ran, and on the delete that undoes it.
+	/// </summary>
+	internal CopiedContent? Copied { get; init; }
 }

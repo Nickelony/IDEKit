@@ -19,13 +19,23 @@ internal sealed class FollowOperationRunner
 	private readonly ViewSynchronizer _synchronizer;
 	private readonly DeleteLeaseCoordinator _deleteLeases;
 	private readonly CoordinatorOperationRunner _operations;
+	private readonly Action<string, string, bool> _reportMove;
 
+	/// <param name="store">The store that moves the files.</param>
+	/// <param name="views">The tracker of the attached views.</param>
+	/// <param name="synchronizer">Tells the views what became of their documents.</param>
+	/// <param name="deleteLeases">Holds the views still while a folder moves.</param>
+	/// <param name="operations">Runs each operation as an active one.</param>
+	/// <param name="reportMove">
+	/// Called with the old path, the new path and whether it is a folder, right after the store moved it.
+	/// </param>
 	internal FollowOperationRunner(
 		IDocumentStore store,
 		ViewTracker views,
 		ViewSynchronizer synchronizer,
 		DeleteLeaseCoordinator deleteLeases,
-		CoordinatorOperationRunner operations
+		CoordinatorOperationRunner operations,
+		Action<string, string, bool> reportMove
 	)
 	{
 		_store = store;
@@ -33,6 +43,7 @@ internal sealed class FollowOperationRunner
 		_synchronizer = synchronizer;
 		_deleteLeases = deleteLeases;
 		_operations = operations;
+		_reportMove = reportMove;
 	}
 
 	internal Task<DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>> DiscardAsync(
@@ -83,6 +94,15 @@ internal sealed class FollowOperationRunner
 		return _operations.RunAsync(async () =>
 		{
 			DocumentRenameResult result = await _store.RenameAsync(request, cancellationToken).ConfigureAwait(false);
+
+			if (
+				result is { Outcome: DocumentRenameOutcome.Renamed, Snapshot.DocumentUri.LocalPath: { } newPath }
+				&& request.Identity.DocumentUri.LocalPath is { } oldPath
+			)
+			{
+				_reportMove(oldPath, newPath, false);
+			}
+
 			_views.ObserveSnapshot(result.Snapshot);
 
 			if (result.Outcome != DocumentRenameOutcome.Renamed || result.Snapshot is null)
@@ -142,7 +162,7 @@ internal sealed class FollowOperationRunner
 					{
 						// A captured view that was detached or attached to another document since is not leased or acknowledged.
 						Views = _synchronizer.GetStillRegisteredViews(pairs),
-						RunStoreAsync = () => _store.RenameFolderAsync(request, cancellationToken),
+						RunStoreAsync = () => MoveFolderAsync(request, cancellationToken),
 						IsApplied = result => result.Outcome == DocumentFolderRenameOutcome.Renamed,
 
 						UpdateViews = (section, result, failedViewIssues) =>
@@ -175,5 +195,15 @@ internal sealed class FollowOperationRunner
 				)
 				.ConfigureAwait(false);
 		});
+	}
+
+	private async Task<DocumentFolderRenameResult> MoveFolderAsync(DocumentFolderRenameRequest request, CancellationToken cancellationToken)
+	{
+		DocumentFolderRenameResult result = await _store.RenameFolderAsync(request, cancellationToken).ConfigureAwait(false);
+
+		if (result.Outcome == DocumentFolderRenameOutcome.Renamed)
+			_reportMove(request.SourceFolderPath, request.DestinationFolderPath, true);
+
+		return result;
 	}
 }

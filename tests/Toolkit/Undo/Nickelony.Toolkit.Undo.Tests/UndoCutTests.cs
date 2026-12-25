@@ -95,6 +95,29 @@ public sealed class UndoCutTests
 	}
 
 	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task TheRest_LeavesWhenNoHistoryShowsIt_UnlessTheStepStaysWhole(bool isApplied)
+	{
+		UndoHistory off = _host.Tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
+		RecordingUndoEntry hidden = new("hidden");
+
+		using (_host.Tracker.BeginGroup("move"))
+		{
+			off.Record(hidden);
+			Level.Record(new RecordingUndoEntry("shown") { UndoFailure = isApplied ? null : new UndoRefusedException(UndoReadiness.Blocked("The view is busy.")) });
+		}
+
+		UndoResult here = await Level.UndoHereOnlyAsync(Level.UndoSteps[0], TestContext.CancellationToken);
+		off.MaxDepth = 5;
+
+		Assert.AreEqual(isApplied ? UndoOutcome.Applied : UndoOutcome.Refused, here.Outcome);
+		Assert.AreEqual(isApplied ? 1 : 0, hidden.DisposeCount);
+		Assert.AreEqual(isApplied ? string.Empty : "move", UndoTestHost.Show(off.UndoSteps));
+		Assert.AreEqual(isApplied ? string.Empty : "move", UndoTestHost.Show(Level.UndoSteps));
+	}
+
+	[TestMethod]
 	public async Task TheRest_JoinsNothingWhileAnotherUndoUsesIt()
 	{
 		UndoGroup move = _host.Open("move", "ada");

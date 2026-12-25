@@ -23,6 +23,9 @@ public sealed class WritableFileTreeFileSystemDecoratorTests
 		Assert.IsTrue(decorator.FileExists(file));
 		Assert.AreEqual(5L, decorator.GetFileLength(file));
 		Assert.AreEqual(_tree.GetLastWriteTimeUtc(file), decorator.GetLastWriteTimeUtc(file));
+
+		_tree.HeldItem = file;
+		Assert.AreEqual(file, decorator.FindHeldItem(folder));
 	}
 
 	[TestMethod]

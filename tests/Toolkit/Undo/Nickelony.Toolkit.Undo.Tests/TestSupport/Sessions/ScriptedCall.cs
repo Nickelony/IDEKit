@@ -42,6 +42,12 @@ internal enum ScriptedFault
 	FailsRedo,
 	RefusesUndo,
 	HasNoRedo,
+
+	/// <summary>The entry is obsolete once it is asked for its undo. It writes nothing, so the document does not tell.</summary>
+	IsGoneAtUndo,
+
+	/// <summary>The same for its redo.</summary>
+	IsGoneAtRedo,
 }
 
 /// <summary>A moment of a call at which other flows make their calls.</summary>
@@ -90,8 +96,11 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 
 	public ScriptedFault Fault { get; init; }
 
+	/// <summary>Whether the entry of a record writes nothing, because it will be obsolete.</summary>
+	public bool IsEmpty => Fault is ScriptedFault.IsGoneAtUndo or ScriptedFault.IsGoneAtRedo;
+
 	/// <summary>
-	/// Whether a group or a capture asks who holds its places before it opens, an undo comes from inside the group, a
+	/// Whether a group or a capture asks who holds its places before it opens, an undo or a barrier comes from inside the group, a
 	/// capture ends without a commit in the middle of its change, a save read the document earlier, or failed, a
 	/// history is cleared while the document stays, or the refusals of a redo are followed.
 	/// </summary>
@@ -134,7 +143,7 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 			ScriptedCallKind.Record => $"{who} records {Places} {where}{into}{extra}{during}",
 			ScriptedCallKind.RecordSpanning => $"{who} records {Places} in x and y{into}{extra}",
 			ScriptedCallKind.Amend => $"{who} goes on with the newest entry {where}{into}",
-			ScriptedCallKind.Barrier => $"a barrier at {Places} {where}",
+			ScriptedCallKind.Barrier => $"a barrier at {Places} {where}{(IsAlternative ? into.Replace(" into ", " by ", StringComparison.Ordinal) : string.Empty)}",
 			ScriptedCallKind.Undo => $"undo {where}{(IsAlternative ? $" from inside {Slot}" : string.Empty)}{during}",
 			ScriptedCallKind.Redo => $"redo {where}{(IsAlternative ? $" from inside {Slot}" : string.Empty)}{during}",
 			ScriptedCallKind.UndoOwn => $"{who} undoes the own newest step {where}{during}",

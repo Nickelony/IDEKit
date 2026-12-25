@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
@@ -25,7 +27,8 @@ namespace Nickelony.Toolkit.Undo;
 /// <item>
 /// <description>
 /// A done step that leaves takes the steps along that it lies over, done or undone, because the document keeps its change.
-/// An undone step that leaves takes the undone steps along that lie over it.
+/// An undone step that leaves takes the undone steps along that lie over it. A step that leaves alone keeps the done ones
+/// under it, but no undone ones, whose redo would write over what it leaves behind.
 /// </description>
 /// </item>
 /// <item><description>Steps that lie over each other in a circle become one step.</description></item>
@@ -55,7 +58,7 @@ internal sealed class UndoTimeline
 	/// </summary>
 	/// <remarks>
 	/// What lies in the way can wait for another step itself, also in another history, so the answer is the end of that way:
-	/// a step that nothing keeps from running, or something in progress.
+	/// a step that nothing keeps from running, something in progress, or a step that nothing makes ready again.
 	/// </remarks>
 	/// <param name="node">The step, which is on the lists or stands for changes that no list holds yet.</param>
 	/// <param name="caller">What the call has open itself, whose places are free to it.</param>
@@ -68,7 +71,7 @@ internal sealed class UndoTimeline
 		UndoStep? blocking = FindNextBlockingStep(node, caller, whole);
 		HashSet<UndoNode> passed = [node];
 
-		while (blocking?.Node is { } next && passed.Add(next) && FindNextBlockingStep(next, caller, whole) is { } further)
+		while (blocking?.Node is { ForgottenIn: null } next && passed.Add(next) && FindNextBlockingStep(next, caller, whole) is { } further)
 		{
 			// Two steps can lie over each other while the entries of one are in use, so the way can come around.
 			if (further.Node is { } reached && passed.Contains(reached))
@@ -83,12 +86,18 @@ internal sealed class UndoTimeline
 	/// <summary>Finds what lies directly in the way of a step.</summary>
 	private UndoStep? FindNextBlockingStep(UndoNode node, UndoCallContext caller, object? whole)
 	{
+		// Nothing that somebody runs first helps while the host lets nothing run there.
+		if (Activity.FindBlock(node, caller) is { } block)
+			return block.ToStep();
+
 		foreach (UndoStepList list in node.Lists)
 		{
-			UndoNode? blocking = list.DoneSince(node.First).FirstOrDefault(other => other != node && other != whole && other.LiesOver(node, list));
+			IEnumerable<UndoNode> over = list.DoneSince(node.First).Where(other => other != node && other != whole && other.LiesOver(node, list));
 
-			if (!node.IsDone)
-				blocking ??= list.Undone.LastOrDefault(other => other != node && node.LiesOver(other, list));
+			// A redo in use leaves at the end of the use, once a record ended it.
+			Debug.Assert(node is { IsDone: true } or { Pin.IfUndone: not null } || !over.Any(), "A record ends the redo of the steps under it.");
+
+			UndoNode? blocking = node.IsDone ? Choose(over) : list.Undone.LastOrDefault(other => other != node && node.LiesOver(other, list));
 
 			if (blocking is not null)
 				return blocking.ShownNear(list);
@@ -98,9 +107,51 @@ internal sealed class UndoTimeline
 		}
 
 		return null;
+
+		// One that never runs again is the news, because the others in the way do not help.
+		static UndoNode? Choose(IEnumerable<UndoNode> steps)
+		{
+			UndoNode? first = null;
+
+			foreach (UndoNode step in steps)
+			{
+				if (step.ForgottenIn is not null)
+					return step;
+
+				first ??= step;
+			}
+
+			return first;
+		}
 	}
 
 	// ---- Changes in progress.
+
+	/// <summary>Begins a block, which a removed history needs no more.</summary>
+	internal void Begin(UndoBlock block, UndoChangeSet changes)
+	{
+		if (block.List.IsRemoved)
+			return;
+
+		Activity.Begin(block);
+		MarkBlocked(block, changes);
+	}
+
+	/// <summary>Ends a block, unless it ended already.</summary>
+	internal void End(UndoBlock block, UndoChangeSet changes)
+	{
+		if (Activity.End(block))
+			MarkBlocked(block, changes);
+	}
+
+	/// <summary>Tells every history that shows a step of the block that the step can run now, or that it cannot.</summary>
+	private static void MarkBlocked(UndoBlock block, UndoChangeSet changes)
+	{
+		changes.MarkChanged(block.List);
+
+		foreach (UndoNode node in block.List.Done.Concat(block.List.Undone).Where(block.Holds))
+			Array.ForEach(node.Lists, changes.MarkChanged);
+	}
 
 	/// <summary>Begins a capture, whose old state is read next.</summary>
 	internal void BeginCapture(UndoOpenChange capture)
@@ -138,7 +189,7 @@ internal sealed class UndoTimeline
 		foreach ((UndoStepList list, _) in open.Taken)
 			changes.MarkChanged(list);
 
-		open.Taken.Clear();
+		open.ReleaseTaken();
 	}
 
 	/// <summary>
@@ -166,7 +217,7 @@ internal sealed class UndoTimeline
 		foreach ((UndoStepList list, UndoPlaces places) in capture.Taken)
 			Bar(list, places, capture.Description, loss, changes);
 
-		group?.Lose(loss);
+		group?.Lose(loss, capture.Taken.Select(taken => taken.List));
 		Close(capture, changes);
 	}
 
@@ -178,24 +229,31 @@ internal sealed class UndoTimeline
 	internal bool IsTouched(UndoOpenChange capture) =>
 		FindLoss(capture) is not null
 		|| capture is not { Began: { } began }
-		|| capture.Taken.Exists(taken =>
+		|| capture.Taken.Any(taken =>
 			ChangesSince(taken.List.DoneSince(began), taken.List, taken.Places, began).Any() || Activity.HasCaptureSince(taken.List, taken.Places, began)
 		);
 
-	/// <summary>Makes a group that closed one step of the histories that it touched.</summary>
+	/// <summary>
+	/// Makes a group that closed one step of the histories that it touched. A step leaves as a whole, so what a group still
+	/// holds of an action that lost a part leaves here as well.
+	/// </summary>
 	internal void Commit(UndoOpenChange group, UndoChangeSet changes)
 	{
 		Close(group, changes);
 
-		if (group.Changes.Count > 0)
-		{
-			UndoNode step = group.ToNode();
+		if (group.TakeOutBroken() is { } broken)
+			Enter(broken.Step, broken.Loss);
 
-			_ledger.EndRedo(step, extended: null, changes);
-			_ledger.Enter(step, changes);
-		}
+		if (group.Changes.Count > 0)
+			Enter(group.ToNode(), loss: null);
 
 		group.Release();
+
+		void Enter(UndoNode step, UndoLoss? loss)
+		{
+			_ledger.EndRedo(step, extended: null, changes);
+			_ledger.Enter(step, loss, changes);
+		}
 	}
 
 	// ---- New changes.
@@ -233,21 +291,19 @@ internal sealed class UndoTimeline
 		Activity.CoverReaders(change);
 		Note(change, changes);
 
-		if (!lists.Any(list => list.KeepsSteps))
+		if (lists.Length == 0)
 		{
-			UndoLoss loss = new(UndoDropKind.Barrier, "a history of it keeps no steps");
-			UndoNode lost = new(change.Description, [group is null ? change.Author : group.Author], [change], isGroup: false);
+			UndoLoss loss = new(UndoDropKind.Cleared, "a history of it was removed");
 
-			group?.Lose(loss);
-			_ledger.EndRedo(lost, extended: null, changes);
-			_ledger.Leave([lost], loss, changes);
+			group?.Lose(loss, change.Lists);
+			_ledger.Leave([new UndoNode(change)], loss, changes);
 
 			return null;
 		}
 
 		if (group is not null)
 		{
-			group.Changes.Add(change);
+			group.Collect(change);
 			return null;
 		}
 
@@ -259,7 +315,7 @@ internal sealed class UndoTimeline
 		if (target is not null)
 			return Ask(target, change, places);
 
-		_ledger.Enter(step, changes);
+		_ledger.Enter(step, loss: null, changes);
 		return null;
 	}
 
@@ -295,7 +351,7 @@ internal sealed class UndoTimeline
 		else if (loss is not null)
 			_ledger.Leave([new UndoNode(newer)], loss, changes);
 		else
-			_ledger.Enter(new UndoNode(newer), changes);
+			_ledger.Enter(new UndoNode(newer), loss: null, changes);
 
 		_ledger.EndUse(step, changes);
 		return merged is null ? newer : question.Older;
@@ -316,7 +372,7 @@ internal sealed class UndoTimeline
 	{
 		// A group that holds nothing of this history leaves its steps as they are, and commits later with a later change. A
 		// removed history and one with no depth hold no step, so nothing is found there.
-		UndoChange? change = group?.Changes.FindLast(one => one.IsOn(list));
+		UndoChange? change = group?.Changes.LastOrDefault(one => one.IsOn(list));
 		UndoNode? step = change is null ? list.Done.LastOrDefault(node => !node.IsSpanning && ReferenceEquals(node.Changes[^1].Entry, entry)) : null;
 
 		change ??= step?.Changes[^1];
@@ -324,7 +380,7 @@ internal sealed class UndoTimeline
 		if (change is null || !ReferenceEquals(change.Entry, entry) || change.IsExtending || step?.Pin is not null || !CanGrow(change))
 			return null;
 
-		UndoOpenChange open = new(change.Description, change.Author);
+		UndoOpenChange open = new(change.Description, change.Author) { IsAmendment = true };
 
 		foreach (UndoStepList one in change.Lists)
 			Activity.Hold(open, one, change.Places);
@@ -338,21 +394,23 @@ internal sealed class UndoTimeline
 		change.IsExtending = true;
 		Touch(change);
 
-		return new UndoAmendment(change, NextNumber(), step, open);
+		return new UndoAmendment(change, NextNumber(), step, step is null ? group : null, open);
 	}
 
 	/// <summary>Ends an amendment with what the entry says about itself now that it stands for both changes.</summary>
 	internal void EndAmend(UndoAmendment amendment, UndoEntryDescriptor descriptor, UndoChangeSet changes)
 	{
-		(UndoChange change, long last, UndoNode? step, UndoOpenChange open) = amendment;
+		(UndoChange change, long last, UndoNode? step, UndoOpenChange? group, UndoOpenChange open) = amendment;
 		_ = Activity.Close(open);
 		change.IsExtending = false;
 
 		// The group of the change can have become a step meanwhile, and a barrier can have taken the change out of it.
-		if ((step ?? change.Lists.SelectMany(list => list.Done).FirstOrDefault(node => node.Changes.Contains(change))) is { } holder)
+		if ((step ?? FindDone(change)) is { } holder)
 			_ledger.Extend(holder, change, change.Places, last, descriptor, changes);
 		else
 			change.Extend(change.Places, last, descriptor);
+
+		group?.Update(change);
 
 		if (change.OwesDisposal)
 			changes.Dispose(change);
@@ -388,6 +446,8 @@ internal sealed class UndoTimeline
 	/// <param name="changes">The changes, which the caller completes before it calls the entry.</param>
 	internal void BeginTurn(UndoPlayback run, UndoChange change, UndoChangeSet changes)
 	{
+		_ = run.Ahead.Dequeue();
+
 		if (run.HasTurned)
 			Overrun(run, change, changes);
 		else
@@ -396,9 +456,9 @@ internal sealed class UndoTimeline
 				changes.MarkChanged(list);
 
 			Cut(run, changes);
+			run.FreeUntil = NextNumber();
 		}
 
-		run.HasTurned = true;
 		run.Turning = change;
 	}
 
@@ -411,22 +471,32 @@ internal sealed class UndoTimeline
 			return;
 
 		foreach (UndoStepList list in change.Lists)
-			Activity.Cover(list, change.Places, before: long.MaxValue, TurnLoss(run));
+			Activity.Cover(list, change.Places, before: long.MaxValue, () => TurnLoss(run));
 
 		run.Turning = null;
 	}
 
+	/// <summary>Notes how the last run of a step ended, for a host that offers a way past a refused undo.</summary>
+	internal static void NoteRun(UndoStep step, bool isRefusedUndo)
+	{
+		if (step.Node is { } node)
+			node.WasRefused = isRefusedUndo;
+	}
+
 	/// <summary>Moves a step whose entries ran to the steps of its new state.</summary>
 	/// <param name="run">The run, which ends here.</param>
+	/// <param name="gone">The changes that did not run, because their entries can never run again.</param>
 	/// <param name="canRedo">Whether each entry that was undone can be done again.</param>
 	/// <param name="changes">The changes that the caller completes.</param>
-	internal void Move(UndoPlayback run, bool canRedo, UndoChangeSet changes)
+	internal void Move(UndoPlayback run, IReadOnlySet<UndoChange> gone, bool canRedo, UndoChangeSet changes)
 	{
 		if (run.Step is not { } step)
 			return;
 
+		if (gone.Count > 0)
+			run.Step = step = _ledger.Reduce(step, gone, UndoLoss.OfGone(gone), changes);
+
 		step.IsDone = run.IsRedo;
-		step.IsSealed = true;
 
 		TurnChanges(step, changes);
 
@@ -434,12 +504,8 @@ internal sealed class UndoTimeline
 		{
 			list.Move(step);
 
-			// The run ended what the author did in one go, so the next entry of the author starts a step of its own.
-			foreach (string? author in step.Authors)
-			{
-				if (list.Choose(redo: false, new UndoAuthorKey(author)) is { } newest)
-					newest.IsSealed = true;
-			}
+			// The run ended what each author did in one go. A step under the newest one can become the newest later.
+			list.Seal(step.Authors);
 		}
 
 		changes.Report(step, run.IsRedo ? UndoStepChangeKind.Redone : UndoStepChangeKind.Undone);
@@ -447,11 +513,11 @@ internal sealed class UndoTimeline
 		End(run, changes, own: step.IsDone || (canRedo && step.HasWayBack) ? null : new UndoLoss(UndoDropKind.RedoEnded, "a step under it cannot be done again"));
 	}
 
-	/// <summary>Drops the step of a run whose entry answered that it can never run again, and nothing with it.</summary>
-	internal void Forget(UndoPlayback run, UndoChangeSet changes)
+	/// <summary>Drops the step of a run whose entries can all never run again, and nothing with it.</summary>
+	internal void Drop(UndoPlayback run, UndoChangeSet changes)
 	{
 		Cut(run, changes);
-		End(run, changes, own: new UndoLoss(UndoDropKind.Obsolete, "its entry cannot run again") { IsAlone = true });
+		End(run, changes, own: UndoLoss.OfGone(run.Part.Changes));
 	}
 
 	/// <summary>Ends the places of a run that failed in each of its histories, because it may have damaged them.</summary>
@@ -492,7 +558,11 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>Ends a group whose entries were taken back, or were not and stay as the step that a commit makes.</summary>
-	internal void EndRevert(UndoPlayback run, UndoOutcome outcome, UndoChangeSet changes)
+	/// <param name="run">The run.</param>
+	/// <param name="outcome">How it ended.</param>
+	/// <param name="gone">The changes that leave the group, because their entries can never run again.</param>
+	/// <param name="changes">The changes that the caller completes.</param>
+	internal void EndRevert(UndoPlayback run, UndoOutcome outcome, IReadOnlySet<UndoChange> gone, UndoChangeSet changes)
 	{
 		if (run.Group is not { } group)
 			return;
@@ -505,6 +575,14 @@ internal sealed class UndoTimeline
 
 		group.Pin = null;
 
+		if (gone.Count > 0)
+		{
+			UndoLoss end = UndoLoss.OfGone(gone);
+
+			if (group.TakeOut(gone.Contains, end, since: 0) is { } left)
+				_ledger.Leave([left], end, changes);
+		}
+
 		if (loss is null)
 		{
 			Commit(group, changes);
@@ -513,15 +591,17 @@ internal sealed class UndoTimeline
 
 		Close(group, changes);
 
+		UndoNode part = run.Part.Without(gone);
+
 		if (outcome == UndoOutcome.Applied)
 		{
-			run.Part.IsDone = false;
-			TurnChanges(run.Part, changes);
+			part.IsDone = false;
+			TurnChanges(part, changes);
 		}
 		else
-			group.Lose(loss);
+			group.Lose(loss, part.Lists);
 
-		_ledger.Leave([run.Part], loss, changes);
+		_ledger.Leave([part], loss, changes);
 		group.Release();
 	}
 
@@ -533,10 +613,31 @@ internal sealed class UndoTimeline
 	internal void Discard(UndoNode node, string description, UndoChangeSet changes) =>
 		_ledger.Leave([node], EndAt(node.Lists, description, UndoDropKind.Discarded), changes);
 
+	/// <summary>Changes how many steps of each author a history keeps.</summary>
+	internal void ChangeDepth(UndoStepList list, int maxDepth, UndoChangeSet changes)
+	{
+		if (list.MaxDepth != maxDepth)
+			_ledger.ChangeDepth(list, maxDepth, changes);
+	}
+
 	/// <summary>Drops the steps that a history shares with no other, and nothing with them.</summary>
+	/// <remarks>
+	/// A run on its way writes over what lies over the rest of its changes, whatever the history forgets, so these steps end
+	/// here as they would when the entries are called.
+	/// </remarks>
 	internal void ClearOwnEntries(UndoStepList list, UndoChangeSet changes)
 	{
-		UndoLoss loss = new(UndoDropKind.Cleared, "a history forgot its own steps") { IsAlone = true };
+		foreach (UndoPlayback run in Activity.RunningOn(list))
+		{
+			changes.RequestedBy = run.RequestedBy;
+
+			foreach (UndoChange change in run.Ahead)
+				Overrun(run, change, changes);
+
+			changes.RequestedBy = null;
+		}
+
+		UndoLoss loss = new(UndoDropKind.Cleared, "a history forgot its own steps") { IsAlone = true, IsForgotten = true };
 
 		_ledger.Leave([.. list.Done.Concat(list.Undone).Where(node => !node.IsSpanning)], loss, changes);
 		changes.MarkChanged(list);
@@ -553,9 +654,12 @@ internal sealed class UndoTimeline
 	internal void Bar(UndoStepList list, UndoPlaces places, string description, UndoOpenChange? group, UndoChangeSet changes)
 	{
 		UndoLoss loss = EndAt([list], description, UndoDropKind.Barrier);
+		UndoNode? own = group?.Bar(new UndoBarrierDescriptor(list, description), loss, change => change.Touches(places, list));
+
+		if (own is not null)
+			_ledger.Leave([own], loss, changes);
 
 		Bar(list, places, description, loss, changes);
-		group?.Lose(loss);
 	}
 
 	/// <summary>
@@ -564,10 +668,10 @@ internal sealed class UndoTimeline
 	/// </summary>
 	internal void Clear(UndoStepList list, UndoChangeSet changes)
 	{
-		UndoLoss loss = new UndoLoss(UndoDropKind.Cleared, "a history was cleared").At([list], description: null);
+		UndoLoss loss = new UndoLoss(UndoDropKind.Cleared, "a history was cleared") { IsCleared = true }.At([list], description: null);
 
-		_ledger.Leave([.. list.Done, .. list.Undone, .. Activity.TakeOut(change => change.IsOn(list), loss)], loss, changes);
-		Activity.Cover(list, UndoPlaces.Everything, before: long.MaxValue, loss);
+		_ledger.Leave([.. list.Done, .. list.Undone, .. Activity.TakeOutCleared(list, loss)], loss, changes);
+		Activity.Cover(list, UndoPlaces.Everything, before: long.MaxValue, () => loss);
 
 		if (list.PendingSave is not null || Activity.IsChanging(list))
 			list.LoseSavedState();
@@ -593,6 +697,11 @@ internal sealed class UndoTimeline
 	/// or the entries of a run work.
 	/// </summary>
 	internal bool IsDirty(UndoStepList list) => list.IsDirty || Activity.IsRunning(list);
+
+	/// <summary>Whether a history holds a step, or something in progress has a part in it.</summary>
+	/// <remarks>A save holds the places of the history only while the host reads, and it is in progress until the file is written.</remarks>
+	internal bool IsInUse(UndoStepList list) =>
+		list.Done.Count > 0 || list.Undone.Count > 0 || list.PendingSave is not null || Activity.IsInUse(list);
 
 	/// <summary>Begins a save, which holds everything while the host reads the document.</summary>
 	/// <returns>What is in progress in the history, or <see langword="null"/> when the save began.</returns>
@@ -728,6 +837,10 @@ internal sealed class UndoTimeline
 
 	private long NextNumber() => ++_number;
 
+	/// <summary>Finds the done step that holds a change.</summary>
+	private static UndoNode? FindDone(UndoChange change) =>
+		change.Lists.SelectMany(list => list.DoneSince(change.First - 1)).FirstOrDefault(node => node.Changes.Contains(change));
+
 	/// <summary>
 	/// Finds why the old state of a capture leads nowhere, or <see langword="null"/> while it leads back.
 	/// </summary>
@@ -738,14 +851,18 @@ internal sealed class UndoTimeline
 	/// </summary>
 	private IEnumerable<UndoChange> ChangesSince(IEnumerable<UndoNode> steps, UndoStepList list, UndoPlaces places, long number) => steps
 		.SelectMany(node => node.Changes)
-		.Concat(Activity.OpenChanges)
-		.Where(change => change.Last > number && change.IsOn(list) && change.Places.Overlaps(places));
+		.Where(change => change.Last > number)
+		.Concat(Activity.OpenChangesSince(number))
+		.Where(change => change.Touches(places, list));
 
 	/// <summary>Cuts the part of a run off its step, which leaves the rest as a step of the other histories.</summary>
 	private void Cut(UndoPlayback run, UndoChangeSet changes)
 	{
 		if (run.Step is not { } whole || whole == run.Part)
 			return;
+
+		// The part runs now, and nobody has asked for the rest alone.
+		whole.WasRefused = false;
 
 		run.Rest = [.. whole.Partition().Where(set => !set.Any(run.Part.Lists.Contains)).Select(whole.PartOn)];
 		_ledger.Exchange([whole], [run.Part, .. run.Rest], changes);
@@ -770,8 +887,9 @@ internal sealed class UndoTimeline
 
 		UndoChange older = newest.Changes[0];
 
-		// A capture that began before the older entry holds the older state of the two, which the merge would throw away.
-		if (!older.CanMerge || newer.First < older.Last)
+		// A merge into an entry under a change that stays without a step would reach under that change. A capture that began before the older
+		// entry holds the older state of the two, which the merge would throw away.
+		if (!older.CanMerge || older.IsCovered || newer.First < older.Last)
 			return null;
 
 		places = UndoPlaces.Union([older.Places, newer.Places]);
@@ -783,7 +901,7 @@ internal sealed class UndoTimeline
 	{
 		UndoOpenChange open = new(newer.Description, newer.Author) { Pin = new UndoPin() };
 
-		open.Changes.Add(newer);
+		open.Collect(newer);
 		Activity.Hold(open, newer.Lists[0], places);
 		Activity.Pin(step);
 
@@ -813,9 +931,17 @@ internal sealed class UndoTimeline
 			_ledger.Settle(rest, changes);
 	}
 
+	/// <summary>Whether something that came after a number lies over a change of a run.</summary>
+	private bool IsUnder(UndoPlayback run, long since) => run.Part.Lists.Any(list =>
+		list.DoneSince(since).Any(node => node != run.Step && node.LiesOver(run.Part, list))
+		|| Activity.OpenChangesSince(since).Any(change => run.Part.LiesUnder(change, list))
+	);
+
 	private void Bar(UndoStepList list, UndoPlaces places, string description, UndoLoss loss, UndoChangeSet changes)
 	{
 		_ledger.Leave([new UndoNode(UndoChange.CreateBarrier(list, places, description, NextNumber()))], loss, changes);
+
+		// An entry merged now would reach under the change that stays.
 		list.Seal();
 
 		list.LoseSavedState();
@@ -826,15 +952,29 @@ internal sealed class UndoTimeline
 	/// Ends what was recorded over a change that an entry of a run is about to change, because the entry writes over it. The
 	/// step of the run lies under that, so it leaves with it.
 	/// </summary>
+	/// <param name="run">The run.</param>
+	/// <param name="change">The change.</param>
+	/// <param name="changes">The changes that the caller completes.</param>
 	private void Overrun(UndoPlayback run, UndoChange change, UndoChangeSet changes)
 	{
+		long free = run.FreeUntil ?? throw new InvalidOperationException("The run called no entry yet.");
+
+		// The whole run is asked first and only when something is new, because a step of thousands has as many turns.
+		run.IsUnder = run.IsUnder || (_number > free && IsUnder(run, since: free));
+
+		if (!run.IsUnder)
+		{
+			run.FreeUntil = _number;
+			return;
+		}
+
 		UndoLoss loss = TurnLoss(run);
 
 		UndoNode[] over =
 		[
-			.. change.Lists.SelectMany(list => list.Done).Distinct().Where(node => node != run.Step && node.LiesOver(change)),
-			.. Activity.TakeOut(other => other.LiesOver(change) && change.Covers(other), loss with { IsWrittenOver = true }, except: run.Group),
-			.. Activity.TakeOut(other => other.LiesOver(change), loss, except: run.Group),
+			.. change.Lists.SelectMany(list => list.DoneSince(free)).Distinct().Where(node => node != run.Step && node.LiesOver(change)),
+			.. Activity.TakeOut(other => other.LiesOver(change) && change.Covers(other), loss with { IsWrittenOver = true }, free, except: run.Group),
+			.. Activity.TakeOut(other => other.LiesOver(change), loss, free, except: run.Group),
 		];
 
 		// What only goes along is still in the document, because the entry changes none of its places.

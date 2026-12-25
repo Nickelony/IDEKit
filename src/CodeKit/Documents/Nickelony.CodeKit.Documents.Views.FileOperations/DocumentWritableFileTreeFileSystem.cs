@@ -26,13 +26,17 @@ namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 /// <item>
 /// <description>
 /// Everything else, such as a file no document tracks and the creation and the copy of a file, is plain work
-/// of the inner file system.
+/// of the inner file system. The coordinator is told of a move among them, so an undo history follows the file.
 /// </description>
 /// </item>
 /// </list>
 /// <para>
 /// A move is refused, and nothing changes, whatever the moved item is, when a tracked document shows the item
 /// it would replace or an item below it.
+/// </para>
+/// <para>
+/// An operation that meets the reload of a document waits a bounded time for it. A move takes the text along that the
+/// reload brought, and a delete is refused when the text of a file changed while it waited.
 /// </para>
 /// <para>
 /// The members run on a pool thread, as the runner of the file operations calls them, so one waits for the coordinator
@@ -93,6 +97,15 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 	public DateTime GetLastWriteTimeUtc(string path) => _inner.GetLastWriteTimeUtc(path);
 
 	/// <inheritdoc/>
+	public bool HasSameContent(string firstPath, string secondPath) => _inner.HasSameContent(firstPath, secondPath);
+
+	/// <inheritdoc/>
+	public IReadOnlyList<string> ReadEntryPaths(string folderPath) => _inner.ReadEntryPaths(folderPath);
+
+	/// <inheritdoc/>
+	public string? FindHeldItem(string path) => _inner.FindHeldItem(path);
+
+	/// <inheritdoc/>
 	public void CreateDirectory(string path) => _inner.CreateDirectory(path);
 
 	/// <inheritdoc/>
@@ -133,31 +146,35 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 	{
 		if (!_coordinator.Documents.TryGetSnapshot(DocumentUri.FromLocalPath(sourcePath), out DocumentSnapshot? snapshot))
 		{
-			ThrowWhenItReplacesADocument(sourcePath, destinationPath, overwrite);
-			_inner.Move(sourcePath, destinationPath, overwrite);
-
+			MoveUntracked(sourcePath, destinationPath, overwrite, isFolder: false);
 			return;
 		}
 
-		// The runner calls on a pool thread, so waiting here never blocks the dispatcher that the coordinator reaches the views through.
-		DocumentRenameResult result = _coordinator
-			.RenameAsync(
-				new DocumentRenameRequest(Identity: snapshot.Identity, ExpectedOnDiskStamp: snapshot.OnDiskStamp, destinationPath)
-				{
-					Overwrite = overwrite,
-				}
-			)
-			.GetAwaiter()
-			.GetResult()
-			.StoreResult;
+		DocumentRenameResult result = WaitFor(
+			() =>
+			{
+				// The file moves with the text that it has by then, so the text that a reload brought meanwhile is not lost.
+				DocumentSnapshot current =
+					_coordinator.Documents.TryGetSnapshot(snapshot.DocumentUri, out DocumentSnapshot? latest) ? latest : snapshot;
+
+				return _coordinator.RenameAsync(
+					new DocumentRenameRequest(Identity: current.Identity, ExpectedOnDiskStamp: current.OnDiskStamp, destinationPath)
+					{
+						Overwrite = overwrite,
+					}
+				);
+			},
+
+			result => result.StoreResult.Outcome == DocumentRenameOutcome.OperationInProgress
+		).StoreResult;
 
 		if (result.Outcome is not (DocumentRenameOutcome.Renamed or DocumentRenameOutcome.Unchanged))
 			throw new IOException(DescribeFailure(_messages.MoveFailedFormat, sourcePath, result.Outcome, result.Failure));
 	}
 
-	// An item that no document tracks is moved by the inner file system, which would replace the item at the destination under a
-	// document that shows it. The store refuses that for a moved document, so the plain move refuses it too.
-	private void ThrowWhenItReplacesADocument(string sourcePath, string destinationPath, bool overwrite)
+	// The inner file system would replace the item at the destination under a document that shows it. The store refuses that for a moved document, so
+	// the plain move refuses it too. The coordinator knows nothing of the move, so it is told, and the undo histories follow the item.
+	private void MoveUntracked(string sourcePath, string destinationPath, bool overwrite, bool isFolder)
 	{
 		if (
 			overwrite
@@ -171,24 +188,24 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 				string.Format(CultureInfo.CurrentCulture, _messages.MoveReplacesDocumentFormat, Path.GetFileName(sourcePath), Path.GetFileName(destinationPath))
 			);
 		}
+
+		_inner.Move(sourcePath, destinationPath, overwrite);
+		_coordinator.ReportMove(sourcePath, destinationPath, isFolder);
 	}
 
 	private void MoveFolder(string sourcePath, string destinationPath, bool overwrite)
 	{
 		if (_coordinator.Documents.GetSnapshotsUnderFolder(sourcePath).Count == 0)
 		{
-			ThrowWhenItReplacesADocument(sourcePath, destinationPath, overwrite);
-			_inner.Move(sourcePath, destinationPath, overwrite);
-
+			MoveUntracked(sourcePath, destinationPath, overwrite, isFolder: true);
 			return;
 		}
 
 		DocumentFolderRenameResult? result =
-			_coordinator
-				.RenameFolderAsync(new DocumentFolderRenameRequest(sourcePath, destinationPath) { Overwrite = overwrite })
-				.GetAwaiter()
-				.GetResult()
-				.StoreResult
+			WaitFor(
+				() => _coordinator.RenameFolderAsync(new DocumentFolderRenameRequest(sourcePath, destinationPath) { Overwrite = overwrite }),
+				result => result.StoreResult is { Outcome: DocumentFolderRenameOutcome.OperationInProgress }
+			).StoreResult
 			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.MoveLeaseFormat, Path.GetFileName(sourcePath)));
 
 		if (result.Outcome is not (DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.Unchanged))
@@ -197,9 +214,6 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 
 	private void DeleteFile(string path, bool onlyIfEmpty)
 	{
-		if (onlyIfEmpty && _inner.GetFileLength(path) > 0)
-			throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.FileNotEmptyFormat, path));
-
 		if (!_coordinator.Documents.TryGetSnapshot(DocumentUri.FromLocalPath(path), out DocumentSnapshot? snapshot))
 		{
 			_inner.Delete(path, onlyIfEmpty);
@@ -207,8 +221,21 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 		}
 
 		DocumentDeleteResult? result =
-			_coordinator.DeleteAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp)).GetAwaiter().GetResult().StoreResult
+			WaitFor(
+				() =>
+				{
+					if (onlyIfEmpty && _inner.GetFileLength(path) > 0)
+						throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.FileNotEmptyFormat, path));
+
+					return _coordinator.DeleteAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp));
+				},
+
+				result => result.StoreResult is { Outcome: DocumentDeleteOutcome.OperationInProgress }
+			).StoreResult
 			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.DeleteUnpublishedFormat, Path.GetFileName(path)));
+
+		if (result.Outcome is DocumentDeleteOutcome.StaleVersion or DocumentDeleteOutcome.ExternalFileConflict)
+			throw ChangedMeanwhile(path);
 
 		if (result.Outcome != DocumentDeleteOutcome.Deleted)
 			throw new IOException(DescribeFailure(_messages.DeleteFailedFormat, path, result.Outcome, result.Failure));
@@ -216,20 +243,70 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 
 	private void DeleteFolder(string path, bool onlyIfEmpty)
 	{
+		IReadOnlyList<DocumentSnapshot> documents = _coordinator.Documents.GetSnapshotsUnderFolder(path);
+
 		// A folder that holds nothing holds no document, and a folder with no document below it needs no coordinator.
-		if (onlyIfEmpty || _coordinator.Documents.GetSnapshotsUnderFolder(path).Count == 0)
+		if (onlyIfEmpty || documents.Count == 0)
 		{
 			_inner.Delete(path, onlyIfEmpty);
 			return;
 		}
 
+		HashSet<(string Path, long Length, DateTime WriteTime)> content = ReadContent(path);
+
+		// The store knows the versions of its documents and nothing of the other files, which the delete takes too.
+		DocumentFolderDeleteRequest request = new(path)
+		{
+			ExpectedDocuments = [.. documents.Select(document => document.Identity)],
+			CheckPreconditionAsync = _ => Task.FromResult(ReadContent(path).SetEquals(content)),
+		};
+
 		DocumentFolderDeleteResult? result =
-			_coordinator.DeleteFolderAsync(new DocumentFolderDeleteRequest(path)).GetAwaiter().GetResult().StoreResult
+			WaitFor(
+				() => _coordinator.DeleteFolderAsync(request),
+				result => result.StoreResult is { Outcome: DocumentFolderDeleteOutcome.OperationInProgress }
+			).StoreResult
 			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.DeleteFolderUnpublishedFormat, Path.GetFileName(path)));
+
+		if (result.Outcome is DocumentFolderDeleteOutcome.StaleVersion or DocumentFolderDeleteOutcome.ExternalFileConflict)
+			throw ChangedMeanwhile(path);
 
 		if (!result.Succeeded)
 			throw new IOException(DescribeFailure(_messages.DeleteFailedFormat, path, result.Outcome, result.Failure));
 	}
+
+	// The runner calls on a pool thread, so waiting here never blocks the dispatcher that the coordinator reaches the views through. The reload of
+	// a file watcher can hold a document at the moment of the call, so the call waits a bounded time for it.
+	private static TResult WaitFor<TResult>(Func<Task<TResult>> operation, Func<TResult, bool> isInProgress) =>
+		DocumentOperationRetry.WhileInProgressAsync(_ => operation(), isInProgress).GetAwaiter().GetResult();
+
+	// Reads each file below a folder with its length and write time, and each folder, so a delete can tell that one was added or written.
+	private HashSet<(string Path, long Length, DateTime WriteTime)> ReadContent(string folderPath)
+	{
+		HashSet<(string Path, long Length, DateTime WriteTime)> content = [];
+		Stack<string> folders = new([folderPath]);
+
+		while (folders.TryPop(out string? folder))
+		{
+			foreach (FileTreeEntry entry in _inner.ReadDirectory(folder))
+			{
+				if (entry.IsDirectory)
+				{
+					_ = content.Add((entry.FilePath, Length: 0, WriteTime: default));
+					folders.Push(entry.FilePath);
+				}
+				else
+				{
+					_ = content.Add((entry.FilePath, _inner.GetFileLength(entry.FilePath), _inner.GetLastWriteTimeUtc(entry.FilePath)));
+				}
+			}
+		}
+
+		return content;
+	}
+
+	private IOException ChangedMeanwhile(string path) =>
+		new(string.Format(CultureInfo.CurrentCulture, _messages.DeleteChangedFormat, Path.GetFileName(path)));
 
 	private string DescribeFailure(string format, string path, Enum outcome, DocumentOperationFailure? failure)
 	{

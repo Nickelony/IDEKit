@@ -59,12 +59,11 @@ internal sealed class StampedFileWriter
 			switch (result.Outcome)
 			{
 				case AtomicWriteOutcome.Written:
-					DateTime lastWriteTimeUtc = FileStampReader.GetLastWriteTimeUtc(destinationPath);
+					// On Windows a replace carries over what belongs to the old file, such as its named streams, and that can touch the new one.
+					FileStamp stagedStamp = new(Exists: true, Length: content.Length, result.LastWriteTimeUtc, contentHash);
+					FileStamp writtenStamp = await FileStampReader.CaptureOwnAsync(destinationPath, stagedStamp).ConfigureAwait(false);
 
-					return new FileWriteResult(
-						FileWriteOutcome.Replaced,
-						new FileStamp(Exists: true, Length: content.Length, lastWriteTimeUtc, contentHash)
-					);
+					return new FileWriteResult(FileWriteOutcome.Replaced, writtenStamp);
 
 				case AtomicWriteOutcome.Rejected when rejection is not null:
 					return rejection;

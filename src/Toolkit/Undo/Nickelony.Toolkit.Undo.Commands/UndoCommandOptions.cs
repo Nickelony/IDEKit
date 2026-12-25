@@ -35,7 +35,8 @@ public sealed record UndoCommandOptions
 	/// <para>
 	/// It is called in the flow of the command that runs and on each thread that reads a title or the availability, so it
 	/// answers at once. A host that learns the author with the call sets an <see cref="AsyncLocal{T}"/> before it runs the
-	/// command and reads it here. When the author changes with no change of the history, the host tells its surfaces.
+	/// command and reads it here. When the author changes with no change of the history, the host calls
+	/// <see cref="UndoCommandSet.RaiseCommandStateChanged"/>.
 	/// </para>
 	/// </remarks>
 	public Func<string?>? ResolveAuthor { get; init; }
@@ -62,9 +63,16 @@ public sealed record UndoCommandOptions
 	/// <see langword="null"/> when nothing tells.
 	/// </summary>
 	/// <remarks>
-	/// Only the surfaces need it: a menu then offers the undo of the first typing in a document while an editor still holds
-	/// that typing back. A run calls <see cref="PrepareAsync"/> whatever it answers. It is called on each thread that reads
-	/// the availability of the undo command, so it answers at once.
+	/// <para>
+	/// Only the surfaces need it. While it answers <see langword="true"/>, the undo is offered under its plain title, because
+	/// the change has no name yet, and the redo is not offered, because the change ends the redo list. It knows no author, so
+	/// the undo can answer that there is nothing to undo when the change is the one of somebody else.
+	/// </para>
+	/// <para>
+	/// A run calls <see cref="PrepareAsync"/> whatever it answers. It is called on each thread that reads a title or the
+	/// availability, so it answers at once. The host calls <see cref="UndoCommandSet.RaiseCommandStateChanged"/> when the
+	/// answer changed.
+	/// </para>
 	/// </remarks>
 	public Func<UndoHistory, bool>? HasPendingChanges { get; init; }
 

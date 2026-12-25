@@ -416,7 +416,7 @@ public sealed class FileOperationPlanner
 					break;
 
 				case FileOperationStepKind.Copy when !step.Overwrite:
-					inverse.Add(new FileOperationStep(FileOperationStepKind.Delete, step.TargetPath));
+					inverse.Add(new FileOperationStep(FileOperationStepKind.Delete, step.TargetPath) { Copied = step.Copied });
 					break;
 
 				case FileOperationStepKind.Delete when step.ToTrash && step.TrashToken is { } token:
@@ -524,18 +524,11 @@ public sealed class FileOperationPlanner
 
 	private FileTreeEntry? FindEntry(string folder, string name)
 	{
-		IReadOnlyList<FileTreeEntry> entries;
+		// A listing grows with the folder, and only its own system compares names as the policy does. A planner that remembers listings has them.
+		if (NamePolicy.Style == FileNamePolicy.ForCurrentPlatform.Style && _fileSystem is not ListingCacheFileSystem)
+			return FindEntryOnDisk(folder, name);
 
-		try
-		{
-			entries = _fileSystem.ReadDirectory(folder);
-		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-		{
-			return null;
-		}
-
-		foreach (FileTreeEntry entry in entries)
+		foreach (FileTreeEntry entry in ReadDirectoryOrEmpty(folder))
 		{
 			if (NamePolicy.NamesAreEqual(entry.Name, name))
 				return entry;
@@ -544,28 +537,39 @@ public sealed class FileOperationPlanner
 		return null;
 	}
 
+	private FileTreeEntry? FindEntryOnDisk(string folder, string name)
+	{
+		try
+		{
+			bool isFolder = (_fileSystem.GetAttributes(Combine(folder, name)) & FileAttributes.Directory) != 0;
+			string path = _fileSystem.GetPathOnDisk(folder, name);
+
+			return new FileTreeEntry(path, Path.GetFileName(path), isFolder);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			return null;
+		}
+	}
+
 	// An item below another item of the list moves, copies or deletes with it, so only the roots of the list take a step.
 	private List<string> GetRoots(IReadOnlyList<string> paths)
 	{
-		List<string> roots = [];
-		string[] normalized = [.. paths.Select(LocalPath.Normalize)];
+		StringComparer comparer = NamePolicy.PathComparison.Comparer;
+		string[] listed = [.. paths.Select(LocalPath.Normalize).Distinct(comparer)];
+		HashSet<string> known = new(listed, comparer);
 
-		for (int index = 0; index < normalized.Length; index++)
+		return [.. listed.Where(path => !HasKnownFolder(path))];
+
+		bool HasKnownFolder(string path)
 		{
-			bool covered = false;
-
-			for (int other = 0; other < normalized.Length && !covered; other++)
+			for (string? folder = Path.GetDirectoryName(path); folder is not null; folder = Path.GetDirectoryName(folder))
 			{
-				covered =
-					other != index
-					&& !NamePolicy.PathComparison.Comparer.Equals(normalized[index], normalized[other])
-					&& LocalPath.IsFolderOrDescendant(normalized[index], normalized[other], NamePolicy.PathComparison);
+				if (known.Contains(folder))
+					return true;
 			}
 
-			if (!covered && !roots.Contains(normalized[index], NamePolicy.PathComparison.Comparer))
-				roots.Add(normalized[index]);
+			return false;
 		}
-
-		return roots;
 	}
 }

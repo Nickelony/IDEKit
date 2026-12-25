@@ -52,6 +52,9 @@ internal sealed class SessionTestHost
 	private readonly HashSet<(UndoHistory History, UndoDropKind? Kind)> _drops = [];
 	private readonly (long OfSteps, long Here)[] _lastChanges = new (long, long)[HistoryCount];
 
+	// Whether a group ended during the call that a limit had taken a part of. The rest leaves then, however new it is.
+	private bool _hasEndedBrokenGroup;
+
 	// The done steps that a limit took during the call.
 	private readonly HashSet<UndoStep> _taken = [];
 
@@ -81,6 +84,7 @@ internal sealed class SessionTestHost
 	public SessionTestHost(UndoHistoryOptions options, UndoHistoryOptions? otherOptions = null)
 	{
 		_tracker = new UndoTracker(reportFault: exception => Report($"a fault was contained: {exception.Message}"));
+		_tracker.RunCompleted += (_, run) => _hasCut |= run.Result.Outcome == UndoOutcome.Incomplete;
 		_histories = [_tracker.CreateHistory("x", options), _tracker.CreateHistory("y", otherOptions ?? options)];
 		_saved = [ReadHistory(0), ReadHistory(1)];
 
@@ -249,7 +253,7 @@ internal sealed class SessionTestHost
 			.Concat(_reverted)
 			.FirstOrDefault(changes => changes.Any(change => change.Entry == entry)) ?? [];
 
-		if (!step.Any(change => change.IsCapture) || (isRefusal && step.MaxBy(change => change.First)?.Entry == entry))
+		if (!step.Any(change => change.IsCapture) || (isRefusal && step.Where(change => change.Entry is not ScriptedUndoEntry { IsEmpty: true }).MaxBy(change => change.First)?.Entry == entry))
 			return;
 
 		foreach (UndoChange change in step)
@@ -436,7 +440,10 @@ internal sealed class SessionTestHost
 				LetGo(slot);
 				_reverted.Add([.. reverted.Group.Content.Changes]);
 
-				return await reverted.Group.RevertAsync().ConfigureAwait(false);
+				UndoResult result = await reverted.Group.RevertAsync().ConfigureAwait(false);
+				_hasEndedBrokenGroup |= reverted.Group.Content.Loss is not null;
+
+				return result;
 
 			case ScriptedCallKind.BeginCapture when call.Slot is { } slot && !_captures.ContainsKey(slot) && !_reading.Contains(slot):
 				BeginCapture(call, history, slot);
@@ -499,14 +506,23 @@ internal sealed class SessionTestHost
 			return;
 
 		// The change comes first and the history then says whether the entry may cover it, as for a view that goes on typing.
-		FakeCell[] cells = FakeCellDocument.CellsOf(call.History, newest.Places);
+		bool isEmpty = newest.IsEmpty || call.IsEmpty;
+		FakeCell[] cells = isEmpty ? [] : FakeCellDocument.CellsOf(call.History, newest.Places);
 		Dictionary<FakeCell, long> before = Document.Read(cells);
 		FakeWrite write = Document.Write(cells);
 
 		if (history.TryAmendNewest(newest, () => newest.Extend(write), group))
 			return;
 
-		ScriptedUndoEntry own = new(this, call with { Kind = ScriptedCallKind.Record, Places = newest.Places, MergeKey = null }, write, before)
+		ScriptedCall recorded = call with
+		{
+			Kind = ScriptedCallKind.Record,
+			Places = newest.Places,
+			MergeKey = null,
+			Fault = isEmpty ? ScriptedFault.IsGoneAtUndo : call.Fault,
+		};
+
+		ScriptedUndoEntry own = new(this, recorded, write, before)
 		{
 			Description = NameNextEntry(),
 			StepAuthor = FindAuthor(call),
@@ -563,7 +579,7 @@ internal sealed class SessionTestHost
 				Report("what a refusal names was refused for another step");
 
 			// An entry that refuses is no matter of the order.
-			if (result.Outcome != UndoOutcome.Applied)
+			if (result.Outcome is not (UndoOutcome.Applied or UndoOutcome.Incomplete))
 				return;
 
 			if (refusals > _entries.Count * 2)
@@ -664,10 +680,10 @@ internal sealed class SessionTestHost
 		if (_groups.Count > 0 || _captures.Count > 0 || _saves.Any(save => save is not null) || HasCapture(isSpanning: false) || history.NextUndo is not { Node: { } node } step || step.FindBlockingStep() is not null)
 			return;
 
-		if (node.Changes is not [{ Entry: ScriptedUndoEntry entry }] || !entry.TryTakeBackOutside())
+		if (node.Changes.Reverse().FirstOrDefault(change => change.Entry is ScriptedUndoEntry entry && entry.TryTakeBackOutside()) is not { } gone)
 			return;
 
-		foreach (UndoStepList list in node.Lists)
+		foreach (UndoStepList list in gone.Lists)
 			_isOutsideUnsaved[Array.IndexOf(_histories, list.History)] = true;
 
 		AreEntriesChecking = true;
@@ -719,6 +735,7 @@ internal sealed class SessionTestHost
 			}
 		}
 
+		_hasEndedBrokenGroup |= group.Content.Loss is not null;
 		group.Dispose();
 	}
 
@@ -888,6 +905,7 @@ internal sealed class SessionTestHost
 
 		_drops.Clear();
 		_taken.Clear();
+		_hasEndedBrokenGroup = false;
 		CheckEntries();
 
 		if (_hasQueuedRuns)
@@ -902,6 +920,12 @@ internal sealed class SessionTestHost
 			if (step.FindBlockingStep() is { IsInProgress: false } first && first.FindBlockingStep() is not null)
 				Report("a step waits for another one that cannot run either");
 		}
+
+		if (_histories.SelectMany(history => history.List.Done.Concat(history.List.Undone)).Any(node => !node.Lists.Any(list => list.KeepsSteps)))
+			Report("a list holds a step that no history shows");
+
+		if (listed.Any(step => !step.IsDone && step.Step.IsPermanentlyRefused))
+			Report("a redo can never run");
 
 		if (_histories.Any(history => history.List.KeepsSteps && (history.UndoSteps.Count != history.List.Done.Count || history.RedoSteps.Count != history.List.Undone.Count)))
 			Report("a history holds a step that it does not show");
@@ -950,7 +974,7 @@ internal sealed class SessionTestHost
 		bool isNewestGone = last < _lastChanges[index].OfSteps && lastHere < _lastChanges[index].Here;
 
 		// A step of both histories leaves them together, so the limit of one can take the last step of the other.
-		if (list.KeepsSteps && isNewestGone && _drops.SetEquals([(_histories[index], UndoDropKind.LimitReached)]))
+		if (!_hasEndedBrokenGroup && list.KeepsSteps && isNewestGone && _drops.SetEquals([(_histories[index], UndoDropKind.LimitReached)]))
 			Report("a limit took the step with the last change");
 
 		_lastChanges[index] = (last, lastHere);
@@ -961,7 +985,7 @@ internal sealed class SessionTestHost
 		UndoHistory history = _histories[index];
 		(UndoStep? next, UndoNode? node) = _nextSteps[index];
 
-		if (node is not null && next is not null && _taken.Contains(next) && _drops.SetEquals([(history, UndoDropKind.LimitReached)]))
+		if (!_hasEndedBrokenGroup && node is not null && next is not null && _taken.Contains(next) && _drops.SetEquals([(history, UndoDropKind.LimitReached)]))
 		{
 			// The call can have made a step that an undo takes before that one, or taken back what lay over such a step. A call
 			// with others inside can have done both, and the limit counted the new step before it was undone.
@@ -988,14 +1012,14 @@ internal sealed class SessionTestHost
 	}
 
 	/// <summary>
-	/// Finds what leaves with a step: the done steps and the changes of open groups under a done one, and the undone steps
+	/// Finds what leaves with a step: the done steps and the open groups with a change under a done one, and the undone steps
 	/// over an undone one.
 	/// </summary>
 	private HashSet<UndoNode> LeavingWith(UndoNode node)
 	{
 		HashSet<UndoNode> leaving = [node];
 		Queue<UndoNode> queue = new([node]);
-		UndoNode[] open = [.. _groups.Values.SelectMany(group => group.Group.Content.Changes).Select(change => new UndoNode(change))];
+		UndoNode[] open = [.. _groups.Values.Select(group => group.Group.Content).Where(content => content.Changes.Count > 0).Select(content => content.ToNode())];
 
 		while (queue.TryDequeue(out UndoNode? next))
 		{
@@ -1018,7 +1042,7 @@ internal sealed class SessionTestHost
 		if (entries.Select(entry => entry.StepAuthor).Except(step.Authors).Any())
 			Report($"{step.Description} does not name everybody who made it");
 
-		// The parts of a step that was cut are still the work of everybody who made the whole.
+		// What is left of a step that was cut, or that lost an entry, is still the work of everybody who made the whole.
 		if (!_hasCut && entries.Length == step.Node?.Changes.Count && step.Authors.Except(entries.Select(entry => entry.StepAuthor)).Any())
 			Report($"{step.Description} names somebody who made nothing of it");
 	}
@@ -1156,6 +1180,9 @@ internal sealed class SessionTestHost
 
 	private static FakeCell[] CellsOf(ScriptedCall call)
 	{
+		if (call.IsEmpty)
+			return [];
+
 		FakeCell[] cells = FakeCellDocument.CellsOf(call.History, call.Places);
 		return call.Kind == ScriptedCallKind.RecordSpanning ? [.. cells, .. FakeCellDocument.CellsOf(1 - call.History, call.Places)] : cells;
 	}

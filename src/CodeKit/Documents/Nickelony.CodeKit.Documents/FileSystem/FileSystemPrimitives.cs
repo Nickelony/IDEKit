@@ -15,6 +15,9 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// </remarks>
 internal sealed record FileSystemPrimitives(AtomicFilePrimitives Atomic, Action<string, string> MoveDirectory)
 {
+	/// <summary>Reads the stamp of the file that a delete is about to remove.</summary>
+	internal Func<string, CancellationToken, Task<FileStamp>> CaptureStampAsync { get; init; } = FileStampReader.CaptureAsync;
+
 	/// <summary>The operations that act on the local file system.</summary>
 	internal static FileSystemPrimitives Default { get; } =
 		new(Atomic: AtomicFilePrimitives.Default, MoveDirectory: static (sourcePath, targetPath) => Directory.Move(sourcePath, targetPath));

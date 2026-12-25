@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AtomicFiles;
+
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>Reads and changes the local disk through <see cref="System.IO"/>.</summary>
@@ -23,9 +25,16 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		AttributesToSkip = 0,
 	};
 
+	private const int ComparisonBufferLength = 81920;
+
+	// The HResult of a copy whose destination exists: ERROR_FILE_EXISTS, and the errno EEXIST, which the runtime reports as it is.
+	private const int WindowsFileExists = unchecked((int)0x80070050);
+	private const int UnixFileExists = 17;
+
 	private readonly LocalFileTreeFileSystem _reader = LocalFileTreeFileSystem.Instance;
 	private readonly Func<string, string, bool> _areOnDifferentVolumes;
 	private readonly FileOperationMessages _messages;
+	private readonly LocalWritableFileTreeFileSystemTestHooks _testHooks;
 
 	/// <summary>Creates a file system on the local disk.</summary>
 	/// <param name="messages">
@@ -34,9 +43,14 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	public LocalWritableFileTreeFileSystem(FileOperationMessages? messages = null)
 		: this(AreOnDifferentVolumes, messages) { }
 
-	internal LocalWritableFileTreeFileSystem(Func<string, string, bool> areOnDifferentVolumes, FileOperationMessages? messages = null)
+	internal LocalWritableFileTreeFileSystem(
+		Func<string, string, bool> areOnDifferentVolumes,
+		FileOperationMessages? messages = null,
+		LocalWritableFileTreeFileSystemTestHooks? testHooks = null
+	)
 	{
 		_areOnDifferentVolumes = areOnDifferentVolumes;
+		_testHooks = testHooks ?? LocalWritableFileTreeFileSystemTestHooks.None;
 		_messages = messages ?? FileOperationMessages.Default;
 	}
 
@@ -68,6 +82,41 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	public DateTime GetLastWriteTimeUtc(string path) => File.GetLastWriteTimeUtc(path);
 
 	/// <inheritdoc/>
+	/// <remarks>The call reads both files, unless their lengths differ.</remarks>
+	public bool HasSameContent(string firstPath, string secondPath)
+	{
+		ArgumentNullException.ThrowIfNull(firstPath);
+		ArgumentNullException.ThrowIfNull(secondPath);
+
+		using FileStream first = OpenForComparison(firstPath);
+		using FileStream second = OpenForComparison(secondPath);
+
+		if (first.Length != second.Length)
+			return false;
+
+		byte[] firstBytes = new byte[ComparisonBufferLength];
+		byte[] secondBytes = new byte[ComparisonBufferLength];
+
+		while (true)
+		{
+			int firstCount = first.ReadAtLeast(firstBytes, firstBytes.Length, throwOnEndOfStream: false);
+			int secondCount = second.ReadAtLeast(secondBytes, secondBytes.Length, throwOnEndOfStream: false);
+
+			if (!firstBytes.AsSpan(0, firstCount).SequenceEqual(secondBytes.AsSpan(0, secondCount)))
+				return false;
+
+			if (firstCount < firstBytes.Length)
+				return true;
+		}
+	}
+
+	/// <inheritdoc/>
+	public IReadOnlyList<string> ReadEntryPaths(string folderPath) => Directory.GetFileSystemEntries(folderPath);
+
+	/// <inheritdoc/>
+	public string? FindHeldItem(string path) => HeldItemProbe.FindHeldItem(path);
+
+	/// <inheritdoc/>
 	public void CreateDirectory(string path) => _ = Directory.CreateDirectory(path);
 
 	/// <inheritdoc/>
@@ -81,7 +130,11 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	{
 		if (!Directory.Exists(sourcePath))
 		{
-			File.Move(sourcePath, destinationPath, overwrite);
+			if (overwrite)
+				File.Move(sourcePath, destinationPath, overwrite: true);
+			else
+				AtomicFilePrimitives.Default.MoveFile(sourcePath, destinationPath);
+
 			return;
 		}
 
@@ -119,7 +172,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 				throw new IOException(FileOperationMessages.Format(_messages.FolderNotEmptyFormat, path));
 
 			if (onlyIfEmpty)
-				Directory.Delete(path, recursive: false);
+				LocalDeleter.DeleteEmptyFolder(path);
 			else
 				LocalDeleter.DeleteFolder(path);
 
@@ -211,11 +264,13 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 			return;
 		}
 
-		CopyFolder(sourcePath, destinationPath);
+		CopiedContent copied = CopyFolder(sourcePath, destinationPath);
 
 		try
 		{
-			LocalDeleter.DeleteFolder(sourcePath);
+			// A file that another program wrote after it was copied has its newer text only here.
+			if (copied.Delete(this, sourcePath, counterpart: destinationPath) is { } changed)
+				throw new IOException(FileOperationMessages.Format(_messages.CopyChangedFormat, changed));
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
@@ -227,27 +282,34 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		}
 	}
 
-	// Copies a folder that does not exist yet, and removes what this call started when it fails, so no partial copy stays.
-	private void CopyFolder(string sourcePath, string destinationPath)
+	// Copies a folder that does not exist yet, and removes what this call copied when it fails, so no partial copy stays.
+	private CopiedContent CopyFolder(string sourcePath, string destinationPath)
 	{
 		if (Directory.Exists(destinationPath) || File.Exists(destinationPath))
 			throw new IOException(FileOperationMessages.Format(_messages.AlreadyExistsFormat, destinationPath));
 
+		CopiedContent copied = new(sourcePath);
+
 		try
 		{
-			CopyFolderContent(sourcePath, destinationPath);
+			CopyFolderContent(copied, relativePath: string.Empty, destinationPath);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			RemovePartialCopy(destinationPath);
+			RemovePartialCopy(copied, destinationPath);
 			throw;
 		}
+
+		return copied;
 	}
 
 	// A link is skipped as the listing skips it, so the copy holds what the file tree shows. The listing is strict, so a
 	// folder that cannot be read fails the copy instead of leaving it short.
-	private static void CopyFolderContent(string sourcePath, string destinationPath)
+	private void CopyFolderContent(CopiedContent copied, string relativePath, string destinationPath)
 	{
+		string sourcePath = Path.Join(copied.SourcePath, relativePath);
+
+		copied.Add(this, sourcePath, relativePath, isFolder: true);
 		_ = Directory.CreateDirectory(destinationPath);
 
 		foreach (FileSystemInfo entry in EnumerateStrictly(sourcePath))
@@ -255,12 +317,33 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 			if (FileSystemLinkProbe.IsLink(entry.FullName, entry.Attributes))
 				continue;
 
+			string relative = Path.Join(relativePath, entry.Name);
 			string target = Path.Combine(destinationPath, entry.Name);
 
 			if (entry is DirectoryInfo)
-				CopyFolderContent(entry.FullName, target);
-			else
-				File.Copy(entry.FullName, target, overwrite: false);
+			{
+				CopyFolderContent(copied, relative, target);
+				continue;
+			}
+
+			copied.Add(this, entry.FullName, relative, isFolder: false);
+			CopyFile(entry.FullName, target);
+
+			_testHooks.AfterFileCopy?.Invoke(entry.FullName);
+		}
+	}
+
+	// A copy that breaks off, such as on a full disk, leaves a part of the file on some systems. A file that was there before belongs to another program.
+	private static void CopyFile(string sourcePath, string destinationPath)
+	{
+		try
+		{
+			File.Copy(sourcePath, destinationPath, overwrite: false);
+		}
+		catch (IOException exception) when (exception.HResult is not (WindowsFileExists or UnixFileExists) && File.Exists(destinationPath))
+		{
+			File.Delete(destinationPath);
+			throw;
 		}
 	}
 
@@ -292,16 +375,18 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	private static IEnumerable<FileSystemInfo> EnumerateStrictly(string folderPath) =>
 		new DirectoryInfo(folderPath).EnumerateFileSystemInfos("*", s_strictOptions);
 
-	private static void RemovePartialCopy(string folderPath)
+	private void RemovePartialCopy(CopiedContent copied, string folderPath)
 	{
 		try
 		{
-			if (Directory.Exists(folderPath))
-				LocalDeleter.DeleteFolder(folderPath);
+			_ = copied.Delete(this, folderPath, copied.SourcePath);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
 			// The failure of the copy is the one to report.
 		}
 	}
+
+	private static FileStream OpenForComparison(string path) =>
+		new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1, FileOptions.SequentialScan);
 }

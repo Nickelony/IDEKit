@@ -193,6 +193,44 @@ public sealed class UndoRuleTests
 	}
 
 	[TestMethod]
+	public async Task CanRedo_TellsBeforeTheUndo_WhetherItLeavesARedo()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+		UndoStep plain = Level.UndoSteps[0];
+
+		using (UndoGroup group = _host.Tracker.BeginGroup("create", "ada"))
+		{
+			_ = _host.Write("ada", "r1/b", "2");
+			_ = _host.Write("ada", "r2/a", "3", hasRedo: false);
+		}
+
+		UndoStep create = Level.UndoSteps[0];
+
+		Assert.IsTrue(plain.CanRedo);
+		Assert.IsFalse(create.CanRedo, "One entry of the group has no way back.");
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		Assert.IsEmpty(Level.RedoSteps);
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		Assert.IsTrue(plain.CanRedo, "The step waits for its redo.");
+
+		Level.Clear();
+		Assert.IsFalse(plain.CanRedo);
+	}
+
+	[TestMethod]
+	public void CanRedo_OfAStepWithARecordInsideACapture_IsFalse()
+	{
+		UndoCaptureHandle<string[]> drag = _host.Capture("drag", "ada", "r1/a");
+		_ = _host.Write("grace", "r1/a", "1");
+		_host.Set("r1/a", "2");
+		_ = drag.Commit();
+
+		Assert.IsFalse(Level.UndoSteps.Single().CanRedo);
+	}
+
+	[TestMethod]
 	public async Task AnUndoOfAStepWithoutARedo_KeepsTheRedoOfOtherPlaces()
 	{
 		_ = _host.Write("ada", "r1/a", "1", hasRedo: false);

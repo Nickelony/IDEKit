@@ -44,6 +44,78 @@ public sealed class UndoCheckTests
 		Assert.IsFalse(history.CanRedo);
 	}
 
+	// An entry that compares what it finds needs to know who changes the same thing before it.
+	[TestMethod]
+	public async Task EntriesAhead_OfOneCheck_AreOneListThatGrows_AndThoseOfTheNextCheckAnother()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		List<IReadOnlyList<IUndoEntry>> seen = [];
+
+		using (tracker.BeginGroup("Rename"))
+		{
+			foreach (string name in new[] { "first", "second" })
+			{
+				history.Record(
+					new RecordingUndoEntry(name)
+					{
+						UndoCheck = () =>
+						{
+							seen.Add(tracker.EntriesAhead);
+							return Task.FromResult(name == "first" ? UndoReadiness.Blocked("Not now.") : UndoReadiness.Ready);
+						},
+					}
+				);
+			}
+		}
+
+		_ = await history.UndoAsync();
+		_ = await history.UndoAsync();
+
+		Assert.HasCount(4, seen);
+		Assert.AreSame(seen[0], seen[1]);
+		Assert.AreSame(seen[2], seen[3]);
+		Assert.AreNotSame(seen[0], seen[2]);
+		Assert.AreEqual("second", seen[1][0].Description);
+	}
+
+	[TestMethod]
+	public async Task EntriesAhead_AreThoseThatRunBeforeTheCheckedOne_AndNoneWhileOneRuns()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		List<string> seen = [];
+
+		using (tracker.BeginGroup("Rename"))
+		{
+			foreach (string name in new[] { "first", "gone", "second", "third" })
+			{
+				history.Record(
+					new RecordingUndoEntry(name)
+					{
+						UndoCheck = () =>
+						{
+							Note(name);
+							return Task.FromResult(name == "gone" ? UndoReadiness.Obsolete("It is gone.") : UndoReadiness.Ready);
+						},
+
+						OnUndo = () => Note($"run {name}"),
+					}
+				);
+			}
+		}
+
+		_ = await history.UndoAsync();
+
+		Assert.AreSequenceEqual(
+			["third: ", "second: third", "gone: third, second", "first: third, second", "run third: ", "run second: ", "run first: "],
+			seen
+		);
+		Assert.IsEmpty(tracker.EntriesAhead);
+
+		void Note(string name) => seen.Add($"{name}: {string.Join(", ", tracker.EntriesAhead.Select(entry => entry.Description))}");
+	}
+
 	[TestMethod]
 	public async Task RedoAsync_OfABlockedEntry_RefusesAndKeepsItOnTheRedoList()
 	{
@@ -57,30 +129,6 @@ public sealed class UndoCheckTests
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual("move", history.NextRedo?.Description);
-	}
-
-	[TestMethod]
-	public async Task Group_CombiningBlockedAndObsoleteAnswers_IsObsolete()
-	{
-		UndoTracker tracker = new();
-		UndoHistory history = tracker.CreateHistory("document");
-
-		RecordingUndoEntry blocked = new("blocked child") { UndoReadiness = UndoReadiness.Blocked("busy") };
-		RecordingUndoEntry obsolete = new("obsolete child") { UndoReadiness = UndoReadiness.Obsolete("gone") };
-
-		using (tracker.BeginGroup("Step"))
-		{
-			history.Record(obsolete);
-			history.Record(blocked);
-		}
-
-		UndoResult result = await history.UndoAsync();
-
-		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
-		Assert.AreEqual("obsolete child: gone", result.Message, "Obsolete wins over blocked, and the reason names the child.");
-		Assert.IsFalse(history.CanUndo, "A group that can never run again is dropped.");
-		Assert.AreEqual(1, blocked.DisposeCount);
-		Assert.AreEqual(1, obsolete.DisposeCount);
 	}
 
 	[TestMethod]
@@ -122,6 +170,76 @@ public sealed class UndoCheckTests
 		_ = await history.UndoAsync();
 
 		Assert.AreSequenceEqual(["check-undo three", "check-undo two", "check-undo one"], [.. log.Take(3)]);
+	}
+
+	// Nothing ran, so nothing is damaged, whatever a check throws.
+	[TestMethod]
+	[DataRow("defect", false)]
+	[DataRow("defect", true)]
+	[DataRow("time limit", false)]
+	[DataRow("time limit", true)]
+	public async Task ACheckThatThrows_IsReportedAndRefusesTheRun_WhichLosesNoStep(string kind, bool isRedo)
+	{
+		List<Exception> faults = [];
+		UndoTracker tracker = new(reportFault: faults.Add);
+		UndoHistory history = tracker.CreateHistory("document");
+
+		Exception failure = kind == "defect" ? new IOException("The network is down.") : new OperationCanceledException("The network is down.");
+		RecordingUndoEntry entry = new("move");
+
+		history.Record(new RecordingUndoEntry("older"));
+		history.Record(entry);
+		history.MarkSaved();
+
+		if (isRedo)
+			_ = await history.UndoAsync();
+
+		entry.CheckFailure = failure;
+
+		using CancellationTokenSource source = new();
+		UndoResult result = await (isRedo ? history.RedoAsync(source.Token) : history.UndoAsync(source.Token));
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("The network is down.", result.Message);
+		Assert.IsFalse(result.IsPermanent);
+		Assert.AreSame(failure, faults.Single());
+		Assert.AreEqual(isRedo ? "older" : "move | older", UndoTestHost.Show(history.UndoSteps));
+		Assert.AreEqual(isRedo ? "move" : string.Empty, UndoTestHost.Show(history.RedoSteps));
+		Assert.IsNull(history.BarrierDescription);
+		Assert.AreEqual(isRedo, history.IsDirty);
+
+		entry.CheckFailure = null;
+		Assert.AreEqual(UndoOutcome.Applied, (await (isRedo ? history.RedoAsync() : history.UndoAsync())).Outcome);
+	}
+
+	[TestMethod]
+	public async Task ACheckThatRefusesByItsException_AnswersAsTheExceptionSays()
+	{
+		List<Exception> faults = [];
+		UndoTracker tracker = new(reportFault: faults.Add);
+		UndoHistory history = tracker.CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("move") { CheckFailure = new UndoRefusedException(UndoReadiness.Obsolete("It is gone.")) });
+
+		Assert.AreEqual("It is gone.", (await history.UndoAsync()).Message);
+		Assert.IsEmpty(history.UndoSteps);
+		Assert.IsEmpty(faults);
+	}
+
+	[TestMethod]
+	public async Task ARevertOfAGroupWhoseCheckThrows_CommitsTheGroup()
+	{
+		UndoTestHost host = new();
+		UndoGroup group = host.Tracker.BeginGroup("batch");
+
+		host.Level.Record(new RecordingUndoEntry("older"));
+		host.Level.Record(new RecordingUndoEntry("entry") { CheckFailure = new IOException("The network is down.") });
+
+		UndoResult result = await group.RevertAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("entry: The network is down.", result.Message);
+		Assert.AreEqual("batch", UndoTestHost.Show(host.Level.UndoSteps));
 	}
 
 	[TestMethod]
@@ -325,23 +443,30 @@ public sealed class UndoCheckTests
 	}
 
 	[TestMethod]
-	public async Task ARedoThatARecordEndsWhileItIsChecked_IsRefusedAndRunsNothing()
+	[DataRow("r1/a", "new - -")]
+	[DataRow("r2/a", "- - new")]
+	public async Task ARedoThatARecordEndsWhileItIsChecked_IsRefusedAndRunsNothing(string place, string values)
 	{
 		UndoTestHost host = new();
 		bool isRedo = false;
 
-		void RecordBeside()
+		void RecordMeanwhile()
 		{
 			if (isRedo)
-				_ = host.InOwnFlow(() => host.Write("ada", "r2/a", "new"));
+				_ = host.InOwnFlow(() => host.Write("ada", place, "new"));
 		}
 
-		_ = host.Write("ada", "r1/a", "move", onCheck: RecordBeside);
+		_ = host.Write("ada", "r1/a", "move", onCheck: RecordMeanwhile);
 		_ = await host.Level.UndoAsync();
 		isRedo = true;
 
-		Assert.AreEqual(UndoOutcome.Refused, (await host.Level.RedoAsync()).Outcome);
-		Assert.AreEqual("- - new", host.Values);
+		UndoResult result = await host.Level.RedoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("'move' left the history while its entries were asked.", result.Message);
+		Assert.IsNull(result.BlockingStep, "To undo the new step first would not bring the redo back.");
+
+		Assert.AreEqual(values, host.Values);
 		Assert.AreEqual("new", UndoTestHost.Show(host.Level.UndoSteps));
 		Assert.IsFalse(host.Level.CanRedo);
 	}

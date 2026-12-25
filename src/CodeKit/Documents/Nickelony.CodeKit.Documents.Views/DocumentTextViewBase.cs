@@ -52,6 +52,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	private readonly bool _publishesOnEachChange;
 	private readonly DocumentTextViewConflictPolicy _conflictPolicy;
 	private readonly PublicationGate _publication = new();
+	private readonly HeldTypingTracker _held = new();
 	private readonly DeleteLeaseCounter _leases;
 
 	private DocumentSnapshot? _synchronized;
@@ -59,6 +60,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	private long _savedVersion;
 	private LineTerminatorStyle? _savedLineTerminatorStyle;
 	private bool _wasDirty;
+	private volatile bool _wasPending;
 
 	// The text the view synchronized before the conflicting change, against which the typed change is measured until the conflict ends.
 	private string? _conflictBaseText;
@@ -220,6 +222,17 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// Whether the document has unsaved changes: the editor text differs from the file, as typed or as published.
 	/// </summary>
 	public bool IsDirty => HasPendingEdits || _synchronized?.IsDirty == true;
+
+	/// <summary>
+	/// Tells who types and in which undo group, or <see langword="null"/> while no recorder of the view needs it.
+	/// </summary>
+	internal Func<DocumentTypingContext>? TypingResolver { get; set; }
+
+	/// <summary>
+	/// Whether the view held typing back after the last change of its text or its snapshot, which any thread can read.
+	/// </summary>
+	/// <remarks>Typing in a conflict does not count, because no publication takes it.</remarks>
+	internal bool HoldsTypingBack => _wasPending && !HasConflict;
 
 	/// <summary>The text of the last snapshot the view acknowledged.</summary>
 	internal string SynchronizedText { get; private set; } = string.Empty;
@@ -440,8 +453,13 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	{
 		_publishDebouncer?.Cancel();
 
-		if (!HasConflict && HasPendingEdits)
+		if (HasConflict)
+			return;
+
+		if (HasPendingEdits)
 			Publish();
+		else
+			_held.DropFinished();
 	}
 
 	/// <summary>Ends a conflict with the view's side of each conflicting region and publishes the result.</summary>
@@ -578,6 +596,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		if (_isDisposed || _isReplacing)
 			return;
 
+		_held.Note(TypingResolver?.Invoke(), ReadText());
 		RaiseDirtyChanged();
 
 		if (_publishesOnEachChange)
@@ -633,6 +652,9 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 			Rebase(snapshot);
 			return null;
 		}
+
+		// The earlier typists wrote into the text before the change of the other writer, so their texts cannot be published after it.
+		_held.DropFinished();
 
 		string typed = ReadText();
 
@@ -710,18 +732,26 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	}
 
 	// Raises the editor text against the synchronized snapshot, unless the view is disposed or an earlier publication awaits its acknowledgment.
+	// A text that several people typed is raised once for each of them, so each has a step of their own in the undo history.
 	// Every publication passes here, so a disposal during an earlier step of its path stops it.
 	private void Publish()
 	{
-		if (_isDisposed || _synchronized is not { } snapshot || ApplyRequested is not { } handler || _publication.TryHoldBack())
-			return;
+		bool isMoreHeld;
 
-		string text = ReadText();
-		var request = new DocumentReplaceRequest(snapshot.Identity, text, WithStyleOf(text, snapshot.FileFormat));
+		do
+		{
+			if (_isDisposed || _synchronized is not { } snapshot || ApplyRequested is not { } handler || _publication.TryHoldBack())
+				return;
 
-		// An inline dispatcher acknowledges inside the raise, so the publication is recorded first.
-		_publication.Record(request);
-		handler(this, new ApplyRequestedEventArgs(request));
+			(string text, DocumentTypingContext? typing) = _held.TakeNext(ReadText());
+			isMoreHeld = _held.HasFinished || !string.Equals(text, ReadText(), StringComparison.Ordinal);
+
+			var request = new DocumentReplaceRequest(snapshot.Identity, text, WithStyleOf(text, snapshot.FileFormat));
+
+			// An inline dispatcher acknowledges inside the raise, so the publication is recorded first.
+			_publication.Record(request);
+			handler(this, new ApplyRequestedEventArgs(request) { Typing = typing });
+		} while (isMoreHeld && !HasConflict && HasPendingEdits);
 	}
 
 	// The line terminator style describes the text, so a publication carries the style of the text it publishes, and an edit
@@ -769,6 +799,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	// Replaces the editor text while the view ignores the change notifications the replacement raises.
 	private void SetText(string text)
 	{
+		_held.DropFinished();
 		_isReplacing = true;
 
 		try
@@ -827,7 +858,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	private void RaiseDirtyChanged()
 	{
-		bool isDirty = IsDirty;
+		_wasPending = HasPendingEdits;
+		bool isDirty = _wasPending || _synchronized?.IsDirty == true;
 
 		if (isDirty == _wasDirty)
 			return;

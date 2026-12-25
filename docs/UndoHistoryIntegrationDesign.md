@@ -15,10 +15,10 @@ command runner can use the undo package alone:
   adapters](UndoHistoryAdaptersDesign.md#33-routing-the-engines-own-gesture)), and a tree list keeps its own
   key handler.
 - **Their availability reads `CanUndo` and `CanRedo`.** The reason is "Nothing to undo." or "Nothing to
-  redo.", and the titles come from `WithContextTitle`, such as "Undo Rename symbol". The availability is for
-  the surfaces alone. A run starts whatever it says (`WithAnswerWhenUnavailable`), because `PrepareAsync` can
-  bring the step to undo, and an agent that runs the command reads `NothingToApply` in place of a refusal of
-  the runner.
+  redo.", or names the block of the host that holds the step, and the titles come from `WithContextTitle`,
+  such as "Undo Rename symbol". The availability is for the surfaces alone. A run starts whatever it says
+  (`WithAnswerWhenUnavailable`), because `PrepareAsync` can bring the step to undo, and an agent that runs the
+  command reads `NothingToApply` in place of a refusal of the runner.
 - **It forwards changes in a coalesced form.** A history raises `Changed` for every keystroke, and
   `RaiseCommandStateChanged` of the runner would then run for every key. The set posts one notification per turn of
   the dispatcher of its options, and that notification raises the state change for both commands. Coalescing
@@ -36,18 +36,22 @@ command runner can use the undo package alone:
 - **It can follow one author.** `UndoCommandOptions.ResolveAuthor` names whoever runs a command, and the undo, the
   redo, their titles and the group of a run then belong to that author.
 - **The commands answer in data.** `Applied`, `Refused` and `NothingToApply` come back as the
-  `UndoCommandResult` of the command. It names what blocks a refused step, with its authors and places, and says
-  whether that is still in progress, so an agent knows whether to wait. `Canceled` ends the run as
-  `Canceled`, and `Failed` throws, so the run ends as `Failed` and `CommandRunCompleted` reports it.
+  `UndoCommandResult` of the command. It names what blocks a refused step, with its authors and places, and
+  says whether that is still in progress, so an agent knows whether to wait, and whether the refusal is
+  permanent. `Canceled` ends the run as `Canceled`, and `Failed` throws, so the run ends as `Failed` and
+  `CommandRunCompleted` reports it.
 - **A host can prepare the run, and the set chooses the step.** `UndoCommandOptions.PrepareAsync` runs before
   an undo or a redo, such as `DocumentHistoryTracker.PublishAsync`, which has the views of a document publish
   the typing they hold back. A function that replaced the whole run could undo another step than the title of
   the command names. The history knows nothing of what is held back, so `HasPendingChanges` lets the
-  availability count it.
-- **The escapes of a refusal belong to the host.** The set answers a refusal as data and offers no command
-  that cuts the step. A host that wants "undo in this file only" or "discard the blocked step" calls
-  `UndoHereOnlyAsync` and `Discard` from commands of its own, because it decides whether the choice is a menu item, a
-  dialog or a status line.
+  availability count it. The undo then has no name in its title and the redo is not offered, because the
+  typing becomes the newest step before the set chooses. The history raises no event for it either, so the
+  host calls `RaiseCommandStateChanged` when the answer changes.
+- **The set makes the escapes of a refusal, and the host decides whether to offer them.** A step that its own
+  check refuses each time leaves the undo key stuck, and no answer can tell that it will. So the condition is
+  the refusal and not its reason: `RefusalCommands` cut or discard the next step to undo while its last undo
+  was refused. They are a list of their own, because a discard gives up steps for good. A host that wants a
+  dialog calls `UndoHereOnlyAsync` and `Discard` from commands of its own.
 
 `Nickelony.Toolkit.Commands` keeps the seam and takes no reference to the undo package. The seam opens a
 group, so it is named for the undo group, because a history is the list of one context and no word of the
@@ -75,7 +79,8 @@ the opposite portal of the neighboring room.
   cuts them later records the entries from the list it computed, so no link is missed by a second query that
   finds fewer of them.
 - **An entry reports `Obsolete` when its owner is gone.** A link whose owner left the graph cannot return, and
-  the check says so, which drops that entry.
+  the check says so, which drops that entry. The object then comes back without that link, and the result of
+  the undo names the link. A host that wants both or none lets the entry of the object ask for its links too.
 - **Disposal waits for the entry.** The code that releases what the object holds, such as a buffer on the GPU,
   runs when the entry is disposed, which is when the history lets go of the group, and not when the delete
   runs.
@@ -98,15 +103,14 @@ history design](UndoHistoryDesign.md#28-running-an-entry): a run that was cancel
 cancellation, one whose first step was refused or failed is a refusal that changed nothing, and one that
 stopped after a step is a failure that sets a barrier.
 
-The barrier stays for what cannot be reverted: a permanent delete, a move or a copy that replaces an item, and
-a copy that cannot be snapshotted for its undo. A tree with a trash deletes into it, and that delete undoes.
+The barrier stays for what cannot be reverted: a permanent delete, and a move or a copy that replaces an item.
+A tree with a trash deletes into it, and that delete undoes.
 
-The barrier lands in the history of the tree only, described by the label of the operation. It names the paths that
-the operation touched, so the steps of other files stay. An entry names its paths too, as the file system of the tree
-compares them. A document that
-the operation deleted or overwrote ends its own history through the history tracker ([section 3.6 of the
-editor adapters](UndoHistoryAdaptersDesign.md#36-the-history-of-a-document-and-the-store)): the history of an
-overwritten document records a barrier, and the close of a deleted one drops its own entries.
+The barrier lands in the history of the tree only, described by the label of the operation. It names the paths
+that the operation touched, so the steps of other files stay. An entry names its paths too, as the file system
+of the tree compares them. A document that the operation deleted or overwrote drops its own entries through
+the history tracker when its view closes ([section 3.6 of the editor
+adapters](UndoHistoryAdaptersDesign.md#36-the-history-of-a-document-and-the-store)).
 
 ### 6.2 Workspace edits
 
@@ -120,9 +124,12 @@ open. The records are:
   view.
 - **One store entry for the file changes that no recording view carries:** the text of files that are not open
   or whose view records nothing, created files, renamed files or folders, and deleted text files.
-- **The check of that store entry follows each path through later renames.** The check follows each path
-  through the renames that came after it, because the checks of a group run before any child does ([section
-  2.3 of the undo history design](UndoHistoryDesign.md#23-groups)).
+- **The check of that store entry follows each path through later renames,** because the checks of a group run
+  before any child does ([section 2.3 of the undo history design](UndoHistoryDesign.md#23-groups)).
+- **A path names a file only while the edit runs.** Another file can have the path later, so the store entry keeps the
+  history of each document and changes a text under the name that the document has now ([section 3.6 of the editor
+  adapters](UndoHistoryAdaptersDesign.md#36-the-history-of-a-document-and-the-store)). A file that the edit created or
+  renamed is deleted or moved back only while it has the name that the edit gave it.
 - **The check compares each text with the store.** It compares each text with the document as the store holds
   it after the views published. A file whose text changed since is `Blocked`, and a redo checks the files as
   they were before the edit, in the order of the changes.
@@ -133,9 +140,18 @@ open. The records are:
   this file only" is refused for any of them, and it still cuts the view of a document out of the step.
 - **The content of a deleted text file is kept** under `MaxKeptContentBytes` of the options of the applier,
   which is 1 MB for each file by default. The undo writes the file again through the store.
-- **A deleted folder, a deleted file above the cap and a file that a rename replaced are barriers.** The group
-  records the barrier when the apply makes the change, and it ends the histories of the files that the change
-  deleted or overwrote. A file that an overwriting create emptied is a text change, so its content comes back.
+- **A folder that the edit made is a change of the entry too.** A create and a rename make the missing folders above
+  their target. The undo deletes them when they are empty, because a folder that stays can hold a name that an earlier
+  change of the edit needs back. It never deletes a folder with something in it and refuses nothing for one.
+- **A deleted folder and a deleted file above the cap are barriers.** The group records the barrier when the
+  apply makes the change, and it ends the histories of the files that the change deleted. A file that a rename
+  replaced is a deleted one, and a file that an overwriting create emptied is a text change, so their content
+  comes back.
+- **The changes of one step are played one after the other in the check.** Each change knows its file before
+  and after it, so the check follows a [`FileForecast`](LocalPathsGuide.md#what-a-step-will-leave) and compares
+  only what a change finds on the disk with what the edit left. File operations and text entries tell the same
+  forecast what they do, so they can stand in one group with an edit. The undo runs the inverse changes from the
+  last to the first with the same code as the redo.
 - **The entry closes the documents its run opened.** The check and the run open a file that the store did
   not track so that they can read and replace it. The entry closes the file again when it did not leave it
   dirty or attached to a view, so no result carries a list of opened documents.
@@ -192,6 +208,7 @@ public sealed class UndoHistory
     public UndoStep? NextRedo { get; }
     public IReadOnlyList<UndoStep> UndoSteps { get; }
     public IReadOnlyList<UndoStep> RedoSteps { get; }
+    public int MaxDepth { get; set; }                // starts as the options say
     public bool CanUndo { get; }
     public bool CanRedo { get; }
     public bool IsDirty { get; }
@@ -207,6 +224,9 @@ public sealed class UndoHistory
     // Each answers a group or a capture, or the step that holds one of the places.
     public bool TryBeginGroup(string description, UndoPlaces places, out UndoGroup? group, out UndoStep? holder, string? author = null);
     public bool TryBeginCapture<TState>(UndoCaptureRequest<TState> request, out UndoCaptureHandle<TState>? capture, out UndoStep? holder);
+
+    // Refuses every undo, redo and revert at the places until the disposal.
+    public IDisposable BlockUndo(string description, UndoPlaces? places = null);
 
     // Waits until nothing holds one of the places.
     public Task<UndoGroup> BeginGroupAsync(string description, UndoPlaces places, string? author = null, CancellationToken cancellationToken = default);
@@ -256,7 +276,10 @@ public sealed class UndoStep
     public string Description { get; }
     public IReadOnlyList<string?> Authors { get; }
     public UndoPlaces Places { get; }
+    public bool CanRedo { get; }                     // false when its undo would leave no redo
+    public string? PartWithoutUndo { get; }          // the barriers that its group recorded itself
     public bool IsInProgress { get; }
+    public bool IsPermanentlyRefused { get; }        // its undo, under a change without a step
     public UndoStep? FindBlockingStep();
 }
 
@@ -275,6 +298,7 @@ public interface IUndoEntry
     UndoPlaces Places => UndoPlaces.Everything;
     IUiDispatcher? Dispatcher => null;
     bool CanRedo => true;
+    bool ChecksContent => false;                     // read only next to a change that lost its step
     long EstimatedBytes => 0;
     ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(UndoReadiness.Ready);
     ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => new(UndoReadiness.Ready);
@@ -300,10 +324,28 @@ public sealed class UndoRefusedException : Exception
 
 public static class UndoEntryFactory
 {
-    public static IUndoEntry Create(string description, Action undo, Action redo, UndoPlaces? places = null, string? author = null);
-    public static IUndoEntry CreateWithoutRedo(string description, Action undo, UndoPlaces? places = null, string? author = null);
+    public static IUndoEntry Create(
+        string description,
+        Action undo,
+        Action redo,
+        UndoPlaces? places = null,
+        string? author = null,
+        Func<UndoReadiness>? checkUndo = null,
+        Func<UndoReadiness>? checkRedo = null,
+        long estimatedBytes = 0
+    );
 
-    // Each has an overload whose delegates are Func<CancellationToken, ValueTask>.
+    public static IUndoEntry CreateWithoutRedo(
+        string description,
+        Action undo,
+        UndoPlaces? places = null,
+        string? author = null,
+        Func<UndoReadiness>? checkUndo = null,
+        long estimatedBytes = 0
+    );
+
+    // Each has an overload whose delegates are Func<CancellationToken, ValueTask>, and overloads with
+    // Func<Task> in the place of each Action, which C# prefers for an async lambda.
 }
 
 public sealed record UndoCaptureRequest<TState>
@@ -349,6 +391,7 @@ public sealed record UndoResult(UndoOutcome Outcome, string? Description, string
 {
     public UndoStep? Step { get; init; }
     public UndoStep? BlockingStep { get; init; }
+    public bool IsPermanent { get; init; }           // the same call is refused again
     public Exception? Exception { get; init; }
 }
 

@@ -44,6 +44,24 @@ public sealed class FileOperationPlannerRenameTests
 	}
 
 	[TestMethod]
+	public void PlansOfOneItem_WithTheNamesOfTheSystem_ReadNoFolder()
+	{
+		FakeWritableFileTree tree = new(TestPaths.Root, ignoreCase: FileNamePolicy.ForCurrentPlatform.PathComparison.IgnoreCase);
+		FileOperationPlanner planner = new(tree);
+		string file = tree.AddFile("a.txt");
+		string folder = tree.AddFolder("folder");
+		_ = tree.AddFile("b.txt");
+
+		Assert.IsFalse(planner.PlanRename(file, "c.txt").IsRefused);
+		Assert.IsTrue(planner.PlanRename(file, "b.txt").IsRefused);
+		Assert.IsFalse(planner.PlanCreate(tree.Root, "folder/c.txt", isFolder: false).IsRefused);
+		Assert.IsTrue(planner.PlanCreate(tree.Root, "b.txt", isFolder: false).IsRefused);
+		Assert.IsEmpty(planner.FindTransferConflicts([file], folder));
+
+		Assert.AreEqual(0, tree.ReadCount, "A listing grows with the folder, so many operations in one folder would take ever longer.");
+	}
+
+	[TestMethod]
 	public void PlanRename_ThatOnlyChangesTheCase_GoesThroughATemporaryName()
 	{
 		string file = _tree.AddFile("a.txt");

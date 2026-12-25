@@ -2,6 +2,7 @@ using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.History;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.Undo;
@@ -109,6 +110,29 @@ public sealed class DocumentHistoryTrackerTests
 
 		Assert.AreSequenceEqual(["Rename"], [.. history.UndoSteps.Select(step => step.Description)]);
 		Assert.IsTrue(histories.UndoTracker.TryGetHistory(opened.DocumentUri, out _));
+	}
+
+	[TestMethod]
+	public async Task ClosingTheLastView_WhileTheHostBlocksTheUndo_KeepsTheSharedStepOfTheOtherHistory()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+		UndoHistory other = histories.UndoTracker.CreateHistory("other");
+
+		using (histories.UndoTracker.BeginGroup("Rename"))
+		{
+			history.Record(Entry("Rename here"));
+			other.Record(Entry("Rename there"));
+		}
+
+		using (history.BlockUndo("Edit in a window"))
+			host.Coordinator.DetachView(host.View);
+
+		Assert.AreEqual("Rename", other.NextUndo?.Description);
 	}
 
 	[TestMethod]
@@ -343,7 +367,7 @@ public sealed class DocumentHistoryTrackerTests
 		Assert.IsNull(Create(author: null).Author);
 		_ = Assert.ThrowsExactly<ArgumentException>(() => Create(" "));
 
-		IUndoEntry Create(string? author) => histories.CreateTextEntry(opened.DocumentUri, "Edit", beforeText: "a", afterText: "b", author);
+		IUndoEntry Create(string? author) => histories.CreateTextEntry(histories.GetOrCreateHistory(opened.DocumentUri), "Edit", beforeText: "a", afterText: "b", author);
 	}
 
 	[TestMethod]
@@ -360,7 +384,7 @@ public sealed class DocumentHistoryTrackerTests
 			TestContext.CancellationToken
 		);
 
-		history.Record(histories.CreateTextEntry(documentUri: opened.DocumentUri, description: "Edit", beforeText: "initial", afterText: "edited"));
+		history.Record(histories.CreateTextEntry(history, description: "Edit", beforeText: "initial", afterText: "edited"));
 
 		Assert.AreEqual(UndoOutcome.Applied, (await histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
 		Assert.AreEqual("initial", await histories.PublishAndReadTextAsync(opened.DocumentUri, TestContext.CancellationToken));
@@ -395,7 +419,7 @@ public sealed class DocumentHistoryTrackerTests
 			TestContext.CancellationToken
 		);
 
-		history.Record(histories.CreateTextEntry(documentUri: opened.DocumentUri, description: "Edit", beforeText: "initial", afterText: "edited"));
+		history.Record(histories.CreateTextEntry(history, description: "Edit", beforeText: "initial", afterText: "edited"));
 
 		using var canceling = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
 
@@ -424,7 +448,7 @@ public sealed class DocumentHistoryTrackerTests
 			TestContext.CancellationToken
 		);
 
-		history.Record(histories.CreateTextEntry(documentUri: opened.DocumentUri, description: "Edit", beforeText: "initial", afterText: "edited"));
+		history.Record(histories.CreateTextEntry(history, description: "Edit", beforeText: "initial", afterText: "edited"));
 
 		using var canceled = new CancellationTokenSource();
 
@@ -468,6 +492,43 @@ public sealed class DocumentHistoryTrackerTests
 		view.OnPublish = cancellation.Cancel;
 
 		_ = await Assert.ThrowsExactlyAsync<OperationCanceledException>(async () => await histories.PublishAsync(ofDocument, cancellation.Token));
+	}
+
+	// The publication asks the view on its own thread, and the entry has no dispatcher, so it touches what the caller's thread owns.
+	[TestMethod]
+	public async Task AnUndoAndARedo_RunTheEntryOnTheThreadOfTheCaller_AlsoWhenAViewBelongsToAnotherWindow()
+	{
+		using var main = new DedicatedThreadDispatcher("main");
+		using var window = new DedicatedThreadDispatcher("window");
+
+		await using var host = new CoordinatorTestHost(customDispatch: action => main.InvokeAsync(action));
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = (
+			await host.Coordinator.OpenWithViewAsync(
+				host.DocumentPath,
+				new GatedWindowView("window", window),
+				cancellationToken: TestContext.CancellationToken
+			)
+		).Snapshot!;
+
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+		List<bool> isOnMain = [];
+
+		history.Record(UndoEntryFactory.Create("Bookmark", () => isOnMain.Add(main.CheckAccess()), () => isOnMain.Add(main.CheckAccess())));
+
+		async Task RunAsync()
+		{
+			Assert.AreEqual(UndoOutcome.Applied, (await histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
+			Assert.AreEqual(UndoOutcome.Applied, (await histories.RedoAsync(history, TestContext.CancellationToken)).Outcome);
+		}
+
+		Task run = Task.CompletedTask;
+
+		await main.InvokeAsync(() => run = RunAsync());
+		await run.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken);
+
+		Assert.AreSequenceEqual([true, true], isOnMain);
 	}
 
 	[TestMethod]
@@ -553,7 +614,7 @@ public sealed class DocumentHistoryTrackerTests
 		).Snapshot!;
 
 		IUndoEntry entry = histories.CreateTextEntry(
-			documentUri: opened.DocumentUri,
+			histories.GetOrCreateHistory(opened.DocumentUri),
 			description: "Edit",
 			beforeText: "initial",
 			afterText: "edited"
@@ -584,7 +645,7 @@ public sealed class DocumentHistoryTrackerTests
 			TestContext.CancellationToken
 		);
 
-		history.Record(histories.CreateTextEntry(documentUri: opened.DocumentUri, description: "Edit", beforeText: "initial", afterText: "edited"));
+		history.Record(histories.CreateTextEntry(history, description: "Edit", beforeText: "initial", afterText: "edited"));
 
 		// The tracker publishes first, and the check of the entry publishes again; the token is canceled in the second publication.
 		int publications = 0;
@@ -612,7 +673,7 @@ public sealed class DocumentHistoryTrackerTests
 		var missing = DocumentUri.FromLocalPath(Path.Combine(host.FolderPath, "missing.txt"));
 		UndoHistory history = histories.GetOrCreateHistory(missing);
 
-		history.Record(histories.CreateTextEntry(documentUri: missing, description: "Edit", beforeText: "a", afterText: "b"));
+		history.Record(histories.CreateTextEntry(history, description: "Edit", beforeText: "a", afterText: "b"));
 
 		UndoResult result = await histories.UndoAsync(history, TestContext.CancellationToken);
 
@@ -631,7 +692,7 @@ public sealed class DocumentHistoryTrackerTests
 
 		await File.WriteAllTextAsync(host.DocumentPath, "edited", TestContext.CancellationToken);
 
-		history.Record(histories.CreateTextEntry(documentUri: uri, description: "Edit", beforeText: "initial", afterText: "edited"));
+		history.Record(histories.CreateTextEntry(history, description: "Edit", beforeText: "initial", afterText: "edited"));
 
 		Assert.IsFalse(host.Store.TryGetSnapshot(uri, out _));
 		Assert.AreEqual(UndoOutcome.Applied, (await histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
@@ -653,13 +714,224 @@ public sealed class DocumentHistoryTrackerTests
 
 		await File.WriteAllTextAsync(host.DocumentPath, "changed by another program", TestContext.CancellationToken);
 
-		history.Record(histories.CreateTextEntry(documentUri: uri, description: "Edit", beforeText: "initial", afterText: "edited"));
+		history.Record(histories.CreateTextEntry(history, description: "Edit", beforeText: "initial", afterText: "edited"));
 
 		UndoResult result = await histories.UndoAsync(history, TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.IsTrue(history.CanUndo);
 		Assert.AreEqual("changed by another program", await File.ReadAllTextAsync(host.DocumentPath, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task ATextEntry_FollowsItsDocumentToTheNewNameAndLeavesTheOldFile(bool isSaveAs)
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+		string newPath = Path.Combine(host.FolderPath, "new-name.lua");
+
+		await EditAndSaveAsync(host, opened.DocumentUri, "edited");
+		history.Record(histories.CreateTextEntry(history, "Edit", beforeText: "initial", afterText: "edited"));
+
+		// A run before the move must not tie the entry to the old name.
+		Assert.AreEqual(UndoOutcome.Applied, (await histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await histories.RedoAsync(history, TestContext.CancellationToken)).Outcome);
+
+		await SaveAsync(host, opened.DocumentUri);
+		await MoveAsync(host, opened.DocumentUri, newPath, isSaveAs);
+
+		// Another file with the same text has the old name now, as a save-as leaves it.
+		await File.WriteAllTextAsync(host.DocumentPath, "edited", TestContext.CancellationToken);
+
+		UndoResult undone = await histories.UndoAsync(history, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual("initial", await histories.PublishAndReadTextAsync(DocumentUri.FromLocalPath(newPath), TestContext.CancellationToken));
+		Assert.AreEqual("edited", await File.ReadAllTextAsync(host.DocumentPath, TestContext.CancellationToken));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await histories.RedoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("edited", await histories.PublishAndReadTextAsync(DocumentUri.FromLocalPath(newPath), TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task ATextEntry_FollowsADocumentThatNoViewShows(bool isSaveAs)
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentUri uri = (await host.Coordinator.OpenAsync(host.DocumentPath, s_openOptions, TestContext.CancellationToken)).Snapshot!.DocumentUri;
+		UndoHistory history = histories.GetOrCreateHistory(uri);
+		string newPath = Path.Combine(host.FolderPath, "new-name.lua");
+
+		await EditAndSaveAsync(host, uri, "edited");
+		history.Record(histories.CreateTextEntry(history, "Edit", beforeText: "initial", afterText: "edited"));
+
+		await MoveAsync(host, uri, newPath, isSaveAs);
+		await File.WriteAllTextAsync(host.DocumentPath, "edited", TestContext.CancellationToken);
+
+		UndoResult undone = await histories.UndoAsync(history, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual("initial", await histories.PublishAndReadTextAsync(DocumentUri.FromLocalPath(newPath), TestContext.CancellationToken));
+		Assert.AreEqual("edited", await File.ReadAllTextAsync(host.DocumentPath, TestContext.CancellationToken));
+		Assert.AreSame(history, histories.GetOrCreateHistory(DocumentUri.FromLocalPath(newPath)));
+	}
+
+	[TestMethod]
+	public async Task ADocumentThatMovedWithoutAView_BringsItsHistoryToTheViewThatOpensIt()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentUri uri = (await host.Coordinator.OpenAsync(host.DocumentPath, s_openOptions, TestContext.CancellationToken)).Snapshot!.DocumentUri;
+		UndoHistory history = histories.GetOrCreateHistory(uri);
+		string newPath = Path.Combine(host.FolderPath, "new-name.lua");
+
+		await EditAndSaveAsync(host, uri, "edited");
+		history.Record(histories.CreateTextEntry(history, "Edit", beforeText: "initial", afterText: "edited"));
+
+		await MoveAsync(host, uri, newPath, isSaveAs: false);
+		_ = await host.Coordinator.OpenWithViewAsync(newPath, host.View, s_openOptions, TestContext.CancellationToken);
+
+		Assert.IsTrue(histories.TryGetHistory(DocumentUri.FromLocalPath(newPath), out UndoHistory? found));
+		Assert.AreSame(history, found);
+		Assert.IsTrue(history.CanUndo);
+	}
+
+	// The file of the history is gone, and what lies at its name now is another one until that leaves again.
+	[TestMethod]
+	public async Task ARenameToTheNameOfAFileThatIsGone_TakesTheNameFromItsHistoryUntilTheRenameIsTakenBack()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		string otherPath = Path.Combine(host.FolderPath, "other.lua");
+		var otherUri = DocumentUri.FromLocalPath(otherPath);
+		UndoHistory gone = histories.GetOrCreateHistory(otherUri);
+
+		gone.Record(histories.CreateTextEntry(gone, "Edit", beforeText: "before", afterText: "initial"));
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+
+		await MoveAsync(host, opened.DocumentUri, otherPath, isSaveAs: false);
+
+		Assert.AreSame(history, histories.GetOrCreateHistory(otherUri));
+
+		// The moved file happens to hold the text that the change of the other one left.
+		UndoResult refused = await gone.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.AreEqual("initial", File.ReadAllText(otherPath));
+
+		await MoveAsync(host, otherUri, opened.DocumentUri.LocalPath!, isSaveAs: false);
+
+		Assert.AreSame(gone, histories.GetOrCreateHistory(otherUri));
+		Assert.AreSame(history, histories.GetOrCreateHistory(opened.DocumentUri));
+		Assert.AreEqual(1, gone.UndoSteps.Count);
+	}
+
+	// The view of a host with no editor engine records an entry for each change, and the host can add one of its own.
+	[TestMethod]
+	public async Task AStepWithAChangeOfTheHostOverATextEntry_IsCheckedByWhatTheChangeWillLeave()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+
+		await EditAndSaveAsync(host, opened.DocumentUri, "newest");
+
+		IUndoEntry text = histories.CreateTextEntry(history, "Edit", beforeText: "initial", afterText: "edited");
+		IUndoEntry over = histories.CreateTextEntry(history, "Format", beforeText: "edited", afterText: "newest");
+
+		using (histories.UndoTracker.BeginGroup("Clean up"))
+		{
+			history.Record(text);
+			history.Record(new HostTextChange(over, files => histories.ForeseeText(files, history, "edited")));
+		}
+
+		UndoResult undone = await history.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.IsTrue(host.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current));
+		Assert.AreEqual("initial", current.Content);
+	}
+
+	[TestMethod]
+	public async Task AClosedView_KeepsTheHistoryThatAnOpenGroupChanged()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+
+		using (histories.UndoTracker.BeginGroup("Clean up"))
+		{
+			history.Record(histories.CreateTextEntry(history, "Edit", beforeText: "initial", afterText: "edited"));
+			host.Coordinator.DetachView(host.View);
+		}
+
+		Assert.IsTrue(histories.TryGetHistory(opened.DocumentUri, out UndoHistory? kept));
+		Assert.AreSame(history, kept);
+		Assert.AreEqual("Clean up", history.NextUndo?.Description);
+	}
+
+	private async Task EditAndSaveAsync(CoordinatorTestHost host, DocumentUri uri, string text)
+	{
+		Assert.IsTrue(host.Store.TryGetSnapshot(uri, out DocumentSnapshot? snapshot));
+
+		_ = await host.Coordinator.ReplaceAsync(new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat), TestContext.CancellationToken);
+
+		await SaveAsync(host, uri);
+	}
+
+	private async Task SaveAsync(CoordinatorTestHost host, DocumentUri uri)
+	{
+		Assert.IsTrue(host.Store.TryGetSnapshot(uri, out DocumentSnapshot? snapshot));
+
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await host.Coordinator.SaveAsync(
+			new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsTrue(saved.StoreResult?.Succeeded, saved.StoreResult?.Failure?.Message);
+	}
+
+	private async Task MoveAsync(CoordinatorTestHost host, DocumentUri uri, string newPath, bool isSaveAs)
+	{
+		Assert.IsTrue(host.Store.TryGetSnapshot(uri, out DocumentSnapshot? snapshot));
+
+		if (isSaveAs)
+		{
+			DocumentSaveAsResult saved = (
+				await host.Coordinator.SaveAsAsync(
+					new DocumentSaveAsRequest(snapshot.Identity, snapshot.OnDiskStamp, newPath),
+					TestContext.CancellationToken
+				)
+			).StoreResult;
+
+			Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, saved.Outcome, saved.Failure?.Message);
+			return;
+		}
+
+		DocumentRenameResult renamed = (
+			await host.Coordinator.RenameAsync(
+				new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, newPath),
+				TestContext.CancellationToken
+			)
+		).StoreResult;
+
+		Assert.AreEqual(DocumentRenameOutcome.Renamed, renamed.Outcome, renamed.Failure?.Message);
 	}
 
 	[TestMethod]
@@ -681,7 +953,7 @@ public sealed class DocumentHistoryTrackerTests
 		using (histories.UndoTracker.BeginGroup("Rename"))
 		{
 			history.Record(
-				histories.CreateTextEntry(documentUri: opened.DocumentUri, description: "Rename here", beforeText: "initial", afterText: "edited")
+				histories.CreateTextEntry(history, description: "Rename here", beforeText: "initial", afterText: "edited")
 			);
 
 			other.Record(Entry("Rename there"));
@@ -712,9 +984,9 @@ public sealed class DocumentHistoryTrackerTests
 		var uri = DocumentUri.FromLocalPath(host.DocumentPath);
 		List<string> grants = [];
 
-		DocumentRecordingLease first = histories.JoinRecording(uri, text => grants.Add($"first {text}"));
-		DocumentRecordingLease second = histories.JoinRecording(uri, text => grants.Add($"second {text}"));
-		DocumentRecordingLease third = histories.JoinRecording(uri, text => grants.Add($"third {text}"));
+		DocumentRecordingLease first = histories.JoinRecording(uri, new FakePublishingView("recorder"), text => grants.Add($"first {text}"));
+		DocumentRecordingLease second = histories.JoinRecording(uri, new FakePublishingView("recorder"), text => grants.Add($"second {text}"));
+		DocumentRecordingLease third = histories.JoinRecording(uri, new FakePublishingView("recorder"), text => grants.Add($"third {text}"));
 
 		Assert.AreSame(first.History, histories.GetOrCreateHistory(uri));
 		Assert.AreSame(first.History, third.History);
@@ -755,8 +1027,8 @@ public sealed class DocumentHistoryTrackerTests
 		var uri = DocumentUri.FromLocalPath(host.DocumentPath);
 		int grantThread = -1;
 
-		DocumentRecordingLease first = histories.JoinRecording(uri, _ => { });
-		DocumentRecordingLease second = histories.JoinRecording(uri, _ => grantThread = Environment.CurrentManagedThreadId);
+		DocumentRecordingLease first = histories.JoinRecording(uri, new FakePublishingView("recorder"), _ => { });
+		DocumentRecordingLease second = histories.JoinRecording(uri, new FakePublishingView("recorder"), _ => grantThread = Environment.CurrentManagedThreadId);
 
 		int releaseThread = -1;
 
@@ -786,8 +1058,8 @@ public sealed class DocumentHistoryTrackerTests
 		var uri = DocumentUri.FromLocalPath(host.DocumentPath);
 		InvalidOperationException failure = new("the recorder failed to start");
 
-		DocumentRecordingLease first = histories.JoinRecording(uri, _ => { });
-		DocumentRecordingLease second = histories.JoinRecording(uri, _ => throw failure);
+		DocumentRecordingLease first = histories.JoinRecording(uri, new FakePublishingView("recorder"), _ => { });
+		DocumentRecordingLease second = histories.JoinRecording(uri, new FakePublishingView("recorder"), _ => throw failure);
 
 		first.Release("text");
 
@@ -795,5 +1067,16 @@ public sealed class DocumentHistoryTrackerTests
 		Assert.IsTrue(second.IsRecording, "The line moved on although the grant failed.");
 
 		second.Dispose();
+	}
+
+	private sealed class HostTextChange(IUndoEntry inner, Func<FileForecast, FileForecast> foreseeUndo) : IUndoEntry, IForeseeableFileChange
+	{
+		public string Description => inner.Description;
+
+		public ValueTask UndoAsync(CancellationToken cancellationToken) => inner.UndoAsync(cancellationToken);
+
+		public ValueTask RedoAsync(CancellationToken cancellationToken) => inner.RedoAsync(cancellationToken);
+
+		public FileForecast Foresee(FileForecast files, bool isRedo) => foreseeUndo(files);
 	}
 }

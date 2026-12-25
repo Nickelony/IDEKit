@@ -304,9 +304,14 @@ internal sealed class DocumentRelocator
 
 		string? leftoverPath = replaced is null ? null : await replaced.DiscardAsync().ConfigureAwait(false);
 
-		FileStamp movedStamp =
-			move.ObservedOnDiskStamp
-			?? await _io.ResolveMovedStampAsync(destinationUri.GetFilePath(), request.ExpectedOnDiskStamp, cancellationToken).ConfigureAwait(false);
+		FileStamp movedStamp = await _io
+			.ResolveMovedStampAsync(
+				destinationUri.GetFilePath(),
+				reportedStamp: move.ObservedOnDiskStamp,
+				expectedStamp: request.ExpectedOnDiskStamp,
+				cancellationToken
+			)
+			.ConfigureAwait(false);
 
 		return CompleteRename(request, document, destinationUri, onDiskStamp: movedStamp, leftoverPath);
 	}

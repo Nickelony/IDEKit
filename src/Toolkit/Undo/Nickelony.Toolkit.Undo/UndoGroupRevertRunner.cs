@@ -43,10 +43,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			];
 		}
 
-		UndoResult result = await RunAsync(touched, cancellationToken).ConfigureAwait(true);
-		_changes.Complete(tracker);
-
-		return Answer(result);
+		return Answer(await RunAsync(touched, cancellationToken).ConfigureAwait(true));
 	}
 
 	/// <summary>
@@ -62,18 +59,12 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 
 		return result.Outcome switch
 		{
-			UndoOutcome.Applied => new UndoResult(
-				UndoOutcome.Incomplete,
-				group.Description,
-				$"Part of {name} could not be taken back, because {loss.Cause}, "
-					+ (loss.IsWrittenOver ? "which wrote over that part. " : "so the document still holds that part. ")
-					+ "The rest was taken back."
-			),
+			UndoOutcome.Applied => result.ToIncomplete(loss.ExplainIncomplete(group.Description)),
 			UndoOutcome.NothingToApply => new UndoResult(
 				UndoOutcome.Incomplete,
 				group.Description,
 				$"{name} could not be taken back, because {loss.Cause}, "
-					+ (loss.IsWrittenOver ? "which wrote over its changes." : "so the document still holds its changes.")
+					+ (loss.IsWrittenOver ? "which wrote over its changes." : loss.IsCleared ? "which forgot its changes." : "so the document still holds its changes.")
 			),
 			UndoOutcome.Failed => result,
 
@@ -81,9 +72,11 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			// undoable.
 			_ => result with
 			{
-				Message = $"{result.Message} Some or all of {name} "
-					+ (loss.IsWrittenOver ? "was written over" : "stays in the document")
-					+ $" with no step to undo, because {loss.Cause}.",
+				Message = result.MessageWith(
+					$"Some or all of {name} "
+						+ (loss.IsWrittenOver ? "was written over with" : loss.IsCleared ? "has" : "stays in the document with")
+						+ $" no step to undo, because {loss.Cause}."
+				),
 			},
 		};
 	}
@@ -100,9 +93,19 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			if (tracker.Change(() => BeginLocked(run)) is { } early)
 				return early;
 
-			return _playback is { } playback
-				? await PlayAsync(run, playback, cancellationToken).ConfigureAwait(true)
-				: throw new InvalidOperationException("The revert holds its histories without a playback.");
+			if (_playback is not { } playback)
+				throw new InvalidOperationException("The revert holds its histories without a playback.");
+
+			UndoStepRunner runner = new(tracker, run, playback, () => RefuseLocked(playback));
+			UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
+
+			return tracker.Change(() =>
+			{
+				UndoResult ended = runner.ReviewLocked(result);
+				Timeline.EndRevert(playback, ended.Outcome, runner.Gone, _changes);
+
+				return ended;
+			});
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -110,7 +113,9 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 		}
 		finally
 		{
+			// No await comes between the change of the lists and this, so no other work of the thread finds the change before its events.
 			run.End();
+			_changes.Complete(tracker);
 		}
 	}
 
@@ -138,33 +143,27 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 		return null;
 	}
 
-	private async ValueTask<UndoResult> PlayAsync(UndoRun run, UndoPlayback playback, CancellationToken cancellationToken)
-	{
-		UndoResult result = await new UndoStepRunner(tracker, run, playback, () => RefuseLocked(playback), requestedBy: null)
-			.RunAsync(cancellationToken)
-			.ConfigureAwait(true);
-
-		tracker.Change(() => Timeline.EndRevert(playback, result.Outcome, _changes));
-
-		return result;
-	}
-
 	private UndoResult? RefuseLocked(UndoPlayback playback)
 	{
 		UndoStep? blocking = Timeline.FindBlockingStep(playback.Part, _caller, whole: Content);
 
-		if (blocking is null && Content.Pin?.IfDone is null)
+		if (blocking is null && Content.Pin?.IfDone is null && playback.Part.ForgottenIn is null)
 			return null;
+
+		string reason = blocking is { IsInProgress: true }
+			? string.Empty
+			: $"Another change reached the history after \"{group.Description}\" began, so taking it back would undo over that change. ";
 
 		return new UndoResult(
 			UndoOutcome.Refused,
 			group.Description,
-			$"Another change reached the history after \"{group.Description}\" began, so taking it back would undo over that change. "
+			reason
 				+ (blocking is null ? string.Empty : $"{blocking.ExplainWay(playback.Part, from: null)} ")
 				+ "Nothing was taken back, and the group commits as its disposal would."
 		)
 		{
 			BlockingStep = blocking,
+			IsPermanent = (playback.Part.ForgottenIn ?? blocking?.Node?.ForgottenIn) is not null,
 		};
 	}
 

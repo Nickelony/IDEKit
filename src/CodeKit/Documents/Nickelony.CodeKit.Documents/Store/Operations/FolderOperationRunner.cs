@@ -320,7 +320,10 @@ internal sealed class FolderOperationRunner
 
 		Plan<DocumentFolderDeleteResult> plan = new()
 		{
-			Validate = (_, _) => null,
+			// The gates and the delete reservations are taken under the same lock, so no document can change after this check.
+			Validate = (documents, _) => HasUnexpectedDocument(request, documents)
+				? CreateFolderDeleteResult(request, DocumentFolderDeleteOutcome.StaleVersion, CreateSnapshots(documents))
+				: null,
 
 			PostGateSetup = documents =>
 			{
@@ -355,6 +358,16 @@ internal sealed class FolderOperationRunner
 		};
 
 		return await RunAsync(folderId, destinationFolderId: null, plan, cancellationToken).ConfigureAwait(false);
+	}
+
+	private static bool HasUnexpectedDocument(DocumentFolderDeleteRequest request, List<LogicalDocument> documents)
+	{
+		if (request.ExpectedDocuments is not { } expected)
+			return false;
+
+		HashSet<(DocumentKey Key, long Version)> versions = [.. expected.Select(identity => (identity.DocumentKey, identity.Version))];
+
+		return documents.Exists(document => !versions.Contains((document.DocumentKey, document.Version)));
 	}
 
 	private DocumentFolderDeleteResult CreateDeleteAbortResult(
@@ -690,14 +703,13 @@ internal sealed class FolderOperationRunner
 
 			leftoverPath = replaced is null ? null : await replaced.DiscardAsync().ConfigureAwait(false);
 
-			// A cross-volume move may rewrite each file, so the destination stamps are re-captured before the
-			// rebase; keeping the pre-move stamp would make the next write of a descendant conflict against
-			// the store's own move. A capture failure falls back to the tracked stamp.
+			// The move of a folder reports no stamp of the files, which a move across volumes writes anew.
 			for (int index = 0; index < documents.Count; index++)
 			{
 				movedStamps[index] = await _io.ResolveMovedStampAsync(
 						destinationUris[index].GetFilePath(),
-						documents[index].OnDiskStamp,
+						reportedStamp: null,
+						expectedStamp: documents[index].OnDiskStamp,
 						linkedCancellation.Token
 					)
 					.ConfigureAwait(false);
@@ -827,6 +839,20 @@ internal sealed class FolderOperationRunner
 		CancellationTokenSource linkedCancellation
 	)
 	{
+		if (request.CheckPreconditionAsync is { } checkPreconditionAsync && !await checkPreconditionAsync(linkedCancellation.Token).ConfigureAwait(false))
+		{
+			return CreateFolderDeleteResult(
+				request,
+				outcome: DocumentFolderDeleteOutcome.ExternalFileConflict,
+				snapshots: CreateSnapshotsUnderLock(documents),
+
+				failure: new DocumentOperationFailure(
+					DocumentOperationFailureCodes.ExternalFileConflict,
+					$"The content of '{folderId}' changed before the folder deletion."
+				)
+			);
+		}
+
 		// The normalized folder id is handed to the file system, matching the file delete path.
 		FileDeleteResult deletion = await _fileSystem.DeleteDirectoryAsync(folderId, linkedCancellation.Token).ConfigureAwait(false);
 

@@ -38,7 +38,8 @@ Console.WriteLine($"{undo.Outcome}: {level.NextRedo?.Description}");  // Applied
 
 ## Remarks
 
-- **An entry describes itself and checks itself.** A check answers ready, blocked or obsolete, so an entry whose objects are gone is dropped instead of corrupting the state.
+- **An entry describes itself and checks itself.** A check answers ready, blocked or obsolete, so an entry
+  whose objects are gone is dropped instead of corrupting the state, and the result names it.
 - **A capture records the state before and after a change** as one entry that swaps the two, so no class is written for a change of a property.
 - **A spanning entry sits on several histories** and runs only when no later step lies over it in any of them. A refusal names the step in the way, and the host undoes that one, undoes only the part of one history, or discards the entry.
 - **Several authors share one history.** A step names who made it and which places it changed, and `UndoHistory.ForAuthor` undoes the steps of one author past those of others in other places. A host with one author names neither.
@@ -48,7 +49,7 @@ Console.WriteLine($"{undo.Outcome}: {level.NextRedo?.Description}");  // Applied
 - **A failure sets a barrier** for the places of its step, because the other entries there were made for a state that is gone, and a run reports its result through `UndoTracker.RunCompleted`.
 - **Recording and reading are safe from any thread**, and an entry that touches a thread-affine object names its dispatcher.
 
-The [undo guide](https://github.com/Nickelony/Toolkit/blob/main/docs/UndoGuide.md) owns the entry contract, the groups, the spanning rules and the saved point, and the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/UndoHistoryDesign.md) owns the reasons.
+The [undo guide](https://github.com/Nickelony/Toolkit/blob/main/docs/UndoGuide.md) owns the entry contract, the groups and the saved point, the [guide for several authors](https://github.com/Nickelony/Toolkit/blob/main/docs/UndoAuthorsGuide.md) the places and the steps over several histories, and the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/UndoHistoryDesign.md) owns the reasons.
 
 ## License
 

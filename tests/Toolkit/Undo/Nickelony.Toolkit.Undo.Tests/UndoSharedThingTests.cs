@@ -1,13 +1,13 @@
 namespace Nickelony.Toolkit.Undo.Tests;
 
 /// <summary>
-/// A texture that one author adds and that rooms use, where each paint names the texture as a place of its own.
+/// A texture that authors add and remove and that rooms use, where each paint names a place of its own below the texture.
 /// </summary>
 [TestClass]
 public sealed class UndoSharedThingTests
 {
 	private readonly HashSet<string> _textures = [];
-	private readonly Dictionary<int, string?> _rooms = new() { [2] = null, [3] = null };
+	private readonly Dictionary<int, string?> _rooms = new() { [2] = null, [3] = null, [4] = null };
 
 	private readonly UndoTracker _tracker = new();
 	private readonly UndoHistory _level;
@@ -34,16 +34,33 @@ public sealed class UndoSharedThingTests
 	}
 
 	[TestMethod]
-	public async Task APaint_WaitsForALaterPaintOfAnotherRoomWithTheSameTexture()
+	public async Task APaint_GoesPastThePaintsOfOthersWithTheSameTexture_InBothDirections()
 	{
 		AddTexture("ada");
 		Paint(2, "ada");
 		Paint(3, "bob");
 
-		UndoResult refused = await _level.ForAuthor("ada").UndoAsync(TestContext.CancellationToken);
+		Assert.AreEqual(UndoOutcome.Applied, (await _level.ForAuthor("ada").UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await _level.ForAuthor("bob").UndoAsync(TestContext.CancellationToken)).Outcome);
+
+		Paint(4, "ada");
+		Assert.AreEqual(UndoOutcome.Applied, (await _level.ForAuthor("bob").RedoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("grass", _rooms[3]);
+	}
+
+	[TestMethod]
+	public async Task ARemovedTexture_KeepsAPaintThatWouldPutItBackFromItsUndo()
+	{
+		AddTexture("ada");
+		Paint(3, "bob");
+		Paint(3, "bob", texture: null);
+		RemoveTexture("ada");
+
+		UndoResult refused = await _level.ForAuthor("bob").UndoAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
-		Assert.AreEqual("Paint room 3", refused.BlockingStep?.Description);
+		Assert.AreEqual("Remove texture 'grass'", refused.BlockingStep?.Description);
+		Assert.IsNull(_rooms[3]);
 	}
 
 	// All checks of a step run before its first entry, so the paint of the batch itself still uses the texture then.
@@ -77,18 +94,35 @@ public sealed class UndoSharedThingTests
 		);
 	}
 
-	private void Paint(int room, string author)
+	private void RemoveTexture(string author)
+	{
+		_ = _textures.Remove("grass");
+
+		_level.Record(
+			UndoEntryFactory.Create(
+				"Remove texture 'grass'",
+				undo: () => _textures.Add("grass"),
+				redo: () => _textures.Remove("grass"),
+				author: author,
+				places: UndoPlaces.Of("textures/grass")
+			)
+		);
+	}
+
+	private void Paint(int room, string author, string? texture = "grass")
 	{
 		string? before = _rooms[room];
-		_rooms[room] = "grass";
+		_rooms[room] = texture;
+
+		IEnumerable<string> used = new[] { before, texture }.OfType<string>().Select(name => $"textures/{name}/used-by/room{room}");
 
 		_level.Record(
 			UndoEntryFactory.Create(
 				$"Paint room {room}",
 				undo: () => _rooms[room] = before,
-				redo: () => _rooms[room] = "grass",
+				redo: () => _rooms[room] = texture,
 				author: author,
-				places: UndoPlaces.Of($"rooms/{room}/geometry", "textures/grass")
+				places: UndoPlaces.Of([$"rooms/{room}/geometry", .. used])
 			)
 		);
 	}

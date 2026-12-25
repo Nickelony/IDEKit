@@ -56,11 +56,11 @@ public sealed class UndoDepthTests
 	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
-	public void AnOpenGroupInAHistoryWithoutSteps_HoldsOnlyThePlacesThatItTook(bool takesPlaces)
+	public void AnOpenGroupInAHistoryWithoutSteps_HoldsWhatItChanged_AsAnywhereElse(bool takesPlaces)
 	{
 		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 0 });
 
-		using UndoGroup? group = host.InOwnFlow(() =>
+		UndoGroup? group = host.InOwnFlow(() =>
 			takesPlaces
 				? host.Level.TryBeginGroup("Script", UndoPlaces.Of("r1"), out UndoGroup? taken, out _) ? taken : null
 				: host.Tracker.BeginGroup("Script")
@@ -68,32 +68,170 @@ public sealed class UndoDepthTests
 
 		_ = host.Write(null, "r1/a", "1", group);
 
-		Assert.AreEqual(!takesPlaces, host.Level.TryBeginSave("Save", out UndoSaveHandle? save, out UndoStep? holder));
-		Assert.AreEqual(takesPlaces ? "Script" : null, holder?.Description);
+		Assert.IsFalse(host.Level.TryBeginSave("Save", out _, out UndoStep? holder));
+		Assert.AreEqual("Script", holder?.Description);
 
-		save?.Dispose();
+		group?.Dispose();
+
+		Assert.IsTrue(host.Level.TryBeginSave("Save", out UndoSaveHandle? save, out _));
+		save.Dispose();
 	}
 
 	[TestMethod]
-	public void MaxDepthZero_DropsTheChildrenOfAGroupThatTouchThatHistory()
+	public async Task AGroupOverAHistoryWithoutSteps_IsAWholeStepOfTheOthers()
 	{
 		UndoTracker tracker = new();
 
 		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
 		UndoHistory on = tracker.CreateHistory("on");
 
-		RecordingUndoEntry droppedChild = new("dropped");
+		RecordingUndoEntry child = new("child");
 
 		using (tracker.BeginGroup("Step"))
 		{
-			off.Record(droppedChild);
-			on.Record(new RecordingUndoEntry("kept"));
+			off.Record(child);
+			on.Record(new RecordingUndoEntry("other"));
 		}
 
-		Assert.AreEqual(1, droppedChild.DisposeCount);
 		Assert.IsFalse(off.CanUndo);
-
 		Assert.AreSequenceEqual(["Step"], [.. on.UndoSteps.Select(step => step.Description)]);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await on.UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.Contains("undo child", child.Log, "A step runs as a whole.");
+		Assert.IsFalse(off.IsDirty);
+	}
+
+	[TestMethod]
+	public void AGroupOverHistoriesWithoutSteps_DisposesItsEntriesOnceItCommits()
+	{
+		UndoTracker tracker = new();
+		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
+		RecordingUndoEntry child = new("child");
+
+		off.StepChanged += (_, _) => Assert.Fail("The history shows no steps.");
+
+		using (tracker.BeginGroup("Step"))
+		{
+			off.Record(child);
+			Assert.AreEqual(0, child.DisposeCount);
+		}
+
+		Assert.AreEqual(1, child.DisposeCount);
+		Assert.IsTrue(off.IsDirty);
+	}
+
+	[TestMethod]
+	public void MaxDepth_OfAHistoryInUse_DropsTheOldestStepsAtOnce_AndBringsNoneBack()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		RecordingUndoEntry[] entries = [.. Enumerable.Range(0, 5).Select(index => new RecordingUndoEntry($"e{index}"))];
+		List<string> events = [];
+
+		foreach (RecordingUndoEntry entry in entries)
+			history.Record(entry);
+
+		history.StepChanged += (_, args) => events.Add($"{args.Kind} {args.Step.Description} {args.DropKind}");
+
+		Assert.AreEqual(100, history.MaxDepth);
+		history.MaxDepth = 2;
+
+		Assert.AreEqual("e4 | e3", UndoTestHost.Show(history.UndoSteps));
+		Assert.AreSequenceEqual(["Dropped e0 LimitReached", "Dropped e1 LimitReached", "Dropped e2 LimitReached"], events);
+		Assert.AreSequenceEqual([1, 1, 1, 0, 0], [.. entries.Select(entry => entry.DisposeCount)]);
+
+		history.MaxDepth = 3;
+		history.Record(new RecordingUndoEntry("e5"));
+
+		Assert.AreEqual("e5 | e4 | e3", UndoTestHost.Show(history.UndoSteps));
+		_ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => history.MaxDepth = -1);
+	}
+
+	[TestMethod]
+	public void MaxDepth_CountsForEachAuthor_WhenItChanges()
+	{
+		UndoTestHost host = new();
+
+		_ = host.Write("ada", "r1/a", "1");
+		_ = host.Write("grace", "r1/b", "2");
+		_ = host.Write("ada", "r1/a", "3");
+
+		host.Level.MaxDepth = 1;
+		Assert.AreEqual("3 | 2", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
+	[TestMethod]
+	public void MaxDepth_SetToZeroWhileAnEntryAnswersARecord_KeepsNothingOfTheRecord()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		RecordingUndoEntry newer = new("newer") { MergesWith = _ => false };
+
+		RecordingUndoEntry older = new("older")
+		{
+			MergesWith = _ =>
+			{
+				history.MaxDepth = 0;
+				return false;
+			},
+		};
+
+		history.Record(older);
+		history.Record(newer);
+		history.MaxDepth = 5;
+
+		Assert.IsEmpty(history.UndoSteps);
+		Assert.AreEqual(1, older.DisposeCount);
+		Assert.AreEqual(1, newer.DisposeCount);
+	}
+
+	[TestMethod]
+	public async Task MaxDepth_SetToZero_KeepsOnlyWhatAnotherHistoryShows_UntilItHasADepthAgain()
+	{
+		UndoTestHost host = new();
+		List<string> events = [];
+
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("both") { Places = UndoPlaces.Of("r1/a") }, [host.Level, host.Tree]);
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("undone") { Places = UndoPlaces.Of("r1/b") }, [host.Level, host.Tree]);
+		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+		_ = host.Write("ada", "r2/a", "own");
+
+		host.Level.StepChanged += (_, args) => events.Add($"{args.Kind} {args.Step.Description}");
+		host.Level.MaxDepth = 0;
+
+		Assert.AreSequenceEqual(["Dropped both", "Dropped own", "Dropped undone"], events);
+		Assert.IsFalse(host.Level.CanUndo);
+		Assert.IsFalse(host.Level.CanRedo);
+		Assert.IsTrue(host.Level.IsDirty);
+		Assert.AreEqual("both", UndoTestHost.Show(host.Tree.UndoSteps));
+		Assert.AreEqual("undone", UndoTestHost.Show(host.Tree.RedoSteps));
+
+		events.Clear();
+		host.Level.MaxDepth = 1;
+
+		Assert.AreSequenceEqual(["Recorded both", "Recorded undone", "Undone undone"], events);
+		Assert.AreEqual("both", UndoTestHost.Show(host.Level.UndoSteps));
+		Assert.AreEqual("undone", UndoTestHost.Show(host.Level.RedoSteps));
+	}
+
+	[TestMethod]
+	public async Task MaxDepth_LoweredDuringAnUndo_TakesEffectWhenTheUndoEnds()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		GatedUndoEntry slow = new("slow") { Places = UndoPlaces.Of("d") };
+
+		foreach (string place in (string[])["a", "b", "c"])
+			history.Record(new RecordingUndoEntry(place) { Places = UndoPlaces.Of(place) });
+
+		history.Record(slow);
+		ValueTask<UndoResult> undo = history.UndoAsync(TestContext.CancellationToken);
+		await slow.UndoStarted;
+
+		history.MaxDepth = 1;
+		slow.ReleaseUndo();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await undo).Outcome);
+		Assert.AreEqual("c", UndoTestHost.Show(history.UndoSteps));
+		Assert.AreEqual("slow", UndoTestHost.Show(history.RedoSteps));
 	}
 
 	[TestMethod]
@@ -154,7 +292,7 @@ public sealed class UndoDepthTests
 		Assert.AreEqual(UndoOutcome.Applied, (await history.RedoAsync(TestContext.CancellationToken)).Outcome);
 	}
 
-	// A step leaves with what it lies over, so the oldest step can hold on to the newest one.
+	// The oldest step is the one that changed last, because the group ended after the others.
 	[TestMethod]
 	public void ALimit_StaysExceeded_WhileTheOldestStepCannotLeaveWithoutTheNewestOne()
 	{
@@ -170,7 +308,7 @@ public sealed class UndoDepthTests
 		Assert.AreEqual("beside | typed | batch", UndoTestHost.Show(host.Level.UndoSteps), "\"typed\" was made over the begin of the group.");
 
 		_ = host.Write("ada", "r1/b", "newer", bytes: 10);
-		Assert.AreEqual("newer | beside", UndoTestHost.Show(host.Level.UndoSteps), "The two can leave now.");
+		Assert.AreEqual("newer | beside | typed", UndoTestHost.Show(host.Level.UndoSteps), "The group can leave now, and nothing goes with it.");
 	}
 
 	// A step that leaves takes the changes under it out of an open group, and these take the steps under them along.
@@ -193,7 +331,7 @@ public sealed class UndoDepthTests
 		Assert.AreEqual("beside | between | batch", UndoTestHost.Show(host.Level.UndoSteps));
 
 		_ = host.Write("ada", "r3/a", "newer", bytes: 10);
-		Assert.AreEqual("newer | beside", UndoTestHost.Show(host.Level.UndoSteps), "The two can leave now.");
+		Assert.AreEqual("newer | beside | between", UndoTestHost.Show(host.Level.UndoSteps), "The group can leave now, and nothing goes with it.");
 	}
 
 	// The capture of an open group began before everything else, so what came before the newest step lies over it too.
@@ -290,7 +428,7 @@ public sealed class UndoDepthTests
 		Assert.AreEqual("next", next?.Description);
 		Assert.AreSame(next, host.Level.NextUndo);
 		Assert.AreSame(next, host.Level.ForAuthor("ada").NextUndo);
-		Assert.HasCount(3, host.Level.ForAuthor("ada").UndoSteps, "The oldest step is the one that the undo takes next.");
+		Assert.AreEqual("next | second", UndoTestHost.Show(host.Level.ForAuthor("ada").UndoSteps), "The other group lies under all of them.");
 
 		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync(TestContext.CancellationToken)).Outcome);
 		_ = host.Write("ada", "r2/a", "newer");
@@ -332,6 +470,28 @@ public sealed class UndoDepthTests
 	}
 
 	// The step of both is the oldest one of grace, and ada is back at the limit without it.
+	/// <summary>
+	/// The long group ended last and lies under the short step, so dropping the short one first would take both.
+	/// </summary>
+	[TestMethod]
+	[DataRow(2, null)]
+	[DataRow(10, 3)]
+	public void ALimit_DropsTheStepThatRepeatedUndosComeToLast(int maxDepth, int? maxBytes)
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = maxDepth, MaxEstimatedBytes = maxBytes ?? long.MaxValue });
+		UndoGroup group = host.Open("long", "ada");
+
+		_ = host.Write("ada", "r1/a", "1", group, bytes: 1);
+		_ = host.Write("ada", "r1/a", "short", bytes: 1);
+		_ = host.Write("ada", "r1/b", "2", group, bytes: 1);
+
+		group.Dispose();
+		Assert.AreEqual("short | long", UndoTestHost.Show(host.Level.UndoSteps));
+
+		_ = host.Write("ada", "r2/a", "newest", bytes: 1);
+		Assert.AreEqual("newest | short", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
 	[TestMethod]
 	public void MaxDepth_OfAStepOfTwoAuthors_DropsNoOlderStepOfOneOfThem()
 	{
@@ -598,6 +758,46 @@ public sealed class UndoDepthTests
 		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual("import", host.Level.BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task ABarrier_IsNoLongerNamedAfterTheHistoryStoppedKeepingSteps()
+	{
+		UndoTestHost host = new();
+
+		host.Level.RecordBarrier("import");
+		_ = host.Write("ada", "r1/a", "first");
+
+		host.Level.MaxDepth = 0;
+		Assert.IsNull(host.Level.BarrierDescription, "The list ends at a step that the limit dropped.");
+
+		host.Level.MaxDepth = 10;
+		Assert.IsNull(host.Level.BarrierDescription);
+
+		host.Level.RecordBarrier("import");
+		_ = host.Write("ada", "r1/a", "second");
+		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+
+		host.Level.MaxDepth = 0;
+		Assert.AreEqual("import", host.Level.BarrierDescription, "No done step left.");
+
+		_ = host.Write("ada", "r1/a", "third");
+		Assert.IsNull(host.Level.BarrierDescription, "The history kept no step of the record.");
+
+		host.Level.RecordBarrier("import");
+		Assert.AreEqual("import", host.Level.BarrierDescription);
+	}
+
+	[TestMethod]
+	public void ABarrier_IsNoLongerNamedInAHistoryWithoutSteps_AfterAStepThatAnotherHistoryKeeps()
+	{
+		UndoTestHost host = new();
+		UndoHistory thumbnails = host.Tracker.CreateHistory("thumbnails", new UndoHistoryOptions { MaxDepth = 0 });
+
+		thumbnails.RecordBarrier("import");
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("spanning"), [host.Level, thumbnails]);
+
+		Assert.IsNull(thumbnails.BarrierDescription);
 	}
 
 	[TestMethod]

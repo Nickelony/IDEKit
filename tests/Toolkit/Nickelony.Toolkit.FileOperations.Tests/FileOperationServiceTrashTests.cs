@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Nickelony.Toolkit.FileOperations.Tests;
 
 [TestClass]
@@ -159,6 +161,50 @@ public sealed class FileOperationServiceTrashTests
 	}
 
 	[TestMethod]
+	public async Task DeleteAsync_WhenTheTrashThrowsAnotherExceptionOnTheThirdItem_KeepsTheFirstTwoUndoableAndReportsTheException()
+	{
+		var broken = new COMException("The shell refused the item.");
+		var trash = new ThrowingTrash(CreateTrash(), throwAt: 3, broken);
+		List<Exception> faults = [];
+		List<FoldersChangedEventArgs> changes = [];
+
+		FileOperationService service = new(fileSystem: _tree, namePolicy: FileNamePolicy.Windows, trash: trash, reportFault: faults.Add);
+		service.FoldersChanged += (_, e) => changes.Add(e);
+
+		string[] files = [_tree.AddFile("a.txt"), _tree.AddFile("b.txt"), _tree.AddFile("c.txt")];
+		FileOperationResult result = await service.DeleteAsync(files, cancellationToken: CancellationToken.None);
+
+		Assert.AreEqual(FileOperationOutcome.Partial, result.Outcome);
+		Assert.AreEqual(broken.Message, result.Message);
+		Assert.HasCount(1, changes);
+		Assert.AreSequenceEqual([broken], faults);
+		Assert.AreSequenceEqual(["c.txt"], Remaining());
+
+		Assert.AreEqual(UndoOutcome.Applied, (await service.History.UndoAsync()).Outcome);
+		Assert.AreSequenceEqual(["a.txt", "b.txt", "c.txt"], Remaining());
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_WhenTheReporterOfTheFaultThrowsToo_StillKeepsWhatRanUndoable()
+	{
+		var trash = new ThrowingTrash(CreateTrash(), throwAt: 2, new COMException("The shell refused the item."));
+
+		FileOperationService service = new(
+			fileSystem: _tree,
+			namePolicy: FileNamePolicy.Windows,
+			trash: trash,
+			reportFault: _ => throw new InvalidOperationException("log is closed")
+		);
+
+		string[] files = [_tree.AddFile("a.txt"), _tree.AddFile("b.txt")];
+		FileOperationResult result = await service.DeleteAsync(files, cancellationToken: CancellationToken.None);
+
+		Assert.AreEqual(FileOperationOutcome.Partial, result.Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await service.History.UndoAsync()).Outcome);
+		Assert.AreSequenceEqual(["a.txt", "b.txt"], Remaining());
+	}
+
+	[TestMethod]
 	public async Task DeleteAsync_WhenTheTrashFailsOnTheOnlyItem_FailsAndKeepsTheItem()
 	{
 		FileOperationService service = CreateService(CreateTrash());
@@ -219,5 +265,16 @@ public sealed class FileOperationServiceTrashTests
 		Assert.IsTrue(plan.IsReversible);
 		Assert.IsTrue(plan.Steps.All(step => step is { Kind: FileOperationStepKind.Delete, ToTrash: true }));
 		Assert.IsFalse(planner.PlanDelete([file]).IsReversible);
+	}
+
+	private sealed class ThrowingTrash(IFileTrash inner, int throwAt, Exception failure) : IFileTrash
+	{
+		private int _count;
+
+		public string MoveToTrash(string path) => ++_count == throwAt ? throw failure : inner.MoveToTrash(path);
+
+		public bool CanRestore(string token) => inner.CanRestore(token);
+
+		public void Restore(string token, string path) => inner.Restore(token, path);
 	}
 }

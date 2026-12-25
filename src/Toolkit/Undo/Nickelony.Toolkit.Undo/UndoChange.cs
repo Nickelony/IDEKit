@@ -33,6 +33,7 @@ internal sealed class UndoChange
 		// A record is never refused, so an entry of code without nullable annotations that names no places changes everything.
 		Places = entry.Places ?? UndoPlaces.Everything;
 		Bytes = EstimateBytes(entry, fallback: 0, reportFault);
+		ChecksContent = entry.ChecksContent;
 	}
 
 	internal IUndoEntry Entry { get; }
@@ -53,6 +54,9 @@ internal sealed class UndoChange
 
 	/// <summary>Whether a capture made the change, whose entry knows only the states at its begin and at its end.</summary>
 	internal bool IsCapture { get; init; }
+
+	/// <summary>Whether the checks of the entry find out what it would write over.</summary>
+	internal bool ChecksContent { get; }
 
 	/// <summary>
 	/// Whether the change can become one step with another one, as a plain record of one history does and an entry that the
@@ -77,6 +81,12 @@ internal sealed class UndoChange
 	/// over it, until an undo of it writes a known state there.
 	/// </summary>
 	internal IReadOnlyCollection<UndoStepList> UnsureIn { get; private set; } = [];
+
+	/// <summary>
+	/// The history that forgot a step over the change, when the undo of the entry would write over what is there without a
+	/// look; <see langword="null"/> while the entry may run.
+	/// </summary>
+	internal UndoStepList? ForgottenIn { get; private set; }
 
 	/// <summary>
 	/// Whether code of the host extends the entry at this moment. An entry that leaves meanwhile is disposed after that.
@@ -110,11 +120,27 @@ internal sealed class UndoChange
 	internal static long EstimateBytes(IUndoEntry entry, long fallback, Action<Exception> reportFault) =>
 		CallbackContainment.RunOrDefault(() => Math.Clamp(entry.EstimatedBytes, 0, MaxBytes), fallback, reportFault);
 
+	/// <summary>
+	/// Asks the entry whether it can be done again. One that cannot answer has no way back that anybody could rely on.
+	/// </summary>
+	internal bool CanRedo(Action<Exception> reportFault) => CallbackContainment.RunOrDefault(() => Entry.CanRedo, fallbackValue: false, reportFault);
+
 	/// <summary>Notes that an entry worked at the places in a history when the change was recorded.</summary>
 	internal void BlindTo(UndoStepList list) => BlindIn = [.. BlindIn, list];
 
 	/// <summary>Notes that some histories may hold something else at the places of the change than what it wrote.</summary>
 	internal void DoubtIn(IEnumerable<UndoStepList> lists) => UnsureIn = [.. UnsureIn.Union(lists)];
+
+	/// <summary>Notes that a history forgot a step over the change.</summary>
+	/// <returns>Whether that keeps the entry from running, which it could do before.</returns>
+	internal bool ForgetIn(UndoStepList list)
+	{
+		if (ChecksContent || ForgottenIn is not null)
+			return false;
+
+		ForgottenIn = list;
+		return true;
+	}
 
 	/// <summary>Notes that the entry of the change wrote its places in a history.</summary>
 	/// <returns>Whether nothing told what the document held before that, or nothing tells what it holds now.</returns>
@@ -136,8 +162,19 @@ internal sealed class UndoChange
 		(Description, Bytes) = descriptor;
 	}
 
+	/// <summary>Whether the change touched one of some places in a history.</summary>
+	internal bool Touches(UndoPlaces places, UndoStepList list)
+	{
+		list.Questions++;
+		return IsOn(list) && Places.Overlaps(places);
+	}
+
 	/// <summary>Whether the change came later than another one that touched the same place in the same history.</summary>
-	internal bool LiesOver(UndoChange other) => Last > other.First && Lists.Any(other.IsOn) && Places.Overlaps(other.Places);
+	internal bool LiesOver(UndoChange other)
+	{
+		other.Lists[0].Questions++;
+		return Last > other.First && Lists.Any(other.IsOn) && Places.Overlaps(other.Places);
+	}
 
 	/// <summary>Whether the entry changes every place that another change touched.</summary>
 	internal bool Covers(UndoChange other) => other.Lists.All(IsOn) && Places.Covers(other.Places);

@@ -44,8 +44,8 @@ public sealed record EditorUndoRecorderOptions
 	/// <remarks>
 	/// <para>
 	/// A host with several authors passes the function that it gives its undo commands, so a key in the editor and a menu item
-	/// act on the same step. The recorder asks it in the flow of each gesture and of each update that it records. A change
-	/// inside an open group belongs to the author of the group.
+	/// act on the same step. The recorder asks it in the flow of each gesture and of each change of the text, also of one that
+	/// the view holds back until somebody else publishes it. A change inside an open group belongs to the author of the group.
 	/// </para>
 	/// <para>
 	/// A function that returns <see langword="null"/> names the author that has no name. It answers at once, and a blank name is

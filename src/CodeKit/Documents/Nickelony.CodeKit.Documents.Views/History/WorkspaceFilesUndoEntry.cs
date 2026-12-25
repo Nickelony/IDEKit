@@ -12,19 +12,29 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The check of a group runs before any child does, so one entry checks
-/// all these changes together and follows each path through the renames that came after the change. An undo answers
+/// The check of a step runs before any entry does, so each change is checked against a <see cref="FileForecast"/> of what the
+/// entries and the changes before it leave. An undo answers
 /// blocked when a file is not as the edit left it, and it runs the changes newest first. A redo checks that the files
-/// are as they were before the edit and runs the changes in the order they were made.
+/// are as they were before the edit and runs the changes in the order they were made. Either is also blocked by a file
+/// that another program holds, and by a file or a folder that this process may not change.
+/// </para>
+/// <para>
+/// The text of a document that was renamed or saved as another file after the edit changes under its new name,
+/// and the file that has the old name then is never touched. An undo or a redo that would create, rename or delete such
+/// a document answers blocked until the document has its name back.
+/// </para>
+/// <para>
+/// A folder that the edit made for a file goes with the undo when nothing is left in it. What somebody else brought there
+/// keeps the folder and blocks no step, and so does a folder that somebody else made again after an undo.
 /// </para>
 /// <para>
 /// The entry reads and changes files through the store, and it closes the documents its run opened when it left
-/// them clean and shown by no view, so no result carries a list of opened documents. A failure after the first
-/// change sets a barrier, because the files are then in no state that an entry describes, and a cancellation counts
-/// only before the first change for the same reason.
+/// them clean and shown by no view, so no result carries a list of opened documents. A run takes back what it did when
+/// one of its changes fails, so the step stays. When that fails too, the files are in no state that an entry describes, and
+/// the failure sets a barrier. A cancellation counts only before the first change.
 /// </para>
 /// </remarks>
-internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
+internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChange
 {
 	private readonly IDocumentViewCoordinator _coordinator;
 
@@ -33,14 +43,18 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 	private readonly LocalPathComparisonPolicy _pathComparison;
 	private readonly IReadOnlyList<WorkspaceEditAction> _actions;
-	private readonly Action<DocumentUri, string>? _textWritten;
+	private readonly WorkspaceEditFileTracker _files;
+	private readonly DocumentHistoryTracker _histories;
+
+	// The actions whose folder an undo deleted, so one that is there again before the redo is not the folder of the edit.
+	private readonly HashSet<int> _deletedFolders = [];
 
 	internal WorkspaceFilesUndoEntry(
 		IDocumentViewCoordinator coordinator,
+		DocumentHistoryTracker histories,
 		DocumentOpenOptions? openOptions,
 		string description,
-		IReadOnlyList<WorkspaceEditAction> actions,
-		Action<DocumentUri, string>? textWritten = null
+		IReadOnlyList<WorkspaceEditAction> actions
 	)
 	{
 		DocumentOpenOptions options = openOptions ?? DocumentOpenOptions.Default;
@@ -50,7 +64,8 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		_creating = options with { CreateIfMissing = true };
 		_pathComparison = coordinator.Documents.Options.IdentityPolicy.DefaultPathComparison;
 		_actions = actions;
-		_textWritten = textWritten;
+		_files = new WorkspaceEditFileTracker(histories, _pathComparison, actions);
+		_histories = histories;
 
 		Description = description;
 	}
@@ -59,409 +74,462 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 	public string Description { get; }
 
 	/// <inheritdoc/>
-	public async ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken)
+	public bool ChecksContent => true;
+
+	/// <summary>The histories of the files that the entry changes, which the entry spans.</summary>
+	internal IReadOnlyList<UndoHistory> Histories => _files.Histories;
+
+	/// <inheritdoc/>
+	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => CheckAsync(redo: false, cancellationToken);
+
+	/// <inheritdoc/>
+	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => CheckAsync(redo: true, cancellationToken);
+
+	/// <inheritdoc/>
+	public ValueTask UndoAsync(CancellationToken cancellationToken) => RunAsync(redo: false, cancellationToken);
+
+	/// <inheritdoc/>
+	public ValueTask RedoAsync(CancellationToken cancellationToken) => RunAsync(redo: true, cancellationToken);
+
+	/// <inheritdoc/>
+	public FileForecast Foresee(FileForecast files, bool isRedo) =>
+		ListActions(isRedo, files).Aggregate(files, (left, located) => Foresee(left, located.Action, documents: null));
+
+	private async ValueTask<UndoReadiness> CheckAsync(bool redo, CancellationToken cancellationToken)
 	{
-		List<DocumentUri> opened = [];
+		OpenedDocumentTracker documents = new(_coordinator);
 
 		try
 		{
-			return await FindUndoRefusalAsync(opened, cancellationToken).ConfigureAwait(false) is { } reason
+			return await FindRefusalAsync(redo, documents, cancellationToken).ConfigureAwait(false) is { } reason
 				? UndoReadiness.Blocked(reason)
 				: UndoReadiness.Ready;
 		}
 		finally
 		{
-			await CloseOpenedAsync(opened).ConfigureAwait(false);
+			await documents.CloseAsync().ConfigureAwait(false);
 		}
 	}
 
-	/// <inheritdoc/>
-	public async ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken)
-	{
-		List<DocumentUri> opened = [];
-
-		try
-		{
-			return await FindRedoRefusalAsync(opened, cancellationToken).ConfigureAwait(false) is { } reason
-				? UndoReadiness.Blocked(reason)
-				: UndoReadiness.Ready;
-		}
-		finally
-		{
-			await CloseOpenedAsync(opened).ConfigureAwait(false);
-		}
-	}
-
-	/// <inheritdoc/>
-	public async ValueTask UndoAsync(CancellationToken cancellationToken)
+	private async ValueTask RunAsync(bool redo, CancellationToken cancellationToken)
 	{
 		// The token ends the run before the first change only, because files that a canceled run left half changed match no step.
 		cancellationToken.ThrowIfCancellationRequested();
 
-		List<DocumentUri> opened = [];
+		RunState run = new(new OpenedDocumentTracker(_coordinator));
 
 		try
 		{
-			for (int index = _actions.Count - 1; index >= 0; index--)
+			// The entries before this one ran by now, so nothing is ahead.
+			List<LocatedAction> done = [];
+
+			foreach (LocatedAction located in ListActions(redo, new FileForecast(_pathComparison)))
 			{
-				DocumentOperationFailure? failure = _actions[index] switch
+				DocumentOperationFailure? failure = await ChangeAsync(located, run).ConfigureAwait(false);
+
+				if (failure is null)
 				{
-					TextChangeAction text => await WriteTextAsync(
-							path: text.FilePath,
-							content: text.BeforeContent,
-							format: text.BeforeFormat,
-							save: text.WasSaved,
-							opened,
-							cancellationToken: CancellationToken.None
-						)
-						.ConfigureAwait(false),
+					if (run.HasChanged)
+						done.Add(located);
 
-					FileCreationAction created => await DeleteFileAsync(created.FilePath, opened, CancellationToken.None).ConfigureAwait(false),
+					continue;
+				}
 
-					FileRenameAction renamed => await RenameAsync(
-							from: renamed.NewPath,
-							to: renamed.OldPath,
-							isFolder: renamed.IsFolder,
-							opened,
-							cancellationToken: CancellationToken.None
-						)
-						.ConfigureAwait(false),
+				// The step stays while the files are as the check found them.
+				if (!run.HasChanged && await TryTakeBackAsync(done, run).ConfigureAwait(false))
+					throw new UndoRefusedException(UndoReadiness.Blocked(failure.Message));
 
-					FileDeletionAction deleted => await CreateFileAsync(
-							path: deleted.FilePath,
-							content: deleted.Content,
-							format: deleted.Format,
-							opened,
-							cancellationToken: CancellationToken.None
-						)
-						.ConfigureAwait(false),
-
-					_ => null,
-				};
-
-				if (failure is not null)
-					throw new IOException(failure.Message);
+				throw new IOException(failure.Message);
 			}
 		}
 		finally
 		{
-			await CloseOpenedAsync(opened).ConfigureAwait(false);
+			await run.Documents.CloseAsync().ConfigureAwait(false);
 		}
 	}
 
-	/// <inheritdoc/>
-	public async ValueTask RedoAsync(CancellationToken cancellationToken)
+	private async Task<DocumentOperationFailure?> ChangeAsync(LocatedAction change, RunState run)
 	{
-		cancellationToken.ThrowIfCancellationRequested();
+		run.HasChanged = false;
 
-		List<DocumentUri> opened = [];
+		return await (
+			change.Action switch
+			{
+				TextChangeAction text => WriteTextAsync(text, run),
+				FileCreationAction created => CreateFileAsync(created, run),
+				FileRenameAction renamed => RenameAsync(renamed, run),
+				FileDeletionAction deleted => DeleteFileAsync(deleted, run),
+				FolderCreationAction or FolderDeletionAction => Task.FromResult(ChangeFolder(change, run)),
+				_ => throw new InvalidOperationException("The action is of no known kind."),
+			}
+		).ConfigureAwait(false);
+	}
 
+	// Each change expects the file as the run left it, so a text that another program wrote since then stops the way back.
+	private async Task<bool> TryTakeBackAsync(IReadOnlyList<LocatedAction> done, RunState run)
+	{
+		// The change that failed can have left a document open at a place that the way back needs.
+		await run.Documents.CloseAsync().ConfigureAwait(false);
+
+		foreach (LocatedAction change in done.Reverse())
+		{
+			if (await ChangeAsync(change with { Action = change.Action.Invert() }, run).ConfigureAwait(false) is not null)
+				return false;
+		}
+
+		return true;
+	}
+
+	// The changes in the order in which a run makes them. A text goes to its document, which can have moved to another name after the edit, and a
+	// folder that is not the one of the edit stays.
+	private List<LocatedAction> ListActions(bool redo, FileForecast files)
+	{
+		List<LocatedAction> actions = [];
+
+		for (int step = 0; step < _actions.Count; step++)
+		{
+			int index = redo ? step : _actions.Count - 1 - step;
+			string? laterPath = _files.FindLaterPath(index, files);
+			WorkspaceEditAction action = redo ? _actions[index] : _actions[index].Invert();
+
+			if (action is FolderDeletionAction && (laterPath is not null || _deletedFolders.Contains(index)))
+				continue;
+
+			actions.Add(new LocatedAction(action is TextChangeAction text && laterPath is not null ? text with { FilePath = laterPath } : action, index, laterPath));
+		}
+
+		return actions;
+	}
+
+	private FileForecast Foresee(FileForecast files, WorkspaceEditAction action, OpenedDocumentTracker? documents)
+	{
+		return action switch
+		{
+			TextChangeAction text => files.AfterWrite(
+				text.FilePath,
+				text.AfterContent,
+				isSaved: SavesText(text, files.Find(text.FilePath)?.DiskPath ?? text.FilePath, documents)
+			),
+
+			FileCreationAction created => files.AfterCreate(created.FilePath, created.Content),
+			FileRenameAction renamed => files.AfterMove(renamed.OldPath, renamed.NewPath),
+			FileDeletionAction deleted => files.AfterDelete(deleted.FilePath),
+			FolderCreationAction made when !WillBeFolder(files, made.FolderPath) => files.AfterCreate(made.FolderPath, text: null),
+			FolderDeletionAction left when WillBeEmptyFolder(files, left.FolderPath) => files.AfterDelete(left.FolderPath),
+			_ => files,
+		};
+	}
+
+	// Returns why the changes cannot run now, or null when each one will find its file as it was made for. Nothing changes.
+	private async Task<string?> FindRefusalAsync(bool redo, OpenedDocumentTracker documents, CancellationToken cancellationToken)
+	{
+		FileForecast files = _histories.ForeseeFiles(redo);
+		string since = redo ? "since the undo" : "after the edit";
+
+		foreach ((WorkspaceEditAction action, int index, string? laterPath) in ListActions(redo, files))
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+
+			// A text follows its document to any name and a folder is made where there is none, but a file that the edit created, renamed or deleted has
+			// to be where the edit or its undo left it.
+			if (laterPath is not null && action is not FolderCreationAction && (action is not TextChangeAction || _files.IsRenamedByTheEdit(index)))
+				return $"A file of the edit was renamed or saved as '{Path.GetFileName(laterPath)}' later.";
+
+			string? refusal = action switch
+			{
+				TextChangeAction text => await FindTextRefusalAsync(text.FilePath, text.BeforeContent, index).ConfigureAwait(false)
+					?? (
+						SavesText(text, text.FilePath, documents)
+							? await FindHeldRefusalAsync(text.FilePath, isRewritten: true).ConfigureAwait(false)
+							: null
+					),
+
+				FileCreationAction created => await FindPlaceRefusalAsync(created.FilePath).ConfigureAwait(false),
+
+				FolderCreationAction made when !WillBeFolder(files, made.FolderPath) => await FindPlaceRefusalAsync(made.FolderPath)
+					.ConfigureAwait(false),
+
+				FileRenameAction renamed => await FindRenameRefusalAsync(renamed, index).ConfigureAwait(false),
+
+				FileDeletionAction deleted => await FindTextRefusalAsync(deleted.FilePath, deleted.Content, index).ConfigureAwait(false)
+					?? await FindHeldRefusalAsync(deleted.FilePath, isRewritten: true).ConfigureAwait(false),
+
+				_ => null,
+			};
+
+			if (refusal is not null)
+				return refusal;
+
+			files = Foresee(files, action, documents);
+		}
+
+		return null;
+
+		// A file that another document brought to the path is not the one of the change, however alike they are.
+		ForeseenItem? FindFile(string path, int index) =>
+			files.WillExist(path, Exists) != false && files.Find(path) is { } file && !(file.DiskPath is { } diskPath && _files.IsTaken(index, diskPath))
+				? file
+				: null;
+
+		string Gone(string path) => $"'{Path.GetFileName(path)}' was renamed or deleted {since}.";
+
+		async Task<string?> FindPlaceRefusalAsync(string path)
+		{
+			if (files.WillExist(path, Exists) == true)
+				return $"'{Path.GetFileName(path)}' exists {since}.";
+
+			if (Path.GetDirectoryName(path) is not { Length: > 0 } folder)
+				return null;
+
+			if (files.WillExist(folder, Exists) == false)
+				return Gone(folder);
+
+			return files.Find(folder)?.DiskPath is { } diskFolder
+				&& await FindHeldAsync(Path.Join(diskFolder, Path.GetFileName(path))).ConfigureAwait(false) is { } held
+				? Held(held)
+				: null;
+		}
+
+		async Task<string?> FindRenameRefusalAsync(FileRenameAction rename, int index)
+		{
+			if (FindFile(rename.OldPath, index) is null)
+				return Gone(rename.OldPath);
+
+			// A rename that only changes the case finds the file itself at its new name.
+			return await FindHeldRefusalAsync(rename.OldPath, isRewritten: false).ConfigureAwait(false)
+				?? (
+					_pathComparison.Comparer.Equals(rename.OldPath, rename.NewPath)
+						? null
+						: await FindPlaceRefusalAsync(rename.NewPath).ConfigureAwait(false)
+				);
+		}
+
+		// The changes before a refused one are made by then, and so are the entries of the step that ran before this one, so the check asks first.
+		async Task<string?> FindHeldRefusalAsync(string path, bool isRewritten)
+		{
+			if (files.Find(path)?.DiskPath is not { } diskPath)
+				return null;
+
+			return await FindHeldAsync(diskPath).ConfigureAwait(false) is { } held ? Held(held)
+				: isRewritten && IsWriteProtected(diskPath) ? $"'{Path.GetFileName(diskPath)}' is read-only."
+				: null;
+		}
+
+		Task<string?> FindHeldAsync(string diskPath) => Task.Run(() => HeldItemProbe.FindHeldItem(diskPath), cancellationToken);
+
+		string Held(string path) => $"'{Path.GetFileName(path)}' is in use by another program, or this program may not change it.";
+
+		async Task<string?> FindTextRefusalAsync(string path, string expected, int index)
+		{
+			if (FindFile(path, index) is not { } file)
+				return Gone(path);
+
+			string? text = file.Text;
+
+			if (text is null)
+			{
+				// Nobody knows the text of a file before the change that brings it ran, so the run compares it.
+				if (file.DiskPath is not { } diskPath)
+					return null;
+
+				text = (await ReadCurrentAsync(diskPath, documents, cancellationToken).ConfigureAwait(false))?.Content;
+			}
+
+			return text is null ? Gone(path)
+				: text != expected ? Changed(path, since)
+				: null;
+		}
+	}
+
+	private static bool Exists(string path) => File.Exists(path) || Directory.Exists(path);
+
+	private static bool WillBeFolder(FileForecast files, string path) =>
+		files.Find(path) is { Text: null } item && (item.DiskPath is not { } diskPath || Directory.Exists(diskPath));
+
+	private static bool WillBeEmptyFolder(FileForecast files, string path)
+	{
 		try
 		{
-			foreach (WorkspaceEditAction action in _actions)
-			{
-				DocumentOperationFailure? failure = action switch
-				{
-					TextChangeAction text => await WriteTextAsync(
-							path: text.FilePath,
-							content: text.AfterContent,
-							format: null,
-							save: text.WasSaved,
-							opened,
-							cancellationToken: CancellationToken.None
-						)
-						.ConfigureAwait(false),
-
-					FileCreationAction created => await CreateFileAsync(
-							path: created.FilePath,
-							content: string.Empty,
-							format: null,
-							opened,
-							cancellationToken: CancellationToken.None
-						)
-						.ConfigureAwait(false),
-
-					FileRenameAction renamed => await RenameAsync(
-							from: renamed.OldPath,
-							to: renamed.NewPath,
-							isFolder: renamed.IsFolder,
-							opened,
-							cancellationToken: CancellationToken.None
-						)
-						.ConfigureAwait(false),
-
-					FileDeletionAction deleted => await DeleteFileAsync(deleted.FilePath, opened, CancellationToken.None).ConfigureAwait(false),
-					_ => null,
-				};
-
-				if (failure is not null)
-					throw new IOException(failure.Message);
-			}
+			return WillBeFolder(files, path)
+				&& files.Find(path) is { IsUnknown: false } folder
+				&& files.ListEntries(path, Directory.GetFileSystemEntries).Count == 0
+				&& (folder.DiskPath is not { } diskPath || HeldItemProbe.FindHeldItem(diskPath) is null);
 		}
-		finally
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			await CloseOpenedAsync(opened).ConfigureAwait(false);
+			return false;
 		}
 	}
 
-	// Returns why the changes cannot be taken back now, or null when every file is as the edit left it. Nothing changes.
-	private async Task<string?> FindUndoRefusalAsync(List<DocumentUri> opened, CancellationToken cancellationToken)
+	// A Unix-like system asks for the right to change the folder only, which the probe looked at.
+	private static bool IsWriteProtected(string path) =>
+		OperatingSystem.IsWindows() && File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0;
+
+	// The user saves a text that a view shows, and the host one that the edit left unsaved in a document that is still open. Nobody else would save
+	// a document that only this entry opens.
+	private bool SavesText(TextChangeAction change, string path, OpenedDocumentTracker? documents)
 	{
-		Dictionary<string, string> expectedText = new(_pathComparison.Comparer);
+		var documentUri = DocumentUri.FromLocalPath(path);
 
-		List<string> expectedPresent = [];
-		List<string> expectedAbsent = [];
+		if (_coordinator.GetAttachedViews(documentUri).Count > 0)
+			return false;
 
-		for (int index = 0; index < _actions.Count; index++)
-		{
-			switch (_actions[index])
-			{
-				case TextChangeAction text:
-					expectedText[FinalPath(text.FilePath, index)] = text.AfterContent;
-					break;
-
-				case FileCreationAction created:
-					_ = expectedText.TryAdd(FinalPath(created.FilePath, index), string.Empty);
-					break;
-
-				case FileRenameAction renamed:
-					expectedPresent.Add(FinalPath(renamed.NewPath, index));
-					expectedAbsent.Add(FinalPath(renamed.OldPath, index));
-
-					break;
-
-				case FileDeletionAction deleted:
-					expectedAbsent.Add(FinalPath(deleted.FilePath, index));
-					break;
-			}
-		}
-
-		foreach (string path in expectedPresent)
-		{
-			if (!File.Exists(path) && !Directory.Exists(path))
-				return $"'{Path.GetFileName(path)}' was renamed or deleted after the edit.";
-		}
-
-		foreach (string path in expectedAbsent)
-		{
-			if (File.Exists(path) || Directory.Exists(path))
-				return $"'{Path.GetFileName(path)}' exists again after the edit.";
-		}
-
-		foreach ((string path, string expected) in expectedText)
-		{
-			cancellationToken.ThrowIfCancellationRequested();
-
-			DocumentSnapshot? current = await ReadCurrentAsync(path, opened, cancellationToken).ConfigureAwait(false);
-
-			if (current is null)
-				return $"'{Path.GetFileName(path)}' was renamed or deleted after the edit.";
-
-			if (current.Content != expected)
-				return $"'{Path.GetFileName(path)}' changed after the edit.";
-		}
-
-		return null;
+		return change.WasSaved
+			|| !_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? open)
+			|| documents?.HasOpened(open.DocumentKey) == true;
 	}
 
-	// Returns why the changes cannot be done again now, or null when the files are as they were before the edit. The paths follow the changes in
-	// the order they ran, so a file that an earlier change created is not looked for on disk.
-	private async Task<string?> FindRedoRefusalAsync(List<DocumentUri> opened, CancellationToken cancellationToken)
+	private static string Changed(string path, string since) => $"'{Path.GetFileName(path)}' changed {since}.";
+
+	// The changes before this one can have waited for a reload, so each change looks again whether its file is still what it was made for.
+	private async Task<(DocumentSnapshot? Current, DocumentOperationFailure? Failure)> ReadExpectedAsync(string path, string expected, RunState run)
 	{
-		HashSet<string> made = new(_pathComparison.Comparer);
-		HashSet<string> removed = new(_pathComparison.Comparer);
+		DocumentSnapshot? current = await ReadCurrentAsync(path, run.Documents, CancellationToken.None).ConfigureAwait(false);
 
-		bool Exists(string path) => made.Contains(path) || (!removed.Contains(path) && (File.Exists(path) || Directory.Exists(path)));
-
-		foreach (WorkspaceEditAction action in _actions)
-		{
-			cancellationToken.ThrowIfCancellationRequested();
-
-			switch (action)
-			{
-				case TextChangeAction text:
-					if (!Exists(text.FilePath))
-						return $"'{Path.GetFileName(text.FilePath)}' was renamed or deleted since the undo.";
-
-					if (
-						!made.Contains(text.FilePath)
-						&& await ReadCurrentAsync(text.FilePath, opened, cancellationToken).ConfigureAwait(false) is { } current
-						&& current.Content != text.BeforeContent
-					)
-					{
-						return $"'{Path.GetFileName(text.FilePath)}' changed since the undo.";
-					}
-
-					break;
-
-				case FileCreationAction created:
-					if (Exists(created.FilePath))
-						return $"'{Path.GetFileName(created.FilePath)}' exists since the undo.";
-
-					_ = made.Add(created.FilePath);
-					_ = removed.Remove(created.FilePath);
-
-					break;
-
-				case FileRenameAction renamed:
-					if (!Exists(renamed.OldPath))
-						return $"'{Path.GetFileName(renamed.OldPath)}' was renamed or deleted since the undo.";
-
-					if (Exists(renamed.NewPath))
-						return $"'{Path.GetFileName(renamed.NewPath)}' exists since the undo.";
-
-					_ = made.Remove(renamed.OldPath);
-					_ = removed.Add(renamed.OldPath);
-					_ = removed.Remove(renamed.NewPath);
-					_ = made.Add(renamed.NewPath);
-
-					break;
-
-				case FileDeletionAction deleted:
-					if (!Exists(deleted.FilePath))
-						return $"'{Path.GetFileName(deleted.FilePath)}' was deleted since the undo.";
-
-					_ = made.Remove(deleted.FilePath);
-					_ = removed.Add(deleted.FilePath);
-
-					break;
-			}
-		}
-
-		return null;
+		return current is null ? (null, Failure($"'{Path.GetFileName(path)}' could not be opened."))
+			: current.Content != expected ? (null, Failure(Changed(path, "in the meantime")))
+			: (current, null);
 	}
 
-	private async Task<DocumentOperationFailure?> WriteTextAsync(
-		string path,
-		string content,
-		TextFileFormat? format,
-		bool save,
-		List<DocumentUri> opened,
-		CancellationToken cancellationToken
-	)
+	private async Task<DocumentOperationFailure?> WriteTextAsync(TextChangeAction change, RunState run)
 	{
-		DocumentSnapshot? current = await ReadCurrentAsync(path, opened, cancellationToken).ConfigureAwait(false);
+		(DocumentSnapshot? current, DocumentOperationFailure? refused) = await ReadExpectedAsync(change.FilePath, change.BeforeContent, run)
+			.ConfigureAwait(false);
 
 		if (current is null)
-			return Failure($"'{Path.GetFileName(path)}' could not be opened.");
+			return refused;
 
+		bool isSaved = SavesText(change, change.FilePath, run.Documents);
+		return await WriteAsync(current, change.AfterContent, change.AfterFormat, isSaved, run).ConfigureAwait(false);
+	}
+
+	private async Task<DocumentOperationFailure?> WriteAsync(DocumentSnapshot current, string content, TextFileFormat? format, bool isSaved, RunState run)
+	{
+		DocumentWriteResult write = isSaved
+			? await _coordinator.WriteWhenFreeAsync(current, content, format ?? current.FileFormat, CancellationToken.None).ConfigureAwait(false)
+			: await ReplaceAsync(current, content, format ?? current.FileFormat).ConfigureAwait(false);
+
+		run.HasChanged |= write.HasChanged;
+
+		if (write.Written is { } written)
+			_histories.NoteText(written.DocumentUri, written.Content);
+
+		return write.Failure;
+	}
+
+	private async Task<DocumentWriteResult> ReplaceAsync(DocumentSnapshot current, string content, TextFileFormat format)
+	{
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await _coordinator
-			.ReplaceAsync(new DocumentReplaceRequest(current.Identity, content, format ?? current.FileFormat), cancellationToken)
+			.ReplaceWhenFreeAsync(new DocumentReplaceRequest(current.Identity, content, format), CancellationToken.None)
 			.ConfigureAwait(false);
 
-		if (replaced.StoreResult is not { Applied: true, Snapshot: { } written })
-			return Failure($"'{current.DisplayName}' could not change its text.");
-
-		_textWritten?.Invoke(written.DocumentUri, written.Content);
-
-		return save && _coordinator.GetAttachedViews(written.DocumentUri).Count == 0
-			? await SaveAsync(written, cancellationToken).ConfigureAwait(false)
-			: null;
+		return replaced.StoreResult is { Applied: true, Snapshot: { } changed }
+			? new DocumentWriteResult(changed, Failure: null, HasChanged: true)
+			: new DocumentWriteResult(Written: null, Failure($"'{current.DisplayName}' could not change its text."), HasChanged: false);
 	}
 
-	private async Task<DocumentOperationFailure?> SaveAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken)
+	private async Task<DocumentOperationFailure?> CreateFileAsync(FileCreationAction creation, RunState run)
 	{
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await _coordinator
-			.SaveAsync(new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp), cancellationToken)
-			.ConfigureAwait(false);
-
-		return saved.StoreResult is { Outcome: DocumentSaveOutcome.Saved }
-			? null
-			: saved.StoreResult?.Failure ?? Failure($"'{snapshot.DisplayName}' changed its text but could not write it.");
-	}
-
-	private async Task<DocumentOperationFailure?> CreateFileAsync(
-		string path,
-		string content,
-		TextFileFormat? format,
-		List<DocumentUri> opened,
-		CancellationToken cancellationToken
-	)
-	{
-		DocumentViewCoordinatorOpenResult created = await _coordinator.OpenAsync(path, _creating, cancellationToken).ConfigureAwait(false);
+		string path = creation.FilePath;
+		DocumentViewCoordinatorOpenResult created = await run.Documents.OpenAsync(path, _creating, CancellationToken.None).ConfigureAwait(false);
 
 		if (created.Snapshot is not { } snapshot)
 			return Failure($"'{Path.GetFileName(path)}' could not be created.");
 
-		if (created.StoreResult is { Outcome: DocumentOpenOutcome.Opened })
-			opened.Add(snapshot.DocumentUri);
+		if (snapshot is { ExistsOnDisk: true } or { IsDirty: true })
+			return Failure($"'{snapshot.DisplayName}' exists in the meantime.");
 
-		// A new document starts empty and clean, so the replacement makes its text a change that the save writes.
-		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await _coordinator
-			.ReplaceAsync(new DocumentReplaceRequest(snapshot.Identity, content, format ?? snapshot.FileFormat), cancellationToken)
-			.ConfigureAwait(false);
-
-		if (replaced.StoreResult is not { Applied: true, Snapshot: { } written })
-			return Failure($"'{snapshot.DisplayName}' could not take its text.");
-
-		_textWritten?.Invoke(written.DocumentUri, written.Content);
-
-		return await SaveAsync(written, cancellationToken).ConfigureAwait(false);
+		return await WriteAsync(snapshot, creation.Content, creation.Format, isSaved: true, run).ConfigureAwait(false);
 	}
 
-	private async Task<DocumentOperationFailure?> DeleteFileAsync(string path, List<DocumentUri> opened, CancellationToken cancellationToken)
+	private async Task<DocumentOperationFailure?> DeleteFileAsync(FileDeletionAction deletion, RunState run)
 	{
-		DocumentSnapshot? current = await ReadCurrentAsync(path, opened, cancellationToken).ConfigureAwait(false);
+		(DocumentSnapshot? current, DocumentOperationFailure? refused) = await ReadExpectedAsync(deletion.FilePath, deletion.Content, run)
+			.ConfigureAwait(false);
 
 		if (current is null)
-			return Failure($"'{Path.GetFileName(path)}' could not be opened.");
+			return refused;
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await _coordinator
-			.DeleteAsync(new DocumentDeleteRequest(current.Identity, current.OnDiskStamp), cancellationToken)
+			.DeleteWhenFreeAsync(new DocumentDeleteRequest(current.Identity, current.OnDiskStamp), CancellationToken.None)
 			.ConfigureAwait(false);
 
-		return deleted.StoreResult is { Outcome: DocumentDeleteOutcome.Deleted }
-			? null
-			: deleted.StoreResult?.Failure ?? Failure($"'{current.DisplayName}' could not be deleted.");
+		if (deleted.StoreResult is not { Outcome: DocumentDeleteOutcome.Deleted })
+			return deleted.StoreResult?.Failure ?? Failure($"'{current.DisplayName}' could not be deleted.");
+
+		run.HasChanged = true;
+		return null;
 	}
 
-	private async Task<DocumentOperationFailure?> RenameAsync(
-		string from,
-		string to,
-		bool isFolder,
-		List<DocumentUri> opened,
-		CancellationToken cancellationToken
-	)
+	private async Task<DocumentOperationFailure?> RenameAsync(FileRenameAction rename, RunState run)
 	{
+		(string from, string to, bool isFolder) = rename;
+
 		if (isFolder)
 		{
 			DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> movedFolder = await _coordinator
-				.RenameFolderAsync(new DocumentFolderRenameRequest(from, to), cancellationToken)
+				.RenameFolderWhenFreeAsync(new DocumentFolderRenameRequest(from, to), CancellationToken.None)
 				.ConfigureAwait(false);
+
+			run.HasChanged |= movedFolder.StoreResult is { Outcome: DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.MoveStateUnknown };
 
 			return movedFolder.StoreResult is { Outcome: DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.Unchanged }
 				? null
 				: movedFolder.StoreResult?.Failure ?? Failure($"The folder '{Path.GetFileName(from)}' could not be moved.");
 		}
 
-		DocumentSnapshot? current = await ReadCurrentAsync(from, opened, cancellationToken).ConfigureAwait(false);
+		DocumentSnapshot? current = await ReadCurrentAsync(from, run.Documents, CancellationToken.None).ConfigureAwait(false);
 
 		if (current is null)
 			return Failure($"'{Path.GetFileName(from)}' could not be opened.");
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> moved = await _coordinator
-			.RenameAsync(new DocumentRenameRequest(current.Identity, current.OnDiskStamp, to), cancellationToken)
+			.RenameWhenFreeAsync(new DocumentRenameRequest(current.Identity, current.OnDiskStamp, to), CancellationToken.None)
 			.ConfigureAwait(false);
+
+		run.HasChanged |= moved.StoreResult.Outcome is DocumentRenameOutcome.Renamed or DocumentRenameOutcome.MoveStateUnknown;
 
 		return moved.StoreResult.Outcome is DocumentRenameOutcome.Renamed or DocumentRenameOutcome.Unchanged
 			? null
 			: moved.StoreResult.Failure ?? Failure($"'{current.DisplayName}' could not be moved.");
 	}
 
+	private DocumentOperationFailure? ChangeFolder(LocatedAction change, RunState run)
+	{
+		if (change.Action is FolderDeletionAction { FolderPath: var left })
+		{
+			if (LocalFolder.DeleteIfEmpty(left))
+			{
+				_ = _deletedFolders.Add(change.Index);
+				run.HasChanged = true;
+			}
+
+			return null;
+		}
+
+		if (change.Action is not FolderCreationAction { FolderPath: var made } || Directory.Exists(made))
+			return null;
+
+		if (LocalFolder.Create(made) is { } failure)
+			return failure;
+
+		_ = _deletedFolders.Remove(change.Index);
+		run.HasChanged = true;
+
+		return null;
+	}
+
 	// The snapshot of a file as it is now: the tracked document after its views published, or the file opened from disk. A file that is gone gives null.
-	private async Task<DocumentSnapshot?> ReadCurrentAsync(string path, List<DocumentUri> opened, CancellationToken cancellationToken)
+	private async Task<DocumentSnapshot?> ReadCurrentAsync(string path, OpenedDocumentTracker documents, CancellationToken cancellationToken)
 	{
 		var documentUri = DocumentUri.FromLocalPath(path);
 
 		if (!_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? tracked))
 		{
-			DocumentViewCoordinatorOpenResult result = await _coordinator.OpenAsync(path, _existingOnly, cancellationToken).ConfigureAwait(false);
+			DocumentViewCoordinatorOpenResult result = await documents.OpenAsync(path, _existingOnly, cancellationToken).ConfigureAwait(false);
 
 			if (result.Snapshot is not { } snapshot)
 				return null;
-
-			if (result.StoreResult is { Outcome: DocumentOpenOutcome.Opened })
-				opened.Add(documentUri);
 
 			tracked = snapshot;
 		}
@@ -473,52 +541,21 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		return published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Synchronized ? published.Snapshot ?? tracked : null;
 	}
 
-	// Stops tracking a document that the run opened to read and left clean, so the store does not keep the text of a file that no view shows.
-	private async Task CloseOpenedAsync(List<DocumentUri> opened)
-	{
-		foreach (DocumentUri documentUri in opened)
-		{
-			if (
-				_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? current)
-				&& !current.IsDirty
-				&& _coordinator.GetAttachedViews(documentUri).Count == 0
-			)
-			{
-				_ = await _coordinator.CloseAsync(new DocumentCloseRequest(current.Identity)).ConfigureAwait(false);
-			}
-		}
-	}
-
-	// Follows a path through the renames that came after the change, so the check reads the file where it lives now.
-	private string FinalPath(string filePath, int afterIndex)
-	{
-		string path = filePath;
-
-		for (int index = afterIndex + 1; index < _actions.Count; index++)
-		{
-			if (_actions[index] is not FileRenameAction renamed)
-				continue;
-
-			if (renamed.IsFolder)
-			{
-				if (LocalPath.IsFolderOrDescendant(path, renamed.OldPath, _pathComparison))
-				{
-					path = LocalPath.Rebase(
-						normalizedPath: path,
-						normalizedSourceFolder: renamed.OldPath,
-						destinationFolder: renamed.NewPath,
-						pathComparison: _pathComparison
-					);
-				}
-			}
-			else if (_pathComparison.Comparer.Equals(path, renamed.OldPath))
-			{
-				path = renamed.NewPath;
-			}
-		}
-
-		return path;
-	}
-
 	private static DocumentOperationFailure Failure(string message) => new(DocumentViewOperationFailureCodes.UndoFailed, message);
+
+	/// <summary>One change of a run.</summary>
+	/// <param name="Action">The change, with a text at the path that its document has before the run.</param>
+	/// <param name="Index">The index of the change of the edit that it repeats or takes back.</param>
+	/// <param name="LaterPath">The path that the document got after the edit, or <see langword="null"/> when it is where the edit left it.</param>
+	private sealed record LocatedAction(WorkspaceEditAction Action, int Index, string? LaterPath);
+
+	/// <summary>What the changes of a run share.</summary>
+	private sealed class RunState(OpenedDocumentTracker documents)
+	{
+		/// <summary>The documents that the run opened, which it closes at its end.</summary>
+		internal OpenedDocumentTracker Documents { get; } = documents;
+
+		/// <summary>Whether a file, a folder or a document can be another one than before the last change.</summary>
+		internal bool HasChanged { get; set; }
+	}
 }

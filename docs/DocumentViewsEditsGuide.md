@@ -208,6 +208,8 @@ to a server. The provider returns such an edit only when
 
 A step reads the files through the store, so it opens them first, with `OpenOptions` when it is set. A file
 the store cannot load as text fails its step, and so does a file whose view holds edits the store lacks. A
+file that another program creates while a create without `Overwrite` runs counts as an existing one and keeps its
+text, and a file that an overwrite cannot write keeps its text in the document too. A
 create or a rename makes the missing folders above its target. A text edit after a rename names the new URI,
 as the server sends it. A step closes the documents it opened once its file is written or moved. So
 `OpenedDocuments` lists the documents of the text steps alone, and a later open of a file the edit touched
@@ -280,31 +282,45 @@ UndoResult undone = await histories.UndoAsync(histories.GetOrCreateHistory(Docum
 
 A command run opens a group through the `BeginUndoGroup` of its `CommandRunnerOptions`, and the apply joins
 that group. An apply with no group open in its flow opens one named `UndoDescription`, which is
-`Workspace edit` by default. The step belongs to the author that `WorkspaceEditApplierOptions.ResolveAuthor` names, so
-an apply inside the group of another author is a step of its own.
-A host with [several authors](UndoGuide.md#several-authors) passes the function that it gives to its undo commands.
+`Workspace edit` by default. The step belongs to the author that `WorkspaceEditApplierOptions.ResolveAuthor`
+names, so an apply inside the group of another author is a step of its own. A host with [several
+authors](UndoAuthorsGuide.md#several-authors) passes the function that it gives to its undo commands.
 
 - **A recorder carries the document of a view.** The replacement refreshes the view, so the recorder of the
   view records the change as a mirror entry of the group. An undo of that entry plays the engine groups back
   and restores the caret and the selection.
 - **One entry carries the other files.** The text of a file that no recording view shows, a created file, a
-  renamed file or folder, and a deleted text file are kept in one entry, because the checks of a group run
-  before any child does. The check follows each path through the renames that came after the change. It
-  answers blocked when a file is not as the edit left it: typed in, saved with other text, renamed, deleted or
-  created again since.
+  renamed file or folder, and a deleted text file are kept in one entry. Its check answers blocked when a file is not
+  as the edit left it: typed in, saved with other text, deleted or created again since. The text of a document that was
+  renamed or saved as another file since then changes under its new name. A file that the edit itself created or renamed
+  has to have the name that the edit gave it, so the undo is blocked while it has another one.
+- **A folder that the edit made for a file goes with it.** The undo deletes such a folder when nothing is left in it. A
+  folder that holds something else stays and blocks nothing, and the redo uses it.
+- **A command can edit files and move them in one step.** The checks of a step all run before its first change does, so
+  each one takes the files as the changes before it will leave them, whether another edit or an operation of
+  [`FileOperationService`](FileOperationsGuide.md#undo) makes those changes.
 - **The group spans every file it changed.** The entry that carries the other files spans their histories, so
   typing in any of those files lands above the group, and the undo of the edit is refused until that typing is
   undone. `UndoResult.BlockingStep` names the step in the way and its history. Those files are one change, so
   `UndoHereOnlyAsync` is refused for them, but it still undoes the part of a document that a recording view shows.
 - **The undo runs newest change first, and the redo runs in the order of the edit.** The undo restores text,
   moves renamed files and folders back, deletes created files, and writes a deleted file again. A document
-  that the apply wrote to its file is written again. The run closes the documents it opened to read when it
-  leaves them clean and shown by no view.
+  that the apply wrote to its file is written again, and so is one that the store did not track before the run, because
+  nobody else could save it. The run closes the documents it opened to read when it leaves them clean and shown by no view.
 - **A deleted text file comes back.** The entry keeps its text up to
-  `WorkspaceEditApplierOptions.MaxKeptContentBytes`, one megabyte by default. A deleted file above the limit,
-  a deleted folder and a file that a rename replaced record a barrier in the histories of the files they
-  deleted or overwrote, because no undo can bring their content back, and those histories end there.
-- **A failure after the first change sets a barrier.** The files are then in no state that an entry describes.
+  `WorkspaceEditApplierOptions.MaxKeptContentBytes`, one megabyte by default, and so it does for a file that a
+  rename replaced. A file above the limit and a deleted folder record a barrier in the histories of the files
+  that went, because no undo can bring their content back, and those histories end there.
+- **A file that cannot change blocks the step before anything ran.** A file that another program holds, one
+  that this process may not change and a read-only file whose text would be written back are such files. A folder that
+  this process may not change blocks the step too when a file goes back to it or is written there again.
+- **Each change expects the text that the one before it left.** An edit can change, rename and delete one
+  file, and its undo and its redo compare the file with the first text that they will find. Each change looks
+  again when it runs, so a text that another program wrote meanwhile stays.
+- **A change that fails takes back the ones before it.** The undo or the redo is then refused with all files as they were,
+  so a step that met a full disk runs once there is space again. Views that closed with a deleted file stay closed. The
+  run fails with a barrier only when a change before it cannot be taken back either, because the files are then in no
+  state that an entry describes.
 - **A cancellation counts before the first change only.** The entry checks the token once, and the changes
   after it run to their end, because files that a canceled run left half changed match no step.
 

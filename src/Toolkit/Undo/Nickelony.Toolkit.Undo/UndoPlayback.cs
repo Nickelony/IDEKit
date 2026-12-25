@@ -31,11 +31,26 @@ internal sealed class UndoPlayback(UndoRun run, UndoNode part, bool isRedo)
 	/// <summary>The parts that the run cut off its step, each a step of the other histories now.</summary>
 	internal UndoNode[] Rest { get; set; } = [];
 
+	/// <summary>Whose undo or redo it is, which the steps that the entries write over report.</summary>
+	internal string? RequestedBy { get; init; }
+
+	/// <summary>The changes whose entries are still to be called, once the check let the run go.</summary>
+	internal Queue<UndoChange> Ahead { get; } = new();
+
 	/// <summary>The change whose entry runs at this moment, or <see langword="null"/> between two of them.</summary>
 	internal UndoChange? Turning { get; set; }
 
+	/// <summary>
+	/// The number until which nothing lay over the changes of the run, or <see langword="null"/> before the first entry is
+	/// called.
+	/// </summary>
+	internal long? FreeUntil { get; set; }
+
+	/// <summary>Whether something lies over a change of the run, which can be one that did not run yet.</summary>
+	internal bool IsUnder { get; set; }
+
 	/// <summary>Whether an entry was called, so the document may have changed.</summary>
-	internal bool HasTurned { get; set; }
+	internal bool HasTurned => FreeUntil is not null;
 
 	/// <summary>The run in the words of a message, such as <c>undo of "Raise the floor"</c>.</summary>
 	internal string Name => $"{(Group is not null ? "revert" : IsRedo ? "redo" : "undo")} of \"{Part.Description}\"";

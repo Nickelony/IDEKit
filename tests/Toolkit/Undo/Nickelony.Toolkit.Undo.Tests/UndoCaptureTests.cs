@@ -28,6 +28,21 @@ public sealed class UndoCaptureTests
 	}
 
 	[TestMethod]
+	public void AnOpenCapture_DoesNotCountAsAnUnsavedChange_AndItsEndDoes()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		Slider slider = new() { Value = 1 };
+
+		using UndoCaptureHandle<int> capture = history.BeginCapture(slider.Request("Move slider"));
+		slider.Value = 2;
+
+		Assert.IsFalse(history.IsDirty, "Nothing tells yet whether the host changed anything.");
+
+		_ = capture.Commit();
+		Assert.IsTrue(history.IsDirty);
+	}
+
+	[TestMethod]
 	public async Task Undo_CapturesTheStateNow_SoTheRedoReturnsToWhatTheStateWasWhenTheUndoRan()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("level");

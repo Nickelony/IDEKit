@@ -69,7 +69,11 @@ public interface IDocumentFileSystem
 	/// <param name="content">The bytes to write.</param>
 	/// <param name="expectedStamp">The destination stamp that must still match.</param>
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
-	/// <returns>The replacement outcome, including the observed destination stamp when it could be captured.</returns>
+	/// <returns>
+	/// The replacement outcome, including the observed destination stamp when it could be captured. After a replacement, that
+	/// is the stamp of <paramref name="content"/>, and never one of a file that another program wrote since; a result
+	/// without a stamp makes the store read the file back.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="path"/> is <see langword="null"/>.
 	/// </exception>
@@ -109,7 +113,8 @@ public interface IDocumentFileSystem
 	/// A move that fails after its destination may have been touched
 	/// reports <see cref="FileMoveOutcome.MoveStateUnknown"/> when its final state cannot be established,
 	/// for example a case-only move whose rollback move also failed; a successful move reports the resulting
-	/// destination stamp in <see cref="FileMoveResult.ObservedOnDiskStamp"/>.
+	/// destination stamp in <see cref="FileMoveResult.ObservedOnDiskStamp"/>, which the store takes as the baseline when its
+	/// content hash is the one of <paramref name="expectedSourceStamp"/>.
 	/// </remarks>
 	Task<FileMoveResult> MoveAsync(
 		string sourcePath,

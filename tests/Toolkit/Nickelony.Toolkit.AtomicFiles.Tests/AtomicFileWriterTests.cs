@@ -32,6 +32,40 @@ public sealed class AtomicFileWriterTests
 	private static string[] StagedFiles(TemporaryFolder temp) => Directory.GetFiles(temp.Path, "*.tmp");
 
 	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task WriteAsync_ReportsTheTimeOfTheContentThatItWrote_AlsoWhenAnotherProgramWritesRightAfterThePublish(bool exists)
+	{
+		using var temp = new TemporaryFolder();
+		string destination = exists ? await CreateFileAsync(temp, "original") : temp.GetFilePath("destination.txt");
+		DateTime staged = default;
+
+		var writer = new AtomicFileWriter(
+			new AtomicFilePrimitives
+			{
+				ReplaceFile = (stagedPath, target, backupPath) =>
+				{
+					staged = File.GetLastWriteTimeUtc(stagedPath);
+					AtomicFilePrimitives.Default.ReplaceFile(stagedPath, target, backupPath);
+					File.SetLastWriteTimeUtc(target, DateTime.UnixEpoch);
+				},
+
+				MoveFile = (stagedPath, target) =>
+				{
+					staged = File.GetLastWriteTimeUtc(stagedPath);
+					AtomicFilePrimitives.Default.MoveFile(stagedPath, target);
+					File.SetLastWriteTimeUtc(target, DateTime.UnixEpoch);
+				},
+			}
+		);
+
+		AtomicWriteResult result = await writer.WriteAsync(destination, "content"u8.ToArray(), cancellationToken: Token);
+
+		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
+		Assert.AreEqual(staged, result.LastWriteTimeUtc);
+	}
+
+	[TestMethod]
 	public async Task WriteAsync_OfANewFile_CreatesItWithTheContent()
 	{
 		using var temp = new TemporaryFolder();

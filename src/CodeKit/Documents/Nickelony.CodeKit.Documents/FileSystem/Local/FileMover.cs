@@ -74,15 +74,8 @@ internal sealed class FileMover
 			if (rejectedOnRetry is not null)
 				return rejectedOnRetry;
 
-			// The moved file keeps its bytes, so the source's content hash still holds, as the precondition check proved.
-			// Only the length and last-write time are read back from the destination. Reporting the resulting stamp lets
-			// the store install the true baseline; the pre-move stamp would turn a cross-volume move's new write time into
-			// a spurious conflict on the next write.
-			FileStamp movedStamp = expectedSourceStamp with
-			{
-				Length = FileStampReader.GetLength(destinationPath),
-				LastWriteTimeUtc = FileStampReader.GetLastWriteTimeUtc(destinationPath),
-			};
+			// A move across volumes can give the file a new write time, which would be a spurious conflict at the next write.
+			FileStamp movedStamp = await FileStampReader.CaptureOwnAsync(destinationPath, expectedSourceStamp).ConfigureAwait(false);
 
 			return new FileMoveResult(FileMoveOutcome.Moved, movedStamp);
 		}

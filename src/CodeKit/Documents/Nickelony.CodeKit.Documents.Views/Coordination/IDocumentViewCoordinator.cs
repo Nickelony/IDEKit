@@ -55,6 +55,17 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// </remarks>
 	event EventHandler<AttachedDocumentChangedEventArgs>? AttachedDocumentChanged;
 
+	/// <summary>
+	/// Raised right after a file or a folder moved, by a rename of the coordinator or by a caller of <see cref="ReportMove"/>.
+	/// </summary>
+	/// <remarks>
+	/// It tells of every such move, whether or not a document of the file is tracked, so state that a host keeps under a path
+	/// can follow. It is raised before the operation goes on, on the thread that ended the move and not on the dispatcher, and
+	/// before <see cref="AttachedDocumentChanged"/> tells of the documents that moved along. A handler fault never changes the
+	/// outcome of an operation. A save-as moves no file, so it is not raised for one.
+	/// </remarks>
+	event EventHandler<PathMovedEventArgs>? PathMoved;
+
 	/// <summary>The newest snapshot of each document that has at least one attached view.</summary>
 	/// <remarks>
 	/// A host that mirrors
@@ -356,6 +367,21 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 		DocumentFolderRenameRequest request,
 		CancellationToken cancellationToken = default
 	);
+
+	/// <summary>Raises <see cref="PathMoved"/> for a move that the caller made without the coordinator.</summary>
+	/// <param name="oldPath">The path the file or the folder had.</param>
+	/// <param name="newPath">The path it has now.</param>
+	/// <param name="isFolder">Whether it is a folder, so every file below it moved along.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="oldPath"/> or <paramref name="newPath"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException"><paramref name="oldPath"/> or <paramref name="newPath"/> is empty.</exception>
+	/// <remarks>
+	/// A host that moves a file that no document tracks calls it right after the move, so an undo history follows the file and
+	/// changes no other file that takes the old name. The file system of
+	/// <c>Nickelony.CodeKit.Documents.Views.FileOperations</c> does it for the operations of a file tree.
+	/// </remarks>
+	void ReportMove(string oldPath, string newPath, bool isFolder);
 
 	/// <summary>Deletes a folder and its tracked documents.</summary>
 	/// <param name="request">The folder-delete request.</param>

@@ -10,11 +10,11 @@ namespace Nickelony.Toolkit.Undo;
 /// the removal of its history.
 /// </para>
 /// <para>
-/// An entry that throws <see cref="UndoRefusedException"/> before its first change leaves the history as it was, and so
-/// does one that throws <see cref="OperationCanceledException"/> there because the token of the call was canceled. Any
-/// other exception ends the run as a failure with a barrier, because the entry may have changed part of the state. A
-/// cancellation that the caller did not ask for is one of them, such as the end of a time limit that the entry has
-/// itself, so an entry that gives up before its first change refuses.
+/// An entry that throws <see cref="UndoRefusedException"/> before its first change leaves the history as it was, unless it
+/// says that it is obsolete, and so does one that throws <see cref="OperationCanceledException"/> there because the token
+/// of the call was canceled. Any other exception ends the run as a failure with a barrier, because the entry may have
+/// changed part of the state. A cancellation that the caller did not ask for is one of them, such as the end of a time
+/// limit that the entry has itself, so an entry that gives up before its first change refuses.
 /// </para>
 /// <para>
 /// Members added after 1.0 arrive as default interface members, so an entry that the host wrote keeps compiling.
@@ -83,16 +83,34 @@ public interface IUndoEntry
 	bool CanRedo => true;
 
 	/// <summary>
+	/// Whether the two checks compare what the places hold with what the entry left there, so they refuse a run that would
+	/// write over a change that no step describes.
+	/// </summary>
+	/// <remarks>
+	/// <see cref="UndoHistory.ClearOwnEntries"/> leaves such a change behind. The history then refuses to undo a step that was
+	/// made before the forgotten change at the same places, and drops an undone one that was made over a forgotten undone one,
+	/// unless the entry says <see langword="true"/> here. A redo in which an entry is <see cref="UndoReadiness.Obsolete"/>
+	/// leaves out the entries that were made over it in the same way. The history reads the value once, at the record.
+	/// </remarks>
+	bool ChecksContent => false;
+
+	/// <summary>
 	/// The number of bytes the entry holds, which <see cref="UndoHistoryOptions.MaxEstimatedBytes"/> counts. A negative
 	/// number counts as nothing.
 	/// </summary>
 	long EstimatedBytes => 0;
 
 	/// <summary>Tells whether <see cref="UndoAsync"/> can run now.</summary>
+	/// <remarks>
+	/// A check changes nothing, so one that throws loses no step: the exception is reported and counts as
+	/// <see cref="UndoReadiness.Blocked"/> with its message.
+	/// </remarks>
 	/// <param name="cancellationToken">A token that can cancel the check.</param>
 	ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(UndoReadiness.Ready);
 
-	/// <summary>Tells whether <see cref="RedoAsync"/> can run now.</summary>
+	/// <summary>
+	/// Tells whether <see cref="RedoAsync"/> can run now. An exception counts as in <see cref="CheckUndoAsync"/>.
+	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the check.</param>
 	ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => new(UndoReadiness.Ready);
 
@@ -117,8 +135,8 @@ public interface IUndoEntry
 	/// it reads no <see cref="AsyncLocal{T}"/> of the recorder. The history keeps both entries and their places until
 	/// the answer, so an undo there is refused meanwhile, and an exception is reported and counts as
 	/// <see langword="false"/>. Only a plain entry merges: a group never merges into or from another entry, and nothing
-	/// merges across an undo or a redo of the author, a barrier or a save. Steps of other authors between the two do not
-	/// matter when they changed other places than both entries. The step then holds the places of both.
+	/// merges across an undo or a redo of a step of the author, a barrier or a save. Steps of other authors between the
+	/// two do not matter when they changed other places than both entries. The step then holds the places of both.
 	/// </remarks>
 	bool TryMerge(IUndoEntry newer) => false;
 }

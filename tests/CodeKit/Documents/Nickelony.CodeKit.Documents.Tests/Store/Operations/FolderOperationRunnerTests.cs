@@ -458,13 +458,14 @@ public sealed class FolderOperationRunnerTests
 	{
 		var fixture = new TestHost();
 		LogicalDocument document = fixture.AddStamped(StampOf("tracked"), "src", "a.txt");
+		FileStamp moved = StampOf("tracked") with { LastWriteTimeUtc = DateTime.UnixEpoch.AddDays(1) };
 
 		fixture.FileSystem.OnCaptureStamp = (path, _) =>
-			Task.FromResult(path.StartsWith(PathOf("dest"), StringComparison.Ordinal) ? StampOf("moved") : StampOf("tracked"));
+			Task.FromResult(path.StartsWith(PathOf("dest"), StringComparison.Ordinal) ? moved : StampOf("tracked"));
 
 		await RenameAsync(fixture, "src", "dest").ConfigureAwait(false);
 
-		Assert.AreEqual(StampOf("moved"), document.OnDiskStamp);
+		Assert.AreEqual(moved, document.OnDiskStamp);
 	}
 
 	[TestMethod]

@@ -210,12 +210,12 @@ public sealed partial class DocumentStoreTests
 			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "changed", initial.FileFormat))
 			.Snapshot!;
 
-		// The replacement reports success without the resulting stamp, so the store re-captures it
-		// exactly once; the save itself does not pre-capture the destination, which the
+		// The replacement reports success without the resulting stamp, so the store reads the file back
+		// once; the save itself does not capture the destination before, which the
 		// conditional replacement validates instead.
 		FileStamp writtenStamp = new(Exists: true, Length: 11, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(5), ContentHash: "written");
 		fileSystem.OmitReplacementStamp = true;
-		fileSystem.CapturedStamps.Enqueue(writtenStamp);
+		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.FromContent("changed", s_defaultFormat, writtenStamp)));
 
 		DocumentSaveResult result = await store.SaveAsync(
 			new DocumentSaveRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
@@ -225,7 +225,8 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentSaveOutcome.Saved, result.Outcome);
 		Assert.AreEqual(writtenStamp, result.Snapshot!.OnDiskStamp);
 		Assert.IsFalse(result.Snapshot.IsDirty);
-		Assert.AreEqual(1, fileSystem.Captures.Count);
+		Assert.AreEqual(2, fileSystem.ReadCount);
+		Assert.AreEqual(0, fileSystem.Captures.Count);
 	}
 
 	[TestMethod]
@@ -244,7 +245,7 @@ public sealed partial class DocumentStoreTests
 		// state is indeterminate; the resulting failure carries the capture exception for post-mortems.
 		var captureFailure = new IOException("capture failed");
 		fileSystem.OmitReplacementStamp = true;
-		fileSystem.CaptureTasks.Enqueue(Task.FromException<FileStamp>(captureFailure));
+		fileSystem.ReadResults.Enqueue(Task.FromException<FileReadResult>(captureFailure));
 
 		DocumentSaveResult result = await store.SaveAsync(
 			new DocumentSaveRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),

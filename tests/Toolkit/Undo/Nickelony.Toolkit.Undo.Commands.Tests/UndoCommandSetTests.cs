@@ -407,6 +407,69 @@ public sealed class UndoCommandSetTests
 	}
 
 	[TestMethod]
+	public async Task ARefusalThatNeverEnds_SaysThatTheSameCommandDoesNotHelp()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		UndoHistory closed = tracker.CreateHistory("script");
+		List<string> log = [];
+
+		using var undoCommands = new UndoCommandSet(tracker);
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		using (tracker.BeginGroup("Rename"))
+		{
+			history.Record(Entry("level", log));
+			closed.Record(Entry("script", log));
+		}
+
+		closed.Record(Entry("typing", log));
+		tracker.ActiveHistory = history;
+
+		Assert.IsFalse((await RunUndoAsync(runner))?.IsPermanent);
+		closed.ClearOwnEntries();
+
+		UndoCommandResult? refused = await RunUndoAsync(runner);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused?.Outcome);
+		Assert.IsTrue(refused?.IsPermanent);
+		Assert.EndsWith("that has no step any more. The same command is refused again.", refused?.Message);
+	}
+
+	[TestMethod]
+	public async Task ABlock_DisablesTheUndo_AndTheReasonNamesIt()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		using var undoCommands = new UndoCommandSet(tracker);
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		history.Record(Entry("raise", log));
+		tracker.ActiveHistory = history;
+
+		int notifications = 0;
+		runner.CommandStateChanged += (_, _) => notifications++;
+
+		IDisposable block = history.BlockUndo("Edit trigger 7");
+
+		Assert.AreEqual(2, notifications, "Each command tells its surfaces once.");
+		Assert.AreEqual("'Edit trigger 7' is still going on.", runner.GetUnavailableReason(UndoCommandSet.UndoCommandId));
+
+		UndoCommandResult? refused = await RunUndoAsync(runner);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused?.Outcome);
+		Assert.AreEqual("Edit trigger 7", refused?.BlockingDescription);
+		Assert.IsTrue(refused?.IsBlockingInProgress);
+
+		block.Dispose();
+
+		Assert.IsNull(runner.GetUnavailableReason(UndoCommandSet.UndoCommandId));
+		Assert.AreEqual(UndoOutcome.Applied, (await RunUndoAsync(runner))?.Outcome);
+	}
+
+	[TestMethod]
 	public void TheDescriptions_SayWhoseStepTheCommandsTake()
 	{
 		using var ofAll = new UndoCommandSet(new UndoTracker());
@@ -650,6 +713,71 @@ public sealed class UndoCommandSetTests
 		Assert.IsFalse(runner.CanRun(UndoCommandSet.UndoCommandId));
 	}
 
+	// What the preparation records becomes the newest step and ends the redo list, so neither title can name the step that is next now.
+	[TestMethod]
+	public async Task AChangeThatTheHostHoldsBack_TakesTheNameOffTheUndoAndTheRedoAway()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+		string? held = null;
+
+		using var undoCommands = new UndoCommandSet(
+			tracker,
+
+			new UndoCommandOptions
+			{
+				PrepareAsync = (target, _) =>
+				{
+					if (Interlocked.Exchange(ref held, null) is { } typed)
+						target.Record(Entry(typed, log));
+
+					return ValueTask.CompletedTask;
+				},
+
+				HasPendingChanges = _ => held is not null,
+			}
+		);
+
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		history.Record(Entry("Rename symbol", log));
+		history.Record(Entry("Sort lines", log));
+		tracker.ActiveHistory = history;
+
+		_ = await history.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(("Undo Rename symbol", "Redo Sort lines"), Titles(undoCommands));
+
+		held = "Typing";
+
+		Assert.AreEqual((null, null), Titles(undoCommands));
+		Assert.IsTrue(runner.CanRun(UndoCommandSet.UndoCommandId));
+		Assert.IsFalse(runner.CanRun(UndoCommandSet.RedoCommandId));
+
+		UndoCommandResult? undone = await RunUndoAsync(runner);
+
+		Assert.AreEqual((UndoOutcome.Applied, "Typing"), (undone?.Outcome, undone?.Description));
+		Assert.AreEqual(("Undo Rename symbol", "Redo Typing"), Titles(undoCommands));
+	}
+
+	[TestMethod]
+	public void RaiseCommandStateChanged_TellsTheSurfacesOnceForATurnOfTheDispatcher()
+	{
+		QueueingDispatcher dispatcher = new();
+		using var undoCommands = new UndoCommandSet(new UndoTracker(), new UndoCommandOptions { Dispatcher = dispatcher });
+		CommandRunner runner = CreateRunner(undoCommands);
+		List<string?> raised = [];
+
+		runner.CommandStateChanged += (_, e) => raised.Add(e.CommandId);
+
+		undoCommands.RaiseCommandStateChanged();
+		undoCommands.RaiseCommandStateChanged();
+		dispatcher.RunQueued();
+
+		Assert.AreSequenceEqual([UndoCommandSet.UndoCommandId, UndoCommandSet.RedoCommandId], raised);
+	}
+
 	[TestMethod]
 	public async Task ThePreparationOfTheHost_KeepsTheAuthorOfTheCall()
 	{
@@ -859,6 +987,81 @@ public sealed class UndoCommandSetTests
 		Assert.Contains("muted", ran.Value?.GetRawText()!);
 		Assert.AreSequenceEqual(["Mute"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
+
+	// The history asks an older entry to merge on the thread of the record, and that entry can belong to the thread of the command.
+	[TestMethod]
+	public async Task AnUndoableCommand_WhoseHandlerEndsOnAnotherThread_RecordsOnTheThreadOfTheCommand()
+	{
+		using var main = new DedicatedThreadDispatcher("main");
+
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		bool? isOnMain = null;
+
+		history.Changed += (_, _) => isOnMain = main.CheckAccess();
+
+		CommandDescriptor mute = UndoableCommandFactory.Create<MuteArguments, string>(
+			id: "audio.mute",
+			kind: CommandKind.Action,
+			history,
+
+			handlerAsync: async (_, _, _) =>
+			{
+				await Task.Run(() => Thread.Sleep(20), TestContext.CancellationToken).ConfigureAwait(false);
+				return new UndoableAnswer<string>("muted", Entry("Set volume", []));
+			}
+		);
+
+		var runner = new CommandRunner(new CommandCatalog([mute]), new CommandRunnerOptions { Dispatcher = main });
+		CommandRunResult ran = await runner.RunAsync(new CommandRunRequest("audio.mute"), TestContext.CancellationToken);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, ran.Outcome, ran.Message);
+		Assert.IsTrue(isOnMain);
+	}
+
+	[TestMethod]
+	public async Task ACommand_TakesBackWhatItDidThroughTheGroupOfItsRun_AndLeavesThatToTheBatchInsideOne()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		CommandDescriptor raise = CommandDescriptor.CreateWithoutResult(
+			"rooms.raise-floors",
+			CommandKind.Action,
+
+			async (context, cancellationToken) =>
+			{
+				history.Record(Entry("Raise floor 1", log));
+
+				if (tracker.CurrentGroup is { IsNested: false } group)
+					_ = await group.RevertAsync(cancellationToken);
+
+				throw new InvalidOperationException("Floor 2 cannot rise.");
+			}
+		);
+
+		using var undoCommands = new UndoCommandSet(tracker);
+
+		var runner = new CommandRunner(
+			new CommandCatalog([raise]),
+			new CommandRunnerOptions { BeginUndoGroup = undoCommands.BeginGroup, BeginBatchUndo = undoCommands.BeginBatch }
+		);
+
+		var request = new CommandRunRequest("rooms.raise-floors");
+
+		Assert.AreEqual(CommandRunOutcome.Failed, (await runner.RunAsync(request, TestContext.CancellationToken)).Outcome);
+		Assert.AreSequenceEqual(["undo Raise floor 1"], log);
+		Assert.IsFalse(history.CanUndo);
+
+		CommandBatchResult batch = await runner.RunBatchAsync(new CommandBatchRequest([request]), TestContext.CancellationToken);
+
+		Assert.AreEqual((CommandRunOutcome.Failed, CommandBatchRevertOutcome.Reverted), (batch.Outcome, batch.Revert));
+		Assert.AreSequenceEqual(["undo Raise floor 1", "undo Raise floor 1"], log);
+		Assert.IsFalse(history.CanUndo);
+	}
+
+	private static (string? Undo, string? Redo) Titles(UndoCommandSet commands) =>
+		(commands.Commands[0].GetContextTitle(), commands.Commands[1].GetContextTitle());
 
 	public sealed record MuteArguments;
 

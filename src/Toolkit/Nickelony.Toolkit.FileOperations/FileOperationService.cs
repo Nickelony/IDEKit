@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>
@@ -51,6 +53,8 @@ public sealed class FileOperationService
 	private readonly FileOperationRunner _runner;
 	private readonly IFileConflictResolver? _conflictResolver;
 	private readonly IFileTrash? _trash;
+	private readonly FileOperationEntryTracker _entries;
+	private readonly Action<Exception> _reportFault;
 
 	/// <summary>Creates a service.</summary>
 	/// <param name="fileSystem">The file system to change.</param>
@@ -76,6 +80,12 @@ public sealed class FileOperationService
 	/// The texts of the issues, the results and the labels of the operations, which are the titles of the undo history,
 	/// or <see langword="null"/> for <see cref="FileOperationMessages.Default"/>.
 	/// </param>
+	/// <param name="reportFault">
+	/// Receives what host code threw where it changes no outcome, or <see langword="null"/> to drop it: a handler of
+	/// <see cref="FoldersChanged"/>, the rollback of a participant, and a file system or a trash that failed with another
+	/// exception than <see cref="IWritableFileTreeFileSystem"/> names. It is called on any thread, and what it throws
+	/// itself is dropped.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> is <see langword="null"/>.</exception>
 	public FileOperationService(
 		IWritableFileTreeFileSystem fileSystem,
@@ -85,7 +95,8 @@ public sealed class FileOperationService
 		UndoHistory? history = null,
 		IFileTrash? trash = null,
 		FileNestingPolicy? nesting = null,
-		FileOperationMessages? messages = null
+		FileOperationMessages? messages = null,
+		Action<Exception>? reportFault = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(fileSystem);
@@ -93,15 +104,22 @@ public sealed class FileOperationService
 		Messages = messages ?? FileOperationMessages.Default;
 
 		_fileSystem = fileSystem;
-		_runner = new FileOperationRunner(fileSystem, participants, trash, Messages);
+		// The steps that ran still have to reach the history, so what the reporter throws itself ends here.
+		_reportFault = fault => _ = CallbackContainment.TryRun(() => reportFault?.Invoke(fault), _ => { });
+		_runner = new FileOperationRunner(fileSystem, participants, trash, Messages, _reportFault);
 		_conflictResolver = conflictResolver;
 		_trash = trash;
 
 		Planner = new FileOperationPlanner(fileSystem, namePolicy, nesting, Messages);
 		History = history ?? new UndoTracker().CreateHistory(this);
+		_entries = new FileOperationEntryTracker(History);
 	}
 
 	/// <summary>Raised after an operation, an undo or a redo changed the content of folders.</summary>
+	/// <remarks>
+	/// The change is made and recorded by then, so a handler that throws changes no outcome. The exception goes to the
+	/// <c>reportFault</c> of the constructor, and the handlers after it still run.
+	/// </remarks>
 	public event EventHandler<FoldersChangedEventArgs>? FoldersChanged;
 
 	/// <summary>
@@ -278,42 +296,40 @@ public sealed class FileOperationService
 			return;
 
 		FileOperationPlan? inverse = plan.IsReversible ? FileOperationPlanner.CreateInverse(plan.Label, result.CompletedSteps, Messages) : null;
-		Dictionary<string, CopySnapshot>? copies = inverse is null ? null : CopySnapshot.CaptureCopies(_fileSystem, result.CompletedSteps);
-
 		UndoPlaces places = FileOperationPlaces.Of(result.CompletedSteps, Planner.NamePolicy.PathComparison);
 
-		if (inverse is null || copies is null)
+		if (inverse is null)
 		{
 			History.RecordBarrier(plan.Label, places);
 			return;
 		}
 
-		History.Record(
-			new FileOperationUndoEntry(
-				forward: plan with
-				{
-					Steps = result.CompletedSteps,
-				},
-
-				inverse,
-				runner: _runner,
-				fileSystem: _fileSystem,
-				trash: _trash,
-				changed: RaiseFoldersChanged,
-				pathComparer: Planner.NamePolicy.PathComparison.Comparer,
-				copies,
-				places,
-				Messages
-			)
+		var entry = new FileOperationUndoEntry(
+			forward: plan with
 			{
-				Author = author,
-			}
-		);
+				Steps = result.CompletedSteps,
+			},
+
+			inverse,
+			runner: _runner,
+			probe: new FileStepProbe(_fileSystem, _trash, Planner.NamePolicy.PathComparison, Messages),
+			tracker: History.Tracker,
+			changed: RaiseFoldersChanged,
+			groupEntries: History.Tracker.CurrentGroup is null ? null : _entries,
+			pathComparison: Planner.NamePolicy.PathComparison,
+			places,
+			Messages
+		)
+		{
+			Author = author,
+		};
+
+		History.Record(entry);
 	}
 
 	private void RaiseFoldersChanged(FileOperationResult result)
 	{
-		if (result.CompletedSteps.Count == 0)
+		if (result.CompletedSteps.Count == 0 || FoldersChanged is not { } subscribers)
 			return;
 
 		List<string> created = [];
@@ -342,15 +358,17 @@ public sealed class FileOperationService
 			}
 		}
 
-		FoldersChanged?.Invoke(
-			this,
-
-			new FoldersChangedEventArgs(
-				folderPaths: result.ChangedFolderPaths,
-				createdPaths: created,
-				deletedPaths: deleted,
-				steps: result.CompletedSteps
-			)
+		var args = new FoldersChangedEventArgs(
+			folderPaths: result.ChangedFolderPaths,
+			createdPaths: created,
+			deletedPaths: deleted,
+			steps: result.CompletedSteps
 		);
+
+		foreach (Delegate subscriber in subscribers.GetInvocationList())
+		{
+			var handler = (EventHandler<FoldersChangedEventArgs>)subscriber;
+			_ = CallbackContainment.TryRun(() => handler(this, args), _reportFault);
+		}
 	}
 }

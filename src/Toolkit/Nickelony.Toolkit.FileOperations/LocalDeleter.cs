@@ -39,7 +39,7 @@ internal static class LocalDeleter
 	{
 		if (IsLink(path))
 		{
-			DeleteLink(path);
+			DeleteEmptyFolder(path);
 			return;
 		}
 
@@ -67,9 +67,14 @@ internal static class LocalDeleter
 		}
 	}
 
-	// A link is deleted as the item it is, which leaves its target alone. A recursive delete of a folder that holds a
-	// junction is refused on Windows for a process that is not elevated.
-	private static void DeleteLink(string path)
+	/// <summary>Deletes a folder that holds nothing, or a link without its target.</summary>
+	/// <param name="path">The folder, or the link.</param>
+	/// <exception cref="IOException">The folder holds something, or another program holds it.</exception>
+	/// <remarks>
+	/// A link is deleted as the item it is, which leaves its target alone. A recursive delete of a folder that holds a
+	/// junction is refused on Windows for a process that is not elevated.
+	/// </remarks>
+	internal static void DeleteEmptyFolder(string path)
 	{
 		try
 		{
@@ -128,7 +133,7 @@ internal static class LocalDeleter
 	{
 		try
 		{
-			DeleteLink(path);
+			DeleteEmptyFolder(path);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{

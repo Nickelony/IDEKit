@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
@@ -12,7 +14,8 @@ namespace Nickelony.Toolkit.Undo;
 /// </para>
 /// <para>
 /// The mark of the run goes along, as every <see cref="ReentryMark{TOperation}"/> does: it says where the call stands and not
-/// who made it, and the history has to refuse a call that waits for the run that waits for it.
+/// who made it, and the history has to refuse a call that waits for the run that waits for it. The call is no part of the
+/// running entry, so what it records is a step.
 /// </para>
 /// <para>
 /// Each call is contained on its own. One that throws neither reaches the caller of the operation, which changed the lists
@@ -21,7 +24,40 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 internal sealed class UndoHostCalls(Action<Exception>? reportFault)
 {
+	// What each thread still has to do, by its number, while code of the host that it called runs. No thread reads the queue of another one.
+	private readonly ConcurrentDictionary<int, Queue<Action>> _owed = new();
+
 	private readonly CallbackContext _context = CallbackContext.Capture();
+
+	/// <summary>Does what a change owes to the host, after everything that earlier changes on the thread still owe.</summary>
+	/// <remarks>
+	/// A handler or a disposal can change the lists itself. That call returns with its own calls to the host queued, and the
+	/// outermost one makes them, so every handler hears of the changes in their order. Another thread waits for none of it.
+	/// </remarks>
+	/// <param name="call">Calls the host, where each call is contained.</param>
+	internal void Announce(Action call)
+	{
+		int thread = Environment.CurrentManagedThreadId;
+
+		if (_owed.TryGetValue(thread, out Queue<Action>? outer))
+		{
+			outer.Enqueue(call);
+			return;
+		}
+
+		Queue<Action> queue = new([call]);
+		_ = _owed.TryAdd(thread, queue);
+
+		try
+		{
+			while (queue.TryDequeue(out Action? next))
+				next();
+		}
+		finally
+		{
+			_ = _owed.TryRemove(thread, out _);
+		}
+	}
 
 	internal void Raise(EventHandler? handlers, object sender)
 	{
@@ -92,7 +128,7 @@ internal sealed class UndoHostCalls(Action<Exception>? reportFault)
 	internal string ReadMessage(Exception exception)
 	{
 		string message = exception.GetType().Name;
-		Run(() => message = exception.Message);
+		Run(() => message = string.IsNullOrWhiteSpace(exception.Message) ? message : exception.Message);
 
 		return message;
 	}
@@ -111,8 +147,17 @@ internal sealed class UndoHostCalls(Action<Exception>? reportFault)
 	internal void ReportFault(Exception exception)
 	{
 		if (reportFault is not null)
-			_ = CallbackContainment.TryRun(() => _context.Run(() => reportFault(exception)), static _ => { });
+			_ = CallbackContainment.TryRun(() => RunApart(() => reportFault(exception)), static _ => { });
 	}
 
-	private void Run(Action callback) => _ = CallbackContainment.TryRun(() => _context.Run(callback), ReportFault);
+	private void Run(Action callback) => _ = CallbackContainment.TryRun(() => RunApart(callback), ReportFault);
+
+	private void RunApart(Action callback)
+	{
+		_context.Run(() =>
+		{
+			UndoRun.LeaveEntry();
+			callback();
+		});
+	}
 }
