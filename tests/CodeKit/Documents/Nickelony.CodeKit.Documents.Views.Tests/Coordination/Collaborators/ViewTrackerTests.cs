@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
@@ -13,6 +14,9 @@ public sealed class ViewTrackerTests
 {
 	private sealed class TestHost
 	{
+		// Two snapshots of one name are of one document.
+		private static readonly ConcurrentDictionary<string, DocumentKey> s_keys = [];
+
 		internal TestHost()
 		{
 			Gate = new StopGate<Task>(SyncRoot, owner: this);
@@ -37,7 +41,9 @@ public sealed class ViewTrackerTests
 		internal ViewTracker Tracker { get; }
 
 		internal static DocumentSnapshot Snapshot(string documentId, long version = 1, DocumentKey? key = null) =>
-			TestSnapshots.Create(document: documentId, content: "content", version, documentKey: key);
+			TestSnapshots.Create(document: documentId, content: "content", version, documentKey: key ?? KeyOf(documentId));
+
+		private static DocumentKey KeyOf(string documentId) => s_keys.GetOrAdd(documentId, _ => new DocumentKey(Guid.NewGuid()));
 
 		internal ViewEntry Register(IDocumentView view, DocumentSnapshot snapshot)
 		{
@@ -421,6 +427,20 @@ public sealed class ViewTrackerTests
 		Assert.IsFalse(fixture.Tracker.IsAhead(view, TestHost.Snapshot("doc", version: 5)));
 		Assert.IsFalse(fixture.Tracker.IsAhead(view, TestHost.Snapshot("doc", version: 6)));
 		Assert.IsFalse(fixture.Tracker.IsAhead(new FakeDocumentView("unregistered"), TestHost.Snapshot("doc", version: 1)));
+	}
+
+	// A rename leaves the name to a document that opens next, and a late snapshot of the first one names it too.
+	[TestMethod]
+	public void ASnapshotOfAnotherDocumentWithTheSameName_NeverMovesTheView()
+	{
+		var fixture = new TestHost();
+		var view = new FakeDocumentView("a");
+
+		fixture.Register(view, TestHost.Snapshot("doc", version: 1));
+		DocumentSnapshot other = TestHost.Snapshot("doc", version: 5, key: new DocumentKey(Guid.NewGuid()));
+
+		Assert.IsFalse(fixture.Tracker.IsBehind(view, other));
+		Assert.IsTrue(fixture.Tracker.IsAhead(view, other));
 	}
 
 	[TestMethod]

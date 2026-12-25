@@ -408,12 +408,14 @@ internal sealed class ViewTracker
 	/// A save moves only the saved version, so a view at the current
 	/// logical version is behind when its saved version differs, and the refresh hands it the clean snapshot.
 	/// A snapshot of an older logical version never counts, so a late refresh cannot move a view backwards.
+	/// Neither does one of another document, which can have left its name to the document of the view since.
 	/// </remarks>
 	internal bool IsBehind(IDocumentView view, DocumentSnapshot snapshot)
 	{
 		lock (_syncRoot)
 		{
 			return _registrations.TryGetValue(view, out ViewEntry? registration)
+				&& registration.DocumentKey == snapshot.DocumentKey
 				&& (
 					registration.Version < snapshot.Version
 					|| (registration.Version == snapshot.Version && registration.SavedVersion != snapshot.SavedVersion)
@@ -422,7 +424,8 @@ internal sealed class ViewTracker
 	}
 
 	/// <summary>
-	/// Determines whether the snapshot a view last acknowledged is newer than <paramref name="snapshot"/>.
+	/// Determines whether the snapshot a view last acknowledged is newer than <paramref name="snapshot"/>, or of
+	/// another document.
 	/// </summary>
 	/// <param name="view">The view instance.</param>
 	/// <param name="snapshot">The document snapshot to compare against.</param>
@@ -434,7 +437,10 @@ internal sealed class ViewTracker
 	internal bool IsAhead(IDocumentView view, DocumentSnapshot snapshot)
 	{
 		lock (_syncRoot)
-			return _registrations.TryGetValue(view, out ViewEntry? registration) && registration.Version > snapshot.Version;
+		{
+			return _registrations.TryGetValue(view, out ViewEntry? registration)
+				&& (registration.DocumentKey != snapshot.DocumentKey || registration.Version > snapshot.Version);
+		}
 	}
 
 	/// <summary>Records the outcome of synchronizing a view.</summary>

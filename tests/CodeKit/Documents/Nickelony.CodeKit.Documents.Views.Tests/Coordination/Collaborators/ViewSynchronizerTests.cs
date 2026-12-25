@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.Views.Coordination;
@@ -14,6 +15,9 @@ public sealed class ViewSynchronizerTests
 {
 	private sealed class TestHost
 	{
+		// Two snapshots of one name are of one document.
+		private static readonly ConcurrentDictionary<string, DocumentKey> s_keys = [];
+
 		internal TestHost(ViewActionDispatcher? dispatch = null)
 		{
 			Gate = new StopGate<Task>(SyncRoot, owner: this);
@@ -46,7 +50,9 @@ public sealed class ViewSynchronizerTests
 		internal RecordingViewDispatcher Probe { get; } = new();
 
 		internal static DocumentSnapshot Snapshot(string documentId = "doc", long version = 1, DocumentKey? key = null) =>
-			TestSnapshots.Create(document: documentId, content: "content", version, documentKey: key);
+			TestSnapshots.Create(document: documentId, content: "content", version, documentKey: key ?? KeyOf(documentId));
+
+		private static DocumentKey KeyOf(string documentId) => s_keys.GetOrAdd(documentId, _ => new DocumentKey(Guid.NewGuid()));
 
 		internal static DocumentMutationResult MutationOf(DocumentSnapshot? snapshot)
 		{
