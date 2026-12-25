@@ -94,7 +94,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 
 	/// <inheritdoc/>
 	public FileForecast Foresee(FileForecast files, bool isRedo) =>
-		ListActions(isRedo, files).Aggregate(files, (left, located) => Foresee(left, located.Action));
+		ListActions(isRedo, files).Aggregate(files, (left, located) => Foresee(left, located.Action, documents: null));
 
 	private async ValueTask<UndoReadiness> CheckAsync(bool redo, CancellationToken cancellationToken)
 	{
@@ -174,14 +174,14 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 		return actions;
 	}
 
-	private FileForecast Foresee(FileForecast files, WorkspaceEditAction action)
+	private FileForecast Foresee(FileForecast files, WorkspaceEditAction action, OpenedDocumentTracker? documents)
 	{
 		return action switch
 		{
 			TextChangeAction text => files.AfterWrite(
 				text.FilePath,
 				text.AfterContent,
-				isSaved: SavesText(text, files.Find(text.FilePath)?.DiskPath ?? text.FilePath)
+				isSaved: SavesText(text, files.Find(text.FilePath)?.DiskPath ?? text.FilePath, documents)
 			),
 
 			FileCreationAction created => files.AfterCreate(created.FilePath, created.Content),
@@ -211,7 +211,11 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 			string? refusal = action switch
 			{
 				TextChangeAction text => await FindTextRefusalAsync(text.FilePath, text.BeforeContent, index).ConfigureAwait(false)
-					?? (SavesText(text, text.FilePath) ? await FindHeldRefusalAsync(text.FilePath, isRewritten: true).ConfigureAwait(false) : null),
+					?? (
+						SavesText(text, text.FilePath, documents)
+							? await FindHeldRefusalAsync(text.FilePath, isRewritten: true).ConfigureAwait(false)
+							: null
+					),
 
 				FileCreationAction created => await FindPlaceRefusalAsync(created.FilePath).ConfigureAwait(false),
 
@@ -229,7 +233,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 			if (refusal is not null)
 				return refusal;
 
-			files = Foresee(files, action);
+			files = Foresee(files, action, documents);
 		}
 
 		return null;
@@ -334,9 +338,19 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 	private static bool IsWriteProtected(string path) =>
 		OperatingSystem.IsWindows() && File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0;
 
-	// The user saves a text that a view shows, and a run leaves a text unsaved that the edit left unsaved.
-	private bool SavesText(TextChangeAction change, string path) =>
-		change.WasSaved && _coordinator.GetAttachedViews(DocumentUri.FromLocalPath(path)).Count == 0;
+	// The user saves a text that a view shows, and the host one that the edit left unsaved in a document that is still open. Nobody else would save
+	// a document that only this entry opens.
+	private bool SavesText(TextChangeAction change, string path, OpenedDocumentTracker? documents)
+	{
+		var documentUri = DocumentUri.FromLocalPath(path);
+
+		if (_coordinator.GetAttachedViews(documentUri).Count > 0)
+			return false;
+
+		return change.WasSaved
+			|| !_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? open)
+			|| documents?.HasOpened(open.DocumentKey) == true;
+	}
 
 	private static string Changed(string path, string since) => $"'{Path.GetFileName(path)}' changed {since}.";
 
@@ -358,7 +372,8 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 		if (current is null)
 			return refused;
 
-		return await WriteAsync(current, change.AfterContent, change.AfterFormat, isSaved: SavesText(change, change.FilePath), run).ConfigureAwait(false);
+		bool isSaved = SavesText(change, change.FilePath, run.Documents);
+		return await WriteAsync(current, change.AfterContent, change.AfterFormat, isSaved, run).ConfigureAwait(false);
 	}
 
 	private async Task<DocumentOperationFailure?> WriteAsync(DocumentSnapshot current, string content, TextFileFormat? format, bool isSaved, RunState run)

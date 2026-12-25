@@ -470,6 +470,34 @@ public sealed class WorkspaceEditRecordingTests
 	}
 
 	[TestMethod]
+	public async Task AShownFileThatTheEditChangesAndDeletes_ComesBackWithItsTextAndNoUnsavedDocument()
+	{
+		using var host = new TestHost();
+
+		await host.Coordinator.OpenWithViewAsync(
+			filePath: host.First,
+			new FakePublishingView("editor"),
+			options: s_openOptions,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		await host.ApplyAsync(
+			new WorkspaceEdit([InsertInto(host.First, "-- a\n"), new DeleteFile(TestDocumentUris.Of(host.First))]),
+			TestContext.CancellationToken
+		);
+
+		UndoHistory history = host.HistoryOf(host.First);
+
+		// The deletion closed the view, so nobody could save a document that the undo leaves unsaved.
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
+		Assert.IsEmpty(host.Store.GetSnapshots());
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.RedoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.IsFalse(File.Exists(host.First));
+	}
+
+	[TestMethod]
 	public async Task AViewThatTypedSinceTheEdit_BlocksTheUndo()
 	{
 		using var host = new TestHost(saveUnattachedDocuments: false);

@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <param name="coordinator">The coordinator whose store holds the documents.</param>
 internal sealed class OpenedDocumentTracker(IDocumentViewCoordinator coordinator)
 {
-	private readonly List<DocumentKey> _opened = [];
+	private readonly HashSet<DocumentKey> _opened = [];
 
 	/// <inheritdoc cref="IDocumentViewCoordinator.OpenAsync"/>
 	internal async Task<DocumentViewCoordinatorOpenResult> OpenAsync(string path, DocumentOpenOptions options, CancellationToken cancellationToken)
@@ -17,10 +17,14 @@ internal sealed class OpenedDocumentTracker(IDocumentViewCoordinator coordinator
 		DocumentViewCoordinatorOpenResult result = await coordinator.OpenAsync(path, options, cancellationToken).ConfigureAwait(false);
 
 		if (result is { Snapshot: { } snapshot, StoreResult.Outcome: DocumentOpenOutcome.Opened })
-			_opened.Add(snapshot.DocumentKey);
+			_ = _opened.Add(snapshot.DocumentKey);
 
 		return result;
 	}
+
+	/// <summary>Whether the action opened a document, so nobody else knows of it.</summary>
+	/// <param name="documentKey">The key of the document.</param>
+	internal bool HasOpened(DocumentKey documentKey) => _opened.Contains(documentKey);
 
 	/// <summary>Closes the documents that the action opened, once it is done with them.</summary>
 	internal async Task CloseAsync()

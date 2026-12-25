@@ -305,8 +305,8 @@ authors](UndoAuthorsGuide.md#several-authors) passes the function that it gives 
   `UndoHereOnlyAsync` is refused for them, but it still undoes the part of a document that a recording view shows.
 - **The undo runs newest change first, and the redo runs in the order of the edit.** The undo restores text,
   moves renamed files and folders back, deletes created files, and writes a deleted file again. A document
-  that the apply wrote to its file is written again. The run closes the documents it opened to read when it
-  leaves them clean and shown by no view.
+  that the apply wrote to its file is written again, and so is one that the store did not track before the run, because
+  nobody else could save it. The run closes the documents it opened to read when it leaves them clean and shown by no view.
 - **A deleted text file comes back.** The entry keeps its text up to
   `WorkspaceEditApplierOptions.MaxKeptContentBytes`, one megabyte by default, and so it does for a file that a
   rename replaced. A file above the limit and a deleted folder record a barrier in the histories of the files
