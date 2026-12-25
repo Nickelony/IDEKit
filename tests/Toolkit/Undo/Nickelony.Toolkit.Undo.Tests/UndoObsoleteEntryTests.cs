@@ -35,12 +35,22 @@ public sealed class UndoObsoleteEntryTests
 
 	private static UndoPlaces PlacesOf(string? place) => place is null ? UndoPlaces.Everything : UndoPlaces.Of(place);
 
-	private IUndoEntry Write(string room, string text, string? author = null, bool isPlaced = true)
+	private IUndoEntry Write(string room, string text, string? author = null, bool isPlaced = true, bool isChecking = false)
 	{
 		string before = _document[room];
 		_document[room] = text;
 
-		return UndoEntryFactory.Create(text, () => _document[room] = before, () => _document[room] = text, isPlaced ? UndoPlaces.Of(room) : null, author);
+		return UndoEntryFactory.Create(
+			text,
+			() => _document[room] = before,
+			() => _document[room] = text,
+			isPlaced ? UndoPlaces.Of(room) : null,
+			author,
+			isChecking ? () => Expect(text) : null,
+			isChecking ? () => Expect(before) : null
+		);
+
+		UndoReadiness Expect(string expected) => _document[room] == expected ? UndoReadiness.Ready : UndoReadiness.Blocked($"{room} changed meanwhile.");
 	}
 
 	[TestMethod]
@@ -232,7 +242,7 @@ public sealed class UndoObsoleteEntryTests
 	[DataRow("user", "agent", false)]
 	public async Task AStepUnderTheOthers_ComesAfterThem_WhoeverMadeIt(string author, string other, bool isPlaced)
 	{
-		_a.Record(Write("room3", "floor", author, isPlaced));
+		_a.Record(Write("room3", "floor", author, isPlaced, isChecking: true));
 
 		using (_tracker.BeginGroup("Rework", other))
 		{
@@ -257,7 +267,7 @@ public sealed class UndoObsoleteEntryTests
 	[TestMethod]
 	public async Task AStepWithNothingElse_IsRefusedAndLeavesAlone()
 	{
-		_a.Record(new RecordingUndoEntry("older"));
+		_a.Record(new RecordingUndoEntry("older") { ChecksContent = true });
 
 		using (_tracker.BeginGroup("Clean up"))
 		{
@@ -513,6 +523,98 @@ public sealed class UndoObsoleteEntryTests
 	}
 
 	/// <summary>
+	/// The paint is still there although nothing undoes it, so an undo of what lies under it would write over it without a
+	/// word.
+	/// </summary>
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task TheStepsUnderAStepThatIsGone_StayOnlyWhenTheyLook(bool isChecking)
+	{
+		_a.Record(Write("room4", "table"));
+		_a.Record(Write("room3", "floor", isChecking: isChecking));
+		RecordPaint();
+
+		_events.Clear();
+		Assert.AreEqual(UndoOutcome.Refused, (await _a.UndoAsync(Token)).Outcome);
+
+		string[] left = ["a: Dropped paint Obsolete", .. isChecking ? (string[])[] : ["a: Dropped floor Obsolete"]];
+		Assert.AreSequenceEqual(left, _events);
+		Assert.AreEqual(isChecking ? "floor | table" : "table", UndoTestHost.Show(_a.UndoSteps));
+
+		if (isChecking)
+			Assert.AreEqual("room3 changed meanwhile.", (await _a.UndoAsync(Token)).Message);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.UndoAsync(_a.UndoSteps[^1], Token)).Outcome);
+		Assert.AreEqual("paint", _document["room3"]);
+		Assert.AreEqual("flat", _document["room4"]);
+	}
+
+	/// <summary>A step that goes along keeps its own changes in the document, for which the same holds.</summary>
+	[TestMethod]
+	public async Task WhatLiesUnderAStepThatLeftWithAGoneOne_StaysOnlyWhenItLooks()
+	{
+		_a.Record(Write("room4", "shelf"));
+		_a.Record(Write("room4", "lamp", isChecking: true));
+
+		using (_tracker.BeginGroup("Rework"))
+		{
+			_a.Record(Write("room4", "table"));
+			_a.Record(Write("room3", "carpet"));
+			_b.Record(new RecordingUndoEntry("note"));
+		}
+
+		RecordPaint();
+		_ = await _a.UndoAsync(Token);
+
+		Assert.AreEqual("lamp", UndoTestHost.Show(_a.UndoSteps));
+		Assert.IsFalse(_b.CanUndo);
+		Assert.AreEqual("room4 changed meanwhile.", (await _a.UndoAsync(Token)).Message);
+		Assert.AreEqual("paint table", string.Join(" ", _document.Values));
+	}
+
+	/// <summary>A step leaves as a whole, so what is left of the group leaves when it would become a step.</summary>
+	[TestMethod]
+	public async Task AnOpenGroupUnderAStepThatIsGone_LosesTheChangeThatDoesNotLook()
+	{
+		UndoGroup group = _tracker.BeginGroup("Rework");
+
+		_a.Record(Write("room4", "table"), group);
+		_a.Record(Write("room3", "floor"), group);
+
+		Task paint;
+
+		using (ExecutionContext.SuppressFlow())
+			paint = Task.Run(RecordPaint, Token);
+
+		await paint;
+		Assert.AreEqual(UndoOutcome.Refused, (await _a.UndoAsync(Token)).Outcome);
+
+		UndoResult result = await group.RevertAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual(
+			"Part of \"Rework\" could not be taken back, because nothing undoes paint, so the document still holds that part. The rest was taken back.",
+			result.Message
+		);
+
+		Assert.AreEqual("paint", _document["room3"]);
+		Assert.AreEqual("flat", _document["room4"]);
+	}
+
+	private void RecordPaint()
+	{
+		_document["room3"] = "paint";
+
+		_a.Record(new RecordingUndoEntry("paint")
+		{
+			Author = "bob",
+			Places = UndoPlaces.Of("room3"),
+			UndoReadiness = UndoReadiness.Obsolete("The file is gone."),
+		});
+	}
+
+	/// <summary>
 	/// The change of a gone entry stays in the document, and an entry that merged into a step under it would reach under it.
 	/// </summary>
 	[TestMethod]
@@ -520,7 +622,7 @@ public sealed class UndoObsoleteEntryTests
 	[DataRow("room3", 2, DisplayName = "at the same place")]
 	public async Task AGoneEntry_EndsTheMergesIntoTheStepsUnderItAlone(string place, int steps)
 	{
-		RecordingUndoEntry Drag(string description) => new(description) { Author = "ada", Places = UndoPlaces.Of("room3"), MergesWith = _ => true };
+		RecordingUndoEntry Drag(string description) => new(description) { Author = "ada", Places = UndoPlaces.Of("room3"), ChecksContent = true, MergesWith = _ => true };
 
 		_a.Record(Drag("drag"));
 		_a.Record(new RecordingUndoEntry("delete a texture")

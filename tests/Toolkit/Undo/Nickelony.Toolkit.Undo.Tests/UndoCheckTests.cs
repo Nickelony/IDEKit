@@ -29,7 +29,7 @@ public sealed class UndoCheckTests
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");
 
-		RecordingUndoEntry older = new("older");
+		RecordingUndoEntry older = new("older") { ChecksContent = true };
 		RecordingUndoEntry entry = new("delete") { UndoReadiness = UndoReadiness.Obsolete("The trash lost the item.") };
 
 		history.Record(older);

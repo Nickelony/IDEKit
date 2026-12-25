@@ -490,9 +490,8 @@ never throws for it.
   or a save is on its way (section 2.7). An open capture leaves no step then. `UndoTracker.Clear()` does it for every
   history.
 - **A dropped step takes the older steps along that it lies over**, by [rule
-  4](UndoAuthorsDesign.md#3-one-list-in-the-order-of-the-changes). Only an obsolete step and `ClearOwnEntries`
-  leave the done ones. Those that lie under a change that `ClearOwnEntries` left in the document then run only
-  when their entries compare the content.
+  4](UndoAuthorsDesign.md#3-one-list-in-the-order-of-the-changes). An obsolete step and
+  those that `ClearOwnEntries` drops leave the ones behind whose entries compare the content.
 
 ### 2.9 Depth and what a host reads
 

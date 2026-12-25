@@ -87,25 +87,26 @@ No list holds a done step over an undone one, because the record of that step en
 another undone step, or a change in progress, lies in the way of a redo.
 
 Rule 4 is the one that is easy to miss. Without it, a step that was dropped for its age or by a new record leaves
-others behind that still look ready, and running them gives a state that nobody made. It has two exceptions:
+others behind that still look ready, and running them gives a state that nobody made. Two kinds of steps leave
+alone:
 
-- **What is gone leaves alone.** An entry that answers `Obsolete` says that something outside the history
-  ended its change, such as a trash that was emptied. The change leaves its step, the other entries run, and
-  the answer names it ([section 2.3 of the history design](UndoHistoryDesign.md#23-groups)). A step with
-  nothing else leaves, and the steps next to it stay, because their own checks know best what still holds.
-  A change of an open group can have undone steps under it, because no commit ended their redo yet. When a
-  revert leaves such a change in the document, these steps leave, as the commit would have ended them. When a
-  redo finds the entry gone, the document never holds its change again. What was made over that change, in the
-  same step or in a later undone one, leaves with it, because its undo would write the lost change. Only
-  entries that compare the content stay.
-- **The done steps that `ClearOwnEntries` drops leave alone,** or a document that closes would take the undo
-  of a shared rename from the other documents. Their changes stay, so the done steps under them no longer know
-  the state that they would write over. The history refuses to undo these, unless the entry says that its
-  checks compare the content (`IUndoEntry.ChecksContent`). The refusal is the default, because an entry
-  without such a check would write over the text without a word. The step stays on the lists, so the host can
-  still undo its part in another history with `UndoHereOnlyAsync`, or give it up with `Discard`. An undone
-  step that `ClearOwnEntries` drops takes the undone ones over it along by the same rule. They
-  could never run, and they would hold up the redo key.
+- **What is gone.** An entry that answers `Obsolete` can never run, such as one whose trash was emptied. Its
+  change leaves its step, the other entries run, and the answer names it ([section 2.3 of the history
+  design](UndoHistoryDesign.md#23-groups)). A step with nothing else leaves.
+- **What `ClearOwnEntries` drops,** or a document that closes would take the undo of a shared rename from the
+  other documents.
+
+**A step that leaves alone takes only the entries along that do not look.** Nobody knows what the document
+holds next to it. The change of a done one can still be there, and an older entry would write over it. When a
+redo finds an entry gone, the document never holds its change again, and the undo of what was made over it
+would write the lost change. An entry whose checks compare the content (`IUndoEntry.ChecksContent`) finds that
+out itself, so its step stays. Any other one leaves as rule 4 says, from every history of its step and out of
+an open group, and what it leaves behind counts in the same way. Such a step could only be refused each time,
+and it would hold up the undo or redo key. The default is that an entry does not look, because one that says
+so by mistake would write over the text without a word.
+
+The rest of a step whose run finds an entry gone is not next to it in this sense. An undo takes the rest back
+in the same run, and a redo leaves out what was made over the entry.
 
 The call chooses the step, and the rules only allow or refuse it:
 
@@ -413,11 +414,9 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
 - **`UndoResult.Step`** is the step that the call concerned, and `UndoResult.BlockingStep` the one to run first, or the
   change in progress to wait for. The message says the same without the word "place", which a host with one
   author never meets.
-- **`UndoStep.IsPermanentlyRefused` and `UndoResult.IsPermanent` tell a refusal that never ends** from one
-  that passes. A step under a change that no step describes any more stays the next one to undo, so a
-  host that could not tell would offer it forever, and an agent would try it again and again.
-  `FindBlockingStep` stops at such a step, because what lies over it does not help, and answers nothing for
-  the step itself.
+- **`UndoResult.IsPermanent` tells a refusal that never ends** from one that passes: one author asked for a
+  step of several, or one history for its part of a change that cannot be cut. An agent that could not tell
+  would try the same call again and again.
 - **The command set takes an author.** Undo and redo of `UndoCommandSet` act on the whole history or, with
   `UndoCommandOptions.ResolveAuthor`, which names whoever runs the command, on the steps of that author. The titles, the
   availability and the group of a command follow the same function, and it is the only one, so a title never names

@@ -127,21 +127,8 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 	/// <summary>Asks the rules whether a step, or the part of it that the call wants, may run now.</summary>
 	private UndoResult? RefuseLocked(UndoNode node, UndoNode part)
 	{
-		// What lies over such a step can go, and the step still does not run.
-		if (part.ForgottenIn is { } forgetful)
-		{
-			string there = UndoStep.NameHistory(forgetful, from: request.History);
-			return Refused(node, $"'{node.Description}' {UndoStep.ExplainForgotten(there)}") with { IsPermanent = true };
-		}
-
 		if (Timeline.FindBlockingStep(part, _run.Caller, whole: node) is { } blocking)
-		{
-			return Refused(node, blocking.ExplainWay(node, request.History)) with
-			{
-				BlockingStep = blocking,
-				IsPermanent = blocking.Node?.ForgottenIn is not null,
-			};
-		}
+			return Refused(node, blocking.ExplainWay(node, request.History)) with { BlockingStep = blocking };
 
 		if ((node.IsDone ? node.Pin?.IfDone : node.Pin?.IfUndone) is not null)
 			return Refused(node, $"'{node.Description}' left the history while its entries were asked.");

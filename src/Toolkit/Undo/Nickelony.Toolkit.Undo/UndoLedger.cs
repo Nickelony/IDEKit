@@ -122,8 +122,9 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 		Exchange([node], [rest], changes);
 
+		// The run deals itself with what lies next to them in the same step.
 		if (node.PartOf(gone.Contains) is { } left)
-			Leave([left], loss, changes);
+			Leave([left], loss, changes, except: rest);
 
 		return rest;
 	}
@@ -191,7 +192,11 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// Drops steps with everything that depends on them, and lets the histories in which the loss happened say what ended
 	/// there.
 	/// </summary>
-	internal void Leave(IReadOnlyCollection<UndoNode> nodes, UndoLoss loss, UndoChangeSet changes)
+	/// <param name="nodes">The steps.</param>
+	/// <param name="loss">Why they leave.</param>
+	/// <param name="changes">The changes that the caller completes.</param>
+	/// <param name="except">A step that stays whatever leaves, or <see langword="null"/> for none.</param>
+	internal void Leave(IReadOnlyCollection<UndoNode> nodes, UndoLoss loss, UndoChangeSet changes, UndoNode? except = null)
 	{
 		Queue<UndoNode> leaving = new();
 		Dictionary<UndoStepList, UndoNode?> oldest = [];
@@ -205,46 +210,19 @@ internal sealed class UndoLedger(UndoActivity activity)
 				foreach (UndoChange change in node.Changes.Where(change => node.IsDone && change.IsOn(list)))
 					activity.Cover(list, change.Places, before: change.Last, () => loss);
 
-				if (loss.IsAlone)
-				{
-					IEnumerable<UndoNode> ended;
+				if (loss.IsAlone && node.IsDone)
+					LeaveBehind(node, list);
+				else if (loss.IsAlone)
+					TakeAway(node, list);
 
-					if (node.IsDone)
-					{
-						LeaveBehind(node, list, loss.IsForgotten, changes);
-
-						// Only a change of an open group has undone steps under it, because no commit ended their redo. It would write over the change.
-						ended = list.Undone.Where(other => node.LiesOver(other, list));
-					}
-					else
-					{
-						TakeAway(node, list);
-
-						// Nothing brings back the state for which these were made, so their undo would write a state that nobody made.
-						ended = list.Undone.Where(other => other.Changes.Any(change => !change.ChecksContent && node.LiesUnder(change, list)));
-					}
-
-					Drop(ended, loss.ForOthers());
-					continue;
-				}
-
-				Drop(
-					node.IsDone
-						? list.Done.Concat(list.Undone).Where(other => node.LiesOver(other, list))
-						: list.Undone.Where(other => other.LiesOver(node, list)),
-					loss.ForOthers()
-				);
+				Drop(FindDependent(node, list), loss.ForOthers());
 			}
 
 			if (!node.IsDone)
 				continue;
 
-			// What a run found gone can lie over the rest of the same step, which the run still uses.
-			if (!loss.IsAlone || loss.IsForgotten)
-				activity.EndUsesUnder(node, loss);
-
-			if (!loss.IsAlone)
-				Drop(activity.TakeOut(node.LiesOver, loss.ForOthers()), loss.ForOthers());
+			activity.EndUsesUnder(node, loss, except);
+			Drop(activity.TakeOut(change => IsDependent(change) && node.LiesOver(change), loss.ForOthers()), loss.ForOthers());
 		}
 
 		foreach (UndoStepList list in nodes.Where(node => node.Pin is null).SelectMany(node => node.Lists))
@@ -253,9 +231,22 @@ internal sealed class UndoLedger(UndoActivity activity)
 				EndAt(list, description);
 		}
 
+		// A done step leaves its changes in the document and an undone one leaves them out, so these would write a state that
+		// nobody made.
+		IEnumerable<UndoNode> FindDependent(UndoNode node, UndoStepList list) => (node.IsDone, loss.IsAlone) switch
+		{
+			(true, false) => list.Done.Concat(list.Undone).Where(other => node.LiesOver(other, list)),
+			(false, false) => list.Undone.Where(other => other.LiesOver(node, list)),
+			(true, true) => list.Done.Concat(list.Undone).Where(other => other.Changes.Any(change => IsDependent(change) && node.LiesOver(change))),
+			(false, true) => list.Undone.Where(other => other.Changes.Any(change => IsDependent(change) && node.LiesUnder(change, list))),
+		};
+
+		// Entries that look at the document find out themselves what a step that left alone did to them.
+		bool IsDependent(UndoChange change) => !loss.IsAlone || !change.ChecksContent;
+
 		void Drop(IEnumerable<UndoNode> steps, UndoLoss cause)
 		{
-			foreach (UndoNode step in steps.Distinct().ToArray())
+			foreach (UndoNode step in steps.Where(step => step != except).Distinct().ToArray())
 			{
 				if (step.Pin is { } pin)
 				{
@@ -288,35 +279,14 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 	/// <summary>
 	/// Notes in a history that the changes of a step can stay in the document without the step, so no entry under them can
-	/// cover more or take in a newer one. Under forgotten changes, no entry runs without a look either.
+	/// cover more or take in a newer one.
 	/// </summary>
-	private void LeaveBehind(UndoNode node, UndoStepList list, bool isForgotten, UndoChangeSet changes)
+	private void LeaveBehind(UndoNode node, UndoStepList list)
 	{
 		list.DoubtUntil(node.Last);
 
-		foreach (UndoNode other in list.Done)
-		{
-			if (Mark(other.Changes))
-				Array.ForEach(other.Lists, changes.MarkChanged);
-		}
-
-		foreach (UndoOpenChange open in activity.OpenGroups)
-			_ = Mark(open.Changes);
-
-		// Returns whether an entry that could run before cannot run any more.
-		bool Mark(IEnumerable<UndoChange> others)
-		{
-			bool isRefused = false;
-
-			foreach (UndoChange under in others.Where(node.LiesOver))
-			{
-				under.IsCovered = true;
-
-				isRefused |= isForgotten && under.ForgetIn(list);
-			}
-
-			return isRefused;
-		}
+		foreach (UndoChange under in list.Done.SelectMany(other => other.Changes).Concat(activity.OpenChanges).Where(node.LiesOver))
+			under.IsCovered = true;
 	}
 
 	/// <summary>
@@ -348,7 +318,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 			foreach (UndoStepList list in node.Lists)
 				list.Remove(node);
 
-			changes.Report(node, UndoStepChangeKind.Dropped, loss.Kind);
+			changes.Report(node, UndoStepChangeKind.Dropped, loss.KindFor(node));
 		}
 
 		foreach (UndoChange change in node.Changes)

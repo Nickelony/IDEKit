@@ -457,7 +457,7 @@ public sealed class UndoMergeTests
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");
 
-		history.Record(new RecordingUndoEntry("typing") { MergesWith = newer => newer.Description == "more typing" });
+		history.Record(new RecordingUndoEntry("typing") { ChecksContent = true, MergesWith = newer => newer.Description == "more typing" });
 		history.Record(new RecordingUndoEntry("obsolete") { UndoReadiness = UndoReadiness.Obsolete("The item is gone.") });
 		_ = await history.UndoAsync();
 		history.Record(new RecordingUndoEntry("more typing"));

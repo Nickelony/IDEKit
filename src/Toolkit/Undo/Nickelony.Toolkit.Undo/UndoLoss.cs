@@ -10,16 +10,10 @@ namespace Nickelony.Toolkit.Undo;
 internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 {
 	/// <summary>
-	/// Whether the steps leave without those that depend on them: a history forgot its own steps, or something outside the
-	/// history put an end to their changes.
+	/// Whether the steps take only those along whose entries do not look at the document: a history forgot its own steps, or
+	/// their entries can never run again.
 	/// </summary>
 	internal bool IsAlone { get; init; }
-
-	/// <summary>
-	/// Whether the document keeps changes that no step describes any more, although the steps next to them stay. An entry next
-	/// to one would write over what it does not know.
-	/// </summary>
-	internal bool IsForgotten { get; init; }
 
 	/// <summary>
 	/// Whether the loss is for the steps that something chose to end, and not for one that only goes along with them.
@@ -58,18 +52,16 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 	/// <summary>
 	/// The loss for a change that goes along with the step. It ends whatever becomes of that change later, and it takes along
 	/// what the change lies over, even when the step itself left alone. The document still holds that change, also where a
-	/// run wrote over the step or a history forgot it. Only undone steps go along with an obsolete one, and their own entries
-	/// answered nothing, so what they lost is their redo.
+	/// run wrote over the step or a history forgot it.
 	/// </summary>
-	internal UndoLoss ForOthers() => this with
-	{
-		Kind = Kind == UndoDropKind.Obsolete ? UndoDropKind.RedoEnded : Kind,
-		IsAlone = false,
-		IsForgotten = false,
-		IsOwn = false,
-		IsWrittenOver = false,
-		IsCleared = false,
-	};
+	internal UndoLoss ForOthers() => this with { IsAlone = false, IsOwn = false, IsWrittenOver = false, IsCleared = false };
+
+	/// <summary>
+	/// What the event reports for one of the steps. An undone one that only goes along with an obsolete one answered nothing
+	/// itself, so what it lost is its redo.
+	/// </summary>
+	internal UndoDropKind KindFor(UndoNode step) =>
+		Kind == UndoDropKind.Obsolete && !IsOwn && !step.IsDone ? UndoDropKind.RedoEnded : Kind;
 
 	/// <summary>The loss without the histories that it holds, for a message that is given once they can be gone.</summary>
 	internal UndoLoss WithoutHistories() => this with { BarrierDescriptions = ImmutableDictionary<UndoStepList, string?>.Empty };
@@ -82,7 +74,7 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 	internal string ExplainIncomplete(string description) =>
 		$"Part of \"{description}\" could not be taken back, because {Cause}"
 			+ (
-				Kind == UndoDropKind.Obsolete ? ". "
+				Kind == UndoDropKind.Obsolete && IsOwn ? ". "
 				: IsWrittenOver ? ", which wrote over that part. "
 				: IsCleared ? ", which forgot that part. "
 				: ", so the document still holds that part. "

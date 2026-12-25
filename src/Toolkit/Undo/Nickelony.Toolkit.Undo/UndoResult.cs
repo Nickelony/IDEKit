@@ -34,17 +34,9 @@ public sealed record UndoResult(UndoOutcome Outcome, string? Description, string
 	/// try again.
 	/// </summary>
 	/// <remarks>
-	/// <para>
-	/// It is so when <see cref="Step"/>, or <see cref="BlockingStep"/> in its way, lies under a change that no step describes
-	/// any more, as <see cref="UndoStep.IsPermanentlyRefused"/> tells. <see cref="UndoHistory.UndoHereOnlyAsync"/> can still
-	/// undo the part of it in another history, and <see cref="UndoHistory.Discard"/> gives it up.
-	/// </para>
-	/// <para>
-	/// It is so too for a call that asks for what the step does not allow: one author for a step of several, which an undo for
-	/// all authors runs, and <see cref="UndoHistory.UndoHereOnlyAsync"/> for one change across several histories. Every other
-	/// refusal can pass, or make way for the one that stays. An obsolete step has left the list, so the next call takes
-	/// another one.
-	/// </para>
+	/// It is so for a call that asks for what the step does not allow: one author for a step of several, which an undo for all
+	/// authors runs, and <see cref="UndoHistory.UndoHereOnlyAsync"/> for one change across several histories. Every other
+	/// refusal can pass. An obsolete step has left the list, so the next call takes another one.
 	/// </remarks>
 	public bool IsPermanent { get; init; }
 

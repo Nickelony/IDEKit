@@ -92,10 +92,16 @@ internal sealed class SessionTestHost
 
 	public FakeCellDocument Document { get; } = new();
 
-	/// <summary>Whether something outside the rules touched the document, after which only the checks of the entries hold.</summary>
+	/// <summary>
+	/// Whether only the checks of the entries hold from now on, because something outside the rules touched the document or an
+	/// entry without a look at it left with one that is gone.
+	/// </summary>
 	public bool AreEntriesChecking { get; private set; }
 
 	public IReadOnlyList<UndoHistory> Histories => _histories;
+
+	/// <summary>The entries that run before the one that is asked now.</summary>
+	public IReadOnlyList<IUndoEntry> EntriesAhead => _tracker.EntriesAhead;
 
 	/// <summary>What the last call was told to wait for when it asked for places, or <see langword="null"/>.</summary>
 	public UndoStep? Holder { get; private set; }
@@ -223,11 +229,7 @@ internal sealed class SessionTestHost
 	/// <param name="isRefusal">Whether the entry changed nothing, so the run ended in the middle only when others ran before.</param>
 	public void AcceptFailure(ScriptedUndoEntry entry, bool isRefusal)
 	{
-		IReadOnlyList<UndoChange> step = _histories
-			.SelectMany(history => history.List.Done.Concat(history.List.Undone))
-			.Select(node => node.Changes)
-			.Concat(_reverted)
-			.FirstOrDefault(changes => changes.Any(change => change.Entry == entry)) ?? [];
+		IReadOnlyList<UndoChange> step = FindStepOf(entry);
 
 		if (!step.Any(change => change.IsCapture) || (isRefusal && step.Where(change => change.Entry is not ScriptedUndoEntry { IsEmpty: true }).MaxBy(change => change.First)?.Entry == entry))
 			return;
@@ -238,6 +240,16 @@ internal sealed class SessionTestHost
 				Document.Accept(FakeCellDocument.CellsOf(Array.IndexOf(_histories, list.History), change.Places));
 		}
 	}
+
+	/// <summary>Whether a capture of the step that an entry runs in changed a cell.</summary>
+	public bool IsCapturedInStepOf(ScriptedUndoEntry entry, FakeCell cell) => FindStepOf(entry)
+		.Any(change => change.IsCapture && change.IsOn(_histories[cell.History].List) && change.Places.Overlaps(UndoPlaces.Of(cell.Name)));
+
+	private IReadOnlyList<UndoChange> FindStepOf(ScriptedUndoEntry entry) => _histories
+		.SelectMany(history => history.List.Done.Concat(history.List.Undone))
+		.Select(node => node.Changes)
+		.Concat(_reverted)
+		.FirstOrDefault(changes => changes.Any(change => change.Entry == entry)) ?? [];
 
 	private void ExpectDuring(ScriptedCall? call)
 	{
@@ -380,7 +392,7 @@ internal sealed class SessionTestHost
 				Clear(call, history);
 				return null;
 
-			case ScriptedCallKind.ClearOwnEntries when !HasCapture(isSpanning: true):
+			case ScriptedCallKind.ClearOwnEntries:
 				AreEntriesChecking = true;
 				history.ClearOwnEntries();
 
@@ -634,15 +646,26 @@ internal sealed class SessionTestHost
 	}
 
 	/// <summary>
-	/// Whether a step holds a capture, which has no check that could tell that the document changed outside the rules.
+	/// Whether a step or a group holds an entry without a look at the document, which cannot tell that it changed outside the
+	/// rules.
 	/// </summary>
-	private bool HasCapture(bool isSpanning) => _histories
+	private bool HasBlindEntry() => _histories
 		.SelectMany(history => history.List.Done.Concat(history.List.Undone))
-		.Any(node => (node.IsSpanning || !isSpanning) && node.Changes.Any(change => change.IsCapture));
+		.Select(node => node.Changes)
+		.Concat(_groups.Values.Select(group => group.Group.Content.Changes))
+		.Concat(_reverted)
+		.Any(changes => changes.Any(change => !change.ChecksContent));
+
+	/// <summary>Answers for an entry that can never run again, next to which others can leave without a run.</summary>
+	public UndoReadiness AnswerObsolete()
+	{
+		AreEntriesChecking |= HasBlindEntry();
+		return UndoReadiness.Obsolete("Something else took the change back.");
+	}
 
 	private void ChangeOutside(UndoHistory history)
 	{
-		if (_groups.Count > 0 || _captures.Count > 0 || _saves.Any(save => save is not null) || HasCapture(isSpanning: false) || history.NextUndo is not { Node: { } node } step || step.FindBlockingStep() is not null)
+		if (_groups.Count > 0 || _captures.Count > 0 || _saves.Any(save => save is not null) || HasBlindEntry() || history.NextUndo is not { Node: { } node } step || step.FindBlockingStep() is not null)
 			return;
 
 		if (node.Changes.Reverse().FirstOrDefault(change => change.Entry is ScriptedUndoEntry entry && entry.TryTakeBackOutside()) is not { } gone)
@@ -876,9 +899,6 @@ internal sealed class SessionTestHost
 			if (step.FindBlockingStep() is { IsInProgress: false } first && first.FindBlockingStep() is not null)
 				Report("a step waits for another one that cannot run either");
 		}
-
-		if (listed.Any(step => !step.IsDone && step.Step.IsPermanentlyRefused))
-			Report("a redo can never run");
 
 		if (_histories.Any(history => history.UndoSteps.Count != history.List.Done.Count || history.RedoSteps.Count != history.List.Undone.Count))
 			Report("a history holds a step that it does not show");

@@ -147,7 +147,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 	{
 		UndoStep? blocking = Timeline.FindBlockingStep(playback.Part, _caller, whole: Content);
 
-		if (blocking is null && Content.Pin?.IfDone is null && playback.Part.ForgottenIn is null)
+		if (blocking is null && Content.Pin?.IfDone is null)
 			return null;
 
 		string reason = blocking is { IsInProgress: true }
@@ -163,7 +163,6 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 		)
 		{
 			BlockingStep = blocking,
-			IsPermanent = (playback.Part.ForgottenIn ?? blocking?.Node?.ForgottenIn) is not null,
 		};
 	}
 

@@ -742,8 +742,8 @@ public sealed class UndoSpanningTests
 	{
 		using (tracker.BeginGroup("Rename symbol"))
 		{
-			a.Record(new RecordingUndoEntry("change a", log));
-			b.Record(new RecordingUndoEntry("change b", log));
+			a.Record(new RecordingUndoEntry("change a", log) { ChecksContent = true });
+			b.Record(new RecordingUndoEntry("change b", log) { ChecksContent = true });
 		}
 	}
 }

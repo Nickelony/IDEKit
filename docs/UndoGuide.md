@@ -70,6 +70,10 @@ a further run.
 - **A check per direction** returns an `UndoReadiness`. `Ready` lets the entry run. `Blocked` says that it
   cannot run now and may later, as a path that another program occupies does, so the history keeps it.
   `Obsolete` says that it can never run, as an item that the trash lost does, so the history drops it.
+- **`ChecksContent` is `true`** for an entry whose two checks compare what they find with what the entry left
+  and found there. An entry without it leaves the history when a later step at its place left and kept its
+  change in the document. The page on several documents says [when an entry must declare
+  it](UndoAuthorsGuide.md#entries-that-check-the-content).
 - **`CanRedo` is `false`** for a change that cannot be done again, such as the creation of an object that its
   undo deletes. The undo drops such an entry and every undone step that was made over it, because the undo
   changed the state for them without a way back. `UndoStep.CanRedo` tells a host before the undo, which can
@@ -143,9 +147,9 @@ group, so a command that calls another command makes one step, and only the oute
   `Incomplete` and names the link, and so does each later undo of the step. A step with no other child is
   refused and dropped.
 - **A redo also leaves out what was made over the obsolete child,** such as a tint over an import that nothing
-  brings back, because the undo of the tint would restore the import. Only a child that [compares the
-  content](UndoAuthorsGuide.md#several-histories) is asked itself. The redo answers `Incomplete` once. These
-  children have left the step then, so the next undo and redo answer `Applied`.
+  brings back, because the undo of the tint would restore the import. Only a child that [checks the
+  content](UndoAuthorsGuide.md#entries-that-check-the-content) is asked itself. The redo answers `Incomplete`
+  once. These children have left the step then, so the next undo and redo answer `Applied`.
 - **A host that wants both or none says so in the entry.** The entry of the door asks for the link too and
   answers `Obsolete` or `Blocked`, or the host records the two changes as one entry.
 - **An open group holds what it changed.** An undo or a redo from outside the group that would touch it is
@@ -268,7 +272,7 @@ These things move or lose the point:
 - **Older steps can lose it again after a save.** Once an entry was obsolete, `ClearOwnEntries` left changes
   in the document, or a change was recorded at the places of an entry while it worked, each undo and redo of
   that change or of an older step makes the history dirty until the next save. The history does not compare
-  places there, so it can ask the user to save a document that equals its file, and it never does the opposite.
+  places there, so it can ask the user to save a document that equals its file. It never does the opposite.
 
 ## Barriers and failures
 
@@ -319,7 +323,7 @@ A step that leaves the history is gone for good:
 | A step beyond the byte budget | The oldest step, done or undone, and with an undone one the undone steps that were made after it |
 | An undo whose entry has `CanRedo` `false` | That step and the redo list |
 | A barrier, a failed run or a capture that could not be recorded | Both lists |
-| An entry that answers `Obsolete` | That entry, and the step when it has no other. At a redo also the redo list over it, unless its entries [compare the content](UndoAuthorsGuide.md#several-histories) |
+| An entry that answers `Obsolete` | That entry, and the step when it has no other. At an undo also the older done steps, and at a redo the redo list over it, unless their entries [check the content](UndoAuthorsGuide.md#entries-that-check-the-content) |
 | `Discard` of a done step | That step and the older done ones. The `Discard` of an undone step does nothing |
 | `Clear` or `RemoveHistory` | Every step |
 

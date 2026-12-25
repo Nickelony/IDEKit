@@ -246,7 +246,6 @@ Nickelony.Toolkit.Undo.UndoStep.Description.get -> string!
 Nickelony.Toolkit.Undo.UndoStep.FindBlockingStep() -> Nickelony.Toolkit.Undo.UndoStep?
 Nickelony.Toolkit.Undo.UndoStep.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.Toolkit.Undo.UndoStep.IsInProgress.get -> bool
-Nickelony.Toolkit.Undo.UndoStep.IsPermanentlyRefused.get -> bool
 Nickelony.Toolkit.Undo.UndoStep.PartWithoutUndo.get -> string?
 Nickelony.Toolkit.Undo.UndoStep.Places.get -> Nickelony.Toolkit.Undo.UndoPlaces!
 Nickelony.Toolkit.Undo.UndoStep.WasRefused.get -> bool

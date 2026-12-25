@@ -183,7 +183,7 @@ public sealed class UndoRuleTests
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("tree");
 
-		history.Record(new RecordingUndoEntry("first"));
+		history.Record(new RecordingUndoEntry("first") { ChecksContent = true });
 		history.Record(new RecordingUndoEntry("second") { UndoReadiness = UndoReadiness.Obsolete("The item is gone.") });
 
 		UndoResult refused = await history.UndoAsync(TestContext.CancellationToken);
@@ -566,7 +566,7 @@ public sealed class UndoRuleTests
 		UndoGroup group = _host.Open("group", "ada");
 		RecordingUndoEntry gone = new("over it") { Author = "bob", UndoReadiness = UndoReadiness.Obsolete("It is gone.") };
 
-		history.Record(new RecordingUndoEntry("in the group"), group);
+		history.Record(new RecordingUndoEntry("in the group") { ChecksContent = true }, group);
 		history.Record(gone);
 
 		_ = await _host.InFlowOf(group, () => history.UndoAsync(TestContext.CancellationToken));

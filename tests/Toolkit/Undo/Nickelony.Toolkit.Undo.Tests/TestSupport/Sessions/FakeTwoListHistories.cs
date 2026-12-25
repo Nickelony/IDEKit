@@ -18,6 +18,9 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 	private readonly HashSet<PlainLists> _brokenIn = [];
 	private readonly HashSet<PlainStep> _leaving = [];
 
+	// The entries that find another document than they need for good, because one next to them left it changed.
+	private readonly HashSet<PlainStep> _unfit = [];
+
 	private int _entryCount;
 
 	public override Task<string?> CompareAsync(SessionTestHost world, ScriptedCall call, UndoResult? result)
@@ -171,9 +174,13 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 			return UndoOutcome.Refused;
 
 		// The entries of a step run one after another, the newest first in an undo, up to the first that ends the run. One that is gone runs in none.
-		PlainStep[] gone = [.. step.Parts.Where(part => part.Call?.Fault == (redo ? ScriptedFault.IsGoneAtRedo : ScriptedFault.IsGoneAtUndo))];
+		PlainStep[] gone = [.. FindGone(step.Parts, redo)];
 		PlainStep[] rest = [.. step.Parts.Except(gone)];
 		PlainStep[] parts = redo ? rest : [.. rest.Reverse()];
+
+		// An entry that looks finds another document than it needs.
+		if (rest.Any(part => !part.IsBlind && part.IsWriting && (_unfit.Contains(part) || (redo && gone.Any(other => other.IsWriting && part.SharesHistoryWith(other) && other.Number < part.Number)))))
+			return UndoOutcome.Refused;
 
 		foreach (PlainStep part in parts)
 		{
@@ -207,6 +214,8 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 			lists.DoubtUntil(beside.SelectMany(part => part.Merged.Prepend(part)).Select(part => part.Number).DefaultIfEmpty().Max());
 		}
 
+		LeaveBeside(gone, lists => choose(lists).From, isDone: !redo);
+
 		if (rest.Length == 0)
 			return UndoOutcome.Refused;
 
@@ -225,6 +234,61 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 			Drop(step);
 
 		return (redo ? gone.Length > 0 : step.IsIncomplete) ? UndoOutcome.Incomplete : UndoOutcome.Applied;
+	}
+
+	/// <summary>
+	/// Finds the entries that never run again, with those that a redo leaves out because they were made over one of them and do
+	/// not look.
+	/// </summary>
+	private static List<PlainStep> FindGone(IReadOnlyList<PlainStep> parts, bool redo)
+	{
+		List<PlainStep> gone = [];
+
+		foreach (PlainStep part in parts)
+		{
+			if (part.Call?.Fault == (redo ? ScriptedFault.IsGoneAtRedo : ScriptedFault.IsGoneAtUndo) || (redo && part.IsBlind && gone.Exists(part.SharesHistoryWith)))
+				gone.Add(part);
+		}
+
+		return gone;
+	}
+
+	/// <summary>
+	/// Lets the steps leave that would write next to entries that are gone without a look at the document, and what of the
+	/// others is next to these finds another document from then on.
+	/// </summary>
+	private void LeaveBeside(IReadOnlyList<PlainStep> gone, Func<PlainLists, List<PlainStep>> choose, bool isDone)
+	{
+		Queue<IReadOnlyList<PlainStep>> leaving = new([gone]);
+
+		while (leaving.TryDequeue(out IReadOnlyList<PlainStep>? left))
+		{
+			PlainStep[] steps = [.. _histories.SelectMany(choose).Distinct()];
+
+			foreach (PlainStep step in steps.Where(step => step.Parts.Any(part => part.IsBlind && left.Any(other => IsBeside(part, other)))))
+			{
+				foreach (PlainLists lists in step.Histories)
+				{
+					PlainStep[] parts = [.. step.Parts.SelectMany(part => part.Merged.Prepend(part)).Where(part => part.Histories.Contains(lists))];
+
+					_ = choose(lists).Remove(step);
+					Array.ForEach(parts, lists.Leave);
+
+					IEnumerable<PlainStep> others = choose(lists).SelectMany(other => other.Parts).Where(part => part.Histories.Contains(lists) && parts.Any(own => IsBeside(part, own)));
+
+					if (isDone)
+						choose(lists).Where(other => other.Parts.Any(part => step.Parts.Any(own => IsBeside(part, own)))).ToList().ForEach(other => other.IsSealed = true);
+
+					lists.DoubtUntil((isDone ? step.Parts : others).Select(part => part.Last).DefaultIfEmpty().Max());
+				}
+
+				leaving.Enqueue(step.Parts);
+			}
+
+			_unfit.UnionWith(_histories.SelectMany(choose).SelectMany(step => step.Parts).Where(part => left.Any(other => other.IsWriting && IsBeside(part, other))));
+		}
+
+		bool IsBeside(PlainStep part, PlainStep left) => part.SharesHistoryWith(left) && (isDone ? left.Last > part.Number : part.Last > left.Number);
 	}
 
 	/// <summary>Notes where the open group has a part without a way back, once a barrier took it with all under it.</summary>
@@ -328,6 +392,16 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 
 		/// <summary>Whether nothing takes back a part of the action.</summary>
 		public bool IsIncomplete { get; init; }
+
+		/// <summary>Whether the entry runs without a look at the document.</summary>
+		public bool IsBlind => Call?.Fault == ScriptedFault.ChecksNothing;
+
+		public bool IsWriting => Call?.IsEmpty != true;
+
+		/// <summary>The place of the last entry that the entry of the step took in.</summary>
+		public int Last => Merged.Count == 0 ? Number : Merged[^1].Number;
+
+		public bool SharesHistoryWith(PlainStep other) => Histories.Intersect(other.Histories).Any();
 
 		public bool TakesIn(PlainStep newer) => !IsSealed && Call?.IsEmpty == false && newer.Call?.IsEmpty == false && Histories.Count == 1 && Call?.MergeKey is { } key && key == newer.Call?.MergeKey;
 	}

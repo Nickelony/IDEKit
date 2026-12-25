@@ -677,19 +677,12 @@ public sealed class UndoTracker
 	}
 
 	/// <summary>
-	/// Finds what lies in the way of a step for a call from this flow, whose own group is free to it. Nothing that goes first
-	/// helps a step that is refused for good.
+	/// Finds what lies in the way of a step for a call from this flow, whose own group is free to it.
 	/// </summary>
 	internal UndoStep? FindBlockingStep(UndoStep step)
 	{
 		lock (Gate)
-			return step.Node is { IsListed: true, ForgottenIn: null } node ? Timeline.FindBlockingStep(node, FindCaller()) : null;
-	}
-
-	internal bool IsPermanentlyRefused(UndoStep step)
-	{
-		lock (Gate)
-			return step.Node is { IsListed: true, ForgottenIn: not null };
+			return step.Node is { IsListed: true } node ? Timeline.FindBlockingStep(node, FindCaller()) : null;
 	}
 
 	internal bool WasRefused(UndoStep step)

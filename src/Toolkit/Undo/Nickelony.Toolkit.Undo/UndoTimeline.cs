@@ -27,8 +27,8 @@ namespace Nickelony.Toolkit.Undo;
 /// <item>
 /// <description>
 /// A done step that leaves takes the steps along that it lies over, done or undone, because the document keeps its change.
-/// An undone step that leaves takes the undone steps along that lie over it. A step that leaves alone keeps the done ones
-/// under it, but no undone ones, whose redo would write over what it leaves behind.
+/// An undone step that leaves takes the undone steps along that lie over it. A step that leaves alone takes only those
+/// of them whose entries write without a look at the document.
 /// </description>
 /// </item>
 /// <item><description>Steps that lie over each other in a circle become one step.</description></item>
@@ -58,7 +58,7 @@ internal sealed class UndoTimeline
 	/// </summary>
 	/// <remarks>
 	/// What lies in the way can wait for another step itself, also in another history, so the answer is the end of that way:
-	/// a step that nothing keeps from running, something in progress, or a step that nothing makes ready again.
+	/// a step that nothing keeps from running, or something in progress.
 	/// </remarks>
 	/// <param name="node">The step, which is on the lists or stands for changes that no list holds yet.</param>
 	/// <param name="caller">What the call has open itself, whose places are free to it.</param>
@@ -71,7 +71,7 @@ internal sealed class UndoTimeline
 		UndoStep? blocking = FindNextBlockingStep(node, caller, whole);
 		HashSet<UndoNode> passed = [node];
 
-		while (blocking?.Node is { ForgottenIn: null } next && passed.Add(next) && FindNextBlockingStep(next, caller, whole) is { } further)
+		while (blocking?.Node is { } next && passed.Add(next) && FindNextBlockingStep(next, caller, whole) is { } further)
 		{
 			// Two steps can lie over each other while the entries of one are in use, so the way can come around.
 			if (further.Node is { } reached && passed.Contains(reached))
@@ -92,12 +92,12 @@ internal sealed class UndoTimeline
 
 		foreach (UndoStepList list in node.Lists)
 		{
-			IEnumerable<UndoNode> over = list.DoneSince(node.First).Where(other => other != node && other != whole && other.LiesOver(node, list));
+			UndoNode? over = list.DoneSince(node.First).FirstOrDefault(other => other != node && other != whole && other.LiesOver(node, list));
 
 			// A redo in use leaves at the end of the use, once a record ended it.
-			Debug.Assert(node is { IsDone: true } or { Pin.IfUndone: not null } || !over.Any(), "A record ends the redo of the steps under it.");
+			Debug.Assert(node is { IsDone: true } or { Pin.IfUndone: not null } || over is null, "A record ends the redo of the steps under it.");
 
-			UndoNode? blocking = node.IsDone ? Choose(over) : list.Undone.LastOrDefault(other => other != node && node.LiesOver(other, list));
+			UndoNode? blocking = node.IsDone ? over : list.Undone.LastOrDefault(other => other != node && node.LiesOver(other, list));
 
 			if (blocking is not null)
 				return blocking.StepIn(list);
@@ -107,22 +107,6 @@ internal sealed class UndoTimeline
 		}
 
 		return null;
-
-		// One that never runs again is the news, because the others in the way do not help.
-		static UndoNode? Choose(IEnumerable<UndoNode> steps)
-		{
-			UndoNode? first = null;
-
-			foreach (UndoNode step in steps)
-			{
-				if (step.ForgottenIn is not null)
-					return step;
-
-				first ??= step;
-			}
-
-			return first;
-		}
 	}
 
 	// ---- Changes in progress.
@@ -573,6 +557,10 @@ internal sealed class UndoTimeline
 
 		group.Pin = null;
 
+		// Nothing of a group that ends here can lie under what leaves it.
+		if (loss is not null)
+			Close(group, changes);
+
 		if (gone.Count > 0)
 		{
 			UndoLoss end = UndoLoss.OfGone(gone);
@@ -586,8 +574,6 @@ internal sealed class UndoTimeline
 			Commit(group, changes);
 			return;
 		}
-
-		Close(group, changes);
 
 		UndoNode part = run.Part.Without(gone);
 
@@ -635,7 +621,7 @@ internal sealed class UndoTimeline
 			changes.RequestedBy = null;
 		}
 
-		UndoLoss loss = new(UndoDropKind.Cleared, "a history forgot its own steps") { IsAlone = true, IsForgotten = true };
+		UndoLoss loss = new(UndoDropKind.Cleared, "a history forgot its own steps") { IsAlone = true };
 
 		_ledger.Leave([.. list.Done.Concat(list.Undone).Where(node => !node.IsSpanning)], loss, changes);
 		changes.MarkChanged(list);

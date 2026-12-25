@@ -46,6 +46,9 @@ internal enum ScriptedFault
 
 	/// <summary>The same for its redo.</summary>
 	IsGoneAtRedo,
+
+	/// <summary>The entry says that its checks do not compare the content, and it never looks.</summary>
+	ChecksNothing,
 }
 
 /// <summary>A moment of a call at which other flows make their calls.</summary>

@@ -23,6 +23,9 @@ public sealed class DocumentHistoryTrackerTests
 	private static IUndoEntry Entry(string description, List<string>? log = null) =>
 		UndoEntryFactory.Create(description, () => log?.Add($"undo {description}"), () => log?.Add($"redo {description}"));
 
+	private static IUndoEntry CheckingEntry(string description) =>
+		UndoEntryFactory.Create(description, () => { }, () => { }, checkUndo: () => UndoReadiness.Ready, checkRedo: () => UndoReadiness.Ready);
+
 	[TestMethod]
 	public async Task GetOrCreateHistory_FindsTheHistoryUnderTheIdentityOfTheStore()
 	{
@@ -101,7 +104,7 @@ public sealed class DocumentHistoryTrackerTests
 
 		using (histories.UndoTracker.BeginGroup("Rename"))
 		{
-			history.Record(Entry("Rename here"));
+			history.Record(CheckingEntry("Rename here"));
 			other.Record(Entry("Rename there"));
 		}
 

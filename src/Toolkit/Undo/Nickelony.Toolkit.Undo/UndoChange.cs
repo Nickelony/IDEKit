@@ -71,12 +71,6 @@ internal sealed class UndoChange
 	internal bool IsCovered { get; set; }
 
 	/// <summary>
-	/// The history that forgot a step over the change, when the undo of the entry would write over what is there without a
-	/// look; <see langword="null"/> while the entry may run.
-	/// </summary>
-	internal UndoStepList? ForgottenIn { get; private set; }
-
-	/// <summary>
 	/// Whether code of the host extends the entry at this moment. An entry that leaves meanwhile is disposed after that.
 	/// </summary>
 	internal bool IsExtending { get; set; }
@@ -112,17 +106,6 @@ internal sealed class UndoChange
 	/// Asks the entry whether it can be done again. One that cannot answer has no way back that anybody could rely on.
 	/// </summary>
 	internal bool CanRedo(Action<Exception> reportFault) => CallbackContainment.RunOrDefault(() => Entry.CanRedo, fallbackValue: false, reportFault);
-
-	/// <summary>Notes that a history forgot a step over the change.</summary>
-	/// <returns>Whether that keeps the entry from running, which it could do before.</returns>
-	internal bool ForgetIn(UndoStepList list)
-	{
-		if (ChecksContent || ForgottenIn is not null)
-			return false;
-
-		ForgottenIn = list;
-		return true;
-	}
 
 	internal bool IsOn(UndoStepList list) => Array.IndexOf(Lists, list) >= 0;
 

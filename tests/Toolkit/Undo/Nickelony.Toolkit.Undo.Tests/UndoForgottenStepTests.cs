@@ -2,7 +2,7 @@ namespace Nickelony.Toolkit.Undo.Tests;
 
 /// <summary>
 /// Covers what stays after <see cref="UndoHistory.ClearOwnEntries"/>: a step next to a change that no step describes any more
-/// runs only when its entries compare the content themselves, so nothing is lost without a word.
+/// stays only when its entries compare the content themselves, so nothing is lost without a word.
 /// </summary>
 [TestClass]
 public sealed class UndoForgottenStepTests
@@ -54,26 +54,25 @@ public sealed class UndoForgottenStepTests
 	}
 
 	[TestMethod]
-	public async Task AnUndoUnderAForgottenStep_IsRefusedWithAMessage_AndKeepsTheTyping()
+	public async Task AStepUnderAForgottenOne_LeavesAllOfItsHistories_AndKeepsTheTyping()
 	{
 		Rename();
 		_a.Record(WriteA("new and typed"));
+
+		List<string> events = [];
+		int changes = 0;
+
+		_b.StepChanged += (_, args) => events.Add($"{args.Kind} {args.Step.Description} {args.DropKind}");
+		_b.Changed += (_, _) => changes++;
+
 		_a.ClearOwnEntries();
 
-		UndoResult result = await _b.UndoAsync(Token);
-
-		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
-		Assert.AreEqual("'Rename' cannot be undone, because it would write over a later change in 'a.lua' that has no step any more.", result.Message);
-		Assert.IsNull(result.BlockingStep);
+		Assert.AreSequenceEqual(["Dropped Rename Cleared"], events);
+		Assert.AreEqual(1, changes);
+		Assert.IsFalse(_a.CanUndo);
+		Assert.AreEqual(UndoOutcome.NothingToApply, (await _b.UndoAsync(Token)).Outcome);
 		Assert.AreEqual("new and typed", _textOfA);
 		Assert.AreEqual("new", _textOfB);
-		Assert.AreEqual("Rename", UndoTestHost.Show(_b.UndoSteps), "The step stays, so the host can undo the part of the other file.");
-
-		result = await _b.UndoHereOnlyAsync(_b.UndoSteps[0], Token);
-
-		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
-		Assert.AreEqual("new and typed", _textOfA);
-		Assert.AreEqual("old", _textOfB);
 	}
 
 	/// <summary>No call could ever run such a step, and it would hold up the redo of everything after it.</summary>
@@ -141,14 +140,14 @@ public sealed class UndoForgottenStepTests
 	}
 
 	[TestMethod]
-	public async Task ACheckInOneDirectionOnly_DoesNotAnswerForTheContent()
+	public void ACheckInOneDirectionOnly_DoesNotAnswerForTheContent()
 	{
 		_a.Record(new RecordingUndoEntry("base"));
 		_tracker.RecordSpanning(UndoEntryFactory.Create("shared", () => { }, () => { }, checkUndo: () => UndoReadiness.Ready), [_a, _b]);
 		_a.Record(new RecordingUndoEntry("typed"));
 		_a.ClearOwnEntries();
 
-		Assert.AreEqual(UndoOutcome.Refused, (await _b.UndoAsync(Token)).Outcome);
+		Assert.IsFalse(_b.CanUndo);
 	}
 
 	[TestMethod]
@@ -159,90 +158,6 @@ public sealed class UndoForgottenStepTests
 		_a.ClearOwnEntries();
 
 		Assert.AreEqual(UndoOutcome.Applied, (await _b.UndoAsync(Token)).Outcome);
-	}
-
-	/// <summary>A host has to tell a refusal that never ends from one that passes, before the call and after it.</summary>
-	[TestMethod]
-	public async Task ARefusalNextToAForgottenStep_SaysThatItNeverEnds()
-	{
-		_b.Record(new RecordingUndoEntry("older"));
-		Rename();
-		_a.Record(WriteA("new and typed"));
-
-		Assert.IsFalse(_b.NextUndo?.IsPermanentlyRefused);
-		Assert.IsFalse((await _b.UndoAsync(Token)).IsPermanent, "The typing is only in the way.");
-
-		int changes = 0;
-		_b.Changed += (_, _) => changes++;
-		_a.ClearOwnEntries();
-
-		Assert.AreEqual(1, changes, "The other history tells that its step changed.");
-		Assert.IsTrue(_b.NextUndo?.IsPermanentlyRefused);
-		Assert.IsNull(_b.NextUndo?.FindBlockingStep());
-		Assert.IsTrue((await _b.UndoAsync(Token)).IsPermanent);
-
-		UndoResult older = await _b.UndoAsync(_b.UndoSteps[1], Token);
-
-		Assert.IsTrue(older.IsPermanent);
-		Assert.AreSame(_b.UndoSteps[0], older.BlockingStep);
-		Assert.AreEqual(
-			"'Rename' came after 'older' and cannot be undone, because it would write over a later change in 'a.lua' that has no step any more.",
-			older.Message
-		);
-
-		UndoStep rename = _b.UndoSteps[0];
-		Assert.IsFalse((await _b.UndoHereOnlyAsync(rename, Token)).IsPermanent);
-		Assert.IsFalse(rename.IsPermanentlyRefused);
-		Assert.IsFalse(_b.NextUndo?.IsPermanentlyRefused);
-	}
-
-	[TestMethod]
-	[DataRow(false)]
-	[DataRow(true)]
-	public async Task AStepThatIsRefusedForGood_NamesNothingToDoFirst(bool isFinished)
-	{
-		Rename();
-		_a.Record(WriteA("new and typed"));
-		_a.ClearOwnEntries();
-
-		UndoStep rename = _b.UndoSteps[0];
-
-		// Another author works over the step, and the wait for the end of that work would lead nowhere.
-		UndoGroup work = _tracker.BeginGroup("Work", author: "grace");
-		_b.Record(new RecordingUndoEntry("write") { Author = "grace" }, work);
-
-		if (isFinished)
-			work.Dispose();
-
-		UndoResult result = await _b.UndoAsync(rename, Token);
-
-		Assert.IsTrue(result.IsPermanent);
-		Assert.IsNull(result.BlockingStep);
-		Assert.IsNull(rename.FindBlockingStep());
-
-		work.Dispose();
-	}
-
-	/// <summary>To undo what lies over the step first would not help, so the answer does not send anybody there.</summary>
-	[TestMethod]
-	public async Task AStepUnderANewerOne_NextToAForgottenOne_NamesTheReasonThatStays()
-	{
-		_b.Record(new RecordingUndoEntry("older"));
-		Rename();
-		_a.Record(WriteA("new and typed"));
-		_a.ClearOwnEntries();
-		_b.Record(new RecordingUndoEntry("newer"));
-
-		UndoResult result = await _b.UndoAsync(_b.UndoSteps[1], Token);
-
-		Assert.IsTrue(result.IsPermanent);
-		Assert.IsNull(result.BlockingStep);
-
-		result = await _b.UndoAsync(_b.UndoSteps[2], Token);
-
-		Assert.IsTrue(result.IsPermanent);
-		Assert.AreEqual("Rename", result.BlockingStep?.Description);
-		Assert.AreEqual("Rename", _b.UndoSteps[2].FindBlockingStep()?.Description);
 	}
 
 	[TestMethod]
@@ -262,7 +177,6 @@ public sealed class UndoForgottenStepTests
 
 		Assert.HasCount(2, host.Level.UndoSteps[0].Authors);
 		Assert.IsTrue((await host.Level.ForAuthor("ada").UndoAsync(Token)).IsPermanent);
-		Assert.IsFalse(host.Level.UndoSteps[0].IsPermanentlyRefused, "An undo for all authors runs it.");
 	}
 
 	[TestMethod]
@@ -278,7 +192,7 @@ public sealed class UndoForgottenStepTests
 	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
-	public async Task ARevertOfAGroupUnderAForgottenStep_TakesNothingBack(bool isChecking)
+	public async Task ARevertOfAGroupUnderAForgottenStep_KeepsTheTyping(bool isChecking)
 	{
 		UndoGroup group = _tracker.BeginGroup("agent", "agent");
 		_a.Record(WriteA("agent", isChecking));
@@ -293,19 +207,21 @@ public sealed class UndoForgottenStepTests
 
 		UndoResult result = await group.RevertAsync(Token);
 
-		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
-		Assert.AreEqual(!isChecking, result.IsPermanent);
+		Assert.AreEqual(isChecking ? UndoOutcome.Refused : UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual(
+			isChecking
+				? "a: agent: a.lua changed meanwhile."
+				: "\"agent\" could not be taken back, because a history forgot its own steps, so the document still holds its changes.",
+			result.Message
+		);
+
 		Assert.AreEqual("agent and user", _textOfA);
-
-		if (!isChecking)
-			Assert.StartsWith("Another change reached the history after \"agent\" began", result.Message);
-
-		Assert.AreEqual(UndoOutcome.Refused, (await _a.UndoAsync(Token)).Outcome, "The group is a step now, and the typing still lies over it.");
+		Assert.AreEqual(isChecking, _a.CanUndo, "A group whose entries look is a step now, and is asked again.");
 	}
 
-	/// <summary>The step over the group never runs, so the message sends nobody there.</summary>
+	/// <summary>The move that goes along keeps its own change in the document, which lies over the group.</summary>
 	[TestMethod]
-	public async Task ARevertOfAGroupUnderAStepThatIsRefusedForGood_SaysSo()
+	public async Task ARevertOfAGroupUnderAStepThatLeftWithAForgottenOne_KeepsWhatThatOneDid()
 	{
 		UndoTestHost host = new();
 		UndoGroup group = host.Open("agent", "agent");
@@ -315,19 +231,13 @@ public sealed class UndoForgottenStepTests
 		_ = host.Write("bob", "r1/b", "typed");
 		host.Level.ClearOwnEntries();
 
-		UndoResult result = await group.RevertAsync(Token);
-
-		Assert.IsTrue(result.IsPermanent);
-		Assert.AreEqual(
-			"Another change reached the history after \"agent\" began, so taking it back would undo over that change. 'move' by 'bob' came after "
-				+ "'agent' and cannot be undone, because it would write over a later change that has no step any more. "
-				+ "Nothing was taken back, and the group commits as its disposal would.",
-			result.Message
-		);
+		Assert.IsFalse(host.Tree.CanUndo);
+		Assert.AreEqual(UndoOutcome.Incomplete, (await group.RevertAsync(Token)).Outcome);
+		Assert.AreEqual("1", host["r1/a"]);
 	}
 
 	[TestMethod]
-	public async Task ACapture_CannotTellWhatLiesOverIt()
+	public void ACapture_CannotTellWhatLiesOverIt()
 	{
 		_a.Record(new RecordingUndoEntry("base"));
 
@@ -349,7 +259,6 @@ public sealed class UndoForgottenStepTests
 		_a.Record(WriteA("typed"));
 		_a.ClearOwnEntries();
 
-		Assert.AreEqual(UndoOutcome.Refused, (await _b.UndoAsync(Token)).Outcome);
-		Assert.AreEqual("typed", _textOfA);
+		Assert.IsFalse(_b.CanUndo);
 	}
 }

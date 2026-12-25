@@ -20,6 +20,9 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 	private readonly Dictionary<string, RuleGroup> _groups = [];
 	private readonly Dictionary<string, RuleOpenChange> _captures = [];
 
+	// The changes that find another document than they need for good, because something next to them left it changed.
+	private readonly HashSet<RuleChange> _unfit = [];
+
 	private long _time;
 	private int _entryCount;
 
@@ -551,6 +554,10 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 
 		bool isRedo = !step.IsDone;
 		RuleChange[] gone = FindGone(changes, isRedo);
+
+		if (IsAnyUnfit(changes, gone, isRedo))
+			return UndoOutcome.Refused;
+
 		UndoOutcome outcome = Play(changes.Except(gone), isRedo);
 
 		if (outcome == UndoOutcome.Refused && gone.Length < changes.Length)
@@ -586,7 +593,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 			if (outcome != UndoOutcome.Refused)
 				_steps.Add(step = step.Without(gone));
 
-			LeaveAlone(gone, !isRedo);
+			LeaveAlone(gone, !isRedo, rest: step);
 		}
 
 		if (outcome == UndoOutcome.Refused)
@@ -605,23 +612,77 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 		return (isRedo ? gone.Length : step.Barriers.Count) > 0 ? UndoOutcome.Incomplete : outcome;
 	}
 
-	private static RuleChange[] FindGone(IEnumerable<RuleChange> changes, bool isRedo) =>
-		[.. changes.Where(change => change.Fault == (isRedo ? ScriptedFault.IsGoneAtRedo : ScriptedFault.IsGoneAtUndo))];
+	/// <summary>
+	/// Finds the changes that nothing takes back or makes again. A redo leaves out as well what was made over one of them and
+	/// does not look.
+	/// </summary>
+	private static RuleChange[] FindGone(IEnumerable<RuleChange> changes, bool isRedo)
+	{
+		List<RuleChange> gone = [];
+
+		foreach (RuleChange change in changes.OrderBy(change => change.First))
+		{
+			if (change.Fault == (isRedo ? ScriptedFault.IsGoneAtRedo : ScriptedFault.IsGoneAtUndo) || (isRedo && change.IsBlind && gone.Exists(change.Overlaps)))
+				gone.Add(change);
+		}
+
+		return [.. gone];
+	}
 
 	/// <summary>
-	/// Lets changes leave that nothing takes back or makes again, while the steps around them stay, except undone ones under a
-	/// change that the document keeps. Nobody knows what the document holds once an older change was turned.
+	/// Lets changes leave that nothing takes back or makes again, while the steps around them stay, except those that would
+	/// write without a look at the document. Nobody knows what the document holds once an older change was turned.
 	/// </summary>
-	private void LeaveAlone(IReadOnlyList<RuleChange> gone, bool isDone)
+	/// <param name="gone">The changes.</param>
+	/// <param name="isDone">Whether the document holds them.</param>
+	/// <param name="rest">The step that they were a part of, which stays, or <see langword="null"/> for none.</param>
+	private void LeaveAlone(IReadOnlyList<RuleChange> gone, bool isDone, RuleStep? rest = null)
 	{
-		IEnumerable<RuleChange> undone = _steps.Where(step => !step.IsDone).SelectMany(step => step.Changes);
+		RuleStep?[] oldest = [.. _histories.Select((_, index) => _steps.Where(step => step.IsDone && step.Histories.Contains(index)).MinBy(step => step.Last))];
+		Queue<(IReadOnlyList<RuleChange> Changes, bool IsDone)> leaving = new([(gone, isDone)]);
 
-		foreach (RuleChange change in gone)
+		while (leaving.TryDequeue(out var left))
 		{
+			foreach (RuleChange change in left.Changes)
+				Leave(change, left.IsDone, left.Changes);
+
+			foreach (RuleStep step in _steps.Where(step => step != rest && step.Changes.Any(change => change.IsBlind && IsBeside(change, step.IsDone))).ToArray())
+			{
+				for (int index = 0; index < _histories.Length; index++)
+					_histories[index].Barrier = oldest[index] == step ? null : _histories[index].Barrier;
+
+				_ = _steps.Remove(step);
+				leaving.Enqueue((step.Changes, step.IsDone));
+			}
+
+			foreach (RuleGroup group in _groups.Values)
+			{
+				RuleChange[] taken = [.. group.Changes.Where(change => change.IsBlind && IsBeside(change, isDone: true))];
+
+				if (taken.Length == 0)
+					continue;
+
+				_ = group.Changes.RemoveAll(taken.Contains);
+				group.Lost.Add(new RuleLoss([.. taken.SelectMany(change => change.Histories)]));
+				leaving.Enqueue((taken, true));
+			}
+
+			_unfit.UnionWith(_steps.SelectMany(step => step.Changes.Where(change => IsBeside(change, step.IsDone, isWritten: true))));
+			_unfit.UnionWith(Collected.Where(change => IsBeside(change, isDone: true, isWritten: true)));
+
+			bool IsBeside(RuleChange other, bool isDone, bool isWritten = false) => left.Changes
+				.Where(change => !isWritten || change.IsWriting)
+				.Any(change => left.IsDone ? change.LiesOver(other) : !isDone && other.LiesOver(change));
+		}
+
+		void Leave(RuleChange change, bool isDone, IReadOnlyList<RuleChange> all)
+		{
+			IEnumerable<RuleChange> undone = _steps.Where(step => !step.IsDone).SelectMany(step => step.Changes);
+
 			foreach (int history in change.Histories)
 			{
 				_histories[history].Forget(change, isDone);
-				IEnumerable<RuleChange> beside = isDone ? gone : undone.Where(other => other.Histories.Contains(history) && other.LiesOver(change));
+				IEnumerable<RuleChange> beside = isDone ? all : undone.Where(other => other.Histories.Contains(history) && other.LiesOver(change));
 
 				_histories[history].UnsureUntil = beside.Select(other => other.Last).Append(_histories[history].UnsureUntil).Max();
 			}
@@ -629,10 +690,12 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 			foreach (RuleOpenChange capture in _captures.Values.Where(capture => isDone && change.LiesOver(capture.Change)))
 				capture.Cover(capture.CoveringText);
 		}
-
-		if (isDone)
-			Leave([.. _steps.Where(step => !step.IsDone && step.Changes.Any(under => gone.Any(change => change.LiesOver(under))))], []);
 	}
+
+	/// <summary>Whether an entry finds another document than it needs, once it looks.</summary>
+	private bool IsAnyUnfit(IEnumerable<RuleChange> changes, IReadOnlyList<RuleChange> gone, bool isRedo) => changes
+		.Except(gone)
+		.Any(change => !change.IsBlind && change.IsWriting && (_unfit.Contains(change) || (isRedo && gone.Any(other => other.IsWriting && change.LiesOver(other)))));
 
 	private void Turn(IEnumerable<RuleChange> changes)
 	{
@@ -786,6 +849,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 		UndoOutcome outcome =
 			_inTheWay.Count > 0 ? UndoOutcome.Refused
 			: group.Changes.Count == 0 ? UndoOutcome.NothingToApply
+			: IsAnyUnfit(group.Changes, gone, isRedo: false) ? UndoOutcome.Refused
 			: Play(group.Changes.Except(gone), redo: false);
 
 		if (_inTheWay.Count == 0 && gone.Length > 0 && (outcome == UndoOutcome.Applied || gone.Length == group.Changes.Count))
@@ -793,6 +857,8 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 			_ = group.Changes.RemoveAll(gone.Contains);
 			group.Lost.Add(new RuleLoss([.. gone.SelectMany(change => change.Histories)]));
 
+			// The rest was taken back or is none, so nothing in the group lies under what leaves it.
+			_ = _groups.Remove(group.Name);
 			LeaveAlone(gone, isDone: true);
 		}
 
@@ -897,6 +963,11 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 		public ScriptedFault Fault { get; init; }
 
 		public bool IsCapture { get; init; }
+
+		/// <summary>Whether the change is undone and redone without a look at the document.</summary>
+		public bool IsBlind => IsCapture || Fault == ScriptedFault.ChecksNothing;
+
+		public bool IsWriting => Fault is not (ScriptedFault.IsGoneAtUndo or ScriptedFault.IsGoneAtRedo);
 
 		public bool Overlaps(RuleChange other) => Histories.Intersect(other.Histories).Any() && Places.Overlaps(other.Places);
 

@@ -106,19 +106,6 @@ public sealed class UndoStep
 	public bool IsInProgress { get; }
 
 	/// <summary>
-	/// Whether the history refuses to undo the step from now on, because a change that no step describes any more lies over
-	/// it, which its entries would write over without a look.
-	/// </summary>
-	/// <remarks>
-	/// <see cref="UndoHistory.ClearOwnEntries"/> leaves such a change, as <see cref="IUndoEntry.ChecksContent"/> describes.
-	/// The step stays <see cref="UndoHistory.NextUndo"/> and holds up the steps under it, so a host offers
-	/// <see cref="UndoHistory.UndoHereOnlyAsync"/> for its part in another history, or <see cref="UndoHistory.Discard"/>. It
-	/// is <see langword="false"/> for an undone step, because one that could never be done again leaves the list, and once
-	/// the step left its history.
-	/// </remarks>
-	public bool IsPermanentlyRefused => History.Tracker.IsPermanentlyRefused(this);
-
-	/// <summary>
 	/// Whether the last undo of the step was refused, whoever asked for it and in whichever of its histories, so a host offers
 	/// <see cref="UndoHistory.UndoHereOnlyAsync"/> and <see cref="UndoHistory.Discard"/> beside another try.
 	/// </summary>
@@ -141,9 +128,7 @@ public sealed class UndoStep
 	/// </summary>
 	/// <returns>
 	/// The step to undo or to redo first, in whose way nothing lies itself, or a change in progress to wait for, whose
-	/// <see cref="History"/> says where; <see langword="null"/> when nothing is in the way, when the step left its
-	/// history and when it <see cref="IsPermanentlyRefused"/> itself. A step in the way that
-	/// <see cref="IsPermanentlyRefused"/> comes before anything that lies in its own way.
+	/// <see cref="History"/> says where; <see langword="null"/> when nothing is in the way and when the step left its history.
 	/// </returns>
 	/// <remarks>
 	/// The answer can change with the next record, so a menu stays enabled and explains the refusal when it comes.
@@ -166,10 +151,6 @@ public sealed class UndoStep
 		if (IsInProgress)
 			return $"{step} is still going on, so '{node.Description}' cannot be {(node.IsDone ? "undone" : "redone")} yet.";
 
-		// Nobody can undo that one first, so the message says why instead of sending the user there.
-		if (Node?.ForgottenIn is { } forgetful)
-			return $"{step} came after '{node.Description}' and {ExplainForgotten(NamePlaceOf(forgetful))}";
-
 		return Node switch
 		{
 			{ IsDone: false } => $"Redo {step} first; '{node.Description}' was made after it.",
@@ -182,11 +163,6 @@ public sealed class UndoStep
 			: node.IsSpanning ? " in one of its histories"
 			: string.Empty;
 	}
-
-	/// <summary>Says why a step under a forgotten one cannot be undone, as the end of a sentence about the step.</summary>
-	/// <param name="there">Where the forgotten change is, as <see cref="NameHistory"/> says it.</param>
-	internal static string ExplainForgotten(string there) =>
-		$"cannot be undone, because it would write over a later change{there} that has no step any more.";
 
 	/// <summary>Names where something is for a message, which is nothing for the history that the user looks at.</summary>
 	internal static string NameHistory(UndoHistory history, UndoHistory? from) =>

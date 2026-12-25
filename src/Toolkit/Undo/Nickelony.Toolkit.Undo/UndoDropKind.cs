@@ -20,8 +20,8 @@ public enum UndoDropKind
 	RedoEnded = 1,
 
 	/// <summary>
-	/// No entry of the step, or of its part in the history, can run again, because each answered so or was made over one that
-	/// did.
+	/// No entry of the step, or of its part in the history, can run again: each answered so, was made over one that did, or
+	/// would write over what such an entry left, as <see cref="IUndoEntry.ChecksContent"/> describes.
 	/// </summary>
 	Obsolete = 2,
 
@@ -37,6 +37,9 @@ public enum UndoDropKind
 	/// <summary>The host discarded the step.</summary>
 	Discarded = 5,
 
-	/// <summary>The host cleared or removed the history.</summary>
+	/// <summary>
+	/// The host cleared or removed the history, or <see cref="UndoHistory.ClearOwnEntries"/> forgot the step or one next to it
+	/// that this one would write over.
+	/// </summary>
 	Cleared = 6,
 }

@@ -521,11 +521,10 @@ public sealed class UndoHistory
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The steps of the undo list and the redo list that no other history shares are disposed, and no other step leaves with
-	/// them, except an undone one that was made over one of them, whose redo could never run. The changes stay in the
-	/// document without a step, so an undo of an older step at the same places would write over them. It is refused with a
-	/// message, and the part of the step in another history is still undone with <see cref="UndoHereOnlyAsync"/>. A step whose
-	/// entries compare the content themselves (<see cref="IUndoEntry.ChecksContent"/>) stays and runs in both cases.
+	/// The steps of the undo list and the redo list that no other history shares are disposed. The changes stay in the document
+	/// without a step, so an undo of an older step at the same places could write over them. That step stays only when its
+	/// entries compare the content themselves (<see cref="IUndoEntry.ChecksContent"/>), and leaves all of its histories
+	/// otherwise. So does an undone step that was made over an undone one of these.
 	/// </para>
 	/// <para>
 	/// The document keeps its state, so a history that is at its saved point stays there, and one that dropped a change

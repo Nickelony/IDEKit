@@ -109,7 +109,7 @@ public sealed class UndoFailureTests
 		UndoHistory history = new UndoTracker().CreateHistory("document");
 		RecordingUndoEntry entry = new("move") { UndoFailure = new UndoRefusedException(UndoReadiness.Obsolete("Gone.")) };
 
-		history.Record(new RecordingUndoEntry("older"));
+		history.Record(new RecordingUndoEntry("older") { ChecksContent = true });
 		history.Record(entry);
 
 		UndoResult result = await history.UndoAsync();

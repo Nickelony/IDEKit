@@ -411,30 +411,31 @@ public sealed class UndoCommandSetTests
 	{
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("level");
-		UndoHistory closed = tracker.CreateHistory("script");
-		List<string> log = [];
-
-		using var undoCommands = new UndoCommandSet(tracker);
-		CommandRunner runner = CreateRunner(undoCommands);
-
-		using (tracker.BeginGroup("Rename"))
-		{
-			history.Record(Entry("level", log));
-			closed.Record(Entry("script", log));
-		}
-
-		closed.Record(Entry("typing", log));
 		tracker.ActiveHistory = history;
 
-		Assert.IsFalse((await RunUndoAsync(runner))?.IsPermanent);
-		closed.ClearOwnEntries();
+		using var undoCommands = new UndoCommandSet(tracker, new UndoCommandOptions { ResolveAuthor = () => "ada" });
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		// The batch lies under the step of ada and over it, so the two become one step of both.
+		using (UndoGroup batch = tracker.BeginGroup("Batch", "bob"))
+		{
+			history.Record(Entry("first", []));
+			Task typing;
+
+			using (ExecutionContext.SuppressFlow())
+				typing = Task.Run(() => history.Record(UndoEntryFactory.Create("typing", () => { }, () => { }, author: "ada")), TestContext.CancellationToken);
+
+			await typing;
+			history.Record(Entry("last", []));
+		}
 
 		UndoCommandResult? refused = await RunUndoAsync(runner);
 
 		Assert.AreEqual(UndoOutcome.Refused, refused?.Outcome);
 		Assert.IsTrue(refused?.IsPermanent);
-		Assert.EndsWith("that has no step any more. The same command is refused again.", refused?.Message);
+		Assert.EndsWith("only an undo or a redo for all authors runs it. The same command is refused again.", refused?.Message);
 	}
+
 
 	[TestMethod]
 	public async Task ABlock_DisablesTheUndo_AndTheReasonNamesIt()

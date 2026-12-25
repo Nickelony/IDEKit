@@ -18,7 +18,7 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 
 	public long EstimatedBytes => 1;
 
-	public bool ChecksContent => true;
+	public bool ChecksContent => call.Fault != ScriptedFault.ChecksNothing;
 
 	public bool CanRedo => call.Fault != ScriptedFault.HasNoRedo;
 
@@ -33,9 +33,9 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 
 	public int DisposeCount { get; private set; }
 
-	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Check(_after, ScriptedFault.IsGoneAtUndo));
+	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Check(undo: true, ScriptedFault.IsGoneAtUndo));
 
-	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => new(Check(_before, ScriptedFault.IsGoneAtRedo));
+	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => new(Check(undo: false, ScriptedFault.IsGoneAtRedo));
 
 	public ValueTask UndoAsync(CancellationToken cancellationToken)
 	{
@@ -102,17 +102,29 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 
 	public void Dispose() => DisposeCount++;
 
-	private UndoReadiness Check(Dictionary<FakeCell, long> expected, ScriptedFault gone)
+	private UndoReadiness Check(bool undo, ScriptedFault gone)
 	{
 		// The rules have to hold without the help of the entries, so these look at the document only once something outside the rules touched it.
 		UndoReadiness readiness =
-			IsOutdated || call.Fault == gone ? UndoReadiness.Obsolete("Something else took the change back.")
-			: !world.AreEntriesChecking || Fits(expected) ? UndoReadiness.Ready
+			IsOutdated || call.Fault == gone ? world.AnswerObsolete()
+			: !world.AreEntriesChecking || !ChecksContent || (undo ? _after : _before).All(cell => WillHold(cell.Key, cell.Value, undo)) ? UndoReadiness.Ready
 			: UndoReadiness.Blocked("The document moved on.");
 
 		// The answer is as old as it is when a check takes time.
 		world.Pass(ScriptedMoment.Check);
 		return readiness;
+	}
+
+	/// <summary>
+	/// Whether a cell holds a value when the turn of the entry comes, which what runs before it in the same step decides.
+	/// Nobody knows what a capture in the step puts there.
+	/// </summary>
+	private bool WillHold(FakeCell cell, long value, bool undo)
+	{
+		ScriptedUndoEntry? ahead = world.EntriesAhead.OfType<ScriptedUndoEntry>().LastOrDefault(entry => entry._before.ContainsKey(cell));
+		long left = ahead is null ? world.Document[cell] : (undo ? ahead._before : ahead._after)[cell];
+
+		return left == value || world.IsCapturedInStepOf(this, cell);
 	}
 
 	private bool Fits(Dictionary<FakeCell, long> expected) => expected.All(cell => world.Document[cell.Key] == cell.Value);

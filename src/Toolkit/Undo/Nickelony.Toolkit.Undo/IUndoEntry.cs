@@ -83,14 +83,14 @@ public interface IUndoEntry
 	bool CanRedo => true;
 
 	/// <summary>
-	/// Whether the two checks compare what the places hold with what the entry left there, so they refuse a run that would
-	/// write over a change that no step describes.
+	/// Whether the two checks compare what the places hold with what the entry left and found there, so they refuse a run that
+	/// would write over a change that no step describes.
 	/// </summary>
 	/// <remarks>
-	/// <see cref="UndoHistory.ClearOwnEntries"/> leaves such a change behind. The history then refuses to undo a step that was
-	/// made before the forgotten change at the same places, and drops an undone one that was made over a forgotten undone one,
-	/// unless the entry says <see langword="true"/> here. A redo in which an entry is <see cref="UndoReadiness.Obsolete"/>
-	/// leaves out the entries that were made over it in the same way. The history reads the value once, at the record.
+	/// <see cref="UndoHistory.ClearOwnEntries"/> and an entry that answers <see cref="UndoReadiness.Obsolete"/> to its undo
+	/// leave such a change behind, and a redo that finds an entry obsolete leaves its change out. A step next to it stays only
+	/// when its entries say <see langword="true"/> here, and leaves the history otherwise. The history reads the value once, at
+	/// the record.
 	/// </remarks>
 	bool ChecksContent => false;
 

@@ -191,13 +191,16 @@ internal sealed class UndoActivity
 	// ---- What left for good.
 
 	/// <summary>Notes that a step left for good in what runs and merges use of the changes under it.</summary>
+	/// <param name="node">The step.</param>
+	/// <param name="loss">Why it left.</param>
+	/// <param name="except">A step that stays, or <see langword="null"/> for none.</param>
 	/// <remarks>
 	/// The list holds a step as undone while its redo runs, although the document holds it already. Under a step that left
 	/// alone only the entries can tell what still holds, and a run asked them before.
 	/// </remarks>
-	internal void EndUsesUnder(UndoNode node, UndoLoss loss)
+	internal void EndUsesUnder(UndoNode node, UndoLoss loss, UndoNode? except)
 	{
-		foreach (UndoNode under in _pinned.Where(node.LiesOver))
+		foreach (UndoNode under in _pinned.Where(under => under != except && node.LiesOver(under)))
 			under.Pin?.Lose(loss.ForOthers());
 
 		foreach (UndoOpenChange open in _open.Where(open => open.Pin is not null && open.Changes.Any(node.LiesOver)))

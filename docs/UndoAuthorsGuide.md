@@ -11,7 +11,8 @@ the saved point and the failures.
 | Keep others out of a place while a change or a window works on it | [Taking places](#taking-places-before-a-change) and [blocking undo](#blocking-undo-while-a-window-is-open) |
 | Take back an action that failed halfway | [Taking a group back](#taking-a-group-back) |
 | Undo a change of several documents as one step | [Several histories](#several-histories) |
-| Know why a step left or does not run | [What ends a step](#what-ends-a-step-and-what-holds-it-up) and [refusals that never end](#refusals-that-never-end) |
+| Know why a step left or does not run | [What ends a step](#what-ends-a-step-and-what-holds-it-up) and [the way out of a refusal](#a-step-that-is-refused-each-time) |
+| Decide what the checks of an entry compare | [Entries that check the content](#entries-that-check-the-content) |
 | Keep a journal of the steps | [Following the steps](#following-the-steps) |
 
 ## Several authors
@@ -287,7 +288,9 @@ if (!TryRaiseEveryFloor())
   in every history they touch, as a failed undo does.
 - **What left the group for good makes the revert `Incomplete`.** No revert takes these changes back:
   - An entry that a barrier, such as a failed undo of another flow, or a clear dropped at its places.
-  - An entry under a later step that left the history for good, by `Discard` or beyond a limit.
+  - An entry under a later step that left the history for good, by `Discard` or beyond a limit. Under an
+    obsolete step, or one that `ClearOwnEntries` dropped, that is only one that does not [check the
+    content](#entries-that-check-the-content).
   - An entry whose place an undo or a redo of another flow wrote over.
   - A change in a capture that could not be recorded.
   - A barrier that the flow of the group recorded itself, such as one for a permanent delete.
@@ -382,14 +385,31 @@ then stays on their lists, and its undo reaches the closed document through its 
 drops such a step from the others as well. It is right when the content is gone, as for a document that closes
 without a save.
 
-The forgotten changes are still in the document, so an undo of the shared step could write over them. **The
-history refuses that undo with a message,** unless the entry says that its checks compare the content. An
-undone step that was made over a forgotten undone one leaves with it, because its redo could never run. The
-[refusal is permanent](#refusals-that-never-end). `ClearOwnEntries` keeps the saved point while the steps that
-it drops are those the file holds, because it changes no text.
+The forgotten changes are still in the document, so an undo of the shared step could write over them. The
+shared step therefore stays only when its entries [check the content](#entries-that-check-the-content).
+`ClearOwnEntries` keeps the saved point while the steps that it drops are those the file holds, because it
+changes no text.
 
-An entry of `UndoEntryFactory` compares the content when it is given both checks, and an entry class says it
-with `ChecksContent`:
+### Entries that check the content
+
+A step can leave the history while the document keeps its change and the older steps stay: `ClearOwnEntries`
+forgets it, or its entry answers `Obsolete`. An older entry at the same place then would write over a change
+that no step describes. **The history keeps the older step only when each entry of it at that place declares
+that its checks compare the content.** It drops the step otherwise, from every history that it is on, and
+`StepChanged` says `Dropped` with `Cleared` or `Obsolete`. An open group loses such a change in the same way,
+and its revert answers `Incomplete`.
+
+So an entry has to declare it when a user would miss its step in one of these cases:
+
+- The host calls `ClearOwnEntries`, and the entry can be a part of a step of several documents.
+- An entry that can be recorded later at the same place can answer `Obsolete`.
+
+The declaration is a promise. The undo check answers `Blocked` or `Obsolete` when the places do not hold what
+the entry left there, and the redo check does so when they do not hold what the entry found there. An entry
+that declares it without such a check writes over the later change without a word.
+
+An entry of `UndoEntryFactory` declares it when it is given both checks, and an entry class returns `true`
+from `ChecksContent`:
 
 ```csharp
 string before = file.Text;
@@ -411,19 +431,12 @@ history.Record(
 ```
 
 The entries of the text editors, the workspace edits and the file operations do this already. A capture holds
-only the state that it puts back, so a capture under a forgotten step is refused. A host that never calls
-`ClearOwnEntries` needs none of this.
+only the state that it puts back, so it never declares it. The history reads the value once, at the record.
 
-### Refusals that never end
+### A step that is refused each time
 
-A step under a forgotten change stays the next one of its list, and its undo is refused for good.
-`UndoStep.IsPermanentlyRefused` tells it before a call and `UndoResult.IsPermanent` after one. No later call
-helps, so the last two [ways out](#several-histories) are the only ones: `UndoHereOnlyAsync` for the part in
-another document, or `Discard`, which drops the step with the older ones that it lies over. A redo is never
-refused for good.
-
-A host without the command bridge offers the discard itself. It does so after each refusal, because a check
-can refuse the same step every time as well, and `IsPermanent` cannot know that:
+A check can refuse the same step every time, as for a file that another program changed, and no answer can
+tell that. So a host without the command bridge offers the discard itself after each refusal:
 
 ```csharp
 UndoResult result = await level.UndoAsync();
@@ -450,8 +463,8 @@ one](UndoGuide.md#what-ends-a-step):
 | An undo whose entry has `CanRedo` `false` | That step, and the undone steps over it | Every done step |
 | A barrier, a failed run or a capture that could not be recorded | The steps that overlap its places, the older steps that a dropped done step lies over, and the undone steps over a dropped undone one | The steps in other places, and those that came after it |
 | `Clear` or `RemoveHistory` | Every step of the history, also one that it shares with others, and the older steps that this one lies over there | The other steps of the other histories |
-| An entry that answers `Obsolete` | That entry, and the step when it has no other. At a redo also the entries and the undone steps over it, and at a revert the undone steps under it | The done steps over and under it, the [rest of the step](UndoGuide.md#groups), and at a redo what [compares the content](#several-histories) |
-| `ClearOwnEntries` | Those steps, and the undone steps over an undone one | The steps over and under a done one. Those under it run only when their entries [compare the content](#several-histories), and with such entries an undone step over an undone one stays too |
+| An entry that answers `Obsolete` | That entry, and the step when it has no other. At an undo also the older steps that it lies over, and at a redo the entries and the undone steps over it, unless they [check the content](#entries-that-check-the-content) | The done steps over it, and the [rest of the step](UndoGuide.md#groups) |
+| `ClearOwnEntries` | Those steps, and of the others the older ones that a done one lies over and the undone ones over an undone one, unless they [check the content](#entries-that-check-the-content) | The steps over a done one |
 
 - **A step leaves as a whole.** A `Discard` of a step that lies over one child of a group drops the group step
   with all of its children, and a spanning step leaves every history that it is on. A group that is still open
@@ -460,9 +473,6 @@ one](UndoGuide.md#what-ends-a-step):
   [block](#blocking-undo-while-a-window-is-open) that hold one of the places. A step of several authors is
   held up for the calls of one author, as [several authors](#several-authors) describes. An entry that answers
   `Blocked` holds up its step alone. The step stays whole then, also with an entry that answers `Obsolete`.
-- **A step under an entry that answered `Obsolete`** at its undo runs later without a look at the document,
-  unless its own entries [compare the content](#several-histories). The history takes the word of the entry
-  that the change over the step is gone.
 - **`RecordBarrier` takes the places** of what cannot be reverted, and a call without them covers everything.
 
 ## Following the steps
