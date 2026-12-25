@@ -458,13 +458,6 @@ internal sealed class UndoTimeline
 		run.Turning = null;
 	}
 
-	/// <summary>Notes how the last run of a step ended, for a host that offers a way past a refused undo.</summary>
-	internal static void NoteRun(UndoStep step, bool isRefusedUndo)
-	{
-		if (step.Node is { } node)
-			node.WasRefused = isRefusedUndo;
-	}
-
 	/// <summary>Moves a step whose entries ran to the steps of its new state.</summary>
 	/// <param name="run">The run, which ends here.</param>
 	/// <param name="gone">The changes that did not run, because their entries can never run again.</param>
@@ -831,9 +824,6 @@ internal sealed class UndoTimeline
 	{
 		if (run.Step is not { } whole || whole == run.Part)
 			return;
-
-		// The part runs now, and nobody has asked for the rest alone.
-		whole.WasRefused = false;
 
 		run.Rest = [.. whole.Partition().Where(set => !set.Any(run.Part.Lists.Contains)).Select(whole.PartOn)];
 		_ledger.Exchange([whole], [run.Part, .. run.Rest], changes);

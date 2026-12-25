@@ -106,17 +106,6 @@ public sealed class UndoStep
 	public bool IsInProgress { get; }
 
 	/// <summary>
-	/// Whether the last undo of the step was refused, whoever asked for it and in whichever of its histories, so a host offers
-	/// <see cref="UndoHistory.UndoHereOnlyAsync"/> and <see cref="UndoHistory.Discard"/> beside another try.
-	/// </summary>
-	/// <remarks>
-	/// Any other end of a run of the step makes it <see langword="false"/> again, and so does a newer step that lies over it
-	/// or has an author in common with it. What other authors do at other places does not.
-	/// <see cref="UndoTracker.RunCompleted"/> tells of each refusal, which changes no history.
-	/// </remarks>
-	public bool WasRefused => History.Tracker.WasRefused(this);
-
-	/// <summary>
 	/// What the lists hold for the step, which the lock of the tracker guards, or <see langword="null"/> for a change in
 	/// progress and once the step left.
 	/// </summary>

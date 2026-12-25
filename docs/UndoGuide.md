@@ -419,10 +419,12 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
   `CommandRunCompleted` reports it.
 - **`RefusalCommands` are the two ways past a refused step.** Add them to the catalog beside `Commands`, and a
   user is never stuck behind a step that is refused each time. `edit.undoHereOnly` calls `UndoHereOnlyAsync`
-  and `edit.discardStep` calls `Discard`. Both are available while `UndoStep.WasRefused` of the next step is
-  true: its last undo was refused, whatever the reason was, whoever asked and in whichever of its histories,
-  and no newer step of the same author or over it came since. What other authors do at other places leaves
-  them available. A host that asks for a confirmation runs the discard from a command of its own.
+  and `edit.discardStep` calls `Discard`. Both are available once an undo of the next step was refused in the
+  active history, whatever the reason was and whoever asked. The set remembers the last refusal alone, and
+  forgets it once another step is the next one or the refused step changes, because the discard asks nothing.
+  With `ResolveAuthor` the steps of other authors leave them available. A step of several histories is offered
+  where its undo was refused, and in another one after an undo is refused there. A host that asks for a
+  confirmation runs the discard from a command of its own.
 - **The notifications are coalesced.** A history raises `Changed` for every keystroke, so the set tells the
   runner once for each turn of the dispatcher in `UndoCommandOptions`, and the runner then reads the titles
   again. A set that no `Attach` connected to a runner tells nobody, so the titles and the availability never

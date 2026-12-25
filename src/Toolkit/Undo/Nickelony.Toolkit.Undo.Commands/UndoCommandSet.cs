@@ -41,6 +41,9 @@ public sealed class UndoCommandSet : IDisposable
 	private CommandRunner? _runner;
 	private UndoHistory? _watched;
 
+	// The step whose undo was refused last, until something changes what the commands undo next in its history.
+	private volatile UndoStep? _refused;
+
 	private bool _isNotificationPending;
 	private bool _isDisposed;
 
@@ -87,9 +90,14 @@ public sealed class UndoCommandSet : IDisposable
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// Both are available while <see cref="UndoStep.WasRefused"/> of the next step to undo says that its last undo was refused,
-	/// whatever the reason was, because a step that is refused each time would hold up every older one for good. The refusal
-	/// counts whoever asked for the undo, such as the key of an editor, and in whichever history of the step.
+	/// Both are available once an undo of the next step was refused in the active history, whatever the reason was, because a
+	/// step that is refused each time would hold up every older one for good. The refusal counts whoever asked for the undo,
+	/// such as the key of an editor.
+	/// </para>
+	/// <para>
+	/// The set remembers the last refusal of the tracker alone, and forgets it once a step changes that the commands could
+	/// undo next in that history. With <see cref="UndoCommandOptions.ResolveAuthor"/> these are the steps of the authors of
+	/// the refused one. The other histories of the step offer nothing until an undo is refused there as well.
 	/// </para>
 	/// <para>
 	/// The first calls <see cref="UndoHistory.UndoHereOnlyAsync"/> and answers in data as the undo does, a second refusal
@@ -186,6 +194,7 @@ public sealed class UndoCommandSet : IDisposable
 		_tracker.ActiveHistoryChanged -= HandleActiveHistoryChanged;
 		_tracker.RunCompleted -= HandleRunCompleted;
 		WatchActiveHistory();
+		Remember(refused: null);
 	}
 
 	// A nested handle cannot take back its part of the step that an outer call keeps, so the batch does not start.
@@ -279,7 +288,7 @@ public sealed class UndoCommandSet : IDisposable
 	}
 
 	// What the host holds back becomes the newest step first, and nothing refused that one.
-	private UndoStep? FindRefused() => !HasPendingChanges() && FindNext(redo: false) is { WasRefused: true } next ? next : null;
+	private UndoStep? FindRefused() => !HasPendingChanges() && FindNext(redo: false) is { } next && next == _refused ? next : null;
 
 	// The step can leave between the check of the availability and the run.
 	private UndoStep RequireRefused() => FindRefused() ?? throw new CommandUnavailableException(ExplainNotRefused() ?? DescribeNothing(redo: false));
@@ -387,8 +396,34 @@ public sealed class UndoCommandSet : IDisposable
 	// A refusal changes no history, so nothing else tells the surfaces.
 	private void HandleRunCompleted(object? sender, RunCompletedEventArgs e)
 	{
-		if (!e.IsRedo)
-			ScheduleNotification();
+		if (e.IsRedo)
+			return;
+
+		if (e.Result is { Outcome: UndoOutcome.Refused, Step: { } refused })
+			Remember(refused);
+
+		ScheduleNotification();
+	}
+
+	// The discard asks nothing, so the refusal never counts again once another step was the next one, or the step itself changed.
+	private void HandleRefusedHistoryStepChanged(object? sender, StepChangedEventArgs e)
+	{
+		if (_refused is { } refused && (_options.ResolveAuthor is null || e.Step.Authors.Any(refused.Authors.Contains)))
+			Remember(refused: null);
+	}
+
+	private void Remember(UndoStep? refused)
+	{
+		lock (_syncRoot)
+		{
+			if (_refused is not null)
+				_refused.History.StepChanged -= HandleRefusedHistoryStepChanged;
+
+			_refused = _isDisposed ? null : refused;
+
+			if (_refused is not null)
+				_refused.History.StepChanged += HandleRefusedHistoryStepChanged;
+		}
 	}
 
 	private void HandleHistoryChanged(object? sender, EventArgs e) => ScheduleNotification();

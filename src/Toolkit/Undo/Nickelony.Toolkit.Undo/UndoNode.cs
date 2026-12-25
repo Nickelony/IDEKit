@@ -108,11 +108,6 @@ internal sealed class UndoNode
 	/// </summary>
 	internal UndoPin? Pin { get; set; }
 
-	/// <summary>
-	/// Whether the last undo of the step was refused, and no newer step of one of its authors or over it came since.
-	/// </summary>
-	internal bool WasRefused { get; set; }
-
 	/// <summary>Whether a run or a drop ended the merges into the step.</summary>
 	internal bool IsSealed { get; set; }
 
@@ -264,8 +259,6 @@ internal sealed class UndoNode
 	/// </summary>
 	internal void Adopt(UndoNode other)
 	{
-		WasRefused |= other.WasRefused;
-
 		foreach (UndoStepList list in Lists.Where(other.IsOn))
 		{
 			UndoStep step = other.StepIn(list);

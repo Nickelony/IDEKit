@@ -49,9 +49,13 @@ command runner can use the undo package alone:
   host calls `RaiseCommandStateChanged` when the answer changes.
 - **The set makes the escapes of a refusal, and the host decides whether to offer them.** A step that its own
   check refuses each time leaves the undo key stuck, and no answer can tell that it will. So the condition is
-  the refusal and not its reason: `RefusalCommands` cut or discard the next step to undo while its last undo
-  was refused. They are a list of their own, because a discard gives up steps for good. A host that wants a
-  dialog calls `UndoHereOnlyAsync` and `Discard` from commands of its own.
+  the refusal and not its reason: `RefusalCommands` cut or discard the next step to undo once its undo was
+  refused. They are a list of their own, because a discard gives up steps for good. A host that wants a dialog
+  calls `UndoHereOnlyAsync` and `Discard` from commands of its own.
+- **The set remembers the refusal, and the history does not.** Only these commands need it, and
+  `UndoTracker.RunCompleted` tells of each one. It keeps the last refused step until another one is the next,
+  because a discard without a question must not meet a step that nobody has asked for since. So another
+  history of the step offers nothing before an undo is refused there too.
 
 `Nickelony.Toolkit.Commands` keeps the seam and takes no reference to the undo package. The seam opens a
 group, so it is named for the undo group, because a history is the list of one context and no word of the

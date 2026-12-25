@@ -685,12 +685,6 @@ public sealed class UndoTracker
 			return step.Node is { IsListed: true } node ? Timeline.FindBlockingStep(node, FindCaller()) : null;
 	}
 
-	internal bool WasRefused(UndoStep step)
-	{
-		lock (Gate)
-			return step.Node is { IsListed: true, WasRefused: true };
-	}
-
 	/// <summary>Whether a step waits for an undo or a redo that no block of the host keeps from it.</summary>
 	internal bool CanRun(UndoStepList list, bool redo, UndoAuthorKey? author)
 	{
