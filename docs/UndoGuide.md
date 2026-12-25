@@ -176,6 +176,9 @@ group, so a command that calls another command makes one step, and only the oute
   content](UndoAuthorsGuide.md#entries-that-check-the-content) is asked itself, and once more when the other
   one says that it is obsolete only as it runs. The redo answers `Incomplete` once. These children have left
   the step then, so the next undo and redo answer `Applied`.
+- **A capture with another change in its middle leaves nobody out.** The undo of a group that holds both, such
+  as a drag during which the group tinted the same room, runs whole or not at all. One obsolete child refuses
+  it and drops the step. When the child says so only as it runs, an undo that ran others before it has failed.
 - **A host that wants both or none says so in the entry.** The entry of the door asks for the link too and
   answers `Obsolete` or `Blocked`, or the host records the two changes as one entry.
 - **An open group holds what it changed.** An undo or a redo from outside the group that would touch it is
@@ -274,7 +277,8 @@ using (save)
   dirty. It also loses the point, because the file can hold a part of what was written.
 - **The save holds the whole history until `EndReading`,** so nothing is halfway in what the host reads. A
   change in progress keeps the save out, except the groups that are open in the flow of the caller, whoever
-  opened them.
+  opened them. An undo, a redo or a revert keeps it out also when the call comes from an entry of that run, or
+  from a flow that the entry started, such as an autosave.
 - **The saved point is the state at `EndReading`.** Others can work on while the file is written, and what
   they change is unsaved. A change that is recorded before it, while the host reads, loses the point.
 - **`IsDirty` is `true` while the save is on its way,** and a second save is kept out until the first one

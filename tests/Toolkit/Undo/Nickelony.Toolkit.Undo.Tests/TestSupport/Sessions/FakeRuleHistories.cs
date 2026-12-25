@@ -562,6 +562,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 		if (IsAnyUnfit(changes, gone, isRedo))
 			return UndoOutcome.Refused;
 
+		gone = WithInterwoven(gone, changes, isRedo);
 		UndoOutcome outcome = Play(changes.Except(gone), isRedo);
 
 		if (outcome == UndoOutcome.Refused && gone.Length < changes.Length)
@@ -624,13 +625,10 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 	{
 		List<RuleChange> gone = [];
 
-		// The undo of a capture leads to the state before all that came in its middle.
-		bool isLeavingOut = isRedo || !RuleStep.IsAnyInMiddle([.. changes]);
-
 		foreach (RuleChange change in InOrder(changes, isRedo))
 		{
 			if (change.Fault == (isRedo ? ScriptedFault.IsGoneAtRedo : ScriptedFault.IsGoneAtUndo)
-				|| (isLeavingOut && change.IsBlind && gone.Exists(change.Overlaps)))
+				|| (change.IsBlind && gone.Exists(change.Overlaps)))
 			{
 				gone.Add(change);
 			}
@@ -638,6 +636,13 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 
 		return [.. gone];
 	}
+
+	/// <summary>
+	/// Adds the others when one of some changes came in the middle of a capture, because these are undone together or
+	/// not at all.
+	/// </summary>
+	private static RuleChange[] WithInterwoven(RuleChange[] gone, IReadOnlyList<RuleChange> changes, bool isRedo) =>
+		gone.Length > 0 && !isRedo && RuleStep.IsAnyInMiddle(changes) ? [.. changes] : gone;
 
 	private static IEnumerable<RuleChange> InOrder(IEnumerable<RuleChange> changes, bool isRedo) =>
 		isRedo ? changes.OrderBy(change => change.First) : changes.OrderByDescending(change => change.First);
@@ -876,7 +881,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 			_inTheWay.Count > 0 ? UndoOutcome.Refused
 			: group.Changes.Count == 0 ? UndoOutcome.NothingToApply
 			: IsAnyUnfit(group.Changes, gone, isRedo: false) ? UndoOutcome.Refused
-			: Play(group.Changes.Except(gone), redo: false);
+			: Play(group.Changes.Except(gone = WithInterwoven(gone, group.Changes, isRedo: false)), redo: false);
 
 		if (_inTheWay.Count == 0 && gone.Length > 0 && (outcome == UndoOutcome.Applied || gone.Length == group.Changes.Count))
 		{

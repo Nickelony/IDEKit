@@ -53,6 +53,108 @@ public sealed class UndoGroupLossTests
 		Assert.Contains($"Dropped Build {kind}", _events);
 	}
 
+	// Whoever made the change hears of it as of the change of any other step.
+	[TestMethod]
+	[DataRow("limit")]
+	[DataRow("barrier")]
+	[DataRow("discard")]
+	[DataRow("capture that failed")]
+	public void AGroupThatLosesEverything_IsRecordedAndDropped_WhenItCommits(string loss)
+	{
+		(Action<UndoTestHost> make, UndoDropKind kind, _) = s_losses[loss];
+		UndoStep? told = null;
+
+		UndoGroup group = _host.Open("Build", "ada");
+		_ = _host.Write("ada", "r1/a", "door", group);
+		_ = _host.Write("grace", "r1/a", "edited");
+		make(_host);
+
+		_events.Clear();
+		Level.StepChanged += (_, args) => told = args.Step;
+		group.Dispose();
+
+		Assert.AreSequenceEqual(["Recorded Build", $"Dropped Build {kind}"], _events);
+		Assert.AreEqual("r1/a", told?.Places.ToString());
+		Assert.AreSequenceEqual<string?>(["ada"], [.. told!.Authors]);
+		Assert.IsFalse(told.IsInProgress);
+	}
+
+	// The change came between the check and the turn of the entry that writes over it.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task AGroupWhoseOnlyChangeARunWroteOver_IsRecordedAndDropped(bool isRedo)
+	{
+		UndoGroup? group = null;
+
+		using (_host.Tracker.BeginGroup("step", "grace"))
+		{
+			_ = _host.Write("grace", isRedo ? "r2/a" : "r1/a", "1", onRedo: Type);
+			_ = _host.Write("grace", isRedo ? "r1/a" : "r2/a", "2", onUndo: Type);
+		}
+
+		if (isRedo)
+			_ = await Level.UndoAsync(TestContext.CancellationToken);
+
+		group = _host.Open("Build", "ada");
+		_ = isRedo ? await Level.RedoAsync(TestContext.CancellationToken) : await Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreNotEqual("typed", _host["r1/a"]);
+
+		_events.Clear();
+		group.Dispose();
+		Assert.AreSequenceEqual(["Recorded Build", "Dropped Build Barrier"], _events);
+
+		void Type()
+		{
+			if (group is not null)
+				_ = _host.InOwnFlow(() => _host.Write("ada", "r1/a", "typed", group));
+		}
+	}
+
+	[TestMethod]
+	public void AGroupThatLosesEverythingInTwoHistories_IsRecordedAndDroppedInBoth()
+	{
+		_host.Tree.StepChanged += (_, args) => _events.Add($"tree: {args.Kind} {args.Step.Places} {args.DropKind}".TrimEnd());
+
+		UndoGroup group = _host.Open("Build", "ada");
+		_ = _host.Write("ada", "r1/a", "1", group);
+		_ = _host.Write("ada", "r2/a", "2", group, _host.Tree);
+		_ = _host.Write("ada", "r1/b", "3", group, _host.Tree);
+
+		Level.RecordBarrier("a purge");
+		_host.Tree.RecordBarrier("a purge");
+
+		_events.Clear();
+		group.Dispose();
+
+		Assert.AreEqual(
+			"Recorded Build | tree: Recorded r1/b, r2/a | Dropped Build Barrier | tree: Dropped r1/b, r2/a Barrier",
+			string.Join(" | ", _events)
+		);
+	}
+
+	// The group said itself that its change has no undo, or the document is another one.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void AGroupThatEndedItsOwnChanges_CommitsWithoutAWord(bool isClear)
+	{
+		using (_host.Tracker.BeginGroup("Build", "ada"))
+		{
+			_ = _host.Write("ada", "r1/a", "1");
+
+			if (isClear)
+				Level.Clear();
+			else
+				Level.RecordBarrier("a permanent delete");
+
+			_events.Clear();
+		}
+
+		Assert.IsEmpty(_events);
+	}
+
 	[TestMethod]
 	public void ABrokenGroup_TakesWhatLiesUnderIt_WhenItCommits()
 	{

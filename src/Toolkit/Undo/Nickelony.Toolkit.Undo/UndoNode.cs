@@ -111,6 +111,9 @@ internal sealed class UndoNode
 	/// <summary>Whether a run or a drop ended the merges into the step.</summary>
 	internal bool IsSealed { get; set; }
 
+	/// <summary>What the step changed in each of its histories.</summary>
+	internal IEnumerable<(UndoStepList List, UndoPlaces Places)> Touched => _steps.Select(step => (step.Key, step.Value.Places));
+
 	internal bool IsOn(UndoStepList list) => _steps.ContainsKey(list);
 
 	/// <summary>The step as one of its histories shows it.</summary>

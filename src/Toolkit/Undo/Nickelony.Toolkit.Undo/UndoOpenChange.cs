@@ -137,8 +137,8 @@ internal sealed class UndoOpenChange(string description, string? author)
 
 	/// <summary>Notes that a change of the group has no undo, although the group does not hold it.</summary>
 	/// <param name="loss">Why.</param>
-	/// <param name="lists">The histories in which it was made.</param>
-	internal void Lose(UndoLoss loss, IEnumerable<UndoStepList> lists) => _lost.Add(loss, lists);
+	/// <param name="touched">What it changed in each history.</param>
+	internal void Lose(UndoLoss loss, IEnumerable<(UndoStepList List, UndoPlaces Places)> touched) => _lost.Add(loss, touched);
 
 	/// <summary>Notes a barrier that the flow of the group recorded itself, and takes out what it ends.</summary>
 	/// <param name="barrier">The barrier.</param>
@@ -196,7 +196,7 @@ internal sealed class UndoOpenChange(string description, string? author)
 		UndoNode? lost = Extract(taken);
 
 		if (lost is not null)
-			_lost.Add(loss, lost.Lists);
+			_lost.Add(loss, lost.Touched);
 
 		return lost;
 	}
@@ -209,6 +209,25 @@ internal sealed class UndoOpenChange(string description, string? author)
 	/// </returns>
 	internal (UndoNode Step, UndoLoss Loss)? TakeOutBroken() =>
 		_lost.FindBreak(out Func<UndoChange, bool> isLeaving) is { } loss && ExtractWithUnder([.. Changes.Where(isLeaving)]) is { } step ? (step, loss) : null;
+
+	/// <summary>
+	/// Reports the step of a group that lost all of its changes before the commit, so nothing is left to enter a list.
+	/// </summary>
+	internal void ReportLost(UndoChangeSet changes)
+	{
+		if (_lost.FindBreak(out _) is not { } loss)
+			return;
+
+		UndoStep[] steps =
+		[
+			.. _lost.Touched
+				.GroupBy(touched => touched.List, touched => touched.Places)
+				.Select(part => new UndoStep(part.Key, node: null, Description, [Author], UndoPlaces.Union([.. part])) { IsInProgress = false }),
+		];
+
+		Array.ForEach(steps, step => changes.Report(step, step.History.List, UndoStepChangeKind.Recorded));
+		Array.ForEach(steps, step => changes.Report(step, step.History.List, UndoStepChangeKind.Dropped, loss.Kind));
+	}
 
 	/// <summary>Makes the step of the changes that a group holds.</summary>
 	internal UndoNode ToNode() => ToNode(Changes);

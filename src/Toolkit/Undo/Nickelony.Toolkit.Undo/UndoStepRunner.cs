@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.Undo;
 /// The changes undo in reverse order and redo in the order they were made. The check asks each entry in the order in
 /// which they would run. The first blocked answer refuses the run. An entry that is obsolete counts as gone, so the
 /// others run without it, and only a step with no other entry is refused. What would run after it at the same place is
-/// gone as well.
+/// gone as well. An undo of a capture that has another change in its middle runs whole or not at all.
 /// </para>
 /// <para>
 /// The rules are asked again right before the first entry, on the thread of that entry, so nothing that was recorded while
@@ -118,7 +118,7 @@ internal sealed class UndoStepRunner(
 
 					_ran.Push(change);
 				}
-				catch (UndoRefusedException refused) when (refused.Readiness.Kind == UndoReadinessKind.Obsolete)
+				catch (UndoRefusedException refused) when (refused.Readiness.Kind == UndoReadinessKind.Obsolete && !_isUndoOnly)
 				{
 					// It changed nothing, so the step is not half applied, whatever ran before it.
 					lock (tracker.Gate)
@@ -296,6 +296,11 @@ internal sealed class UndoStepRunner(
 		}
 
 		run.EntriesAhead = [];
+
+		// The capture and what came in its middle cannot stay without each other, so such a step runs whole or not at all.
+		if (blocked is null && _isUndoOnly && _gone.Count > 0)
+			_gone.UnionWith(_changes);
+
 		return blocked;
 	}
 
@@ -425,12 +430,8 @@ internal sealed class UndoStepRunner(
 	/// then write over what that change left, and a redo would make a state from which no undo leads back. Only an
 	/// entry whose checks compare the content finds that out itself.
 	/// </summary>
-	/// <remarks>
-	/// The undo of a capture leads to the state before all that came in its middle, so a step with such a capture runs
-	/// whole.
-	/// </remarks>
 	private bool IsAtMissing(UndoChange change) =>
-		!_isUndoOnly && change.Lists.Any(list => _missing.TryGetValue(list, out UndoPlaceSet? places) && places.Overlaps(change.Places));
+		change.Lists.Any(list => _missing.TryGetValue(list, out UndoPlaceSet? places) && places.Overlaps(change.Places));
 
 	private string? Explain(UndoChange change, UndoReadiness readiness) =>
 		playback.Part.IsGroup ? $"{change.Description}: {readiness.Reason}" : readiness.Reason;

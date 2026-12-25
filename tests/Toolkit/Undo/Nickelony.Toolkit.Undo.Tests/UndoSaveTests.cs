@@ -45,6 +45,58 @@ public sealed class UndoSaveTests
 		Assert.IsFalse(Level.IsDirty);
 	}
 
+	// The entry has done a part of its change, and a flow that it started goes on with the run in its context.
+	[TestMethod]
+	[DataRow("undo", false)]
+	[DataRow("undo", true)]
+	[DataRow("redo", false)]
+	[DataRow("redo", true)]
+	[DataRow("revert", false)]
+	[DataRow("revert", true)]
+	public async Task ASaveFromInsideARun_IsKeptOutByThatRun_UntilItEnds(string call, bool isInAFlowOfTheEntry)
+	{
+		List<string?> holders = [];
+		ExecutionContext? flow = null;
+
+		UndoGroup? group = call == "revert" ? _host.Tracker.BeginGroup("Build", "ada") : null;
+		_ = _host.Write("ada", "r1/a", "1", onUndo: AskInAFlow, onRedo: AskInAFlow);
+
+		if (call == "redo")
+			_ = await Level.UndoAsync(TestContext.CancellationToken);
+
+		holders.Clear();
+
+		_ = call switch
+		{
+			"undo" => await Level.UndoAsync(TestContext.CancellationToken),
+			"redo" => await Level.RedoAsync(TestContext.CancellationToken),
+			_ => await group!.RevertAsync(TestContext.CancellationToken),
+		};
+
+		Assert.AreSequenceEqual([call == "revert" ? "Build" : "1"], holders);
+
+		ExecutionContext.Run(flow!, _ => Ask(), state: null);
+		Assert.IsNull(holders[^1], "The run is over.");
+
+		void AskInAFlow()
+		{
+			flow = ExecutionContext.Capture();
+
+			if (isInAFlowOfTheEntry)
+				Task.Run(Ask).GetAwaiter().GetResult();
+			else
+				Ask();
+		}
+
+		void Ask()
+		{
+			if (Level.TryBeginSave("save", out UndoSaveHandle? save, out UndoStep? holder))
+				save.Dispose();
+
+			holders.Add(holder?.Description);
+		}
+	}
+
 	[TestMethod]
 	public void ASaveOfASavedDocument_SaysWhenTheDoubtBegins_AndWhenItEnds()
 	{

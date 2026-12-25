@@ -576,9 +576,10 @@ public sealed class UndoHistory
 	/// </exception>
 	/// <remarks>
 	/// The save holds everything in the history until <see cref="UndoSaveHandle.EndReading"/>, as a group of
-	/// <see cref="TryBeginGroup"/> over <see cref="UndoPlaces.Everything"/> does, so the host reads no half of a change. The
-	/// groups that are open in the flow of the caller do not keep it out, whoever opened them. A caller that was kept out
-	/// asks again after <see cref="Changed"/>.
+	/// <see cref="TryBeginGroup"/> over <see cref="UndoPlaces.Everything"/> does, so the host reads no half of a
+	/// change. The groups that are open in the flow of the caller do not keep it out, whoever opened them. An undo, a
+	/// redo or a revert does, also when one of its entries makes the call. A caller that was kept out asks again after
+	/// <see cref="Changed"/>.
 	/// </remarks>
 	public bool TryBeginSave(
 		string description,

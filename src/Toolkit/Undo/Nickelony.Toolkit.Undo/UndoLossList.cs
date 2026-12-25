@@ -27,13 +27,19 @@ internal sealed class UndoLossList
 	/// <summary>The barriers that the flow of the group recorded, each text once.</summary>
 	internal IEnumerable<UndoBarrierDescriptor> Barriers => _parts.Select(part => part.Barrier).OfType<UndoBarrierDescriptor>().Distinct();
 
+	/// <summary>What the lost parts changed in each history, without the barriers of the group.</summary>
+	internal IEnumerable<(UndoStepList List, UndoPlaces Places)> Touched =>
+		_parts.Where(part => part.Barrier is null).SelectMany(part => part.Touched);
+
 	/// <summary>Notes that a part of the group left it, or never came into it.</summary>
 	/// <param name="loss">Why.</param>
-	/// <param name="lists">The histories in which that part has no undo.</param>
-	internal void Add(UndoLoss loss, IEnumerable<UndoStepList> lists) => _parts.Add(new PartLoss([.. lists]) { Loss = loss });
+	/// <param name="touched">What that part changed in each history.</param>
+	internal void Add(UndoLoss loss, IEnumerable<(UndoStepList List, UndoPlaces Places)> touched) =>
+		_parts.Add(new PartLoss([.. touched]) { Loss = loss });
 
 	/// <summary>Notes a barrier that the flow of the group recorded.</summary>
-	internal void AddBarrier(UndoLoss loss, UndoBarrierDescriptor barrier) => _parts.Add(new PartLoss([barrier.List]) { Loss = loss, Barrier = barrier });
+	internal void AddBarrier(UndoLoss loss, UndoBarrierDescriptor barrier) =>
+		_parts.Add(new PartLoss([(barrier.List, UndoPlaces.Everything)]) { Loss = loss, Barrier = barrier });
 
 	/// <summary>Notes that a history was cleared, where nothing of the group is lost any more, because it is gone.</summary>
 	/// <param name="list">The history.</param>
@@ -42,7 +48,7 @@ internal sealed class UndoLossList
 	/// <param name="rest">What the group still holds.</param>
 	internal void Clear(UndoStepList list, UndoLoss loss, UndoNode? taken, IEnumerable<UndoChange> rest)
 	{
-		PartLoss[] gone = [.. _parts.Where(part => part.Lists.Remove(list) && part.Lists.Count == 0)];
+		PartLoss[] gone = [.. _parts.Where(part => part.Touched.RemoveAll(touched => touched.List == list) > 0 && part.Touched.Count == 0)];
 		_ = _parts.RemoveAll(gone.Contains);
 
 		if (taken is null && gone.Length == 0)
@@ -91,10 +97,10 @@ internal sealed class UndoLossList
 		(_leavingLoss, _clearing) = (null, null);
 	}
 
-	/// <param name="lists">The histories in which the part has no undo.</param>
-	private sealed class PartLoss(HashSet<UndoStepList> lists)
+	/// <param name="touched">What the part changed in each history in which it has no undo.</param>
+	private sealed class PartLoss(List<(UndoStepList List, UndoPlaces Places)> touched)
 	{
-		internal HashSet<UndoStepList> Lists => lists;
+		internal List<(UndoStepList List, UndoPlaces Places)> Touched => touched;
 
 		internal required UndoLoss Loss { get; set; }
 

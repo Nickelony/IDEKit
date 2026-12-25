@@ -938,7 +938,10 @@ public sealed class UndoReentryTests
 
 		UndoResult result = await run;
 		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, result.Message);
-		Assert.IsTrue(held.TrueForAll(ways => ways.Length == 0), string.Join(" | ", held));
+		Assert.IsNotEmpty(held);
+
+		// A save reads the whole document, and the run has done a part of its change so far.
+		Assert.IsTrue(held.TrueForAll(ways => ways == "TryBeginSave"), string.Join(" | ", held));
 	}
 
 	// The places are free to the entries of the run alone.

@@ -606,6 +606,79 @@ public sealed class UndoObsoleteEntryTests
 
 		Assert.AreEqual(1, gone.DisposeCount);
 		Assert.IsFalse(_a.CanUndo);
+		Assert.AreSequenceEqual(["a: Recorded Rework", "a: Dropped Rework Obsolete"], _events);
+	}
+
+	// The capture and the change in its middle cannot stay without each other, so nothing of the step can be left out alone.
+	[TestMethod]
+	[DataRow(false, false)]
+	[DataRow(false, true)]
+	[DataRow(true, false)]
+	[DataRow(true, true)]
+	public async Task AnUndoOfACaptureWithAChangeInItsMiddle_LeavesAllOfItWhenAnEntryIsGone(bool isRevert, bool isGoneElsewhere)
+	{
+		UndoGroup group = BuildOverACapture(Gone("cut the link", "room4"), isGoneElsewhere ? _b : _a);
+
+		if (!isRevert)
+			group.Dispose();
+
+		UndoResult result = isRevert ? await group.RevertAsync(Token) : await _a.UndoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.Contains("cut the link: The trash was emptied.", result.Message!);
+		Assert.AreEqual("dragged linked", string.Join(" ", _document.Values));
+		Assert.IsFalse(_a.CanUndo || _a.CanRedo || _b.CanUndo || _b.CanRedo);
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task AnUndoOfACaptureWithAChangeInItsMiddle_EndsAtAnEntryThatIsGoneAsItRuns(bool isAnyBeforeIt)
+	{
+		RecordingUndoEntry gone = new("cut the link")
+		{
+			Places = UndoPlaces.Of("room4"),
+			UndoFailure = new UndoRefusedException(UndoReadiness.Obsolete("The trash was emptied.")),
+		};
+
+		using (BuildOverACapture(gone, _a))
+		{
+			if (isAnyBeforeIt)
+				_a.Record(new RecordingUndoEntry("play a sound") { Places = UndoPlaces.Of("room5") });
+		}
+
+		UndoResult result = await _a.UndoAsync(Token);
+
+		Assert.AreEqual(isAnyBeforeIt ? UndoOutcome.Failed : UndoOutcome.Refused, result.Outcome);
+		Assert.Contains("The trash was emptied.", result.Message!);
+		Assert.AreEqual("dragged linked", string.Join(" ", _document.Values));
+		Assert.AreEqual(!isAnyBeforeIt, _a.CanUndo);
+	}
+
+	/// <summary>Opens a group that dragged room 3 with a tint in the middle, and painted room 4 before an entry that is gone.</summary>
+	private UndoGroup BuildOverACapture(IUndoEntry gone, UndoHistory history)
+	{
+		UndoGroup group = _tracker.BeginGroup("Rework");
+
+		UndoCaptureHandle<string> drag = _a.BeginCapture(
+			new UndoCaptureRequest<string>
+			{
+				Description = "drag",
+				Places = UndoPlaces.Of("room3"),
+				CaptureState = () => _document["room3"],
+				ApplyState = state => _document["room3"] = state,
+			}
+		);
+
+		_a.Record(Write("room3", "tinted"));
+		_document["room3"] = "dragged";
+		_ = drag.Commit();
+
+		history.Record(Write("room4", "painted"));
+		_document["room4"] = "linked";
+		history.Record(gone);
+
+		return group;
 	}
 
 	[TestMethod]

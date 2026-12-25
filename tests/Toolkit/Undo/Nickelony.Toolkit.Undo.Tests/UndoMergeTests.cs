@@ -228,11 +228,14 @@ public sealed class UndoMergeTests
 		};
 
 		RecordingUndoEntry newer = new("newer") { Places = UndoPlaces.Of("r1/b") };
+		List<string> events = [];
 
 		history.Record(older);
+		history.StepChanged += (_, change) => events.Add($"{change.Kind} {change.Step.Description} {change.DropKind}".TrimEnd());
 		history.Record(newer);
 
 		Assert.AreEqual(isMerged ? string.Empty : "older", UndoTestHost.Show(history.UndoSteps));
+		Assert.AreEqual(isMerged ? "Extended older | Dropped older Barrier" : "Recorded newer | Dropped newer Barrier", string.Join(" | ", events));
 		Assert.AreEqual(1, newer.DisposeCount);
 		Assert.IsTrue(history.IsDirty);
 	}

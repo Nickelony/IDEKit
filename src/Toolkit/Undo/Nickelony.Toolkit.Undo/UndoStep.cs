@@ -103,7 +103,7 @@ public sealed class UndoStep
 	/// Whether the change is still going on, as an open group, an open capture and a <see cref="UndoHistory.BlockUndo"/> are,
 	/// so it ends by itself and cannot be undone yet.
 	/// </summary>
-	public bool IsInProgress { get; }
+	public bool IsInProgress { get; internal init; }
 
 	/// <summary>
 	/// What the lists hold for the step, which the lock of the tracker guards, or <see langword="null"/> for a change in

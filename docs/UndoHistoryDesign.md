@@ -179,11 +179,11 @@ step:
   the child. After an undo, `UndoStep.PartWithoutUndo` names it too, as a barrier of the group, because
   nothing takes back its change any more. The run also leaves out the children at its place that would run
   after it, unless their checks compare the content. In a redo their undo would bring its change back, and in
-  an undo they would write over that change, which no way back restores. An undo with a capture that has
-  another change in its middle runs the others all the same, because the state before the capture is older
-  than both. A group whose children are all obsolete is refused and dropped. To drop the whole group for one
-  child would leave the changes of the others in the document without a step, and the next undo would take
-  back what lies under them.
+  an undo they would write over that change, which no way back restores. A group whose children are all
+  obsolete is refused and dropped. To drop the whole group for one child would leave the changes of the others
+  in the document without a step, and the next undo would take back what lies under them. Only a capture that
+  has another change in its middle leaves no other way, because the two cannot stay without each other: one
+  obsolete child refuses the undo of their group and drops it.
 - **An open group holds what it changed.** An undo from outside the group that would touch it is refused, because it
   would run under a change that is not finished ([section 4 of the design for several
   authors](UndoAuthorsDesign.md#4-a-change-in-progress-holds-its-places)).
@@ -375,9 +375,10 @@ which two authors who undo beside each other do not have.
 - **A new history starts at its saved point**, because the host opens a document in the state it read. A host
   whose document has no file yet calls `MarkUnsaved()`, and the document history tracker does it for a
   document that has no file.
-- **A save has a begin and an end.** `TryBeginSave()` gives a handle, and the save counts as failed until the host says
-  that the file was written, so no exception leaves a clean history beside a broken file. `MarkSaved()` is for a history
-  that follows a document store, which saves on its own.
+- **A save has a begin and an end.** `TryBeginSave()` gives a handle, and the save counts as failed until the
+  host says that the file was written, so no exception leaves a clean history beside a broken file. An undo
+  keeps it out also when one of its own entries makes the call, because the entry has done a part of its
+  change. `MarkSaved()` is for a history that follows a document store, which saves on its own.
 - **Clearing the entries of one history keeps the point where the file holds them.** `ClearOwnEntries()`
   changes no text, so dropping steps that are in the state of the file changes nothing. The point is lost when
   a dropped step is in another state than in the file. A step that stays next to a dropped one was made for a

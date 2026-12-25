@@ -29,10 +29,14 @@ internal sealed class UndoChangeSet
 	}
 
 	/// <summary>Queues what happened to a step in one history.</summary>
-	internal void Report(UndoNode node, UndoStepList list, UndoStepChangeKind kind, UndoDropKind? dropKind = null)
+	internal void Report(UndoNode node, UndoStepList list, UndoStepChangeKind kind, UndoDropKind? dropKind = null) =>
+		Report(node.StepIn(list), list, kind, dropKind);
+
+	/// <summary>Queues what happened to a step as one history shows it.</summary>
+	internal void Report(UndoStep step, UndoStepList list, UndoStepChangeKind kind, UndoDropKind? dropKind = null)
 	{
 		list.StepChanges++;
-		_steps.Add((list, new StepChangedEventArgs(node.StepIn(list), kind) { DropKind = dropKind, RequestedBy = RequestedBy }));
+		_steps.Add((list, new StepChangedEventArgs(step, kind) { DropKind = dropKind, RequestedBy = RequestedBy }));
 	}
 
 	/// <summary>

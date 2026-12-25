@@ -156,8 +156,17 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 			throw new IOException($"{Description} failed.");
 		}
 
+		// What left the history can have put the content back that the entry left, so its undo is right over that.
+		bool isAsLeft = ChecksContent
+			&& world.AreEntriesChecking
+			&& Fits(undo ? _after : _before)
+			&& !_before.Keys.Any(cell => world.IsCapturedInStepOf(this, cell));
+
 		world.Document.Restore(undo ? _before : _after);
 		_writes.ForEach(one => one.IsDone = !undo);
+
+		if (isAsLeft && world.Document.FindDifferences(_before.Keys) is { Length: > 0 } cells)
+			_ = world.Document.Accept(cells);
 
 		world.AcceptOverwritten(_writes, _writes.SelectMany(write => write.Cells));
 		world.Pass(ScriptedMoment.AfterChange);

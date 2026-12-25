@@ -201,7 +201,7 @@ internal sealed class UndoTimeline
 		foreach ((UndoStepList list, UndoPlaces places) in capture.Taken)
 			Bar(list, places, capture.Description, loss, changes);
 
-		group?.Lose(loss, capture.Taken.Select(taken => taken.List));
+		group?.Lose(loss, capture.Taken);
 		Close(capture, changes);
 	}
 
@@ -232,6 +232,8 @@ internal sealed class UndoTimeline
 
 		if (broken is { } lost)
 			Enter(lost.Step, lost.Loss);
+		else if (group.Changes.Count == 0)
+			group.ReportLost(changes);
 
 		group.Release();
 
@@ -281,7 +283,7 @@ internal sealed class UndoTimeline
 		{
 			UndoLoss loss = new(UndoDropKind.Cleared, "a history of it was removed");
 
-			group?.Lose(loss, change.Lists);
+			group?.Lose(loss, change.Lists.Select(list => (list, change.Places)));
 			_ledger.Leave([new UndoNode(change)], loss, changes);
 
 			return null;
@@ -320,7 +322,9 @@ internal sealed class UndoTimeline
 
 		Close(open, changes);
 
-		if (merged is not null)
+		if (merged is null)
+			_ledger.Enter(new UndoNode(newer), loss, changes);
+		else
 		{
 			foreach (UndoStepList list in newer.Lists)
 				list.Fold(newer);
@@ -332,10 +336,6 @@ internal sealed class UndoTimeline
 			_ledger.Extend(step, question.Older, places, newer.Last, merged, changes);
 			changes.Dispose(newer);
 		}
-		else if (loss is not null)
-			_ledger.Leave([new UndoNode(newer)], loss, changes);
-		else
-			_ledger.Enter(new UndoNode(newer), loss: null, changes);
 
 		_ledger.EndUse(step, changes);
 		return merged is null ? newer : question.Older;
@@ -579,7 +579,7 @@ internal sealed class UndoTimeline
 			TurnChanges(part, changes);
 		}
 		else
-			group.Lose(loss, part.Lists);
+			group.Lose(loss, part.Touched);
 
 		_ledger.Leave([part], loss, changes);
 		group.Release();
@@ -697,7 +697,8 @@ internal sealed class UndoTimeline
 		if (list.PendingSave is { } other)
 			return other.ToStep();
 
-		if (Activity.Take(save.Content, list, UndoPlaces.Everything, caller) is { } holder)
+		// A save in the flow of an entry would read what its own run has done so far, so that run keeps it out as well.
+		if (Activity.Take(save.Content, list, UndoPlaces.Everything, caller with { Run = null }) is { } holder)
 			return holder;
 
 		if (!IsDirty(list))

@@ -279,8 +279,8 @@ if (!TryRaiseEveryFloor())
     another place does not refuse the revert. The message says which step to undo first, who made it and in
     which history, by its `DisplayName`. Without one, it says "in one of its histories" for a group over
     several.
-- **A group whose entries are all obsolete makes no step.** The answer is `Refused` as well, the changes stay
-  in the document, and no `StepChanged` tells of them, because the group never was a step.
+- **A group whose entries are all obsolete makes no step.** The answer is `Refused` as well, and the changes
+  stay in the document. `StepChanged` reports the group as recorded and then as dropped.
 - **A drop before the commit still counts.** A barrier or a clear that lands before the call returns drops
   entries, and the message names it.
 - **A save inside the group writes what the group did so far.** The history is clean until the group goes on.
@@ -333,7 +333,9 @@ nothing more there.
 A step leaves a history as a whole, and so does a group that is still open. When one of its changes left for
 good for a reason of the list above, an undo of the rest would be half of the action. The group therefore
 leaves no step: at its commit, `StepChanged` reports it as recorded and then as dropped, with the reason of
-the lost part, and the older steps under it leave too. Until then, `RevertAsync` can still take back the rest.
+the lost part, and the older steps under it leave too. A group that lost all of its changes is reported in the
+same way, so whoever made them hears that they have no undo. Until then, `RevertAsync` can still take back the
+rest.
 
 Two cases keep a step:
 
