@@ -556,10 +556,11 @@ public sealed class WorkspaceEditApplier
 	)
 	{
 		List<DocumentUri> notClosed = [];
+		HashSet<DocumentUri> openedByTheApply = new(opened, comparer);
 
 		foreach (DocumentSnapshot saved in applied.SavedDocuments)
 		{
-			if (!opened.Contains(saved.DocumentUri, comparer))
+			if (!openedByTheApply.Contains(saved.DocumentUri))
 				continue;
 
 			DocumentViewCoordinatorDocumentResult<DocumentCloseResult> closed = await _coordinator

@@ -70,28 +70,26 @@ internal sealed class WorkspaceEditFileTracker
 	private List<EditedFile> Track(IReadOnlyList<WorkspaceEditAction> actions)
 	{
 		List<EditedFile> files = [];
-
-		// A file is compared with the renames alone, because an edit with many texts has few of them.
-		List<(int Index, FileRenameAction Rename)> renames = [];
+		List<Move> moves = [];
 
 		for (int index = 0; index < actions.Count; index++)
 		{
 			if (actions[index] is FileRenameAction rename)
-				renames.Add((index, rename));
+				moves.Add(new Move(index, rename.OldPath, rename.NewPath, rename.IsFolder));
 		}
+
+		// The way back takes the same moves from their other end, the last one first.
+		IEnumerable<Move> movesBack = moves.Select(move => new Move(-move.Order, move.To, move.From, move.IsFolder));
+
+		ILookup<string, Move> forward = moves.ToLookup(move => move.From, _pathComparison.Comparer);
+		ILookup<string, Move> back = movesBack.ToLookup(move => move.From, _pathComparison.Comparer);
 
 		for (int index = 0; index < actions.Count; index++)
 		{
 			string before = PathBefore(actions[index]);
 			string after = PathAfter(actions[index]);
-			string first = before;
-			string last = after;
-
-			foreach ((_, FileRenameAction rename) in renames.Where(earlier => earlier.Index < index).Reverse())
-				first = Move(first, new FileRenameAction(rename.NewPath, rename.OldPath, rename.IsFolder));
-
-			foreach ((_, FileRenameAction rename) in renames.Where(later => later.Index > index))
-				last = Move(last, rename);
+			string first = Follow(before, -index, back);
+			string last = Follow(after, index, forward);
 
 			UndoHistory history = _histories.GetOrCreateHistory(DocumentUri.FromLocalPath(last));
 
@@ -121,18 +119,40 @@ internal sealed class WorkspaceEditFileTracker
 		};
 	}
 
-	// The path of a file after a rename, which can be that of a folder above it.
-	private string Move(string path, FileRenameAction rename)
+	// The path that a file has after the moves that come after a place in their order. A move can be that of a folder above it.
+	private string Follow(string path, int order, ILookup<string, Move> moves)
 	{
-		(string from, string to, bool isFolder) = rename;
+		while (FindNext(path, order, moves) is { } move)
+		{
+			path = LocalPath.Rebase(normalizedPath: path, normalizedSourceFolder: move.From, destinationFolder: move.To, pathComparison: _pathComparison);
+			order = move.Order;
+		}
 
-		if (!isFolder)
-			return _pathComparison.Comparer.Equals(path, from) ? to : path;
-
-		return LocalPath.IsFolderOrDescendant(path, from, _pathComparison)
-			? LocalPath.Rebase(normalizedPath: path, normalizedSourceFolder: from, destinationFolder: to, pathComparison: _pathComparison)
-			: path;
+		return path;
 	}
+
+	private static Move? FindNext(string path, int order, ILookup<string, Move> moves)
+	{
+		Move? next = null;
+
+		for (string? item = path; item is not null; item = Path.GetDirectoryName(item))
+		{
+			foreach (Move move in moves[item])
+			{
+				if ((move.IsFolder || item == path) && move.Order > order && (next is null || move.Order < next.Order))
+					next = move;
+			}
+		}
+
+		return next;
+	}
+
+	/// <summary>A rename of the edit, seen in one of the two directions.</summary>
+	/// <param name="Order">The place among the moves of its direction.</param>
+	/// <param name="From">The path that the item leaves.</param>
+	/// <param name="To">The path that the item gets.</param>
+	/// <param name="IsFolder">Whether the item is a folder, with which everything inside moves.</param>
+	private sealed record Move(int Order, string From, string To, bool IsFolder);
 
 	/// <summary>The file of one action.</summary>
 	/// <param name="History">The history of its document, which follows it wherever it goes.</param>
