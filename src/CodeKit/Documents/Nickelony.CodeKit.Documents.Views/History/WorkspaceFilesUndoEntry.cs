@@ -33,6 +33,12 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// one of its changes fails, so the step stays. When that fails too, the files are in no state that an entry describes, and
 /// the failure sets a barrier. A cancellation counts only before the first change.
 /// </para>
+/// <para>
+/// The undo of an edit runs this entry before those of the documents that the edit changed in a view. A change of such a
+/// document in the meantime stops their undo, so this entry looks at them before its first change and after its last
+/// one, and it takes back what it did when one has another text. A document that the check found with another text is not
+/// part of the undo any more.
+/// </para>
 /// </remarks>
 internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChange
 {
@@ -46,6 +52,10 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 	private readonly WorkspaceEditFileTracker _files;
 	private readonly DocumentHistoryTracker _histories;
 
+	// What the edit left in the documents whose text the views record, and those of them that the running undo changes after this entry.
+	private readonly IReadOnlyDictionary<UndoHistory, string> _recordedTexts;
+	private IReadOnlyList<UndoHistory> _awaited = [];
+
 	// The actions whose folder an undo deleted, so one that is there again before the redo is not the folder of the edit.
 	private readonly HashSet<int> _deletedFolders = [];
 
@@ -54,7 +64,8 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 		DocumentHistoryTracker histories,
 		DocumentOpenOptions? openOptions,
 		string description,
-		IReadOnlyList<WorkspaceEditAction> actions
+		IReadOnlyList<WorkspaceEditAction> actions,
+		IReadOnlyDictionary<UndoHistory, string>? recordedTexts = null
 	)
 	{
 		DocumentOpenOptions options = openOptions ?? DocumentOpenOptions.Default;
@@ -66,6 +77,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 		_actions = actions;
 		_files = new WorkspaceEditFileTracker(histories, _pathComparison, actions);
 		_histories = histories;
+		_recordedTexts = recordedTexts ?? new Dictionary<UndoHistory, string>();
 
 		Description = description;
 	}
@@ -101,9 +113,11 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 
 		try
 		{
-			return await FindRefusalAsync(redo, documents, cancellationToken).ConfigureAwait(false) is { } reason
-				? UndoReadiness.Blocked(reason)
-				: UndoReadiness.Ready;
+			if (await FindRefusalAsync(redo, documents, cancellationToken).ConfigureAwait(false) is { } reason)
+				return UndoReadiness.Blocked(reason);
+
+			_awaited = redo ? [] : await FindAwaitedAsync(cancellationToken).ConfigureAwait(false);
+			return UndoReadiness.Ready;
 		}
 		finally
 		{
@@ -115,6 +129,9 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 	{
 		// The token ends the run before the first change only, because files that a canceled run left half changed match no step.
 		cancellationToken.ThrowIfCancellationRequested();
+
+		if (await FindLaterChangeAsync().ConfigureAwait(false) is { } early)
+			throw new UndoRefusedException(UndoReadiness.Blocked(early.Message));
 
 		RunState run = new(new OpenedDocumentTracker(_coordinator));
 
@@ -135,18 +152,65 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 					continue;
 				}
 
-				// The step stays while the files are as the check found them.
-				if (!run.HasChanged && await TryTakeBackAsync(done, run).ConfigureAwait(false))
-					throw new UndoRefusedException(UndoReadiness.Blocked(failure.Message));
-
-				throw new IOException(failure.Message);
+				throw await RefuseAsync(failure, done, run).ConfigureAwait(false);
 			}
+
+			run.HasChanged = false;
+
+			if (await FindLaterChangeAsync().ConfigureAwait(false) is { } late)
+				throw await RefuseAsync(late, done, run).ConfigureAwait(false);
 		}
 		finally
 		{
 			await run.Documents.CloseAsync().ConfigureAwait(false);
 		}
 	}
+
+	// The step stays while the files are as the check found them.
+	private async Task<Exception> RefuseAsync(DocumentOperationFailure failure, IReadOnlyList<LocatedAction> done, RunState run) =>
+		!run.HasChanged && await TryTakeBackAsync(done, run).ConfigureAwait(false)
+			? new UndoRefusedException(UndoReadiness.Blocked(failure.Message))
+			: new IOException(failure.Message);
+
+	// Finds the documents whose text the step changes back after this entry. One that has another text already was undone on its own.
+	private async Task<IReadOnlyList<UndoHistory>> FindAwaitedAsync(CancellationToken cancellationToken)
+	{
+		FileForecast files = _histories.ForeseeFiles(isRedo: false);
+		List<UndoHistory> awaited = [];
+
+		foreach ((UndoHistory history, string text) in _recordedTexts)
+		{
+			if (_histories.Follow(files, history) is not { } document)
+				continue;
+
+			if ((document.Text ?? await ReadTextAsync(history, cancellationToken).ConfigureAwait(false)) == text)
+				awaited.Add(history);
+		}
+
+		return awaited;
+	}
+
+	private async Task<DocumentOperationFailure?> FindLaterChangeAsync()
+	{
+		foreach (UndoHistory history in _awaited)
+		{
+			DocumentUri documentUri = _histories.LocateDocument(history);
+
+			// A document that was closed or deleted since the check has its text in its file or nowhere.
+			if (
+				_histories.IsTracked(documentUri)
+				&& await ReadTextAsync(history, CancellationToken.None).ConfigureAwait(false) != _recordedTexts[history]
+			)
+			{
+				return Failure($"'{DocumentHistoryTracker.NameOf(documentUri)}' changed in the meantime.");
+			}
+		}
+
+		return null;
+	}
+
+	private ValueTask<string?> ReadTextAsync(UndoHistory history, CancellationToken cancellationToken) =>
+		_histories.PublishAndReadTextAsync(_histories.LocateDocument(history), cancellationToken);
 
 	private async Task<DocumentOperationFailure?> ChangeAsync(LocatedAction change, RunState run)
 	{

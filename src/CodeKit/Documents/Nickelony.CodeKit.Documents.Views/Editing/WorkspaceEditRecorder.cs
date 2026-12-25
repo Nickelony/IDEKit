@@ -32,6 +32,7 @@ internal sealed class WorkspaceEditRecorder(
 ) : IWorkspaceEditObserver
 {
 	private readonly List<WorkspaceEditAction> _actions = [];
+	private readonly Dictionary<UndoHistory, string> _recordedTexts = [];
 	private readonly DocumentUriComparer _comparer = coordinator.Documents.Options.IdentityPolicy.Comparer;
 
 	/// <inheritdoc/>
@@ -44,12 +45,17 @@ internal sealed class WorkspaceEditRecorder(
 
 		foreach (DocumentReplacementChange change in replacement.Changes)
 		{
-			if (histories.IsRecorded(histories.GetOrCreateHistory(change.DocumentUri)))
+			UndoHistory history = histories.GetOrCreateHistory(change.DocumentUri);
+
+			if (histories.IsRecorded(history))
+			{
+				_recordedTexts[history] = change.AfterContent;
 				continue;
+			}
 
 			if (change.DocumentUri.LocalPath is not { } filePath)
 			{
-				histories.GetOrCreateHistory(change.DocumentUri).RecordBarrier("a change of a document that is no file");
+				history.RecordBarrier("a change of a document that is no file");
 				continue;
 			}
 
@@ -133,7 +139,8 @@ internal sealed class WorkspaceEditRecorder(
 			histories,
 			openOptions: options.OpenOptions,
 			description: options.UndoDescription,
-			actions: [.. _actions]
+			actions: [.. _actions],
+			recordedTexts: _recordedTexts
 		);
 
 		histories.UndoTracker.RecordSpanning(entry, entry.Histories);

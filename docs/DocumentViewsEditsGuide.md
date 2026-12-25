@@ -317,12 +317,21 @@ authors](UndoAuthorsGuide.md#several-authors) passes the function that it gives 
 - **Each change expects the text that the one before it left.** An edit can change, rename and delete one
   file, and its undo and its redo compare the file with the first text that they will find. Each change looks
   again when it runs, so a text that another program wrote meanwhile stays.
-- **A change that fails takes back the ones before it.** The undo or the redo is then refused with all files as they were,
-  so a step that met a full disk runs once there is space again. Views that closed with a deleted file stay closed. The
-  run fails with a barrier only when a change before it cannot be taken back either, because the files are then in no
+- **A change that fails takes back the ones before it.** The undo or the redo is then refused with all files
+  as they were, so a step that met a full disk runs once there is space again. A change of an open document of
+  the edit does the same while the undo of the other files runs, because the undo of that document would then
+  be refused after the files had changed. Views that closed with a deleted file stay closed. The run fails
+  with a barrier only when a change before it cannot be taken back either, because the files are then in no
   state that an entry describes.
 - **A cancellation counts before the first change only.** The entry checks the token once, and the changes
   after it run to their end, because files that a canceled run left half changed match no step.
+- **The open documents undo after the other files, one by one.** Text that reaches such a document in the
+  moment between the last look at it and its own undo, or while another open document of the edit undoes,
+  fails the run halfway with a barrier. Only text of another flow can land there, such as a key that the user
+  presses while the undo runs.
+- **A file that opens in a tab while an edit writes it can miss its step.** The view then shows the new text,
+  but its recorder joined after the change, so its history has no step of the edit and can report no unsaved
+  changes. The store and the view report them, and the other files keep their step.
 
 The [undo history integration design](UndoHistoryIntegrationDesign.md#6-files-and-workspace-edits) records the
 reasons.

@@ -1185,6 +1185,101 @@ public sealed class WorkspaceEditRecordingTests
 		bool IsDocumentDirty() => host.Store.TryGetSnapshot(TestDocumentUris.Of(host.First), out DocumentSnapshot? snapshot) && snapshot.IsDirty;
 	}
 
+	// The views record the text of an open document, whose undo runs after the one of the files.
+	[TestMethod]
+	[DataRow(1)]
+	[DataRow(3)]
+	public async Task AChangeOfAnOpenDocumentWhileTheUndoDeletesFiles_BringsTheFilesBack(int typedAtDeletion)
+	{
+		ScriptedDocumentFileSystem fileSystem = new(new LocalDocumentFileSystem());
+		using var host = new TestHost(fileSystem: fileSystem);
+		RecordingWindowView view = await OpenRecordingViewAsync(host, host.First);
+
+		string folder = host.PathOf("made");
+		string[] created = [.. Enumerable.Range(1, 3).Select(index => Path.Combine(folder, $"{index}.lua"))];
+
+		await host.ApplyAsync(
+			new WorkspaceEdit(
+				[
+					InsertInto(host.First, "-- a\n"),
+					.. created.SelectMany(path => new WorkspaceChange[] { new CreateFile(TestDocumentUris.Of(path)), InsertInto(path, "-- b\n") }),
+				]
+			),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual("-- a\n" + FirstText, view.Text);
+
+		string files = host.ReadFiles();
+		UndoHistory first = host.HistoryOf(host.First);
+		ExecutionContext person = ExecutionContext.Capture()!;
+		int deletions = 0;
+
+		fileSystem.BeforeChange = () =>
+		{
+			if (++deletions == typedAtDeletion)
+				ExecutionContext.Run(person, _ => view.Type("typed " + view.Text), null);
+		};
+
+		UndoResult refused = await host.Histories.UndoAsync(host.HistoryOf(created[0]), TestContext.CancellationToken);
+		fileSystem.BeforeChange = null;
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome, refused.Message);
+		Assert.AreEqual("'first.lua' changed in the meantime.", refused.Message?.Split(": ")[^1]);
+		Assert.AreEqual(files, host.ReadFiles());
+		Assert.AreEqual("typed -- a\n" + FirstText, view.Text);
+		Assert.AreSequenceEqual(["Edit", "Rename symbol"], [.. first.UndoSteps.Select(step => step.Description)]);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(first, TestContext.CancellationToken)).Outcome);
+
+		UndoResult undone = await host.Histories.UndoAsync(first, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual(FirstText, view.Text);
+		Assert.IsFalse(Directory.Exists(folder));
+	}
+
+	[TestMethod]
+	public async Task AnOpenDocumentWhosePartWasUndoneAlone_DoesNotKeepTheFiles()
+	{
+		using var host = new TestHost();
+		RecordingWindowView view = await OpenRecordingViewAsync(host, host.First);
+		string created = host.PathOf("created.lua");
+
+		await host.ApplyAsync(
+			new WorkspaceEdit([InsertInto(host.First, "-- a\n"), new CreateFile(TestDocumentUris.Of(created)), InsertInto(created, "-- b\n")]),
+			TestContext.CancellationToken
+		);
+
+		UndoHistory first = host.HistoryOf(host.First);
+		UndoResult alone = await first.UndoHereOnlyAsync(first.UndoSteps[0], TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, alone.Outcome, alone.Message);
+		view.Type("typed");
+
+		UndoResult undone = await host.Histories.UndoAsync(host.HistoryOf(created), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.IsFalse(File.Exists(created));
+		Assert.AreEqual("typed", view.Text);
+	}
+
+	private async Task<RecordingWindowView> OpenRecordingViewAsync(TestHost host, string path)
+	{
+		var dispatcher = new ScriptedUiDispatcher(action =>
+		{
+			action();
+			return Task.CompletedTask;
+		});
+
+		var view = new RecordingWindowView("editor", dispatcher);
+
+		_ = await host.Coordinator.OpenWithViewAsync(path, view, s_openOptions, TestContext.CancellationToken);
+		view.Join(host.Histories);
+
+		return view;
+	}
+
 	private sealed class TestHost : IDisposable
 	{
 		private readonly TemporaryFolder _directory = new();
