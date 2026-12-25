@@ -122,6 +122,85 @@ public sealed class DocumentSavedPointTests
 	}
 
 	[TestMethod]
+	public async Task AReload_IsTheSavedPoint_AlsoWhenAnotherOperationEndsBeforeTheViewFollows()
+	{
+		CoordinatorTestHost? host = null;
+		bool isWritten = false;
+
+		await using CoordinatorTestHost created = host = new CoordinatorTestHost(customDispatch: async action =>
+		{
+			if (isWritten && host!.Store.GetSnapshots()[0].Content == "outside")
+			{
+				isWritten = false;
+				await EndAnotherOperationAsync(host);
+			}
+
+			action();
+		});
+
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+
+		host.View.OnRefresh = () => history.Record(UndoEntryFactory.Create("reload", () => { }, () => { }));
+
+		await File.WriteAllTextAsync(host.DocumentPath, "outside", TestContext.CancellationToken);
+		isWritten = true;
+
+		_ = await host.Coordinator.ReloadAsync(new DocumentReloadRequest(opened.Identity), TestContext.CancellationToken);
+
+		Assert.IsFalse(isWritten);
+		Assert.AreEqual("reload", history.NextUndo?.Description);
+		Assert.IsFalse(history.IsDirty);
+
+		_ = await history.UndoAsync(TestContext.CancellationToken);
+		Assert.IsTrue(history.IsDirty, "The file holds the text of the other program.");
+	}
+
+	// Another writer puts the text of the file back, which makes the document clean before the view shows it.
+	[TestMethod]
+	public async Task ATextOfTheFileThatAViewDoesNotShowYet_IsNoSavedPoint()
+	{
+		CoordinatorTestHost? host = null;
+		bool isEdited = false;
+
+		await using CoordinatorTestHost created = host = new CoordinatorTestHost(customDispatch: async action =>
+		{
+			if (isEdited && !host!.Store.GetSnapshots()[0].IsDirty)
+			{
+				isEdited = false;
+				await EndAnotherOperationAsync(host);
+			}
+
+			action();
+		});
+
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+		var view = new RecordingWindowView("editor", host.Dispatcher);
+
+		DocumentSnapshot opened = (
+			await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, cancellationToken: TestContext.CancellationToken)
+		).Snapshot!;
+
+		view.Join(histories);
+
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+		DocumentSnapshot edited = await ReplaceAsync(host, opened, "edited");
+		isEdited = true;
+
+		_ = await host.Coordinator.DiscardAsync(new DocumentDiscardRequest(edited.Identity), TestContext.CancellationToken);
+
+		Assert.IsFalse(isEdited);
+		Assert.AreEqual("initial", view.Text);
+
+		UndoResult undone = await histories.UndoAsync(history, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual("edited", view.Text);
+		Assert.IsTrue(history.IsDirty, "The file holds \"initial\".");
+	}
+
+	[TestMethod]
 	public async Task ADocumentThatOpensWithUnsavedText_HasNoSavedPoint()
 	{
 		await using var host = new CoordinatorTestHost();
@@ -194,6 +273,10 @@ public sealed class DocumentSavedPointTests
 		int windowThread = window.Invoke(() => Environment.CurrentManagedThreadId);
 		Assert.IsTrue(view.Touches.Where(touch => touch.What == nameof(IDocumentView.HasPendingEdits)).All(touch => touch.ThreadId == windowThread));
 	}
+
+	/// <summary>Runs a call that changes nothing, which raises what the operation before it queued.</summary>
+	private static Task EndAnotherOperationAsync(CoordinatorTestHost host) =>
+		host.Coordinator.PublishPendingEditsAsync(host.Store.GetSnapshots()[0].DocumentUri);
 
 	private Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> SaveAsync(CoordinatorTestHost host, DocumentSnapshot snapshot) =>
 		host.Coordinator.SaveAsync(new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp), TestContext.CancellationToken);

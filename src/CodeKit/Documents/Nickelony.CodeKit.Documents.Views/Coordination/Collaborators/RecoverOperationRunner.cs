@@ -125,9 +125,8 @@ internal sealed class RecoverOperationRunner
 
 			FileWriteKind write = refreshSnapshot is null ? FileWriteKind.None : getFileWrite(result);
 
-			if (write == FileWriteKind.None)
-				_views.ObserveSnapshot(refreshSnapshot);
-			else
+			// Without a write, the refresh queues the change together with the calls of the views.
+			if (write != FileWriteKind.None)
 				_views.ObserveWrite(refreshSnapshot, forcedWrite: write == FileWriteKind.Certain);
 
 			IReadOnlyList<DocumentViewSynchronizationIssue> unsynchronizedIssues = refreshSnapshot is { } snapshot

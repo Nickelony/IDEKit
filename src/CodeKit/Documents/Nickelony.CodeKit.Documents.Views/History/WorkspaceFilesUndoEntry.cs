@@ -425,7 +425,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 
 		return replaced.StoreResult is { Applied: true, Snapshot: { } changed }
 			? new DocumentWriteResult(changed, Failure: null, HasChanged: true)
-			: new DocumentWriteResult(Written: null, Failure($"'{current.DisplayName}' could not change its text."), HasChanged: false);
+			: new DocumentWriteResult(Written: null, Failure($"'{NameOf(current)}' could not change its text."), HasChanged: false);
 	}
 
 	private async Task<DocumentOperationFailure?> CreateFileAsync(FileCreationAction creation, RunState run)
@@ -437,7 +437,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 			return Failure($"'{Path.GetFileName(path)}' could not be created.");
 
 		if (snapshot is { ExistsOnDisk: true } or { IsDirty: true })
-			return Failure($"'{snapshot.DisplayName}' exists in the meantime.");
+			return Failure($"'{NameOf(snapshot)}' exists in the meantime.");
 
 		return await WriteAsync(snapshot, creation.Content, creation.Format, isSaved: true, run).ConfigureAwait(false);
 	}
@@ -455,7 +455,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 			.ConfigureAwait(false);
 
 		if (deleted.StoreResult is not { Outcome: DocumentDeleteOutcome.Deleted })
-			return deleted.StoreResult?.Failure ?? Failure($"'{current.DisplayName}' could not be deleted.");
+			return deleted.StoreResult?.Failure ?? NotDone(current, "deleted", deleted.StoreResult is { Outcome: DocumentDeleteOutcome.ExternalFileConflict });
 
 		run.HasChanged = true;
 		return null;
@@ -491,7 +491,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 
 		return moved.StoreResult.Outcome is DocumentRenameOutcome.Renamed or DocumentRenameOutcome.Unchanged
 			? null
-			: moved.StoreResult.Failure ?? Failure($"'{current.DisplayName}' could not be moved.");
+			: moved.StoreResult.Failure ?? NotDone(current, "moved", moved.StoreResult.Outcome == DocumentRenameOutcome.ExternalFileConflict);
 	}
 
 	private DocumentOperationFailure? ChangeFolder(LocatedAction change, RunState run)
@@ -540,6 +540,11 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 
 		return published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Synchronized ? published.Snapshot ?? tracked : null;
 	}
+
+	private static string NameOf(DocumentSnapshot document) => DocumentHistoryTracker.NameOf(document.DocumentUri);
+
+	private static DocumentOperationFailure NotDone(DocumentSnapshot document, string change, bool isConflict) =>
+		Failure($"'{NameOf(document)}' could not be {change}{(isConflict ? ", because another program changed the file" : string.Empty)}.");
 
 	private static DocumentOperationFailure Failure(string message) => new(DocumentViewOperationFailureCodes.UndoFailed, message);
 

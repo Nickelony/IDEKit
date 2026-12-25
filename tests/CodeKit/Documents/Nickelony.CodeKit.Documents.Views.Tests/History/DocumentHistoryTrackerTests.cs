@@ -405,6 +405,7 @@ public sealed class DocumentHistoryTrackerTests
 		UndoResult refused = await histories.UndoAsync(history, TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.AreEqual("'document.txt' changed after \"Edit\".", refused.Message);
 		Assert.IsTrue(history.CanUndo);
 	}
 
@@ -681,6 +682,7 @@ public sealed class DocumentHistoryTrackerTests
 		UndoResult result = await histories.UndoAsync(history, TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("'missing.txt' is not open in the store and has no file.", result.Message);
 		Assert.IsFalse(history.CanUndo);
 	}
 

@@ -85,15 +85,16 @@ internal sealed class DocumentTextUndoEntry(
 	{
 		string expected = redo ? beforeText : afterText;
 		DocumentUri documentUri = histories.LocateDocument(history);
+		string name = DocumentHistoryTracker.NameOf(documentUri);
 
 		// Another entry of the step can change the document first, so what it holds now is no matter of this one.
 		switch (histories.Follow(histories.ForeseeFiles(redo), history))
 		{
 			case null:
-				return UndoReadiness.Blocked($"'{documentUri}' was deleted after \"{Description}\".");
+				return UndoReadiness.Blocked($"'{name}' was deleted after \"{Description}\".");
 
 			case { Text: { } text }:
-				return text == expected ? UndoReadiness.Ready : Changed(documentUri);
+				return text == expected ? UndoReadiness.Ready : Changed(name);
 
 			// Nobody knows the text before the other entry brought the document, so the run compares it.
 			case { DiskPath: null }:
@@ -104,7 +105,7 @@ internal sealed class DocumentTextUndoEntry(
 		{
 			// A file that is gone cannot return.
 			if (!File.Exists(documentUri.LocalPath))
-				return UndoReadiness.Obsolete($"'{documentUri}' is not open in the store and has no file.");
+				return UndoReadiness.Obsolete($"'{name}' is not open in the store and has no file.");
 
 			return redo
 				? await file.CheckRedoAsync(cancellationToken).ConfigureAwait(false)
@@ -116,12 +117,12 @@ internal sealed class DocumentTextUndoEntry(
 		if (current is null)
 		{
 			return histories.IsTracked(documentUri)
-				? UndoReadiness.Blocked($"A view of '{documentUri}' holds an edit that it cannot publish.")
-				: UndoReadiness.Obsolete($"'{documentUri}' is not open in the store.");
+				? UndoReadiness.Blocked($"A view of '{name}' holds an edit that it cannot publish.")
+				: UndoReadiness.Obsolete($"'{name}' is not open in the store.");
 		}
 
-		return current == expected ? UndoReadiness.Ready : Changed(documentUri);
+		return current == expected ? UndoReadiness.Ready : Changed(name);
 	}
 
-	private UndoReadiness Changed(DocumentUri documentUri) => UndoReadiness.Blocked($"'{documentUri}' changed after \"{Description}\".");
+	private UndoReadiness Changed(string name) => UndoReadiness.Blocked($"'{name}' changed after \"{Description}\".");
 }

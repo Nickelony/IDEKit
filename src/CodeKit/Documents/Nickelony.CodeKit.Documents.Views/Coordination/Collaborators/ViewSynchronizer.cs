@@ -323,6 +323,9 @@ internal sealed class ViewSynchronizer
 				section =>
 				{
 					IDocumentView[] peers = _views.GetPeers(documentUri, sourceView: null);
+
+					// Another operation raises what is queued, and nobody hears of the text before the views on this dispatcher show it.
+					_views.ObserveSnapshot(snapshot);
 					RefreshPeerViews(section, views: peers, snapshot, failedViewIssues: null);
 
 					section.Then(() => CollectBlockingViewIssues(section, views: peers, includeUnsynchronizedState: true, blockingIssues: issues));

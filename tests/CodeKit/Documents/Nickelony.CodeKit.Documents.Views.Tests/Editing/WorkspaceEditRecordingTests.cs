@@ -356,6 +356,28 @@ public sealed class WorkspaceEditRecordingTests
 		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
 	}
 
+	// The store has not heard of the write yet, so only the delete finds it.
+	[TestMethod]
+	public async Task ACreatedFileThatAnotherProgramWroteMeanwhile_StaysAndTheUndoSaysWhy()
+	{
+		using var host = new TestHost();
+		string created = host.PathOf("created.lua");
+
+		await host.ApplyAsync(
+			new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(created)), InsertInto(created, "return 1")]),
+			TestContext.CancellationToken
+		);
+
+		await host.Coordinator.OpenWithViewAsync(created, new FakePublishingView("editor"), s_openOptions, TestContext.CancellationToken);
+		File.WriteAllText(created, "written by another program");
+
+		UndoResult refused = await host.Histories.UndoAsync(host.HistoryOf(created), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.AreEqual("'created.lua' could not be deleted, because another program changed the file.", refused.Message);
+		Assert.AreEqual("written by another program", File.ReadAllText(created));
+	}
+
 	[TestMethod]
 	public async Task ADeletedTextFile_ComesBackThroughTheUndoAndGoesAgainThroughTheRedo()
 	{

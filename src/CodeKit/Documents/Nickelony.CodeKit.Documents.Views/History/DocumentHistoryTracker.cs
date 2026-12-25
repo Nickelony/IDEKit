@@ -442,10 +442,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 	internal async ValueTask ReplaceTextAsync(DocumentUri documentUri, string expected, string text, CancellationToken cancellationToken = default)
 	{
 		if (!_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
-			throw new UndoRefusedException(UndoReadiness.Obsolete($"'{documentUri}' is not open in the store."));
+			throw new UndoRefusedException(UndoReadiness.Obsolete($"'{NameOf(documentUri)}' is not open in the store."));
 
 		if (snapshot.Content != expected)
-			throw new UndoRefusedException(UndoReadiness.Blocked($"The text of '{snapshot.DisplayName}' changed meanwhile."));
+			throw new UndoRefusedException(UndoReadiness.Blocked($"The text of '{NameOf(documentUri)}' changed meanwhile."));
 
 		// The token ends the call before the document changes. Once the store applied the text, a canceled token leaves the entry done.
 		cancellationToken.ThrowIfCancellationRequested();
@@ -463,7 +463,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		{
 			throw new UndoRefusedException(
 				UndoReadiness.Blocked(
-					$"The text of '{snapshot.DisplayName}' could not be replaced: {replaced.StoreResult?.Outcome.ToString() ?? "a view blocks it"}."
+					$"The text of '{NameOf(documentUri)}' could not be replaced: {replaced.StoreResult?.Outcome.ToString() ?? "a view blocks it"}."
 				)
 			);
 		}
@@ -935,7 +935,8 @@ public sealed class DocumentHistoryTracker : IDisposable
 			: throw new ArgumentException("The history belongs to no document.", nameof(history));
 	}
 
-	private static string NameOf(DocumentUri documentUri) =>
+	/// <summary>The name that a user reads for a document: that of its file, or of the untitled document.</summary>
+	internal static string NameOf(DocumentUri documentUri) =>
 		documentUri.LocalPath is { } path ? Path.GetFileName(path) : Uri.UnescapeDataString(documentUri.ToString()[(documentUri.Scheme.Length + 1)..]);
 
 	private void FollowClose(DocumentUri documentUri, string content)

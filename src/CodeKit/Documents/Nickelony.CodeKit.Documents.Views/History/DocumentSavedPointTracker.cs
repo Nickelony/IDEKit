@@ -10,9 +10,10 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// <remarks>
 /// <para>
 /// A person can type while a file is written or read. A recorder puts that typing into the history at once, but the view
-/// publishes it later, so neither the store nor its notice knows of it. The state of the history is therefore the one of
-/// the file only when the store holds the text of the file and no view holds an edit back. Otherwise, the history loses
-/// the point.
+/// publishes it later, so neither the store nor its notice knows of it. The notice of another writer can also come before
+/// a view follows, whose recorder then adds the step after the mark. The state of the history is therefore the one of
+/// the file only when the store holds the text of the file, and every view shows that text and holds no edit back.
+/// Otherwise, the history loses the point.
 /// </para>
 /// <para>
 /// The coordinator calls the views on its dispatcher, where typing cannot land between the look and the mark. A view with
@@ -97,7 +98,7 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 
 		history.MarkUnsaved();
 
-		bool HoldsFileText() => IsClean(documentUri) && !views.Any(HasPendingEdits);
+		bool HoldsFileText() => FindFileText(documentUri) is { } text && !views.Any(view => DiffersFrom(text, view));
 	}
 
 	// One save after the other, because a history keeps a second save out. The awaits come back to the dispatcher of the
@@ -116,13 +117,16 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 
 			using (save)
 			{
+				if (FindFileText(documentUri) is not { } text)
+					return;
+
 				foreach (IDocumentView view in views)
 				{
-					if (await HasPendingEditsAsync(view).ConfigureAwait(true))
+					if (await DiffersFromAsync(text, view).ConfigureAwait(true))
 						return;
 				}
 
-				if (IsClean(documentUri))
+				if (FindFileText(documentUri) == text)
 					save.Complete();
 			}
 		}
@@ -132,17 +136,18 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 		}
 	}
 
-	private bool IsClean(DocumentUri documentUri) =>
-		coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot) && !snapshot.IsDirty;
+	/// <summary>Finds the text of a document that its file holds too, or <see langword="null"/> while it has unsaved changes.</summary>
+	private string? FindFileText(DocumentUri documentUri) =>
+		coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot) && !snapshot.IsDirty ? snapshot.Content : null;
 
-	private async Task<bool> HasPendingEditsAsync(IDocumentView view)
+	private async Task<bool> DiffersFromAsync(string text, IDocumentView view)
 	{
 		if (!IsElsewhere(view))
-			return HasPendingEdits(view);
+			return DiffersFrom(text, view);
 
 		try
 		{
-			return await ((IDocumentDispatcherView)view).Dispatcher.InvokeAsync(() => HasPendingEdits(view)).ConfigureAwait(false);
+			return await ((IDocumentDispatcherView)view).Dispatcher.InvokeAsync(() => DiffersFrom(text, view)).ConfigureAwait(false);
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{
@@ -165,11 +170,12 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 		}
 	}
 
-	private bool HasPendingEdits(IDocumentView view)
+	/// <summary>Whether a view holds an edit back, or shows another text because it has not followed the store yet.</summary>
+	private bool DiffersFrom(string text, IDocumentView view)
 	{
 		try
 		{
-			return view.HasPendingEdits;
+			return view.HasPendingEdits || (view is DocumentTextViewBase textView && textView.SynchronizedText != text);
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{
