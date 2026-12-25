@@ -89,6 +89,10 @@ dispatcher runs on the thread that asked for the undo, also when a view belongs 
 - **A save or a later step between two updates makes both text entries.** The update and its step each take
   one press, and every earlier entry of the recorder becomes a text entry with them, so those steps lose the
   caret restore too. The check of such an entry is blocked once the text is not what the step left.
+- **A view without an editor engine needs no entry class.** A string table or a property grid joins with
+  `JoinRecording`, which returns a `DocumentRecordingLease`. While `IsRecording` of the lease is true, the
+  view passes each change to `Record` with an entry of `CreateTextEntry`, and it disposes the lease when it
+  closes. Such an entry checks the text and follows a rename, and the document undoes without the view too.
 - **A document that the store does not track is undone through its file.** The entry opens the file, writes
   and saves the other text, and closes it again. This applies to a file that the host closed after its
   tab closed.
@@ -107,13 +111,19 @@ dispatcher runs on the thread that asked for the undo, also when a view belongs 
   `DocumentWritableFileTreeFileSystem` renames it or a folder above it. A host that moves such a file itself calls
   `ReportMove` of the coordinator right after the move, because nobody can tell a move of another program from a delete
   and a new file. A history whose file is gone when another file moves to its place changes nothing there.
-- **The saved point follows the store.** A save, a save-as, a reload from disk or a discard marks the saved point of
-  the history, because the store reports the document clean with the text of its file. When a person typed on while
-  the file was written, the history has unsaved changes until the next save, because the file lacks that typing. A
-  text that an undo puts back marks none, because the history knows whether that state is the saved one. The
-  `UndoHistory.DisplayName` is the name of the file, which the message of a refused undo then shows. The last view
-  that closes drops the entries that sit on it alone. An entry that spans several histories stays, as a text entry,
-  with its history. A document that opens again with other text than it closed with gets a barrier in its history.
+- **The saved point follows the store.** A save, a save-as, a reload from disk or a discard marks the saved
+  point of the history, because the store reports the document clean with the text of its file. When a person
+  typed on while the file was written, the history has unsaved changes until the next save, because the file
+  lacks that typing. A text that an undo puts back marks none, because the history knows whether that state is
+  the saved one. The `UndoHistory.DisplayName` is the name of the file, which the message of a refused undo
+  then shows. The last view that closes drops the entries that sit on it alone, with `ClearOwnEntries`. A step
+  that spans several histories stays with its history when all of its entries [check the
+  content](UndoAuthorsGuide.md#entries-that-check-the-content), as text entries and workspace edits do. An
+  entry of the host in such a step has to declare `ChecksContent`, or the step can leave every history that it
+  is on. A document that opens again with other text than it closed with gets a barrier in its history.
+- **An undo can close a document under its tab.** The undo of a created file and the redo of a delete remove
+  the file and close its document, although a view shows it. `AttachedDocumentChanged` then reports `Closed`,
+  and the host closes the tab, because what a user types there reaches no document.
 
 ## Reviewing a change
 

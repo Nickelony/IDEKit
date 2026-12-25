@@ -401,12 +401,17 @@ and its revert answers `Incomplete`.
 
 So an entry has to declare it when a user would miss its step in one of these cases:
 
-- The host calls `ClearOwnEntries`, and the entry can be a part of a step of several documents.
+- The host calls `ClearOwnEntries`, and the entry can be a part of a step of several documents. The
+  `DocumentHistoryTracker` of the [document views](DocumentViewsHistoryGuide.md#undo-and-redo-of-a-document)
+  makes that call itself when the last view of a document closes.
 - An entry that can be recorded later at the same place can answer `Obsolete`.
 
 The declaration is a promise. The undo check answers `Blocked` or `Obsolete` when the places do not hold what
 the entry left there, and the redo check does so when they do not hold what the entry found there. An entry
 that declares it without such a check writes over the later change without a word.
+
+The declaration does not keep a step that an undo, a redo or a merge is using at that moment. The step leaves,
+and a run that has not started its entries yet is refused with a message that says so.
 
 An entry of `UndoEntryFactory` declares it when it is given both checks, and an entry class returns `true`
 from `ChecksContent`:

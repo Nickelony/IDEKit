@@ -123,8 +123,14 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 	/// Whether a folder is deleted only when it holds nothing, and a file only when it has no bytes.
 	/// </param>
 	/// <remarks>
+	/// <para>
 	/// A delete of a folder with its content that fails can have deleted part
 	/// of the content already, because it cannot be rolled back.
+	/// </para>
+	/// <para>
+	/// The undo of a creation calls this member only for a file whose <see cref="GetFileLength"/> is 0, so a file system
+	/// that counts a file with a header as empty answers 0 there too.
+	/// </para>
 	/// </remarks>
 	void Delete(string path, bool onlyIfEmpty);
 }

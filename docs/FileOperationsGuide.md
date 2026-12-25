@@ -180,6 +180,10 @@ The service plans such a delete as a delete for good, so each one is a barrier i
 override also runs for the undo of a copy, once for each file of a copied folder. `LocationUnknown` means that the item
 left its place, which is what a delete needs.
 
+An override that counts more files as empty, such as a new level that holds only its header, overrides
+`GetFileLength` too and answers 0 for such a file. The check of the undo of a creation asks for the length and
+blocks the undo before `Delete` is called.
+
 ## Undo
 
 `FileOperationService.History` is an `UndoHistory` of [`Nickelony.Toolkit.Undo`](UndoGuide.md), the one history type of
@@ -227,6 +231,9 @@ that command.
   does not implement the member finds the obstacle when the step runs.
 - **The undo of a trashed delete can be blocked.** It waits while the name or the folder above it is taken or gone, and
   it is obsolete, so the history drops the entry, once the trash lost the item.
+- **The undo of a rename or a move is obsolete once its item is gone.** The history drops the entry, also when
+  the undo of a delete in another history would bring the item back. A host that offers both undoes the delete
+  first.
 - **An operation that is still running decides nothing for good.** An item can be gone because the operation in front of
   the undo moved it, and the undo of that operation brings it back. The undo is then refused and the entry stays.
 
