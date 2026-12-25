@@ -219,7 +219,8 @@ AtomicWriteResult result = await writer.WriteAsync(path, content, options);
 - **It does not close the window between the last check and the publish.** The check detects a change that
   happened before it ran, and nothing coordinates two writers of one destination: the last publish wins. A host
   that writes one file from several processes holds its own lock around the write, or supplies a precondition
-  that detects the change it must not overwrite.
+  that detects the change it must not overwrite. A `CreateNew` publish has no such window, because it leaves the look to the
+  call that moves the file, as the default of `MoveFile` describes.
 
 ## A replace that leaves the destination free
 
