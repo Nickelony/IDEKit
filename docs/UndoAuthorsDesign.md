@@ -159,10 +159,11 @@ A group, a capture and a run take time, and other authors work during it. Each o
   events of a window. A call that was made before it ends as if it were not there. A refusal would come for an
   undo that the user asked for before the window opened, and halfway through a step whose entry undoes in
   another history.
-- **`UndoHistory.TryBeginGroup` and `TryBeginCapture` take their places at the start,** or answer who holds them. One
-  call takes a place, so two authors cannot both hear that it is free. A host that starts a command for an author opens
-  its group this way, and refuses while the place is taken. `Changed` is raised when a holder lets go of its places
-  without a step too, so a host that waits for a place asks again then, and one that shows who works where reads it again.
+- **`UndoHistory.TryBeginGroup` and `TryBeginCapture` take their places at the start,** or answer who holds
+  them. One call takes a place, so two authors cannot both hear that it is free. A host that starts a command
+  for an author opens its group this way, and refuses while the place is taken. `Changed` is raised when a
+  holder lets go of its places without a step too, so a host that waits for a place asks again then, and one
+  that shows who works where reads it again.
 - **What was taken stays taken until the end of the one who took it,** whatever happens to a group around it. Section 6
   has the rule for groups inside groups.
 - **A record and a barrier are never refused,** because the change has already happened. A barrier drops what an open
@@ -446,14 +447,15 @@ left. The history must answer as the model does.
 The normal run takes some thousand sessions from fixed seeds. `NICKELONY_UNDO_SESSIONS` sets another number, and a
 session that fails is shortened to the calls that matter before the test prints it.
 
-More tests play every session of a few calls: two authors at nested places, changes in progress, groups inside groups,
-a save on its way, two histories, and calls that other flows make at each moment of a run. The rules answer for each of
-these sessions that they know. The sessions also check that nobody gets a place that a group or a capture still holds.
-The normal run takes all sessions of four calls, and `NICKELONY_UNDO_SESSION_LENGTH` sets another length.
+More tests play every session of a few calls: two authors at nested places, changes in progress, groups inside
+groups, a save on its way, two histories, and calls that other flows make at each moment of a run. The rules
+answer for each of these sessions that they know. The sessions also check that nobody gets a place that a
+group or a capture still holds. The normal run takes all sessions of four calls, and
+`NICKELONY_UNDO_SESSION_LENGTH` sets another length.
 
-A table covers what a session reaches too seldom: the ways in which a place goes from one holder to the next while a
-host waits for it with `Changed`. Another test ends the wait of an undo beside a host that guards the queue of its UI
-thread with a lock, because a post under the lock of the package would stop both.
+A table covers what a session reaches too seldom: the ways in which a place goes from one holder to the next
+while a host waits for it with `Changed`. Another test ends the wait of an undo beside a host that guards the
+queue of its UI thread with a lock, because a post under the lock of the package would stop both.
 
 The sessions play in one thread. A stress test runs several threads on several histories, with nested runs, spanning
 steps, saves, barriers and clears, whose authors wait for places and start each other's work. It checks that no call

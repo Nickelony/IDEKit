@@ -215,13 +215,14 @@ disposes its group in another execution context:
   the group.
 - **The ambient value misses some cases.** It misses work queued before the group opened, such as a debounce
   timer that started earlier, and code that suppressed the flow of the execution context.
-- **An `async` method keeps its slot to itself.** A group that it opens does not reach its caller, which names the group
-  instead.
+- **An `async` method keeps its slot to itself.** A group that it opens does not reach its caller, which names
+  the group instead.
 - **A nested dispatcher frame is a miss too.** Input that a nested dispatcher frame handles, such as a modal
   dialog opened inside the run, inherits the group of the code that opened the frame.
 
-A recorder that can be in one of these cases takes the group from the code that started the work and passes it to
-`Record`, as in `history.Record(entry, group)`. The capture request of section 2.4 carries the group the same way.
+A recorder that can be in one of these cases takes the group from the code that started the work and passes it
+to `Record`, as in `history.Record(entry, group)`. The capture request of section 2.4 carries the group the
+same way.
 
 ### 2.4 Capture and the swap entry
 
