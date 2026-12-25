@@ -23,9 +23,13 @@ public sealed record AtomicFilePrimitives
 			ignoreMetadataErrors: true
 		);
 
-	// overwrite: false keeps a destination that appeared after the check intact on every platform instead of replacing it silently.
+	// A destination that appeared after the check stays instead of being replaced silently. The second move is for Windows, whose call refuses by
+	// itself, for another volume, and for the exception that says why the first one refused.
 	private readonly Action<string, string> _moveFile = static (stagedPath, destinationPath) =>
-		File.Move(stagedPath, destinationPath, overwrite: false);
+	{
+		if (!FreePathMoveInterop.TryMove(stagedPath, destinationPath))
+			File.Move(stagedPath, destinationPath, overwrite: false);
+	};
 
 	private readonly Action<string> _deleteFile = static path => File.Delete(path);
 
@@ -66,6 +70,11 @@ public sealed record AtomicFilePrimitives
 	/// Moves the staged file to a destination that does not exist, and fails when the destination exists.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The default also refuses a file that another program puts there in the last moment, because it leaves the look to the
+	/// system. Only a file system of a Unix-like system without such a call, and a move to another volume there, leave a
+	/// short time between the look and the move.
+	/// </remarks>
 	public Action<string, string> MoveFile
 	{
 		get => _moveFile;

@@ -36,6 +36,42 @@ public sealed class LocalWritableFileTreeFileSystemTests
 		Assert.AreEqual(written, _fileSystem.GetLastWriteTimeUtc(file));
 	}
 
+	// Two moves meet at one free path again and again, and only one of them can have it.
+	[TestMethod]
+	public async Task Move_ToAPathThatAnotherMoveFillsMeanwhile_LosesNoFile()
+	{
+		using TemporaryFolder directory = new("localfs-");
+
+		for (int round = 0; round < 1000; round++)
+		{
+			string folder = Path.Combine(directory.Path, $"{round}");
+			string[] sources = [Path.Combine(folder, "a.txt"), Path.Combine(folder, "b.txt")];
+			_ = Directory.CreateDirectory(folder);
+
+			foreach (string source in sources)
+				File.WriteAllText(source, source);
+
+			using Barrier start = new(sources.Length);
+			await Task.WhenAll(sources.Select(source => Task.Run(() => Move(source, start))));
+
+			Assert.HasCount(sources.Length, Directory.GetFiles(folder), $"Round {round} lost a file.");
+		}
+
+		void Move(string source, Barrier start)
+		{
+			start.SignalAndWait();
+
+			try
+			{
+				_fileSystem.Move(source, Path.Combine(Path.GetDirectoryName(source)!, "c.txt"), overwrite: false);
+			}
+			catch (IOException)
+			{
+				// The other move came first.
+			}
+		}
+	}
+
 	[TestMethod]
 	public void Move_MovesAFileAndAFolderWithItsContent()
 	{

@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AtomicFiles;
+
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>Reads and changes the local disk through <see cref="System.IO"/>.</summary>
@@ -128,7 +130,11 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	{
 		if (!Directory.Exists(sourcePath))
 		{
-			File.Move(sourcePath, destinationPath, overwrite);
+			if (overwrite)
+				File.Move(sourcePath, destinationPath, overwrite: true);
+			else
+				AtomicFilePrimitives.Default.MoveFile(sourcePath, destinationPath);
+
 			return;
 		}
 

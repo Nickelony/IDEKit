@@ -390,7 +390,8 @@ var writer = new AtomicFileWriter(primitives);
 
 - **A substitute keeps the contract of its default.** `ReplaceFile` and `MoveFile` take the staged file and the
   destination, in that order, and `ReplaceFile` accepts the backup path after them. The default replace passes the
-  backup path on Windows and ignores metadata merge errors, and the default move never overwrites.
+  backup path on Windows and ignores metadata merge errors. The default move never overwrites, not even a file that
+  another program creates in the last moment, unless a Unix-like system has no call for that on the volume.
 - **`FileExists` is what picks the replace or the move.** A substitute answers `false` for a path that names a
   folder, as `File.Exists` does.
 - **A `null` operation throws `ArgumentNullException`.**
