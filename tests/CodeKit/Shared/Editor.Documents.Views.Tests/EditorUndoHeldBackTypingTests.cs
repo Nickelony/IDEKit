@@ -121,6 +121,50 @@ public sealed class EditorUndoHeldBackTypingTests
 	}
 
 	[TestMethod]
+	public async Task AnUndoFromAnotherFile_LeavesTheTypingThatItPublishesAStep()
+	{
+		using var directory = new TemporaryFolder("undo-held-back-");
+
+		string path = Path.Combine(directory.Path, "a.txt");
+		string otherPath = Path.Combine(directory.Path, "b.txt");
+
+		File.WriteAllText(path, "one");
+		File.WriteAllText(otherPath, "uno");
+
+		await using EditorUndoTestHost host = new();
+
+		EditorUndoTestHost.Pane first = await host.OpenFileAsync(path, Options(isFlowing: true));
+		EditorUndoTestHost.Pane second = await host.OpenFileAsync(path, Options(isFlowing: true));
+
+		var applier = new WorkspaceEditApplier(
+			host.Coordinator,
+
+			new WorkspaceEditApplierOptions
+			{
+				OpenOptions = DocumentOpenOptions.Default,
+				SaveUnattachedDocuments = true,
+				Histories = host.Histories,
+				UndoDescription = "Rename symbol",
+			}
+		);
+
+		_ = await applier.ApplyAsync(new WorkspaceEdit([InsertAtStart(path), InsertAtStart(otherPath)]), TestContext.CancellationToken);
+		second.Editor.Document.Insert(second.Editor.Document.TextLength, " two");
+
+		UndoHistory other = host.Histories.GetOrCreateHistory(DocumentUri.FromLocalPath(otherPath));
+		UndoResult refused = await other.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome, refused.Message);
+		Assert.AreSequenceEqual(["Edit by ", "Rename symbol by "], Steps(first.History));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await first.History.UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(("-- one", "-- one"), (first.Editor.Text, second.Editor.Text));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await other.UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(("one", "uno"), (first.Editor.Text, File.ReadAllText(otherPath)));
+	}
+
+	[TestMethod]
 	public async Task ACommandThatPublishesInItsOwnGroup_LeavesTheTypingItsOwnStep()
 	{
 		using var directory = new TemporaryFolder("undo-held-back-");

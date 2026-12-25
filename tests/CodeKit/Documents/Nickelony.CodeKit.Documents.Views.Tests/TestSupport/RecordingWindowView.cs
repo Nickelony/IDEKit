@@ -61,7 +61,10 @@ internal sealed class RecordingWindowView(string viewId, IUiDispatcher dispatche
 
 	private void Record(string before, string text)
 	{
-		if (_recording is { IsRecording: true } recording && _histories is { } histories && before != text && histories.UndoTracker.RunningEntry is null)
+		if (_recording is not { IsRecording: true } recording || _histories is not { } histories || before == text)
+			return;
+
+		if (histories.UndoTracker.RunningEntry is null || recording.IsTakingTyping)
 			recording.Record(author => histories.CreateTextEntry(recording.History, "Edit", before, text, author));
 	}
 }

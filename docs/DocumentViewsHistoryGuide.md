@@ -67,7 +67,9 @@ dispatcher runs on the thread that asked for the undo, also when a view belongs 
   gives to `UndoCommandOptions`, so a key and a menu item act on the same step.
 - **Typing belongs to whoever typed it.** A view that holds text back notes the author and the open group as
   the text changes, whoever publishes it later. A save, a workspace edit or another command that publishes
-  inside its own group therefore leaves that typing a step of its own.
+  inside its own group therefore leaves that typing a step of its own, and so does an undo that starts in
+  another document. A recorder of the host asks `IsTakingTyping` of the lease when it leaves out what a
+  running undo changes.
 - **Two who type into one held-back text have a step each.** The view publishes the text that the first one
   left, then the text of the second one. When it cannot do that, because the document changed meanwhile or an
   earlier publication is still in flight, the typing is one step of whoever typed last. That also holds for a

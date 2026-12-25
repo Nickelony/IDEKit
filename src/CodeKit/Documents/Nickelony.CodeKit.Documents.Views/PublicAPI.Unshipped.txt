@@ -769,6 +769,7 @@ Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Dispose() -> void
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.IsRecording.get -> bool
+Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.IsTakingTyping.get -> bool
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Record(System.Func<string?, Nickelony.Toolkit.Undo.IUndoEntry!>! createEntry) -> void
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Release(string? expectedText = null) -> void
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.HasPendingChanges(Nickelony.Toolkit.Undo.UndoHistory! history) -> bool

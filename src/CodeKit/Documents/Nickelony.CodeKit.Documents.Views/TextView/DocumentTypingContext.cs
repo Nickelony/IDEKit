@@ -25,6 +25,23 @@ internal sealed record DocumentTypingContext(CallbackContext Flow, string? Autho
 	/// </summary>
 	internal static DocumentTypingContext? Current => s_current.Value?.Typing;
 
+	// The flow without the marks of the calls that are in flight, which the flow of the edit takes over from whoever runs in it.
+	private ExecutionContext? OwnFlow { get; } = ExecutionContext.Capture();
+
+	/// <summary>Records in the flow of the edit.</summary>
+	/// <param name="record">Records the change.</param>
+	/// <param name="isOutsideRun">
+	/// Whether an undo that is in flight publishes the typing, so the change has to be recorded as one that is no part
+	/// of that undo.
+	/// </param>
+	internal void Run(Action record, bool isOutsideRun)
+	{
+		if (isOutsideRun && OwnFlow is { } flow)
+			ExecutionContext.Run(flow, _ => record(), state: null);
+		else
+			Flow.Run(record);
+	}
+
 	/// <summary>Whether a text of the other context belongs to the same step as one of this context.</summary>
 	internal bool IsOneStepWith(DocumentTypingContext other) =>
 		string.Equals(Author, other.Author, StringComparison.Ordinal) && ReferenceEquals(Group, other.Group);

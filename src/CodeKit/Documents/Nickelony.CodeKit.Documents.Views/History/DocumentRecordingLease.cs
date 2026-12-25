@@ -64,6 +64,12 @@ public sealed class DocumentRecordingLease : IDisposable
 	/// </summary>
 	public bool IsRecording => _tracker.IsHolder(this);
 
+	/// <summary>
+	/// Whether the change that the view shows now is typing that another view held back. It is a step of its own also
+	/// while an undo runs, whose check publishes what the views hold back.
+	/// </summary>
+	public bool IsTakingTyping => FindTyping() is not null;
+
 	/// <summary>Records a change that the view shows, as a step of whoever made it.</summary>
 	/// <param name="createEntry">
 	/// Creates the entry for the author that it gets, which is <see langword="null"/> for the author that has no name.
@@ -87,7 +93,7 @@ public sealed class DocumentRecordingLease : IDisposable
 		if (FindTyping() is not { } typing)
 			History.Record(createEntry(_resolveAuthor?.Invoke()));
 		else
-			typing.Flow.Run(() => History.Record(createEntry(typing.Author)));
+			typing.Run(() => History.Record(createEntry(typing.Author)), isOutsideRun: _tracker.UndoTracker.RunningEntry is not null);
 	}
 
 	/// <summary>

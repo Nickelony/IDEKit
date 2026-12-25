@@ -426,7 +426,8 @@ public sealed class EditorUndoRecorder : IDisposable
 
 		// A change that an undo or a redo made, such as the replacement that a text entry puts through the store, belongs to the running entry,
 		// and its engine group clears the redo stack, so the engine cannot redo the entries recorded before it.
-		if (_histories.UndoTracker.RunningEntry is not null)
+		// Typing that the check of an entry published from another view is no change of that entry.
+		if (_histories.UndoTracker.RunningEntry is not null && !_recording.IsTakingTyping)
 		{
 			BumpEpoch();
 			return;
