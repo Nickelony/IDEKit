@@ -325,10 +325,14 @@ authors](UndoAuthorsGuide.md#several-authors) passes the function that it gives 
   state that an entry describes.
 - **A cancellation counts before the first change only.** The entry checks the token once, and the changes
   after it run to their end, because files that a canceled run left half changed match no step.
-- **The open documents undo after the other files, one by one.** Text that reaches such a document in the
-  moment between the last look at it and its own undo, or while another open document of the edit undoes,
-  fails the run halfway with a barrier. Only text of another flow can land there, such as a key that the user
-  presses while the undo runs.
+- **The open documents undo after the other files and redo before them, one by one.** When one of them or a
+  file cannot follow, such as for a key that the user presses while the undo runs or for a disk that is full
+  at that moment, what ran before it runs back. The step then stays with all documents and files as they were,
+  and the typed text stays too.
+- **Two things can still leave an edit half undone or half redone.** A disk that keeps failing stops the way
+  back too. The run then fails with a barrier, and text that the edit moved from one file to another can be in
+  neither. The end of the process in the middle of a run leaves the files as they are at that moment, and no
+  step remembers them.
 - **A file that opens in a tab while an edit writes it can miss its step.** The view then shows the new text,
   but its recorder joined after the change, so its history has no step of the edit and can report no unsaved
   changes. The store and the view report them, and the other files keep their step.

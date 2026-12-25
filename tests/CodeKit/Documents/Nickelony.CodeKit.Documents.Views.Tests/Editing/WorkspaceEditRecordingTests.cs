@@ -1272,6 +1272,97 @@ public sealed class WorkspaceEditRecordingTests
 		Assert.HasCount(2, host.HistoryOf(host.First).UndoSteps);
 	}
 
+	// The edit moves a line out of an open document into a file, so a run that stops between the two would leave it in neither.
+	[TestMethod]
+	[DataRow(false, false)]
+	[DataRow(false, true)]
+	[DataRow(true, false)]
+	[DataRow(true, true)]
+	public async Task AFaultOrAKeyAtAnyMomentOfARun_LeavesTheMovedTextInOneOfItsPlaces(bool isRedo, bool isKey)
+	{
+		// Each round stops the run one moment later, until a run has fewer moments than that.
+		for (int stopAt = 1; await StopRunAsync(isRedo, isKey, stopAt); stopAt++)
+			Assert.IsLessThan(50, stopAt);
+	}
+
+	/// <summary>Stops an undo or a redo at one of its moments, and returns whether it had so many.</summary>
+	private async Task<bool> StopRunAsync(bool isRedo, bool isKey, int stopAt)
+	{
+		ScriptedDocumentFileSystem fileSystem = new(new LocalDocumentFileSystem());
+		using var host = new TestHost(fileSystem: fileSystem);
+
+		int moment = 0;
+		Action? stop = null;
+		string created = host.PathOf("created.lua");
+		File.WriteAllText(host.First, "moved\n" + FirstText);
+
+		RecordingWindowView view = new("editor", new ScriptedUiDispatcher(action =>
+		{
+			if (isKey)
+				stop?.Invoke();
+
+			action();
+			return Task.CompletedTask;
+		}));
+
+		_ = await host.Coordinator.OpenWithViewAsync(host.First, view, s_openOptions, TestContext.CancellationToken);
+		view.Join(host.Histories);
+
+		TextEdit cut = new(new TextPositionRange(new TextPosition(0, 0), new TextPosition(1, 0)), string.Empty);
+
+		await host.ApplyAsync(
+			new WorkspaceEdit(
+				[
+					new TextDocumentEdit(TestDocumentUris.Of(host.First), [cut]),
+					new CreateFile(TestDocumentUris.Of(created)),
+					InsertInto(created, "moved\n"),
+				]
+			),
+			TestContext.CancellationToken
+		);
+
+		UndoHistory history = host.HistoryOf(created);
+
+		if (isRedo)
+			Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
+
+		(string text, string files) = (view.Text, host.ReadFiles());
+		ExecutionContext person = ExecutionContext.Capture()!;
+
+		stop = fileSystem.BeforeChange = () =>
+		{
+			if (++moment != stopAt)
+				return;
+
+			if (!isKey)
+				throw new IOException("The disk is full.");
+
+			ExecutionContext.Run(person, _ => view.Type("typed " + view.Text), null);
+		};
+
+		UndoResult result = isRedo
+			? await host.Histories.RedoAsync(history, TestContext.CancellationToken)
+			: await host.Histories.UndoAsync(history, TestContext.CancellationToken);
+
+		stop = fileSystem.BeforeChange = null;
+
+		if (moment < stopAt)
+			return false;
+
+		string left = view.Text.Replace("typed ", string.Empty);
+		string message = $"{stopAt}: {result.Outcome} {result.Message}";
+
+		if (result.Outcome == UndoOutcome.Refused)
+			Assert.AreEqual((text, files), (left, host.ReadFiles()), message);
+		else
+			Assert.AreEqual(UndoOutcome.Applied, result.Outcome, message);
+
+		Assert.AreEqual(isKey, view.Text != left, message);
+		Assert.AreNotEqual(left.Contains("moved"), File.Exists(created) && File.ReadAllText(created).Contains("moved"), message);
+
+		return true;
+	}
+
 	[TestMethod]
 	public async Task AnOpenDocumentWhosePartWasUndoneAlone_DoesNotKeepTheFiles()
 	{
