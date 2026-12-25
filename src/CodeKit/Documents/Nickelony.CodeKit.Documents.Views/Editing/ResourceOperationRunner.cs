@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.Documents.Views.History;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.Toolkit.LocalPaths;
 

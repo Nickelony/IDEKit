@@ -1,6 +1,5 @@
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.Views.Coordination;
-using Nickelony.CodeKit.Documents.Views.Editing;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.Undo;

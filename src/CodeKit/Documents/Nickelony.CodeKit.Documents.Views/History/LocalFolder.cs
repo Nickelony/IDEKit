@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Documents.Failures;
 
-namespace Nickelony.CodeKit.Documents.Views.Editing;
+namespace Nickelony.CodeKit.Documents.Views.History;
 
 /// <summary>Makes and deletes the folders that the files of an edit need.</summary>
 /// <remarks>

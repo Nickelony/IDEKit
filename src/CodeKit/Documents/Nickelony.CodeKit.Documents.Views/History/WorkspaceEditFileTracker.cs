@@ -70,19 +70,19 @@ internal sealed class WorkspaceEditFileTracker
 	private List<EditedFile> Track(IReadOnlyList<WorkspaceEditAction> actions)
 	{
 		List<EditedFile> files = [];
-		List<Move> moves = [];
+		List<RenameStep> moves = [];
 
 		for (int index = 0; index < actions.Count; index++)
 		{
 			if (actions[index] is FileRenameAction rename)
-				moves.Add(new Move(index, rename.OldPath, rename.NewPath, rename.IsFolder));
+				moves.Add(new RenameStep(index, rename.OldPath, rename.NewPath, rename.IsFolder));
 		}
 
 		// The way back takes the same moves from their other end, the last one first.
-		IEnumerable<Move> movesBack = moves.Select(move => new Move(-move.Order, move.To, move.From, move.IsFolder));
+		IEnumerable<RenameStep> movesBack = moves.Select(move => new RenameStep(-move.Order, move.To, move.From, move.IsFolder));
 
-		ILookup<string, Move> forward = moves.ToLookup(move => move.From, _pathComparison.Comparer);
-		ILookup<string, Move> back = movesBack.ToLookup(move => move.From, _pathComparison.Comparer);
+		ILookup<string, RenameStep> forward = moves.ToLookup(move => move.From, _pathComparison.Comparer);
+		ILookup<string, RenameStep> back = movesBack.ToLookup(move => move.From, _pathComparison.Comparer);
 
 		for (int index = 0; index < actions.Count; index++)
 		{
@@ -120,7 +120,7 @@ internal sealed class WorkspaceEditFileTracker
 	}
 
 	// The path that a file has after the moves that come after a place in their order. A move can be that of a folder above it.
-	private string Follow(string path, int order, ILookup<string, Move> moves)
+	private string Follow(string path, int order, ILookup<string, RenameStep> moves)
 	{
 		while (FindNext(path, order, moves) is { } move)
 		{
@@ -131,13 +131,13 @@ internal sealed class WorkspaceEditFileTracker
 		return path;
 	}
 
-	private static Move? FindNext(string path, int order, ILookup<string, Move> moves)
+	private static RenameStep? FindNext(string path, int order, ILookup<string, RenameStep> moves)
 	{
-		Move? next = null;
+		RenameStep? next = null;
 
 		for (string? item = path; item is not null; item = Path.GetDirectoryName(item))
 		{
-			foreach (Move move in moves[item])
+			foreach (RenameStep move in moves[item])
 			{
 				if ((move.IsFolder || item == path) && move.Order > order && (next is null || move.Order < next.Order))
 					next = move;
@@ -152,7 +152,7 @@ internal sealed class WorkspaceEditFileTracker
 	/// <param name="From">The path that the item leaves.</param>
 	/// <param name="To">The path that the item gets.</param>
 	/// <param name="IsFolder">Whether the item is a folder, with which everything inside moves.</param>
-	private sealed record Move(int Order, string From, string To, bool IsFolder);
+	private sealed record RenameStep(int Order, string From, string To, bool IsFolder);
 
 	/// <summary>The file of one action.</summary>
 	/// <param name="History">The history of its document, which follows it wherever it goes.</param>
