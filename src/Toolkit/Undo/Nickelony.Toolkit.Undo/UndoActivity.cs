@@ -13,7 +13,6 @@ internal sealed class UndoActivity
 	private readonly List<UndoOpenChange> _open = [];
 	private readonly List<UndoPlayback> _runs = [];
 	private readonly List<UndoNode> _pinned = [];
-	private readonly List<UndoPendingGroup> _pending = [];
 
 	/// <summary>
 	/// The blocks that the host has open. The list itself never changes, so a call reads it without the lock.
@@ -92,38 +91,6 @@ internal sealed class UndoActivity
 	/// <summary>Frees the places of a change that ended.</summary>
 	/// <returns>Whether the change was open until now.</returns>
 	internal bool Close(UndoOpenChange open) => _open.Remove(open);
-
-	/// <summary>Lets a group wait for its places, which <see cref="OpenPending"/> gives it.</summary>
-	internal void Await(UndoPendingGroup pending) => _pending.Add(pending);
-
-	/// <summary>
-	/// Opens the waiting groups whose places are free, in the order in which they came, so who takes a place again at
-	/// once does not pass the one who waits for it. One whose token was canceled waits no longer.
-	/// </summary>
-	/// <remarks>
-	/// Only the end of a whole change asks it. Within one change, a place can go from one holder to the next, as from a capture
-	/// to the group that takes its entry, and it is free for nobody in between.
-	/// </remarks>
-	internal void OpenPending()
-	{
-		foreach (UndoPendingGroup pending in _pending.ToArray())
-		{
-			if (pending.CancellationToken.IsCancellationRequested)
-				pending.Cancel();
-			else if (
-				FindHolder(pending.Content, pending.List, pending.Places, pending.Caller) is null
-				&& FindRun(pending.List, pending.Places, pending.Caller) is null
-			)
-			{
-				Hold(pending.Content, pending.List, pending.Places);
-				pending.Grant();
-			}
-			else
-				continue;
-
-			_ = _pending.Remove(pending);
-		}
-	}
 
 	private UndoOpenChange? FindHolder(UndoOpenChange open, UndoStepList list, UndoPlaces places, UndoCallContext caller) =>
 		_open.Find(other => other != open && !caller.Owns(other) && other.Holds(list, places));

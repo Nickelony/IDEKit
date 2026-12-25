@@ -40,9 +40,6 @@ internal static class ScriptedSessionGenerator
 		ScriptedCallKind.Save,
 	];
 
-	// Only the rules can say when the wait of a group ends.
-	private static readonly ScriptedCallKind[] s_waiting = [ScriptedCallKind.WaitForGroup, ScriptedCallKind.StopWaiting];
-
 	// Each kind of session mixes the common calls with others, because a session with every kind of call reaches few long chains of one kind.
 	private static readonly ScriptedCallKind[][] s_themes =
 	[
@@ -58,7 +55,7 @@ internal static class ScriptedSessionGenerator
 		[ScriptedCallKind.Clear, ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture, ScriptedCallKind.DropCapture, ScriptedCallKind.BeginGroup, ScriptedCallKind.CloseGroup],
 		[ScriptedCallKind.BeginSave, ScriptedCallKind.ReadSave, ScriptedCallKind.EndSave, ScriptedCallKind.Amend, ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture],
 		[ScriptedCallKind.BeginSave, ScriptedCallKind.CopySave, ScriptedCallKind.ReadSave, ScriptedCallKind.EndSave, ScriptedCallKind.BeginCapture, ScriptedCallKind.DropCapture, ScriptedCallKind.Clear],
-		[.. Enum.GetValues<ScriptedCallKind>().Except(s_waiting)],
+		Enum.GetValues<ScriptedCallKind>(),
 	];
 
 	private static readonly ScriptedCallKind[] s_groupsAmongSteps =
@@ -83,8 +80,7 @@ internal static class ScriptedSessionGenerator
 	[
 		[],
 		[ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture, ScriptedCallKind.DropCapture, ScriptedCallKind.Barrier],
-		[ScriptedCallKind.WaitForGroup, ScriptedCallKind.StopWaiting],
-		[ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture, ScriptedCallKind.WaitForGroup, ScriptedCallKind.WaitForGroup],
+		[ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture],
 		[ScriptedCallKind.RecordSpanning, ScriptedCallKind.RecordSpanning, ScriptedCallKind.UndoHereOnly, ScriptedCallKind.RedoStep],
 		[ScriptedCallKind.Barrier, ScriptedCallKind.Discard, ScriptedCallKind.Clear],
 		[ScriptedCallKind.Save, ScriptedCallKind.BeginSave, ScriptedCallKind.ReadSave, ScriptedCallKind.EndSave],
@@ -276,7 +272,7 @@ internal static class ScriptedSessionGenerator
 		bool isRecord = kind is ScriptedCallKind.Record or ScriptedCallKind.RecordSpanning or ScriptedCallKind.Amend;
 		bool isGroup = kind is >= ScriptedCallKind.BeginGroup and <= ScriptedCallKind.RevertGroup;
 		bool isCapture = kind is ScriptedCallKind.BeginCapture or ScriptedCallKind.CommitCapture or ScriptedCallKind.DropCapture;
-		bool canBeInside = isCapture || kind is ScriptedCallKind.BeginGroup or ScriptedCallKind.WaitForGroup;
+		bool canBeInside = isCapture || kind == ScriptedCallKind.BeginGroup;
 
 		return new ScriptedCall(kind)
 		{

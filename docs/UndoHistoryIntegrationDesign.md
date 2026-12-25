@@ -228,9 +228,6 @@ public sealed class UndoHistory
     // Refuses every undo, redo and revert at the places until the disposal.
     public IDisposable BlockUndo(string description, UndoPlaces? places = null);
 
-    // Waits until nothing holds one of the places.
-    public Task<UndoGroup> BeginGroupAsync(string description, UndoPlaces places, string? author = null, CancellationToken cancellationToken = default);
-
     public void RecordBarrier(string description);
     public void RecordBarrier(string description, UndoPlaces places);
     public void Clear();

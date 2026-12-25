@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// </summary>
 /// <remarks>
 /// The document of a session shows whether the right changes are done. This says the rest: which steps the lists show and
-/// in which order, what a refusal may name, who gets places and when, what leaves with a step, where a list says that it
+/// in which order, what a refusal may name, who gets places, what leaves with a step, where a list says that it
 /// ends, and whether anything is unsaved. It leaves out merges, amends, bytes, changes outside the history and calls that
 /// come while another one runs.
 /// </remarks>
@@ -18,7 +18,6 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 	private readonly List<RuleStep> _steps = [];
 
 	private readonly Dictionary<string, RuleGroup> _groups = [];
-	private readonly List<RuleGroup> _waiting = [];
 	private readonly Dictionary<string, RuleOpenChange> _captures = [];
 
 	private long _time;
@@ -61,18 +60,6 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 
 		if (world.CaptureEnd?.Outcome is { } answered && answered != _captureOutcome)
 			return $"{call.Kind} answers {answered} and not {_captureOutcome}";
-
-		// The first who waits for a place gets it, and the others wait for that group then.
-		while (_waiting.Find(IsFree) is { } next)
-		{
-			_ = _waiting.Remove(next);
-			_groups.Add(next.Name, next);
-
-			await world.OpenAsync(next.Name).ConfigureAwait(false);
-		}
-
-		if (world.OpenedUnexpectedly.FirstOrDefault() is { } early)
-			return $"the group {early} opened while its places are not free";
 
 		IEnumerable<int> saving = Enumerable.Range(0, _histories.Length).Where(index => _histories[index].Save?.IsReading == true);
 		string[] open = [.. _groups.Keys, .. _captures.Keys, .. saving.Select(index => $"save {index}")];
@@ -222,14 +209,6 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 				if (_inTheWay.Count == 0)
 					_groups.Add(created.Name, created);
 
-				return null;
-
-			case ScriptedCallKind.WaitForGroup when CreateGroup(call) is { } created:
-				_waiting.Add(created);
-				return null;
-
-			case ScriptedCallKind.StopWaiting:
-				_ = _waiting.RemoveAll(waiting => waiting.Name == call.Slot);
 				return null;
 
 			case ScriptedCallKind.CloseGroup when group is not null:
@@ -755,22 +734,18 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 
 	private RuleGroup? CreateGroup(ScriptedCall call)
 	{
-		if (call.Slot is not { } slot || _groups.ContainsKey(slot) || _waiting.Exists(waiting => waiting.Name == slot))
+		if (call.Slot is not { } slot || _groups.ContainsKey(slot))
 			return null;
 
-		bool isAsking = call.IsAlternative || call.Kind == ScriptedCallKind.WaitForGroup;
 		RuleGroup? outer = FindGroup(call.Group);
 		string? author = call.Author ?? outer?.Author;
 
 		return new RuleGroup(slot, author, outer)
 		{
-			Claim = isAsking ? new RuleChange(slot, author, [call.History], call.Places, _time) : null,
+			Claim = call.IsAlternative ? new RuleChange(slot, author, [call.History], call.Places, _time) : null,
 			FreeGroups = [.. outer?.Flow.Where(group => group.Author == author) ?? []],
 		};
 	}
-
-	private bool IsFree(RuleGroup waiting) =>
-		waiting.Claim is { } claim && !FindHolders([claim with { First = long.MaxValue }], waiting.FreeGroups).Any();
 
 	private void Close(RuleGroup group)
 	{

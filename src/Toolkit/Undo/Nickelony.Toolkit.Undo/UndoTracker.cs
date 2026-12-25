@@ -457,37 +457,10 @@ public sealed class UndoTracker
 		}
 	}
 
-	/// <summary>
-	/// Opens a group that takes places of a history as soon as nothing else in progress holds one of them.
-	/// </summary>
-	/// <remarks>
-	/// The flow of the caller is in the group when this returns, also while the group waits, because nothing that is
-	/// set after the first wait reaches the caller. The group collects nothing before it is open.
-	/// </remarks>
-	internal Task<UndoGroup> AwaitGroupAsync(UndoHistory history, string description, string? author, UndoPlaces places, CancellationToken cancellationToken)
-	{
-		if (cancellationToken.IsCancellationRequested)
-			return Task.FromCanceled<UndoGroup>(cancellationToken);
-
-		UndoPendingGroup pending = Change(() =>
-		{
-			UndoGroup group = CreateGroup(description, author);
-			UndoPendingGroup waiting = new(group, history.List, places, FindCallerBy(group.Author), cancellationToken);
-
-			group.MarkPending();
-			EnterFlow(group);
-			Timeline.Activity.Await(waiting);
-
-			return waiting;
-		});
-
-		return AwaitAnswerAsync(pending.Opened, cancellationToken);
-	}
-
 	/// <summary>Waits for an answer that the end of a change gives, now or in another flow.</summary>
 	/// <remarks>
-	/// Whatever waits looks at its token itself each time it is asked, so a cancellation is a change like any other and lets
-	/// those behind it move up.
+	/// A call that waits looks at its token itself each time it is asked, so a cancellation is a change like any other and
+	/// lets those behind it move up.
 	/// </remarks>
 	/// <param name="answered">The answer, which comes under the lock of the tracker.</param>
 	/// <param name="cancellationToken">The token that the one who waits looks at.</param>
@@ -794,11 +767,10 @@ public sealed class UndoTracker
 	}
 
 	/// <summary>
-	/// Makes one whole change under the lock, after which the waiting groups open whose places it left free, and the waiting
-	/// runs start whose next step can have changed.
+	/// Makes one whole change under the lock, after which the waiting runs start whose next step can have changed.
 	/// </summary>
 	/// <remarks>
-	/// Whatever can free a place goes through here, so neither a group nor a run begins in the middle of a change.
+	/// Whatever changes the lists goes through here, so no run begins in the middle of a change.
 	/// </remarks>
 	internal void Change(Action change)
 	{
@@ -816,7 +788,6 @@ public sealed class UndoTracker
 		{
 			TAnswer answer = change();
 
-			Timeline.Activity.OpenPending();
 			Lanes.Advance();
 
 			return answer;

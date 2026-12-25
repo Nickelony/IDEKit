@@ -37,8 +37,6 @@ internal sealed class SessionTestHost
 	private readonly Dictionary<string, HeldPlaces> _held = [];
 	private readonly Dictionary<string, OpenCaptureState> _captures = [];
 
-	private readonly Dictionary<string, WaitingGroup> _waiting = [];
-
 	// What the file holds of each history, or null while nobody can say.
 	private readonly Dictionary<FakeCell, long>?[] _saved;
 	private readonly (UndoSaveHandle Save, Dictionary<FakeCell, long> Content, bool IsRead)?[] _saves = new (UndoSaveHandle, Dictionary<FakeCell, long>, bool)?[HistoryCount];
@@ -108,9 +106,6 @@ internal sealed class SessionTestHost
 	/// <summary>The names of the groups, the captures and the reading saves that are open.</summary>
 	public IEnumerable<string> InProgress => _held.Keys;
 
-	/// <summary>The names of the groups that opened, while nobody expected it, after a wait.</summary>
-	public IEnumerable<string> OpenedUnexpectedly => _waiting.Where(wait => wait.Value.Opened.IsCompletedSuccessfully).Select(wait => wait.Key);
-
 	/// <summary>
 	/// Plays the calls, and returns the first property that broke, or <see langword="null"/> when all held.
 	/// </summary>
@@ -140,25 +135,6 @@ internal sealed class SessionTestHost
 
 		await EndAsync().ConfigureAwait(false);
 		return _broken;
-	}
-
-	/// <summary>Goes on in the flow of a waiting group, whose places the last call set free.</summary>
-	public async Task OpenAsync(string slot)
-	{
-		if (!_waiting.Remove(slot, out WaitingGroup? wait))
-			return;
-
-		try
-		{
-			UndoGroup group = await wait.Opened.WaitAsync(TimeSpan.FromSeconds(10.0)).ConfigureAwait(false);
-			_groups[slot] = (group, wait.Flow);
-
-			Hold(slot, wait.Call, group.Author, asks: true);
-		}
-		catch (TimeoutException)
-		{
-			Report("a group whose places are free goes on waiting");
-		}
 	}
 
 	public void Report(string broken)
@@ -310,7 +286,7 @@ internal sealed class SessionTestHost
 
 		// A group opens inside the group that it names, and an undo comes from inside its own one.
 		string? inside =
-			call.Kind is ScriptedCallKind.BeginGroup or ScriptedCallKind.WaitForGroup ? call.Group
+			call.Kind == ScriptedCallKind.BeginGroup ? call.Group
 			: call.IsAlternative ? call.Slot
 			: null;
 
@@ -414,19 +390,8 @@ internal sealed class SessionTestHost
 				ChangeOutside(history);
 				return null;
 
-			case ScriptedCallKind.BeginGroup when call.Slot is { } slot && !_groups.ContainsKey(slot) && !_waiting.ContainsKey(slot):
+			case ScriptedCallKind.BeginGroup when call.Slot is { } slot && !_groups.ContainsKey(slot):
 				BeginGroup(call, history, slot);
-				return null;
-
-			case ScriptedCallKind.WaitForGroup when call.Slot is { } slot && !_groups.ContainsKey(slot) && !_waiting.ContainsKey(slot):
-				CancellationTokenSource stop = new();
-				Task<UndoGroup> opened = history.BeginGroupAsync(slot, call.Places, call.Author, stop.Token);
-				_waiting[slot] = new WaitingGroup(opened, stop, call, ExecutionContext.Capture() ?? _flow);
-
-				return null;
-
-			case ScriptedCallKind.StopWaiting when call.Slot is { } slot:
-				StopWaiting(slot);
 				return null;
 
 			case ScriptedCallKind.CloseGroup when call.Slot is { } slot && _groups.Remove(slot, out var closed):
@@ -712,15 +677,6 @@ internal sealed class SessionTestHost
 
 		Hold(slot, call, author, asks: call.IsAlternative);
 		_groups[slot] = (group, ExecutionContext.Capture() ?? _flow);
-	}
-
-	private void StopWaiting(string slot)
-	{
-		if (!_waiting.Remove(slot, out WaitingGroup? wait))
-			return;
-
-		wait.Stop.Cancel();
-		wait.Stop.Dispose();
 	}
 
 	private void Close(UndoGroup group)
@@ -1061,9 +1017,6 @@ internal sealed class SessionTestHost
 	/// <summary>Closes what is open, undoes everything, does it again, and forgets it.</summary>
 	private async Task EndAsync()
 	{
-		foreach (string slot in _waiting.Keys.ToArray())
-			StopWaiting(slot);
-
 		foreach (string slot in _groups.Keys.ToArray())
 		{
 			_ = _groups.Remove(slot, out (UndoGroup Group, ExecutionContext) open);
@@ -1200,13 +1153,6 @@ internal sealed class SessionTestHost
 
 		public bool Covers(FakeWrite write) => write.Cells.All(Cells.Contains);
 	}
-
-	/// <summary>A group that waits for its places.</summary>
-	/// <param name="Opened">Ends when the group opens.</param>
-	/// <param name="Stop">Ends the wait.</param>
-	/// <param name="Call">The call that asked for the group.</param>
-	/// <param name="Flow">The flow that the group belongs to.</param>
-	private sealed record WaitingGroup(Task<UndoGroup> Opened, CancellationTokenSource Stop, ScriptedCall Call, ExecutionContext Flow);
 
 	/// <summary>The places that a group or a capture asked for.</summary>
 	/// <param name="History">The index of the history.</param>

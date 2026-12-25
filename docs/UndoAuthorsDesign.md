@@ -160,8 +160,8 @@ A group, a capture and a run take time, and other authors work during it. Each o
   another history.
 - **`UndoHistory.TryBeginGroup` and `TryBeginCapture` take their places at the start,** or answer who holds them. One
   call takes a place, so two authors cannot both hear that it is free. A host that starts a command for an author opens
-  its group this way, and refuses while the place is taken. `BeginGroupAsync` waits for the place instead. `Changed` is
-  raised when a holder lets go of its places without a step too, so a host that shows who works where reads it again.
+  its group this way, and refuses while the place is taken. `Changed` is raised when a holder lets go of its places
+  without a step too, so a host that waits for a place asks again then, and one that shows who works where reads it again.
 - **What was taken stays taken until the end of the one who took it,** whatever happens to a group around it. Section 6
   has the rule for groups inside groups.
 - **A record and a barrier are never refused,** because the change has already happened. A barrier drops what an open
@@ -450,9 +450,9 @@ a save on its way, two histories, and calls that other flows make at each moment
 these sessions that they know. The sessions also check that nobody gets a place that a group or a capture still holds.
 The normal run takes all sessions of four calls, and `NICKELONY_UNDO_SESSION_LENGTH` sets another length.
 
-Two tables cover what a session reaches too seldom. One lists the ways in which a place goes from one holder to the next
-while a group of another author waits for it. The other lists the waits of the package, each beside a host that guards
-the queue of its UI thread with a lock, because a post under the lock of the package would stop both.
+A table covers what a session reaches too seldom: the ways in which a place goes from one holder to the next while a
+host waits for it with `Changed`. Another test ends the wait of an undo beside a host that guards the queue of its UI
+thread with a lock, because a post under the lock of the package would stop both.
 
 The sessions play in one thread. A stress test runs several threads on several histories, with nested runs, spanning
 steps, saves, barriers and clears, whose authors wait for places and start each other's work. It checks that no call

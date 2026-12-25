@@ -136,7 +136,7 @@ public sealed class UndoGroupNestingTests
 
 	// Whose work a nested group is says its author, so a group of somebody else in between takes nothing from the flow.
 	[TestMethod]
-	public async Task APlaceOfTheOuterGroup_IsFreeToTheSameAuthor_AlsoInsideAGroupOfAnotherOne()
+	public void APlaceOfTheOuterGroup_IsFreeToTheSameAuthor_AlsoInsideAGroupOfAnotherOne()
 	{
 		using UndoGroup outer = Take("r1", "ada", "outer");
 		using UndoGroup between = _host.Tracker.BeginGroup("between", "linus");
@@ -146,11 +146,6 @@ public sealed class UndoGroupNestingTests
 			Assert.IsFalse(inner.IsNested, "It is a step beside the one of linus, which the outer group goes on around.");
 			_ = _host.Write("ada", "r1/a", "1", inner);
 		}
-
-		Task<UndoGroup> waiting = Level.BeginGroupAsync("waited", UndoPlaces.Of("r1/a"), "ada", TestContext.CancellationToken);
-		using UndoGroup waited = await waiting.WaitAsync(s_timeout, TestContext.CancellationToken);
-
-		Assert.AreEqual("waited", waited.Description);
 	}
 
 	// The flow stands still in the groups around the revert, which takes back only what its own group did.

@@ -22,10 +22,10 @@ namespace Nickelony.Toolkit.Undo;
 /// must apply whole or not at all can take back its first changes when a later one fails.
 /// </para>
 /// <para>
-/// An open group holds the places that its entries changed, and those that <see cref="UndoHistory.TryBeginGroup"/> or
-/// <see cref="UndoHistory.BeginGroupAsync"/> took for it. An undo or a redo there from outside the group is refused
-/// until the group closes. A change of others that was recorded there all the same joins the step when the two came in
-/// turn, because neither can then be undone without the other.
+/// An open group holds the places that its entries changed, and those that <see cref="UndoHistory.TryBeginGroup"/> took
+/// for it. An undo or a redo there from outside the group is refused until the group closes. A change of others that was
+/// recorded there all the same joins the step when the two came in turn, because neither can then be undone without the
+/// other.
 /// </para>
 /// <para>
 /// A save recorded while the group held entries of a history wrote those entries to the file. The history has no unsaved
@@ -37,7 +37,6 @@ public sealed class UndoGroup : IDisposable
 	private readonly UndoGroup? _outer;
 	private readonly UndoRun? _run;
 
-	private volatile bool _isPending;
 	private volatile bool _isClosed;
 
 	/// <param name="tracker">The tracker that opens the group.</param>
@@ -82,7 +81,7 @@ public sealed class UndoGroup : IDisposable
 	internal UndoOpenChange Content { get; }
 
 	/// <summary>Whether the group has its places and has not ended.</summary>
-	internal bool IsOpen => !_isPending && !_isClosed;
+	internal bool IsOpen => !_isClosed;
 
 	/// <summary>
 	/// The run whose entry opened the group and that still lasts, so what the group collects adds no step.
@@ -182,10 +181,6 @@ public sealed class UndoGroup : IDisposable
 
 		return new UndoGroupRevertRunner(Tracker, this).RevertAsync(cancellationToken);
 	}
-
-	internal void MarkPending() => _isPending = true;
-
-	internal void MarkOpen() => _isPending = false;
 
 	internal void MarkClosed() => _isClosed = true;
 

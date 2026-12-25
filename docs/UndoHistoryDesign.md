@@ -215,8 +215,8 @@ disposes its group in another execution context:
   the group.
 - **The ambient value misses some cases.** It misses work queued before the group opened, such as a debounce
   timer that started earlier, and code that suppressed the flow of the execution context.
-- **An `async` method keeps its slot to itself.** What it opens does not reach its caller, so `BeginGroupAsync` sets the
-  slot before it waits, and `UndoGroup.Enter` puts a flow into a group that another method opened.
+- **An `async` method keeps its slot to itself.** What it opens does not reach its caller, so `UndoGroup.Enter` puts a
+  flow into a group that another method opened.
 - **A handle of `Enter` finds its own place in the slot.** It takes the group out also when others were opened
   over it, and with it the closed ones that lie there and the open ones that joined the group. What a flow
   records after the handle so never goes into a group that it left, where a revert would take it back.

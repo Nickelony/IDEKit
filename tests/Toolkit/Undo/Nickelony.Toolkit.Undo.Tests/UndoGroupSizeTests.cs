@@ -25,20 +25,6 @@ public sealed class UndoGroupSizeTests
 			return Task.CompletedTask;
 		},
 
-		["record while a group waits for a place of another one"] = async session =>
-		{
-			session.Record("held", session.Beside);
-
-			using CancellationTokenSource wait = new();
-			Task<UndoGroup> waiting = session.InOwnFlow(() => session.Level.BeginGroupAsync("waiting", UndoPlaces.Of("held/0"), "grace", wait.Token));
-
-			using (session.Open("batch", "ada"))
-				session.Record("batch");
-
-			await wait.CancelAsync();
-			_ = await Assert.ThrowsAsync<OperationCanceledException>(async () => await waiting);
-		},
-
 		["capture"] = session =>
 		{
 			using (session.Open("batch", "ada"))

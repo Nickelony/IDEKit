@@ -1,25 +1,14 @@
 namespace Nickelony.Toolkit.Undo.Tests;
 
-/// <summary>Covers the group that waits for its places, and the flow that enters a group which it did not open.</summary>
+/// <summary>Covers the flow that enters a group which it did not open.</summary>
 [TestClass]
 public sealed class UndoGroupWaitTests
 {
-	private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(10);
-
 	private readonly UndoTestHost _host = new();
 
 	public required TestContext TestContext { get; set; }
 
 	private UndoHistory Level => _host.Level;
-
-	/// <summary>Waits for a place in a flow of its own, writes there, and ends the group.</summary>
-	private Task WriteAsync(string author, string place, string value, Task? mayEnd = null) => _host.InOwnFlow(async () =>
-	{
-		using UndoGroup group = await Level.BeginGroupAsync($"group {value}", UndoPlaces.Of(place), author, TestContext.CancellationToken);
-
-		_ = _host.Write(null, place, value);
-		await (mayEnd ?? Task.CompletedTask);
-	});
 
 	private bool IsFree(string place) => _host.InOwnFlow(() =>
 	{
@@ -29,172 +18,6 @@ public sealed class UndoGroupWaitTests
 		probe.Dispose();
 		return true;
 	});
-
-	[TestMethod]
-	public async Task AGroupWhosePlacesAreFree_OpensAtOnce_AndCollectsWhatTheFlowRecords()
-	{
-		Task<UndoGroup> opening = Level.BeginGroupAsync("work", UndoPlaces.Of("r1"), "ada", TestContext.CancellationToken);
-		Assert.IsTrue(opening.IsCompletedSuccessfully);
-
-		using (UndoGroup group = await opening)
-		{
-			_ = _host.Write(null, "r1/a", "1");
-			Assert.IsFalse(IsFree("r1/b"));
-		}
-
-		Assert.AreEqual("work", UndoTestHost.Show(Level.UndoSteps));
-		Assert.AreSequenceEqual(["ada"], Level.UndoSteps[0].Authors);
-	}
-
-	[TestMethod]
-	public async Task TheOneWhoWaited_GoesOnOutsideTheLockOfTheTracker()
-	{
-		UndoGroup holder = _host.Open("holder", "grace");
-		_ = _host.Write("grace", "r1/a", "0", holder);
-
-		Task<bool> isUnderTheLock = _host.InOwnFlow(() => Level.BeginGroupAsync("work", UndoPlaces.Of("r1"), "ada", TestContext.CancellationToken).ContinueWith(
-			_ => Monitor.IsEntered(Level.Tracker.Gate),
-			TestContext.CancellationToken,
-			TaskContinuationOptions.ExecuteSynchronously,
-			TaskScheduler.Default
-		));
-
-		holder.Dispose();
-
-		Assert.IsFalse(await isUnderTheLock.WaitAsync(s_timeout, TestContext.CancellationToken), "Its code would hold up every other author.");
-	}
-
-	[TestMethod]
-	public async Task ThoseWhoWaitForAPlace_GetItInTheirOrder_BeforeOneWhoAsksOnceItIsFree()
-	{
-		TaskCompletionSource firstMayEnd = new(TaskCreationOptions.RunContinuationsAsynchronously);
-		UndoGroup holder = _host.Open("holder", "grace");
-		_ = _host.Write("grace", "r1/a", "0", holder);
-
-		Task first = WriteAsync("ada", "r1/a", "1", firstMayEnd.Task);
-		Task second = WriteAsync("linus", "r1", "2");
-		Task elsewhere = WriteAsync("linus", "r2/a", "3");
-
-		await elsewhere.WaitAsync(s_timeout, TestContext.CancellationToken);
-		Assert.AreEqual("0 - 3", _host.Values);
-
-		holder.Dispose();
-		Assert.IsFalse(IsFree("r1/a"), "The place went to the one who waited for it.");
-
-		firstMayEnd.SetResult();
-		await Task.WhenAll(first, second).WaitAsync(s_timeout, TestContext.CancellationToken);
-
-		Assert.AreEqual("group 2 | group 1 | group 3 | holder", UndoTestHost.Show(Level.UndoSteps));
-		Assert.IsTrue(IsFree("r1"));
-	}
-
-	[TestMethod]
-	public async Task AGroupThatWaits_TakesAllOfItsPlacesAtOnce_AndNoneBefore()
-	{
-		UndoGroup holder = _host.Open("holder", "grace");
-		_ = _host.Write("grace", "r1/a", "0", holder);
-
-		Task waiting = _host.InOwnFlow(async () =>
-		{
-			using UndoGroup group = await Level.BeginGroupAsync("work", UndoPlaces.Of("r1/a", "r2/a"), "ada", TestContext.CancellationToken);
-			Assert.IsFalse(IsFree("r2/a"));
-		});
-
-		Assert.IsTrue(IsFree("r2/a"));
-		Assert.IsFalse(waiting.IsCompleted);
-
-		holder.Dispose();
-		await waiting.WaitAsync(s_timeout, TestContext.CancellationToken);
-	}
-
-	[TestMethod]
-	public async Task AGroupThatWaits_OpensWhenTheRunEnds_AndWhenAChangeLeftTheGroupThatHeldThePlace()
-	{
-		GatedUndoEntry slow = new("slow") { Places = UndoPlaces.Of("r1") };
-		Level.Record(slow);
-
-		Task<UndoResult> undo = _host.InOwnFlow(() => Level.UndoAsync(TestContext.CancellationToken).AsTask());
-		await slow.UndoStarted.WaitAsync(s_timeout, TestContext.CancellationToken);
-
-		Task waiting = WriteAsync("ada", "r1/a", "1");
-		Assert.IsFalse(waiting.IsCompleted);
-
-		slow.ReleaseUndo();
-		await Task.WhenAll(undo, waiting).WaitAsync(s_timeout, TestContext.CancellationToken);
-
-		UndoGroup holder = _host.Open("holder", "grace");
-		_ = _host.Write("grace", "r2/a", "2", holder);
-
-		waiting = WriteAsync("ada", "r2/a", "3");
-		Assert.IsFalse(waiting.IsCompleted);
-
-		Level.RecordBarrier("a reload", UndoPlaces.Of("r2"));
-		await waiting.WaitAsync(s_timeout, TestContext.CancellationToken);
-	}
-
-	[TestMethod]
-	public async Task ACanceledWait_TakesNoPlace_AndLeavesTheFlowInTheGroupAroundIt()
-	{
-		UndoGroup holder = _host.Open("holder", "grace");
-		_ = _host.Write("grace", "r1/a", "0", holder);
-
-		using CancellationTokenSource source = new();
-
-		using (_host.Tracker.BeginGroup("outer", "ada"))
-		{
-			Task<UndoGroup> waiting = Level.BeginGroupAsync("work", UndoPlaces.Of("r1"), "ada", source.Token);
-			await source.CancelAsync();
-
-			_ = await Assert.ThrowsAsync<TaskCanceledException>(() => waiting);
-			Assert.IsTrue(Level.BeginGroupAsync("work", UndoPlaces.Of("r2"), "ada", source.Token).IsCanceled);
-
-			_ = _host.Write(null, "r2/a", "1");
-		}
-
-		holder.Dispose();
-
-		Assert.IsTrue(IsFree("r1"));
-		Assert.AreEqual("outer | holder", UndoTestHost.Show(Level.UndoSteps));
-	}
-
-	[TestMethod]
-	public async Task WhatAFlowRecordsWhileItsGroupWaits_IsNoPartOfTheGroup()
-	{
-		UndoGroup holder = _host.Open("holder", "grace");
-		_ = _host.Write("grace", "r1/a", "0", holder);
-
-		Task<UndoGroup> waiting = Level.BeginGroupAsync("work", UndoPlaces.Of("r1"), "ada", TestContext.CancellationToken);
-		_ = _host.Write("ada", "r2/a", "1");
-
-		Assert.AreEqual("1", UndoTestHost.Show(Level.UndoSteps));
-
-		holder.Dispose();
-
-		using (await waiting.WaitAsync(s_timeout, TestContext.CancellationToken))
-			_ = _host.Write("ada", "r1/a", "2");
-
-		Assert.AreEqual("work | 1 | holder", UndoTestHost.Show(Level.UndoSteps));
-	}
-
-	[TestMethod]
-	public async Task ANestedGroupThatWaited_CollectsForTheOuterOne_WhileThatIsOpen()
-	{
-		UndoGroup holder = _host.Open("holder", "grace");
-		_ = _host.Write("grace", "r1/a", "0", holder);
-
-		using (_host.Tracker.BeginGroup("outer", "ada"))
-		{
-			Task<UndoGroup> waiting = Level.BeginGroupAsync("inner", UndoPlaces.Of("r1"), author: null, TestContext.CancellationToken);
-			holder.Dispose();
-
-			using UndoGroup inner = await waiting.WaitAsync(s_timeout, TestContext.CancellationToken);
-			Assert.IsTrue(inner.IsNested);
-
-			_ = _host.Write(null, "r1/a", "1");
-		}
-
-		Assert.AreEqual("outer | holder", UndoTestHost.Show(Level.UndoSteps));
-	}
 
 	[TestMethod]
 	public async Task AFlowThatEntersAGroup_RecordsIntoIt_UntilTheHandleEnds()
@@ -328,7 +151,6 @@ public sealed class UndoGroupWaitTests
 	[TestMethod]
 	[DataRow("reverted")]
 	[DataRow("ended in another flow")]
-	[DataRow("waited for and canceled")]
 	[DataRow("left open")]
 	[DataRow("ended after the handle")]
 	[DataRow("ended before another one opened")]
@@ -341,19 +163,7 @@ public sealed class UndoGroupWaitTests
 
 		using (import.Enter())
 		{
-			if (inside == "waited for and canceled")
-			{
-				using UndoGroup holder = _host.Open("holder", "grace");
-				_ = _host.Write("grace", "r1/a", "held", holder);
-
-				using CancellationTokenSource source = new();
-				Task<UndoGroup> waiting = Level.BeginGroupAsync("waiting", UndoPlaces.Of("r1"), cancellationToken: source.Token);
-
-				await source.CancelAsync();
-				_ = await Assert.ThrowsAsync<OperationCanceledException>(() => waiting);
-			}
-			else
-				await OpenInsideAsync();
+			await OpenInsideAsync();
 		}
 
 		if (inside == "ended after the handle")

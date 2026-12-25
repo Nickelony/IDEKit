@@ -3,8 +3,8 @@ using System.Diagnostics.CodeAnalysis;
 namespace Nickelony.Toolkit.Undo.Tests;
 
 /// <summary>
-/// Covers the moment in which a place goes from one holder to the next, with a group of another author that waits for it: the
-/// group opens when nobody holds the place any more, and never while one call hands it on.
+/// Covers the moment in which a place goes from one holder to the next, with a host that asks for it again at each
+/// <see cref="UndoHistory.Changed"/>: it gets the place when nobody holds it any more, and never while one call hands it on.
 /// </summary>
 [TestClass]
 [SuppressMessage("Reliability", "CA2025:Ensure tasks using 'IDisposable' instances complete before the instances are disposed", Justification = "Each test awaits its calls.")]
@@ -112,11 +112,30 @@ public sealed class UndoHandoverTests
 
 		void See(bool isExpected)
 		{
-			waiting ??= host.InOwnFlow(() => host.Level.BeginGroupAsync("waiting", UndoPlaces.Of(Cell, Mark), "zoe"));
+			waiting ??= WaitAsync(host);
 
 			expected.Add(isExpected);
 			seen.Add(IsOpen(host));
 		}
+	}
+
+	/// <summary>Waits for the place as a host does, which asks again whenever the history has changed.</summary>
+	private static Task<UndoGroup> WaitAsync(UndoTestHost host)
+	{
+		TaskCompletionSource<UndoGroup> opened = new();
+
+		host.Level.Changed += (_, _) => Ask();
+		Ask();
+
+		return opened.Task;
+
+		void Ask()
+		{
+			if (!opened.Task.IsCompleted && host.InOwnFlow(TryOpen) is { } group)
+				opened.SetResult(group);
+		}
+
+		UndoGroup? TryOpen() => host.Level.TryBeginGroup("waiting", UndoPlaces.Of(Cell, Mark), out UndoGroup? group, out _, "zoe") ? group : null;
 	}
 
 	private static bool IsOpen(UndoTestHost host) => host.InOwnFlow(() =>

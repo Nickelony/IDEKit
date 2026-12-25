@@ -175,27 +175,14 @@ the old state and an undo of another flow then changes the places, or a barrier 
 nowhere, and the history ends at the places as after a barrier. A record of someone else is not refused there,
 because it says what already happened.
 
-An author who would rather wait calls `BeginGroupAsync`, which opens the group once the places are free:
+An author who would rather wait asks again after `UndoHistory.Changed`, which is also raised when a holder
+ends without a step. A host that shows who works where reads the places again then too.
 
-```csharp
-using UndoGroup group = await level.BeginGroupAsync("Light room 3", UndoPlaces.Of("rooms/3"), "grace", token);
-
-LightRoom(3);
-```
-
-- **Those who wait for a place get it in their order,** before one who asks for it once it is free. One who
-  still waits for another place as well is passed over.
-- **An undo that waits for another undo has no place in that order.** A group that waits for the same place
-  can open first, also when it asked later. The undo is then refused, and `UndoResult.BlockingStep` names the
-  group.
-- **Name all places in one call,** or pass a token with a time limit. Two authors who each hold a place and
-  wait for the place of the other wait forever, and so does a command that waits for the work of another
-  author who needs a place that the group of the command holds.
-- **A method that passes the call on returns its task** and is not `async`, or its caller enters the group
-  with `UndoGroup.Enter`.
-
-A host that shows who works where reads the places again after `UndoHistory.Changed`, which is also raised
-when a holder ends without a step.
+- **Subscribe to `Changed` before the first question,** or the place can become free between the two, and
+  nothing tells it any more.
+- **Name all places in one call,** and give the wait a time limit. Two authors who each hold a place and wait
+  for the place of the other wait forever, and so does a command that waits for the work of another author who
+  needs a place that the group of the command holds.
 
 These calls are also what protects a change against a run. A history takes in a plain record at any time, and
 while an entry works at the same place, it cannot tell which of the two came first, so it counts the record as
@@ -255,7 +242,7 @@ group of the flow.
   or into the outer group that the closed one had joined, as long as that one is open. When the outer group
   ends before a nested one, what comes later goes to the nested one, as a step of its own.
 - **A nested group holds what it took until its own end.** After a `Clear`, a group still holds the places
-  that it took with `TryBeginGroup` or `BeginGroupAsync`.
+  that it took with `TryBeginGroup`.
 
 ## Taking a group back
 

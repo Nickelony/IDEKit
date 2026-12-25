@@ -139,44 +139,11 @@ public sealed class UndoHostCodeTests
 		Assert.AreEqual(string.Empty, string.Join(", ", _calls.Where(call => !call.Value).Select(call => call.Key)));
 	}
 
-	/// <summary>What a flow awaits, and what another thread does that ends the wait.</summary>
-	private static readonly Dictionary<string, Func<UndoHistory, (Func<Task> WaitAsync, Action End)>> s_waits = new()
+	/// <summary>What another thread does that ends the wait of an undo behind another one.</summary>
+	private static readonly Dictionary<string, Action<GatedUndoEntry, CancellationTokenSource>> s_waits = new()
 	{
-		["end of a group"] = history => WaitForGroup(history, Take(history, "others", "grace").Dispose),
-		["end of a capture"] = history => WaitForGroup(history, history.BeginCapture(Slider(() => 1, _ => { })).EndUnchanged),
-		["end of a save"] = history =>
-		{
-			Assert.IsTrue(history.TryBeginSave("save", out UndoSaveHandle? save, out _));
-			return WaitForGroup(history, save.EndReading);
-		},
-		["end of an undo"] = history =>
-		{
-			GatedUndoEntry entry = new("slow");
-			history.Record(entry);
-			_ = history.UndoAsync().AsTask();
-
-			return WaitForGroup(history, entry.ReleaseUndo);
-		},
-		["clear"] = history =>
-		{
-			history.Record(new RecordingUndoEntry("1"), history.Tracker.BeginGroup("others", "grace"));
-			return WaitForGroup(history, history.Clear);
-		},
-		["cancellation"] = history =>
-		{
-			CancellationTokenSource source = new();
-			_ = Take(history, "others", "grace");
-
-			return (() => Assert.ThrowsAsync<OperationCanceledException>(() => history.BeginGroupAsync("work", UndoPlaces.Everything, "ada", source.Token)), source.Cancel);
-		},
-		["undo behind another one"] = history =>
-		{
-			GatedUndoEntry entry = new("slow");
-			history.Record(entry);
-			_ = history.UndoAsync().AsTask();
-
-			return (() => history.UndoAsync().AsTask(), entry.ReleaseUndo);
-		},
+		["end of the other undo"] = (entry, _) => entry.ReleaseUndo(),
+		["cancellation"] = (_, source) => source.Cancel(),
 	};
 
 	public static IEnumerable<object[]> Waits => s_waits.Keys.Select(wait => new object[] { wait });
@@ -189,11 +156,16 @@ public sealed class UndoHostCodeTests
 		UndoHistory history = new UndoTracker().CreateHistory("level");
 		LockedQueueContext context = new(Paint);
 
-		(Func<Task> waitAsync, Action end) = s_waits[wait](history);
-		Task waiting = context.Run(waitAsync);
+		using CancellationTokenSource stop = new();
+		GatedUndoEntry entry = new("slow");
+
+		history.Record(entry);
+		_ = history.UndoAsync(Token).AsTask();
+
+		Task waiting = context.Run(() => history.UndoAsync(stop.Token).AsTask());
 		Assert.IsFalse(waiting.IsCompleted);
 
-		await Task.Run(end, Token).WaitAsync(TestPolling.DefaultTimeout, Token);
+		await Task.Run(() => s_waits[wait](entry, stop), Token).WaitAsync(TestPolling.DefaultTimeout, Token);
 		await waiting.WaitAsync(TestPolling.DefaultTimeout, Token);
 
 		Assert.IsGreaterThan(0, context.PostCount);
@@ -207,15 +179,6 @@ public sealed class UndoHostCodeTests
 			_ = history.UndoAsync(source.Token).AsTask();
 			source.Cancel();
 		}
-	}
-
-	private static (Func<Task> WaitAsync, Action End) WaitForGroup(UndoHistory history, Action end) =>
-		(async () => (await history.BeginGroupAsync("work", UndoPlaces.Everything, "ada")).Dispose(), end);
-
-	private static UndoGroup Take(UndoHistory history, string description, string author)
-	{
-		Assert.IsTrue(history.TryBeginGroup(description, UndoPlaces.Everything, out UndoGroup? group, out _, author));
-		return group;
 	}
 
 	// ---- What the host throws.

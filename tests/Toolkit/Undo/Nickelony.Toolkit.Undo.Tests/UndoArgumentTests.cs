@@ -29,7 +29,6 @@ public sealed class UndoArgumentTests
 		["Record"] = host => host.Level.Record(null!),
 		["TryAmendNewest, entry"] = host => host.Level.TryAmendNewest(null!, s_do),
 		["TryBeginGroup, places"] = host => host.Level.TryBeginGroup("x", null!, out _, out _),
-		["BeginGroupAsync, places"] = host => _ = host.Level.BeginGroupAsync("x", null!),
 		["RecordBarrier, places"] = host => host.Level.RecordBarrier("x", null!),
 		["Discard, step"] = host => host.Level.Discard(null!, "x"),
 		["UndoAsync, step"] = host => _ = host.Level.UndoAsync(null!),
@@ -77,7 +76,6 @@ public sealed class UndoArgumentTests
 			host.Tracker.RecordSpanning(new RecordingUndoEntry("x"), [host.Level, new UndoTracker().CreateHistory("x")]),
 
 		["TryBeginGroup"] = host => host.Level.TryBeginGroup(" ", s_places, out _, out _),
-		["BeginGroupAsync"] = host => _ = host.Level.BeginGroupAsync(" ", s_places),
 		["TryBeginSave"] = host => host.Level.TryBeginSave(" ", out _, out _),
 		["RecordBarrier"] = host => host.Level.RecordBarrier(" "),
 		["BeginCapture"] = host => host.Level.BeginCapture(Capture(host) with { Description = " " }),

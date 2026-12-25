@@ -247,12 +247,19 @@ internal sealed class StressTestHost : IDisposable
 		int cell = random.Next(FakeStressDocument.CellCount);
 		string name = CreateName("typing");
 
+		bool waits = random.Next(2) == 0;
 		UndoGroup? holder;
 
-		if (random.Next(2) == 0)
-			holder = await Histories[history].BeginGroupAsync(name, PlaceOf(cell), author);
-		else if (!Histories[history].TryBeginGroup(name, PlaceOf(cell), out holder, out _, author))
-			return;
+		using (FakePlaceWaiter waiter = new(Histories[history]))
+		{
+			while (!Histories[history].TryBeginGroup(name, PlaceOf(cell), out holder, out _, author))
+			{
+				if (!waits)
+					return;
+
+				await waiter.WaitForChangeAsync();
+			}
+		}
 
 		using (holder)
 		{
@@ -280,21 +287,7 @@ internal sealed class StressTestHost : IDisposable
 			int[] cells = [.. Enumerable.Range(0, FakeStressDocument.CellCount).OrderBy(_ => random.Next()).Take(random.Next(12) == 0 ? FakeStressDocument.CellCount : 1 + random.Next(2))];
 			UndoPlaces places = cells.Length == FakeStressDocument.CellCount ? UndoPlaces.Everything : UndoPlaces.Union([.. cells.Select(PlaceOf)]);
 
-			if (random.Next(3) == 0)
-			{
-				// Two workers can wait for each other here, so the wait has an end.
-				using CancellationTokenSource source = new(TimeSpan.FromMilliseconds(random.Next(4)));
-
-				try
-				{
-					groups.Add(await Histories[history].BeginGroupAsync(name, places, author, source.Token));
-				}
-				catch (OperationCanceledException)
-				{
-					continue;
-				}
-			}
-			else if (Histories[history].TryBeginGroup(name, places, out UndoGroup? group, out UndoStep? holder, author))
+			if (Histories[history].TryBeginGroup(name, places, out UndoGroup? group, out UndoStep? holder, author))
 				groups.Add(group);
 			else
 			{
