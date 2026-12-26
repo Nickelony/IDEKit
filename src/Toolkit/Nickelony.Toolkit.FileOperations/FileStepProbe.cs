@@ -74,6 +74,31 @@ internal sealed class FileStepProbe(
 		return null;
 	}
 
+	/// <summary>
+	/// Reads the original of each copy that the steps delete, with <see langword="null"/> for one that no longer gives the
+	/// copy.
+	/// </summary>
+	/// <param name="steps">The steps, of which only those of an undo delete a copy.</param>
+	internal IReadOnlyList<(string SourcePath, CopiedContent? Content)> CaptureSources(IReadOnlyList<FileOperationStep> steps) =>
+	[
+		.. from step in steps
+		   where step is { Kind: FileOperationStepKind.Delete, Copied: not null }
+		   select (step.Copied.SourcePath, step.Copied.CaptureForAnotherCopy(fileSystem, step.TargetPath)),
+	];
+
+	/// <summary>Finds an original that no longer gives the copy that an undo deleted.</summary>
+	/// <param name="sources">The originals as <see cref="CaptureSources"/> read them.</param>
+	internal FileStepIssue? FindChangedSource(IReadOnlyList<(string SourcePath, CopiedContent? Content)> sources)
+	{
+		foreach ((string path, CopiedContent? content) in sources)
+		{
+			if (content?.IsUnchanged(fileSystem) != true)
+				return InTheWay(messages.CopyChangedFormat, path);
+		}
+
+		return null;
+	}
+
 	private FileForecast Foresee(FileForecast files, FileOperationStep step)
 	{
 		return step switch

@@ -312,11 +312,11 @@ public sealed class FileOperationService
 			return;
 		}
 
-		FileOperationEntryTracker? groupEntries = History.Tracker.CurrentGroup is null ? null : _entries;
+		bool isInGroup = History.Tracker.CurrentGroup is not null;
 		FileStepProbe probe = new(_fileSystem, _trash, pathComparison, Messages);
 
 		// An undo goes on without an entry of a group whose item is gone, so each item has its own.
-		using UndoGroup? group = items.Count > 1 && groupEntries is null ? History.Tracker.BeginGroup(plan.Label, author) : null;
+		using UndoGroup? group = items.Count > 1 && !isInGroup ? History.Tracker.BeginGroup(plan.Label, author) : null;
 
 		foreach ((FileOperationPlan item, FileOperationPlan inverse) in items.Zip(inverses))
 		{
@@ -327,7 +327,8 @@ public sealed class FileOperationService
 				probe,
 				tracker: History.Tracker,
 				changed: RaiseFoldersChanged,
-				groupEntries,
+				_entries,
+				isInGroup,
 				pathComparison,
 				places: FileOperationPlaces.Of(item.Steps, pathComparison),
 				Messages

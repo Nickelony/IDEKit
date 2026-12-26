@@ -76,7 +76,7 @@ public sealed class UndoTakeBackTests
 	}
 
 	[TestMethod]
-	[DataRow("no redo", "one of them has no way back.")]
+	[DataRow("no redo", "one of them has no way back. What else stays as it is now: last.")]
 	[DataRow("check", "last: The disk is gone.")]
 	[DataRow("throws", "The disk is full.")]
 	public async Task AnEntryThatCannotRunBack_LeavesAFailure(string reason, string expected)
@@ -110,6 +110,24 @@ public sealed class UndoTakeBackTests
 		Assert.HasCount(reason == "throws" ? 1 : 0, faults);
 		Assert.AreEqual("the failed undo of \"step\"", history.BarrierDescription);
 		Assert.IsFalse(history.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task AnEntryThatCannotRunBack_NamesWhatStaysWithIt()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		using (history.Tracker.BeginGroup("step"))
+		{
+			history.Record(new RecordingUndoEntry("first") { UndoFailure = new UndoRefusedException(UndoReadiness.Blocked("busy")) });
+			history.Record(new RecordingUndoEntry("second") { RedoReadiness = UndoReadiness.Blocked("The disk is gone.") });
+			history.Record(new RecordingUndoEntry("third"));
+			history.Record(new RecordingUndoEntry("fourth"));
+		}
+
+		UndoResult result = await history.UndoAsync(TestContext.CancellationToken);
+
+		Assert.EndsWith("second: The disk is gone. What else stays as it is now: third, fourth.", result.Message);
 	}
 
 	// An undo that ends in the middle of a capture knows the state before it, and nothing knows the way back to the state after it.

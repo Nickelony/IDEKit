@@ -216,6 +216,10 @@ internal sealed class UndoStepRunner(
 			obstacle = await TurnBackAsync(change).ConfigureAwait(true);
 
 		_isTakenBack = obstacle is null;
+
+		if (_ran.Count > 0)
+			obstacle += $" What else stays as it is now: {UndoStep.NameParts(_ran.Select(change => change.Description))}.";
+
 		return _isTakenBack ? refusal : FailHalfway(refusal.MessageWith($"What ran before it could not be taken back: {obstacle}"), exception);
 	}
 

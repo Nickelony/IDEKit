@@ -103,6 +103,8 @@ ends as `Failed` and the step is lost only when one of them cannot run back:
   write over that change or into another document.
 - A capture of the group has another entry in its middle, for which only the way of an undo is known.
 
+The message of the failure names the parts that stay as the run left them.
+
 A step can leave the history meanwhile for a reason elsewhere, such as a barrier at another place. What ran
 runs back all the same, and the message of the refusal then says that the step is gone.
 

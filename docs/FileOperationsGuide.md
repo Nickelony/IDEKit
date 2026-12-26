@@ -200,6 +200,9 @@ that command.
   `Incomplete` with a message that names the missing item. When all items are gone, the undo is refused and
   the history drops the step. An item that is only in the way, such as one in use, still refuses the whole
   step, and when one item fails in the middle, the items before it go back.
+- **A copy goes back only as it was.** An undo that stops in the middle, such as at a copy with unsaved text, copies the
+  items again whose copies it deleted. An original that was edited since gives another copy, so the undo then ends as
+  `Failed` and names what is gone. A redo that the user asks for copies what the original holds by then.
 - **An entry names its paths.** They are the [places](UndoAuthorsGuide.md#choosing-places) of the step, and a
   folder covers what it holds, so an author can undo a rename while a later operation of another author
   touched other paths.

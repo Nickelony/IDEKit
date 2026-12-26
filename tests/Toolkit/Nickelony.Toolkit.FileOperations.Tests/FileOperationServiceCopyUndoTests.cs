@@ -153,6 +153,70 @@ public sealed class FileOperationServiceCopyUndoTests
 		Assert.IsTrue(File.Exists(PathOf("target/file.txt")));
 	}
 
+	[TestMethod]
+	[DataRow("source/two.txt", "source")]
+	[DataRow("other.txt", "other.txt")]
+	public async Task UndoAsync_WhereACopyIsVetoed_FailsRatherThanCopyAnOriginalThatChanged(string changed, string named)
+	{
+		Write("other.txt", "other");
+		await CopyAsync("single.txt", "source", "other.txt");
+		Write(changed, NewerText);
+		Veto(FileOperationStepKind.Delete, "single.txt");
+
+		UndoResult undo = await _service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Failed, undo.Outcome, undo.Message);
+		Assert.Contains($"\"{named}\" changed after it was copied.", undo.Message);
+		Assert.IsFalse(File.Exists(PathOf($"target/{changed}")));
+		Assert.AreEqual("single", Read("target/single.txt"));
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_WhereACopyIsVetoed_FailsWhenTheOriginalChangesAfterTheCopyWentAway()
+	{
+		await CopyAsync("single.txt", "source");
+
+		_participant.Refusal = step =>
+		{
+			if (Path.GetFileName(step.TargetPath) != "single.txt")
+				return null;
+
+			Write("source/one.txt", NewerText);
+			return "vetoed";
+		};
+
+		Assert.AreEqual(UndoOutcome.Failed, (await _service.History.UndoAsync()).Outcome);
+		Assert.IsFalse(Directory.Exists(PathOf("target/source")));
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_WhereACopyIsVetoed_BringsTheOthersBackAndTheNextRunsAreOrdinaryOnes()
+	{
+		await CopyAsync("single.txt", "source");
+		Veto(FileOperationStepKind.Delete, "single.txt");
+
+		Assert.AreEqual(UndoOutcome.Refused, (await _service.History.UndoAsync()).Outcome);
+		Assert.AreEqual("one", Read("target/source/one.txt"));
+
+		_participant.Refusal = _ => null;
+		Assert.AreEqual(UndoOutcome.Applied, (await _service.History.UndoAsync()).Outcome);
+
+		Veto(FileOperationStepKind.Copy, "source");
+		Assert.AreEqual(UndoOutcome.Refused, (await _service.History.RedoAsync()).Outcome);
+		Assert.IsFalse(File.Exists(PathOf("target/single.txt")));
+
+		// A redo that the user asks for copies what the original holds by then.
+		_participant.Refusal = _ => null;
+		Write("single.txt", NewerText);
+		UndoResult redo = await _service.History.RedoAsync();
+
+		Assert.AreEqual(UndoOutcome.Applied, redo.Outcome, redo.Message);
+		Assert.AreEqual(NewerText, Read("target/single.txt"));
+	}
+
+	private void Veto(FileOperationStepKind kind, string name) =>
+		_participant.Refusal = step => step.Kind == kind && Path.GetFileName(step.TargetPath) == name ? "vetoed" : null;
+
 	private string PathOf(string relative) => LocalPath.Normalize(Path.Combine(_directory.Path, relative));
 
 	private string Read(string relative) => File.ReadAllText(PathOf(relative));

@@ -33,6 +33,10 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </list>
 /// </para>
 /// <para>
+/// A redo copies its source as it is then. When a later entry stops an undo, the same call only has to bring back the copy
+/// that the undo deleted, so it is refused once the source gives another one, and the history reports a failure.
+/// </para>
+/// <para>
 /// All checks of a step run before its first entry does, so a check judges the disk as the entries before this one will
 /// leave it, which a <see cref="FileForecast"/> tells. An entry of another kind can tell nothing. In a group, this entry
 /// therefore notes what is in its way when the step ends (<see cref="NoteStepEnd"/>): that belongs to the step, and such an
@@ -53,14 +57,21 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IForeseeableFileChang
 	private readonly FileStepProbe _probe;
 	private readonly UndoTracker _tracker;
 	private readonly Action<FileOperationResult> _changed;
-	private readonly FileOperationEntryTracker? _groupEntries;
+	private readonly FileOperationEntryTracker _entries;
+	private readonly bool _isInGroup;
 	private readonly LocalPathComparisonPolicy _pathComparison;
 	private readonly FileOperationMessages _messages;
 
 	private FileOperationPlan _inverse;
 
-	// What was in the way of the next undo or redo when the step ended, or null while it has not ended.
+	// What was in the way of the next undo or redo when the step of a group ended, or null while it has not ended.
 	private HashSet<FileStepIssue>? _ownIssues;
+
+	// Whether the entry ran in a run that has not ended, so the next call takes that back. After that call, everything is as before the run.
+	private bool _isBackNext;
+
+	// The originals of the copies that the last undo deleted.
+	private IReadOnlyList<(string SourcePath, CopiedContent? Content)> _sources = [];
 
 	/// <param name="forward">The steps that ran, which a redo runs again.</param>
 	/// <param name="inverse">The steps that take them back.</param>
@@ -68,10 +79,8 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IForeseeableFileChang
 	/// <param name="probe">Finds what keeps the steps from running.</param>
 	/// <param name="tracker">The tracker of the history, which tells what runs before this entry.</param>
 	/// <param name="changed">Receives the result of each undo and redo.</param>
-	/// <param name="groupEntries">
-	/// The tracker that tells when a step ended, for an entry of a group, or <see langword="null"/> for one that is a step of
-	/// its own.
-	/// </param>
+	/// <param name="entries">The tracker that tells when a step ended.</param>
+	/// <param name="isInGroup">Whether entries of others can be in the same step.</param>
 	/// <param name="pathComparison">The policy that compares the paths.</param>
 	/// <param name="places">What the steps change.</param>
 	/// <param name="messages">The texts of the refusals.</param>
@@ -82,7 +91,8 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IForeseeableFileChang
 		FileStepProbe probe,
 		UndoTracker tracker,
 		Action<FileOperationResult> changed,
-		FileOperationEntryTracker? groupEntries,
+		FileOperationEntryTracker entries,
+		bool isInGroup,
 		LocalPathComparisonPolicy pathComparison,
 		UndoPlaces places,
 		FileOperationMessages messages
@@ -94,7 +104,8 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IForeseeableFileChang
 		_probe = probe;
 		_tracker = tracker;
 		_changed = changed;
-		_groupEntries = groupEntries;
+		_entries = entries;
+		_isInGroup = isInGroup;
 		_pathComparison = pathComparison;
 		_messages = messages;
 
@@ -117,31 +128,41 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IForeseeableFileChang
 	public async ValueTask UndoAsync(CancellationToken cancellationToken)
 	{
 		await RunAsync(_inverse, whileHeld: null, cancellationToken).ConfigureAwait(false);
+		_isBackNext = !_isBackNext;
 		AwaitStepEnd();
 	}
 
 	public async ValueTask RedoAsync(CancellationToken cancellationToken)
 	{
 		await RunAsync(_forward, whileHeld: NoteRedo, cancellationToken).ConfigureAwait(false);
+		_isBackNext = !_isBackNext;
 		AwaitStepEnd();
 	}
 
 	public FileForecast Foresee(FileForecast files, bool isRedo) => _probe.Foresee(files, GetSteps(isRedo));
 
-	public void Dispose() => _groupEntries?.Remove(this);
+	public void Dispose() => _entries.Remove(this);
 
 	/// <summary>
 	/// Notes the state of the disk once the step of the entry was recorded, undone or redone as a whole.
 	/// </summary>
 	/// <param name="isUndone">Whether the step was undone, so a redo comes next.</param>
-	internal void NoteStepEnd(bool isUndone) => _ownIssues = [.. _probe.FindIssues(GetSteps(isRedo: isUndone), new FileForecast(_pathComparison))];
+	internal void NoteStepEnd(bool isUndone)
+	{
+		_isBackNext = false;
+		_sources = [];
+
+		// The issues are for the check beside an entry of another kind, and to find them reads a whole folder.
+		if (_isInGroup)
+			_ownIssues = [.. _probe.FindIssues(GetSteps(isRedo: isUndone), new FileForecast(_pathComparison))];
+	}
 
 	private IReadOnlyList<FileOperationStep> GetSteps(bool isRedo) => (isRedo ? _forward : _inverse).Steps;
 
 	private void AwaitStepEnd()
 	{
 		_ownIssues = null;
-		_groupEntries?.Add(this);
+		_entries.Add(this);
 	}
 
 	// The undo reverts the steps as they ran this time: a redone copy is a new set of files, and the trash gave a redone delete another token.
@@ -191,17 +212,22 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IForeseeableFileChang
 			blocked ??= issue.Readiness;
 		}
 
-		return blocked ?? _probe.FindHeld(steps, files)?.Readiness ?? UndoReadiness.Ready;
+		return blocked
+			?? _probe.FindHeld(steps, files)?.Readiness
+			?? (_isBackNext ? _probe.FindChangedSource(_sources)?.Readiness : null)
+			?? UndoReadiness.Ready;
 	}
 
 	// The run in front of this one may have changed what the check of the history read, such as a file that it moved into a copy, so the check is
 	// made again once the run is held. The entries before this one ran by then, so nothing is left that one of them would put right.
-	private void ThrowUnlessReady(FileOperationPlan plan)
+	private void PrepareSteps(FileOperationPlan plan)
 	{
 		FileForecast nothingAhead = new(_pathComparison);
 
 		if (Judge(plan.Steps, nothingAhead, _probe.FindIssues(plan.Steps, nothingAhead)) is { Kind: not UndoReadinessKind.Ready } refusal)
 			throw new UndoRefusedException(refusal);
+
+		_sources = _probe.CaptureSources(plan.Steps);
 	}
 
 	private async Task RunAsync(FileOperationPlan plan, Action<FileOperationResult>? whileHeld, CancellationToken cancellationToken)
@@ -212,7 +238,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IForeseeableFileChang
 			throw new UndoRefusedException(UndoReadiness.Blocked(FileOperationRunner.ReentryMessage));
 
 		FileOperationResult result = await _runner
-			.RunAsync(plan, cancellationToken, whileHeld, beforeSteps: () => ThrowUnlessReady(plan))
+			.RunAsync(plan, cancellationToken, whileHeld, beforeSteps: () => PrepareSteps(plan))
 			.ConfigureAwait(false);
 
 		_changed(result);

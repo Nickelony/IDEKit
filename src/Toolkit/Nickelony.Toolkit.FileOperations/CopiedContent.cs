@@ -65,6 +65,34 @@ internal sealed class CopiedContent(string sourcePath)
 	internal string? Delete(IWritableFileTreeFileSystem fileSystem, string path, string counterpart) =>
 		Delete(fileSystem, path, counterpart, relativePath: string.Empty);
 
+	/// <summary>Reads what the original holds now, when another copy of it would be what the copy is.</summary>
+	/// <param name="fileSystem">The file system that holds both items.</param>
+	/// <param name="path">The copy.</param>
+	/// <returns>What the original holds, or <see langword="null"/> when another copy would be a different one.</returns>
+	internal CopiedContent? CaptureForAnotherCopy(IWritableFileTreeFileSystem fileSystem, string path)
+	{
+		try
+		{
+			CopiedContent original = Capture(fileSystem, SourcePath);
+			CopiedContent copy = Capture(fileSystem, path);
+
+			return original.HasItemsOf(copy, isSame: file => fileSystem.HasSameContent(Path.Join(SourcePath, file), Path.Join(path, file))) ? original : null;
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			return null;
+		}
+	}
+
+	/// <summary>Whether the item that was read is still as it was.</summary>
+	/// <param name="fileSystem">The file system that holds the item.</param>
+	internal bool IsUnchanged(IWritableFileTreeFileSystem fileSystem) => HasItemsOf(Capture(fileSystem, SourcePath), isSame: _ => false);
+
+	private bool HasItemsOf(CopiedContent other, Func<string, bool> isSame) =>
+		_folders.SetEquals(other._folders)
+		&& _files.Count == other._files.Count
+		&& _files.All(file => other._files.TryGetValue(file.Key, out FileState state) && (state == file.Value || isSame(file.Key)));
+
 	private void AddAll(IWritableFileTreeFileSystem fileSystem, string path, string relativePath)
 	{
 		bool isFolder = fileSystem.DirectoryExists(path);
