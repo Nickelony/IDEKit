@@ -200,9 +200,10 @@ that command.
   `Incomplete` with a message that names the missing item. When all items are gone, the undo is refused and
   the history drops the step. An item that is only in the way, such as one in use, still refuses the whole
   step, and when one item fails in the middle, the items before it go back.
-- **A copy goes back only as it was.** An undo that stops in the middle, such as at a copy with unsaved text, copies the
-  items again whose copies it deleted. An original that was edited since gives another copy, so the undo then ends as
-  `Failed` and names what is gone. A redo that the user asks for copies what the original holds by then.
+- **A copy goes back only as it was.** An undo that stops in the middle, such as at a copy with unsaved text,
+  copies the items again whose copies it deleted. An original that was edited since gives another copy, so the
+  undo then ends as `Failed` and names what is gone. A redo that the user asks for copies what the original
+  holds by then.
 - **An entry names its paths.** They are the [places](UndoAuthorsGuide.md#choosing-places) of the step, and a
   folder covers what it holds, so an author can undo a rename while a later operation of another author
   touched other paths.
@@ -222,11 +223,11 @@ that command.
   its own delete. A file that another program changes in the middle stays with the folders above it, the undo
   is refused, and a later one takes the rest. Only a write in the moment between the last look at a file and
   its delete goes unseen, because no system offers the two as one call.
-- **The undo of a creation can be blocked.** It deletes only an empty item, so the entry blocks it while the file has
-  content or the folder holds something else, and runs once that is gone. The undo of a command that created and filled
-  a file with two tools empties it only in a document that is open for it, so the message asks to close that document.
-  One [workspace edit](DocumentViewsEditsGuide.md#undoing-an-edit-across-files) that does both goes back with the document
-  open.
+- **The undo of a creation can be blocked.** It deletes only an empty item, so the entry blocks it while the
+  file has content or the folder holds something else, and runs once that is gone. The undo of a command that
+  created and filled a file with two tools empties it only in a document that is open for it, so the message
+  asks to close that document. One [workspace edit](DocumentViewsEditsGuide.md#undoing-an-edit-across-files)
+  that does both goes back with the document open.
 - **A step is checked as a whole before its first entry runs.** An operation can build on another entry of its group, such
   as the rename of a file that the group created or edited. So each check judges the disk as the entries before it will
   leave it, which a [`FileForecast`](LocalPathsGuide.md#what-a-step-will-leave) tells. The operations, the workspace
