@@ -29,9 +29,9 @@ public enum UndoOutcome
 	Refused = 3,
 
 	/// <summary>
-	/// An entry threw an exception other than a refusal or the cancellation that the token asked for, or one that ran
-	/// before a refusal could not run back, so the step is dropped and every history it was on gets a barrier at the
-	/// places of the step.
+	/// An entry threw an exception other than a refusal or the cancellation that the token asked for, and no check of its
+	/// content says that nothing changed, or an entry that ran before a refusal could not run back, so the step is
+	/// dropped and every history it was on gets a barrier at the places of the step.
 	/// </summary>
 	Failed = 4,
 

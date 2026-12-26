@@ -98,6 +98,34 @@ public sealed class UndoCommandSetRefusalTests
 	}
 
 	[TestMethod]
+	public async Task AStepWhoseUndoThrowsBeforeItChangesAnything_CanBeDiscarded()
+	{
+		using var commands = new UndoCommandSet(_tracker);
+		CommandRunner runner = CreateRunner(commands);
+
+		_level.Record(Entry("floor", "floor"));
+
+		_level.Record(
+			UndoEntryFactory.Create(
+				"walls",
+				() => throw new IOException("The file cannot be written."),
+				() => { },
+				UndoPlaces.Of("walls"),
+				checkUndo: () => UndoReadiness.Ready,
+				checkRedo: () => UndoReadiness.Ready
+			)
+		);
+
+		await RunAsync(runner, UndoCommandSet.UndoCommandId);
+
+		Assert.HasCount(2, _level.UndoSteps);
+		Assert.AreEqual(CommandRunOutcome.Completed, (await RunAsync(runner, UndoCommandSet.DiscardStepCommandId)).Outcome);
+
+		await RunAsync(runner, UndoCommandSet.UndoCommandId);
+		Assert.AreSequenceEqual(["undo floor"], _log);
+	}
+
+	[TestMethod]
 	public async Task AStepBlockedInAnotherHistory_IsUndoneHereAlone()
 	{
 		using var commands = new UndoCommandSet(_tracker);

@@ -398,6 +398,97 @@ public sealed class UndoTakeBackTests
 	}
 
 	[TestMethod]
+	[DataRow(false, false, false)]
+	[DataRow(true, false, false)]
+	[DataRow(false, true, false)]
+	[DataRow(true, true, false)]
+	[DataRow(false, false, true)]
+	[DataRow(true, false, true)]
+	public async Task AnExceptionOfTheFirstEntry_IsARefusal_WhenItsCheckFindsNothingChanged(bool redo, bool isInAGroup, bool isTimeLimit)
+	{
+		List<Exception> faults = [];
+		UndoHistory history = new UndoTracker(reportFault: faults.Add).CreateHistory("document");
+		Exception failure = isTimeLimit ? new OperationCanceledException("The disk is full.") : new IOException("The disk is full.");
+
+		RecordingUndoEntry entry = new("move") { ChecksContent = true };
+		history.Record(new RecordingUndoEntry("older"));
+
+		using (isInAGroup ? history.Tracker.BeginGroup("step") : null)
+		{
+			history.Record(redo ? entry : new RecordingUndoEntry("other"));
+			history.Record(redo ? new RecordingUndoEntry("other") : entry);
+		}
+
+		if (redo)
+		{
+			_ = await history.UndoAsync(TestContext.CancellationToken);
+
+			if (!isInAGroup)
+				_ = await history.UndoAsync(TestContext.CancellationToken);
+		}
+
+		history.MarkSaved();
+		entry.UndoFailure = entry.RedoFailure = failure;
+
+		UndoResult result = await RunAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("The disk is full.", result.Message);
+		Assert.AreEqual(isInAGroup ? "step" : "move", result.Step?.Description);
+		Assert.AreSame(failure, faults.Single());
+		Assert.IsNull(history.BarrierDescription);
+		Assert.IsFalse(history.IsDirty);
+
+		entry.UndoFailure = entry.RedoFailure = null;
+		Assert.AreEqual(UndoOutcome.Applied, (await RunAsync()).Outcome);
+		Assert.HasCount(1, faults);
+
+		ValueTask<UndoResult> RunAsync() => redo ? history.RedoAsync(TestContext.CancellationToken) : history.UndoAsync(TestContext.CancellationToken);
+	}
+
+	[TestMethod]
+	public async Task AnExceptionOfTheOnlyEntryThatChangedSomething_IsAFailure()
+	{
+		_ = _host.Write("ada", "r1/a", "1", onUndo: ChangeAndThrow, checksContent: true);
+
+		Assert.AreEqual(UndoOutcome.Failed, (await RunAsync(redo: false)).Outcome);
+		Assert.IsEmpty(Level.UndoSteps);
+
+		void ChangeAndThrow()
+		{
+			_host.Set("r1/a", "broken");
+			throw new IOException("The disk is full.");
+		}
+	}
+
+	// The capture has no way back, and it needs none when nothing ran.
+	[TestMethod]
+	public async Task AnExceptionOfTheFirstEntryOverACaptureWithAnEntryInItsMiddle_IsARefusal()
+	{
+		bool isFull = true;
+		UndoGroup group = _host.Tracker.BeginGroup("step", "ada");
+		UndoCaptureHandle<string[]> drag = _host.Capture("drag", "ada", "r1/a");
+		_ = _host.Write("ada", "r1/a", "2");
+		_host.Set("r1/a", "3");
+		_ = drag.Commit();
+		_ = _host.Write("ada", "r1/b", "4", onUndo: ThrowIfFull, checksContent: true);
+		group.Dispose();
+
+		Assert.AreEqual(UndoOutcome.Refused, (await RunAsync(redo: false)).Outcome);
+		Assert.AreEqual("3 4 -", _host.Values);
+
+		isFull = false;
+		_ = await RunAsync(redo: false);
+		Assert.AreEqual("- - -", _host.Values);
+
+		void ThrowIfFull()
+		{
+			if (isFull)
+				throw new IOException("The disk is full.");
+		}
+	}
+
+	[TestMethod]
 	public async Task ADiscardWhileTheEntriesRun_EndsTheStepOnceEverythingIsBack()
 	{
 		using (_host.Tracker.BeginGroup("step", "ada"))

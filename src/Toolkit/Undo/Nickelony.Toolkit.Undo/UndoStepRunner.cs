@@ -140,7 +140,7 @@ internal sealed class UndoStepRunner(
 		}
 		catch (Exception exception)
 		{
-			if (_ran.Count > 0 && turning is not null && await IsUnchangedAsync(turning, exception).ConfigureAwait(true))
+			if (turning is not null && await IsUnchangedAsync(turning, exception).ConfigureAwait(true))
 				return await TakeBackAsync(Refuse(tracker.Host.ReadMessage(exception)), exception).ConfigureAwait(true);
 
 			return _ran.Count > 0 && exception is OperationCanceledException

@@ -10,11 +10,11 @@ namespace Nickelony.Toolkit.Undo;
 /// the removal of its history.
 /// </para>
 /// <para>
-/// An entry that throws <see cref="UndoRefusedException"/> before its first change leaves the history as it was, unless
-/// it says that it is obsolete, and so does one that throws <see cref="OperationCanceledException"/> there because the
-/// token of the call was canceled. The entries of its step that ran before it run in the other direction then, each
-/// after its check. Any other exception ends the run as a failure with a barrier, because the entry may have changed
-/// part of the state, unless entries ran before it and <see cref="ChecksContent"/> lets its check say that nothing
+/// An entry that throws <see cref="UndoRefusedException"/> before its first change leaves the history as it was,
+/// unless it says that it is obsolete, and so does one that throws <see cref="OperationCanceledException"/> there
+/// because the token of the call was canceled. The entries of its step that ran before it run in the other
+/// direction then, each after its check. Any other exception ends the run as a failure with a barrier, because the
+/// entry may have changed part of the state, unless <see cref="ChecksContent"/> lets its check say that nothing
 /// changed. A cancellation that the caller did not ask for is one of them, such as the end of a time limit that the
 /// entry has itself, so an entry that gives up before its first change refuses.
 /// </para>
