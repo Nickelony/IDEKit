@@ -375,7 +375,8 @@ UndoHistory level = tracker.CreateHistory("level", new UndoHistoryOptions { MaxD
 `MaxDepth` keeps at most 100 steps by default and drops the oldest first. A group counts as one, and the
 smallest depth is 1. `MaxEstimatedBytes` drops the oldest steps, done and undone, beyond a budget that the
 entries estimate, and it keeps the newest step, done or undone, even when that step alone is larger. An entry
-that tells no `EstimatedBytes` counts as nothing.
+that tells no `EstimatedBytes` counts as nothing. An undo or a redo drops no step for a limit, so a history can
+stay above it until the next record.
 
 `UndoHistory.MaxDepth` changes the depth of a history in use, as a setting of the user does. A smaller value
 drops the oldest steps at once, and a larger one brings none back.

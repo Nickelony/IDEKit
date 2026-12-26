@@ -26,7 +26,8 @@ public sealed record UndoHistoryOptions
 	/// <para>
 	/// The step that an undo would take next and the one that changed last always stay, those of the history and those of the
 	/// author. A group that began before the other steps and changed something after them can be the oldest step and the one
-	/// that changed last. The history then keeps more steps, until a later one lets the oldest step go.
+	/// that changed last. The history then keeps more steps, until a later one lets the oldest step go. An undo or a redo
+	/// makes no step leave.
 	/// </para>
 	/// <para>
 	/// Nothing bounds the steps of all authors together, and the steps of an author who left stay. A history with many
@@ -59,7 +60,8 @@ public sealed record UndoHistoryOptions
 	/// An entry that tells no size (<see cref="IUndoEntry.EstimatedBytes"/>) counts as nothing, so the budget drops none of
 	/// them. The history drops the oldest steps beyond the budget, whoever made them. It keeps the step that an undo would take next
 	/// and the one that changed last, done or undone, even when that step alone is larger. While an undo or a redo runs, all
-	/// steps stay, and the end of the run brings the budget back. While the oldest step cannot leave without one of the
+	/// steps stay, and the end of the run makes room for what was recorded meanwhile. The run itself makes no step leave, so
+	/// the history can be above the budget until the next record. While the oldest step cannot leave without one of the
 	/// steps that stay, as <see cref="MaxDepth"/> describes, the history is above the budget. The estimates are read at the
 	/// record and after a merge or an amend.
 	/// </remarks>

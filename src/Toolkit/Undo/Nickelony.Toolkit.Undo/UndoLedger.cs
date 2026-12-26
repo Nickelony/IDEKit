@@ -42,6 +42,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	internal void ChangeDepth(UndoStepList list, int maxDepth, UndoChangeSet changes)
 	{
 		list.MaxDepth = maxDepth;
+		list.OwesRoom = true;
 		changes.MarkChanged(list);
 
 		KeepLimits([list], changes);
@@ -77,6 +78,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 		foreach (UndoStepList list in node.Lists)
 		{
 			list.Update(node, bytesBefore);
+			list.OwesRoom = true;
 			changes.MarkChanged(list);
 		}
 
@@ -358,6 +360,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 		foreach (UndoStepList list in node.Lists)
 		{
 			list.Add(node);
+			list.OwesRoom = true;
 			changes.MarkChanged(list);
 		}
 
@@ -367,15 +370,17 @@ internal sealed class UndoLedger(UndoActivity activity)
 	}
 
 	/// <summary>
-	/// Drops the oldest steps of each author who has too many, and the oldest ones beyond the byte budget, once no run or
-	/// merge uses a step of the history and as long as the newest steps stay.
+	/// Drops the oldest steps of each author who has too many, and the oldest ones beyond the byte budget, for what came to
+	/// the lists: once no run or merge uses a step of the history, and as long as the newest steps stay.
 	/// </summary>
 	private void KeepLimits(IEnumerable<UndoStepList> lists, UndoChangeSet changes)
 	{
-		foreach (UndoStepList list in lists)
+		foreach (UndoStepList list in lists.Where(list => list.OwesRoom && !activity.UsesStepOf(list)))
 		{
-			while (!activity.UsesStepOf(list) && list.FindStepBeyondLimits(activity.OpenGroups) is { } oldest)
+			while (list.FindStepBeyondLimits(activity.OpenGroups) is { } oldest)
 				Leave([oldest], s_limit, changes);
+
+			list.OwesRoom = false;
 		}
 	}
 }

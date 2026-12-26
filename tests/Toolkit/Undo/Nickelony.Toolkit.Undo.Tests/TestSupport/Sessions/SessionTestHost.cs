@@ -50,6 +50,9 @@ internal sealed class SessionTestHost
 	private readonly HashSet<(UndoHistory History, UndoDropKind? Kind)> _drops = [];
 	private readonly (long OfSteps, long Here)[] _lastChanges = new (long, long)[HistoryCount];
 
+	// The histories in which a step was done again during the call.
+	private readonly HashSet<UndoHistory> _redone = [];
+
 	// Whether a group ended during the call that a limit had taken a part of. The rest leaves then, however new it is.
 	private bool _hasEndedBrokenGroup;
 
@@ -908,6 +911,7 @@ internal sealed class SessionTestHost
 		}
 
 		_drops.Clear();
+		_redone.Clear();
 		_taken.Clear();
 		_hasEndedBrokenGroup = false;
 		CheckEntries();
@@ -995,14 +999,15 @@ internal sealed class SessionTestHost
 
 	/// <summary>
 	/// Whether a history holds more than a limit allows although the oldest step could leave. A history that was above the
-	/// limit for a reason can stay there until the next record, and it does not grow meanwhile.
+	/// limit for a reason can stay there until the next record, and only a redo makes it grow meanwhile, for which no step
+	/// leaves.
 	/// </summary>
 	private bool IsBeyond(UndoHistory history, string limit, long size, long allowed, UndoNode oldest, UndoNode?[] newest)
 	{
 		long before = _excesses.GetValueOrDefault((history, limit), allowed);
 		_excesses[(history, limit)] = size;
 
-		return size > allowed && size > before && !newest.OfType<UndoNode>().Any(LeavingWith(oldest).Contains);
+		return size > allowed && size > before && !_redone.Contains(history) && !newest.OfType<UndoNode>().Any(LeavingWith(oldest).Contains);
 	}
 
 	/// <summary>
@@ -1140,6 +1145,9 @@ internal sealed class SessionTestHost
 	{
 		if (args.Kind == UndoStepChangeKind.Dropped)
 			_ = _drops.Add((args.Step.History, args.DropKind));
+
+		if (args.Kind == UndoStepChangeKind.Redone)
+			_ = _redone.Add(args.Step.History);
 
 		if (_hasQueuedRuns)
 			return;

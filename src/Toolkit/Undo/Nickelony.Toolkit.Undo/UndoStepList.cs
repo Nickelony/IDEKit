@@ -63,6 +63,16 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>Counts the clears, so a call that waits finds out that the document is another one.</summary>
 	internal int Clears { get; set; }
 
+	/// <summary>
+	/// Whether a step came, grew or lost its depth since the list was last brought to its limits, for which older steps make
+	/// room.
+	/// </summary>
+	/// <remarks>
+	/// An undo and a redo only move a step that the list holds already, so no limit takes a step for them, least of all the
+	/// one that they moved.
+	/// </remarks>
+	internal bool OwesRoom { get; set; }
+
 	/// <summary>Counts what happened to the steps, so the result of a run can tell that something came after it.</summary>
 	internal long StepChanges { get; set; }
 

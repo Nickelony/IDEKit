@@ -661,6 +661,62 @@ public sealed class UndoDepthTests
 		Assert.AreEqual("second", UndoTestHost.Show(host.Level.RedoSteps));
 	}
 
+	// The group ended last, so the step under its last change is older than it and still the next one of ada.
+	[TestMethod]
+	public async Task TheByteBudget_KeepsTheStepThatWasJustUndone_UntilTheNextRecord()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxEstimatedBytes = 100 });
+		UndoGroup group = host.Open("group", "agent");
+
+		_ = host.Write("agent", "r1/a", "1", group, bytes: 50);
+		_ = host.Write("ada", "r1/a", "2", bytes: 5);
+		_ = host.Write("ada", "r2/a", "3", bytes: 5);
+		_ = host.Write("agent", "r1/b", "4", group, bytes: 50);
+		group.Dispose();
+
+		UndoAuthorHistory ada = host.Level.ForAuthor("ada");
+
+		foreach (string step in (string[])["3", "2"])
+		{
+			Assert.AreEqual(step, (await ada.UndoAsync(TestContext.CancellationToken)).Description);
+			Assert.AreEqual(step, UndoTestHost.Show(ada.RedoSteps.Take(1)));
+		}
+
+		Assert.AreEqual("2", (await ada.RedoAsync(TestContext.CancellationToken)).Description);
+		Assert.AreEqual("3", (await ada.RedoAsync(TestContext.CancellationToken)).Description);
+
+		_ = await ada.UndoAsync(TestContext.CancellationToken);
+		_ = host.Write("bob", "r1/b", "5", bytes: 1);
+
+		Assert.IsLessThanOrEqualTo(100, host.Level.List.Bytes);
+	}
+
+	[TestMethod]
+	public async Task TheDepth_KeepsTheStepThatWasJustDoneAgain_UntilTheNextRecord()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 1 });
+
+		bool isFirstCheck = true;
+
+		// A record before the first entry is under the undo, so the redo stays.
+		_ = host.Write("ada", "r1/a", "1", onCheck: () =>
+		{
+			if (isFirstCheck)
+				_ = host.InOwnFlow(() => host.Write("ada", "r1/b", "2"));
+
+			isFirstCheck = false;
+		});
+
+		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+		UndoStep undone = host.Level.RedoSteps.Single();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.RedoAsync(undone, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("2 | 1", UndoTestHost.Show(host.Level.UndoSteps));
+
+		_ = host.Write("ada", "r2/a", "3");
+		Assert.AreEqual("3", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
 	[TestMethod]
 	public async Task TheDepth_DropsNoStepWhileAPartOfItIsUndoneAlone()
 	{

@@ -570,6 +570,7 @@ The oldest step is the one that repeated undo calls of the author come to last, 
 of the document. The last change is not the last commit, so a group that commits under later steps can leave
 at its own commit. A group that began before the other steps and changed something after them is the oldest
 step and has the last change. The history then holds more than its limit until a later step lets the group go.
+An undo or a redo makes no step leave for a limit, not even the one that it moved. The next record does.
 
 ## The commands of several authors
 

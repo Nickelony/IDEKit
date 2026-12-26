@@ -225,7 +225,10 @@ A group, a capture and a run take time, and other authors work during it. Each o
   newest steps only, because a history that nobody works in would hold up the others for good.
 - **The byte budget counts the whole history, done and undone,** because memory has one owner. It drops the oldest
   step of all, and a newest step stays even when that one alone is larger. While a run uses a step, all steps stay, and
-  the end of the run brings the budget back.
+  the end of the run brings the budget back when something was recorded meanwhile.
+- **An undo or a redo makes no step leave for a limit,** because it adds nothing to the history. The step that
+  it moved can be the oldest one by its last change, as one under a long group is, and its redo would be gone
+  at once. A history above its limit stays there until the next record.
 - **The saved point is a set of done changes.** Independent steps can be undone in any order, so a history is at its
   saved point when the same changes are done as when it was saved. The point is lost when a change leaves the list in
   another state than the one that was saved, as an unsaved step does that is dropped as obsolete. A group that was saved
