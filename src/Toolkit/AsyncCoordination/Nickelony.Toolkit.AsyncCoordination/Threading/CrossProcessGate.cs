@@ -12,7 +12,8 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// </para>
 /// <para>
 /// A mutex belongs to the thread that took it, so the thread that calls <see cref="Enter"/> also disposes the turn, which a
-/// synchronous section does naturally. The wait is cancelable.
+/// synchronous section does naturally. The wait is cancelable. Only Windows can wait for a named mutex and a token
+/// together, so elsewhere the wait looks at the token every 50 milliseconds.
 /// </para>
 /// <para>
 /// The gate has no awaitable form, because a mutex cannot move between threads, so an awaitable wait would need a thread of
@@ -23,6 +24,9 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// </remarks>
 public sealed class CrossProcessGate
 {
+	// How long a cancellation can stay unseen where the system cannot wait for the mutex and the token together.
+	private static readonly TimeSpan s_slice = TimeSpan.FromMilliseconds(50);
+
 	private readonly string _name;
 
 	/// <summary>Creates a gate over the mutex with a name.</summary>
@@ -97,9 +101,18 @@ public sealed class CrossProcessGate
 	{
 		try
 		{
-			return WaitHandle.WaitAny([mutex, cancellationToken.WaitHandle]) == 0;
+			if (OperatingSystem.IsWindows())
+				return WaitHandle.WaitAny([mutex, cancellationToken.WaitHandle]) == 0;
+
+			while (!mutex.WaitOne(s_slice))
+			{
+				if (cancellationToken.IsCancellationRequested)
+					return false;
+			}
+
+			return true;
 		}
-		catch (AbandonedMutexException exception) when (exception.MutexIndex == 0)
+		catch (AbandonedMutexException)
 		{
 			// A process that held the turn ended without giving it back, so the turn is this caller's now.
 			return true;

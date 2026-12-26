@@ -76,6 +76,8 @@ thread disposes the turn; a dispose on another thread throws `InvalidOperationEx
 that awaits uses a `KeyedTurnGate<TKey>` inside the process and takes this gate on one thread for the part that touches
 the shared folder.
 
+- **A canceled wait ends at once on Windows, and within 50 milliseconds elsewhere,** because only Windows can wait for a
+  named mutex and a token together.
 - **The gate has no awaitable form.** A mutex cannot move between threads, so an `EnterAsync` would need a thread of its own.
   Asynchronous code that must wait for another process uses `ExclusiveFileLock.AcquireAsync` of
   `Nickelony.Toolkit.AtomicFiles`, which retries with an asynchronous delay and reports a timeout as a result.

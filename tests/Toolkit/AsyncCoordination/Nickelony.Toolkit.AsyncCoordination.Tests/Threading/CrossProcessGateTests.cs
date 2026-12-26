@@ -164,7 +164,6 @@ public sealed class CrossProcessGateTests
 	}
 
 	[TestMethod]
-	[OSCondition(OperatingSystems.Windows)]
 	public async Task Enter_AfterTheHolderEndedWithoutReleasing_TakesTheAbandonedTurn()
 	{
 		var gate = new CrossProcessGate(UniqueName());
