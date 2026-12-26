@@ -78,9 +78,10 @@ dispatcher runs on the thread that asked for the undo, also when a view belongs 
   another view of the document is recorded when the store refreshes the recording view with it. The other
   recorders only route the gestures, and the next in line takes the recording over when the first is disposed.
   When the recording passes to a recorder, the typing that its view has not published becomes a text entry,
-  which undoes through the store. Two windows with a UI thread each can miss one publication when both type in
-  the same moment. The view that lacks the text of the other one takes it over with its next edit or save, and
-  nothing is overwritten.
+  which undoes through the store. Two windows with a UI thread each can miss one publication when both publish
+  in the same moment. Views that hold typing back do that whenever a save, an undo or an edit asks them to,
+  however long before the text was typed. The view that lacks the text of the other one takes it over with its
+  next edit or save, which also frees an undo that is refused until then, and nothing is overwritten.
 - **An entry degrades to a text entry.** A text entry puts the text before or after back through the store. An
   entry degrades when the engine cannot play its group:
   - The editor replaced or cleared its undo stack.
