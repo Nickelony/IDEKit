@@ -8,6 +8,10 @@ namespace Nickelony.Toolkit.FileOperations;
 /// The state of a file is read before the file is copied. Read afterwards, the text that another program wrote into the
 /// copy meanwhile would count as copied. A file with another length or write time counts as well while it has the content
 /// of its counterpart, such as one whose edit was taken back.
+/// <para>
+/// No link is followed. An item whose place a link took is not the one that was copied, and an item that is its
+/// counterpart, because a link leads from the one to the other, is the only one there is.
+/// </para>
 /// </remarks>
 /// <param name="sourcePath">The item that was copied.</param>
 internal sealed class CopiedContent(string sourcePath)
@@ -119,6 +123,12 @@ internal sealed class CopiedContent(string sourcePath)
 		ForeseenItem? foreseen = files.Find(counterpart);
 		string original = foreseen?.DiskPath ?? counterpart;
 
+		if (IsNoLongerACopy(fileSystem, diskPath, original, relativePath))
+		{
+			yield return (path, default);
+			yield break;
+		}
+
 		if (!fileSystem.DirectoryExists(diskPath))
 		{
 			bool isOriginalOpen = foreseen is { DiskPath: null } or { SavedText: not null };
@@ -156,6 +166,9 @@ internal sealed class CopiedContent(string sourcePath)
 
 	private string? Delete(IWritableFileTreeFileSystem fileSystem, string path, string counterpart, string relativePath)
 	{
+		if (IsNoLongerACopy(fileSystem, path, counterpart, relativePath))
+			return path;
+
 		if (!fileSystem.DirectoryExists(path))
 		{
 			if (IsForeignFile(fileSystem, path, counterpart, relativePath))
@@ -180,6 +193,23 @@ internal sealed class CopiedContent(string sourcePath)
 		return left;
 	}
 
+	// Whether a link took the place of the item, or the item and its counterpart are one, so that nothing else has what it holds. The final paths of
+	// the items below differ when those of the copied items do, unless a link took the place of a counterpart there.
+	private static bool IsNoLongerACopy(IWritableFileTreeFileSystem fileSystem, string path, string counterpart, string relativePath)
+	{
+		return IsLink(fileSystem, path)
+			|| (
+				(relativePath.Length == 0 || IsLink(fileSystem, counterpart))
+				&& LocalPath.TryGetFinalPath(path, out string finalPath)
+				&& LocalPath.TryGetFinalPath(counterpart, out string finalCounterpart)
+				&& LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(finalPath, finalCounterpart)
+			);
+	}
+
+	/// <summary>Whether an item is a link, whatever it leads to.</summary>
+	internal static bool IsLink(IWritableFileTreeFileSystem fileSystem, string path) =>
+		(fileSystem.FileExists(path) || fileSystem.DirectoryExists(path)) && fileSystem.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint);
+
 	private bool IsForeignFile(IWritableFileTreeFileSystem fileSystem, string path, string counterpart, string relativePath)
 	{
 		if (!fileSystem.FileExists(path))
@@ -192,7 +222,6 @@ internal sealed class CopiedContent(string sourcePath)
 
 		// The comparison takes a while, so the file has to be the same one after it.
 		return !fileSystem.FileExists(counterpart)
-			|| fileSystem.GetFileLength(counterpart) != state.Length
 			|| !fileSystem.HasSameContent(path, counterpart)
 			|| FileState.Read(fileSystem, path) != state;
 	}

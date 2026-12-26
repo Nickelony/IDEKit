@@ -95,7 +95,7 @@ first two.
 
 A delete clears the read-only attribute of a file that refuses it and removes the links of the folder, then tries again,
 as a file manager does. It removes a link as the item it is, so it never follows a link, and the target of a link is
-neither deleted nor changed.
+neither deleted nor changed. A move or a copy that replaces a link takes its place in the same way.
 
 ## Nested files
 
@@ -223,11 +223,16 @@ that command.
   its own delete. A file that another program changes in the middle stays with the folders above it, the undo
   is refused, and a later one takes the rest. Only a write in the moment between the last look at a file and
   its delete goes unseen, because no system offers the two as one call.
+- **The undo of a copy follows no link.** A copy counts as changed when a link took its place or that of a
+  folder in it. It counts as changed as well when a link makes the copy and its source one place, such as a
+  source that was replaced by a link to its copy, because then the copy is the only one there is. The undo is
+  blocked until the link is gone, and `UndoHistory.Discard` drops the step of a link that stays.
 - **The undo of a creation can be blocked.** It deletes only an empty item, so the entry blocks it while the
-  file has content or the folder holds something else, and runs once that is gone. The undo of a command that
-  created and filled a file with two tools empties it only in a document that is open for it, so the message
-  asks to close that document. One [workspace edit](DocumentViewsEditsGuide.md#undoing-an-edit-across-files)
-  that does both goes back with the document open.
+  file has content or the folder holds something else, and runs once that is gone. A link that took the place
+  of the item blocks it too, whatever the link leads to. The undo of a command that created and filled a file
+  with two tools empties it only in a document that is open for it, so the message asks to close that
+  document. One [workspace edit](DocumentViewsEditsGuide.md#undoing-an-edit-across-files) that does both goes
+  back with the document open.
 - **A step is checked as a whole before its first entry runs.** An operation can build on another entry of its group, such
   as the rename of a file that the group created or edited. So each check judges the disk as the entries before it will
   leave it, which a [`FileForecast`](LocalPathsGuide.md#what-a-step-will-leave) tells. The operations, the workspace

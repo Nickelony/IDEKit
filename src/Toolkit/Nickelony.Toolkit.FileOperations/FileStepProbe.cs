@@ -167,7 +167,13 @@ internal sealed class FileStepProbe(
 		if (files.Find(path) is not { DiskPath: { } diskPath, SavedText: var text } file)
 			return [];
 
-		if (fileSystem.DirectoryExists(diskPath))
+		bool isFolder = fileSystem.DirectoryExists(diskPath);
+
+		// A link that took the place of the empty item is what somebody else made, and what its target holds says nothing about it.
+		if (CopiedContent.IsLink(fileSystem, diskPath))
+			return [InTheWay(isFolder ? messages.FolderNotEmptyFormat : messages.FileNotEmptyFormat, path)];
+
+		if (isFolder)
 		{
 			return
 			[

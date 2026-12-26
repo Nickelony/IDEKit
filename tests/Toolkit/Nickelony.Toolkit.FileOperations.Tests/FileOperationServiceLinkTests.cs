@@ -1,0 +1,197 @@
+namespace Nickelony.Toolkit.FileOperations.Tests;
+
+/// <summary>
+/// Undoes copies and creations on the real disk where a link took a place since. No link is followed, so nothing behind one
+/// is lost, and neither is a copy that a link made the only one.
+/// </summary>
+[TestClass]
+public sealed class FileOperationServiceLinkTests
+{
+	private readonly TemporaryFolder _directory = new("links-");
+	private readonly List<string> _links = [];
+	private readonly FileOperationService _service = new(LocalWritableFileTreeFileSystem.Instance);
+
+	public FileOperationServiceLinkTests()
+	{
+		Write("lib/one.txt", "one");
+		Write("lib/sub/two.txt", "two");
+		Write("single.txt", "single");
+		_ = Directory.CreateDirectory(PathOf("app"));
+	}
+
+	[TestCleanup]
+	public void Cleanup()
+	{
+		_links.ForEach(TestLinks.Remove);
+		_directory.Dispose();
+	}
+
+	[TestMethod]
+	[DataRow("app/lib", "lib")]
+	[DataRow("app/lib/sub", "lib/sub")]
+	[DataRow("app/lib/sub", "app")]
+	[DataRow("app", "")]
+	public async Task UndoAsync_OfACopiedFolderWhoseItemIsALinkNow_IsRefusedAndKeepsWhatTheLinkLeadsTo(string link, string target)
+	{
+		await CopyAsync("lib");
+		ReplaceByFolderLink(link, target);
+		Write("lib/one.txt", "a day of work");
+
+		await AssertRefusedAsync();
+
+		Assert.AreEqual("a day of work", Read("lib/one.txt"));
+		Assert.AreEqual("two", Read("lib/sub/two.txt"));
+		Assert.IsNotNull(new DirectoryInfo(PathOf(link)).LinkTarget);
+	}
+
+	[TestMethod]
+	[DataRow("lib", "app/lib", false)]
+	[DataRow("lib", "app/lib", true)]
+	[DataRow("lib/sub", "app/lib/sub", false)]
+	[DataRow("lib/sub", "app/lib/sub", true)]
+	public async Task UndoAsync_OfACopyThatItsOriginalLeadsTo_IsRefusedAndKeepsTheOnlyOneThereIs(string link, string target, bool isEdited)
+	{
+		await CopyAsync("lib");
+		ReplaceByFolderLink(link, target);
+
+		if (isEdited)
+			Write("app/lib/sub/two.txt", "a day of work");
+
+		await AssertRefusedAsync();
+
+		Assert.AreEqual("one", Read("app/lib/one.txt"));
+		Assert.AreEqual(isEdited ? "a day of work" : "two", Read("app/lib/sub/two.txt"));
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfACopiedFileThatItsOriginalLeadsTo_IsRefusedAndKeepsTheFile()
+	{
+		await CopyAsync("single.txt");
+		File.Delete(PathOf("single.txt"));
+		AddFileLink("single.txt", "app/single.txt");
+
+		await AssertRefusedAsync();
+
+		Assert.AreEqual("single", Read("app/single.txt"));
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfACopyWhoseOriginalMovedBehindALink_DeletesTheCopyAlone()
+	{
+		await CopyAsync("lib");
+		Directory.Move(PathOf("lib"), PathOf("elsewhere"));
+		AddFolderLink("lib", "elsewhere");
+		File.SetLastWriteTimeUtc(PathOf("app/lib/one.txt"), DateTime.UtcNow.AddHours(1));
+
+		UndoResult undo = await _service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome, undo.Message);
+		Assert.IsFalse(Directory.Exists(PathOf("app/lib")));
+		Assert.AreEqual("one", Read("elsewhere/one.txt"));
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfACopyOfAFileLink_DeletesTheCopyAndRedoesIt()
+	{
+		AddFileLink("link.txt", "single.txt");
+		await CopyAsync("link.txt");
+
+		UndoResult undo = await _service.History.UndoAsync();
+		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome, undo.Message);
+		Assert.IsFalse(File.Exists(PathOf("app/link.txt")));
+
+		UndoResult redo = await _service.History.RedoAsync();
+		Assert.AreEqual(UndoOutcome.Applied, redo.Outcome, redo.Message);
+		Assert.AreEqual("single", Read("app/link.txt"));
+		Assert.AreEqual("single", Read("single.txt"));
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task UndoAsync_OfACreatedItemThatIsALinkToAnEmptyOneNow_IsRefusedAndKeepsTheLink(bool isFolder)
+	{
+		_ = await _service.CreateAsync(PathOf("app"), "new", isFolder);
+
+		if (isFolder)
+		{
+			_ = Directory.CreateDirectory(PathOf("empty"));
+			ReplaceByFolderLink("app/new", "empty");
+		}
+		else
+		{
+			Write("empty", "");
+			File.Delete(PathOf("app/new"));
+			AddFileLink("app/new", "empty");
+		}
+
+		await AssertRefusedAsync();
+
+		Assert.IsNotNull(new FileInfo(PathOf("app/new")).LinkTarget);
+	}
+
+	[TestMethod]
+	[DataRow(FileTransferMode.Copy)]
+	[DataRow(FileTransferMode.Move)]
+	public async Task TransferAsync_OfAFileOverAFileLink_TakesThePlaceOfTheLinkAndLeavesItsTarget(FileTransferMode mode)
+	{
+		AddFileLink("app/single.txt", "lib/one.txt");
+
+		FileOperationService service = new(
+			LocalWritableFileTreeFileSystem.Instance,
+			conflictResolver: new SingleAnswerConflictResolver((_, _) => Task.FromResult(FileConflictPolicy.Overwrite))
+		);
+
+		FileOperationResult result = await service.TransferAsync([PathOf("single.txt")], PathOf("app"), mode);
+
+		Assert.AreEqual(FileOperationOutcome.Completed, result.Outcome, result.Message);
+		Assert.AreEqual("one", Read("lib/one.txt"));
+		Assert.AreEqual("single", Read("app/single.txt"));
+		Assert.IsNull(new FileInfo(PathOf("app/single.txt")).LinkTarget);
+		Assert.HasCount(1, Directory.GetFileSystemEntries(PathOf("app")));
+	}
+
+	private async Task AssertRefusedAsync()
+	{
+		UndoResult undo = await _service.History.UndoAsync();
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome, undo.Message);
+	}
+
+	private async Task CopyAsync(string source)
+	{
+		FileOperationResult copied = await _service.TransferAsync([PathOf(source)], PathOf("app"), FileTransferMode.Copy);
+		Assert.AreEqual(FileOperationOutcome.Completed, copied.Outcome, copied.Message);
+	}
+
+	private string PathOf(string relative) => LocalPath.Normalize(Path.Combine(_directory.Path, relative));
+
+	private string Read(string relative) => File.ReadAllText(PathOf(relative));
+
+	private void Write(string relative, string text)
+	{
+		_ = Directory.CreateDirectory(Path.GetDirectoryName(PathOf(relative))!);
+		File.WriteAllText(PathOf(relative), text);
+	}
+
+	private void ReplaceByFolderLink(string link, string target)
+	{
+		Directory.Delete(PathOf(link), recursive: true);
+		AddFolderLink(link, target);
+	}
+
+	private void AddFolderLink(string link, string target)
+	{
+		_links.Add(PathOf(link));
+
+		if (!TestLinks.TryCreateFolderLink(PathOf(link), PathOf(target)))
+			Assert.Inconclusive("The session may create neither a symbolic link nor a junction.");
+	}
+
+	private void AddFileLink(string link, string target)
+	{
+		_links.Add(PathOf(link));
+
+		if (!TestLinks.TryCreateFileLink(PathOf(link), PathOf(target)))
+			Assert.Inconclusive("The session may create no symbolic link.");
+	}
+}

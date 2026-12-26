@@ -13,6 +13,9 @@ namespace Nickelony.Toolkit.FileOperations;
 /// A delete clears the read-only attribute of a file that refuses it, removes a link of the folder
 /// as the item it is, and tries again, as a file manager does. It never follows a link to do so.
 /// </para>
+/// <para>
+/// A move or a copy that replaces a link takes the place of the link and leaves its target alone.
+/// </para>
 /// </remarks>
 public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSystem
 {
@@ -153,7 +156,11 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	{
 		if (!Directory.Exists(sourcePath))
 		{
-			File.Copy(sourcePath, destinationPath, overwrite);
+			if (overwrite && CopiedContent.IsLink(this, destinationPath))
+				ReplaceLink(sourcePath, destinationPath);
+			else
+				File.Copy(sourcePath, destinationPath, overwrite);
+
 			return;
 		}
 
@@ -190,6 +197,23 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	{
 		StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 		return !string.Equals(Path.GetPathRoot(Path.GetFullPath(firstPath)), Path.GetPathRoot(Path.GetFullPath(secondPath)), comparison);
+	}
+
+	// A copy onto a link would write into its target, so the copy is made beside the link and takes its place.
+	private static void ReplaceLink(string sourcePath, string linkPath)
+	{
+		string copy = Path.Combine(Path.GetDirectoryName(linkPath) ?? linkPath, $".{Guid.NewGuid():N}.copied");
+		CopyFile(sourcePath, copy);
+
+		try
+		{
+			File.Move(copy, linkPath, overwrite: true);
+		}
+		catch
+		{
+			File.Delete(copy);
+			throw;
+		}
 	}
 
 	// A folder that is replaced is set aside under a temporary name first and deleted only after the new one is in place, so a failure loses nothing.
