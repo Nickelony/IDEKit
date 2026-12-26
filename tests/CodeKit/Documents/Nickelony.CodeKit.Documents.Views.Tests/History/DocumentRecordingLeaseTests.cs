@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.History;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
@@ -237,6 +238,46 @@ public sealed class DocumentRecordingLeaseTests
 		Assert.IsFalse(histories.HasPendingChanges(history));
 	}
 
+	// The view learns of the rename on its own thread, which creates the recorder first.
+	[TestMethod]
+	public async Task JoinRecording_OfAViewThatDoesNotKnowOfARenameYet_RecordsTheHistoryOfItsDocument()
+	{
+		using var window = new DedicatedThreadDispatcher("window");
+
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		var recorder = new RecordingWindowView("recorder", window);
+		UndoHistory history = await OpenAsync(host, histories, recorder);
+		Task<DocumentUri> renaming = window.Invoke(() => JoinDuringARename(host, histories, recorder));
+
+		await AssertRecordsAsync(histories, recorder, await renaming);
+		Assert.AreEqual(1, history.RedoSteps.Count);
+	}
+
+	[TestMethod]
+	public async Task JoinRecording_DuringARenameBeforeTheTrackerHearsOfTheOpen_RecordsTheHistoryOfItsDocument()
+	{
+		using var window = new DedicatedThreadDispatcher("window");
+		await using var host = new CoordinatorTestHost();
+
+		DocumentHistoryTracker? histories = null;
+		Task<DocumentUri>? renaming = null;
+		var recorder = new RecordingWindowView("recorder", window);
+
+		host.Coordinator.AttachedDocumentChanged += (_, e) =>
+		{
+			if (e.Kind == AttachedDocumentChangeKind.Opened)
+				renaming = window.Invoke(() => JoinDuringARename(host, histories!, recorder));
+		};
+
+		using (histories = new DocumentHistoryTracker(host.Coordinator))
+		{
+			_ = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, recorder, cancellationToken: TestContext.CancellationToken);
+			await AssertRecordsAsync(histories, recorder, await renaming!);
+		}
+	}
+
 	[TestMethod]
 	public async Task HasPendingChanges_LeavesOutTypingInAConflict_BecauseNoPublicationTakesIt()
 	{
@@ -303,6 +344,49 @@ public sealed class DocumentRecordingLeaseTests
 			_ = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, cancellationToken: TestContext.CancellationToken);
 
 		return histories.GetOrCreateHistory(DocumentUri.FromLocalPath(host.DocumentPath));
+	}
+
+	// Holds the thread of the view until the store renamed the document, so the view still has the old name when its recorder joins.
+	private Task<DocumentUri> JoinDuringARename(CoordinatorTestHost host, DocumentHistoryTracker histories, RecordingWindowView recorder)
+	{
+		var newUri = DocumentUri.FromLocalPath(Path.Combine(host.FolderPath, "renamed.txt"));
+
+		Assert.IsTrue(host.Store.TryGetSnapshot(recorder.DocumentUri!, out DocumentSnapshot? snapshot));
+
+		Task renaming = Task.Run(
+			() => host.Coordinator.RenameAsync(
+				new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, newUri.LocalPath!),
+				TestContext.CancellationToken
+			),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsTrue(SpinWait.SpinUntil(() => host.Store.TryGetSnapshot(newUri, out _), TimeSpan.FromSeconds(30)));
+		_ = histories.TryGetHistory(newUri, out _);
+
+		Assert.AreNotEqual(newUri, recorder.DocumentUri);
+		recorder.Join(histories);
+
+		return FinishAsync();
+
+		async Task<DocumentUri> FinishAsync()
+		{
+			await renaming.ConfigureAwait(false);
+			return newUri;
+		}
+	}
+
+	private async Task AssertRecordsAsync(DocumentHistoryTracker histories, RecordingWindowView recorder, DocumentUri documentUri)
+	{
+		await recorder.Dispatcher.InvokeAsync(() => recorder.Type("typed"), TestContext.CancellationToken);
+
+		UndoHistory history = histories.GetOrCreateHistory(documentUri);
+		Assert.AreEqual(1, history.UndoSteps.Count);
+
+		UndoResult undone = await histories.UndoAsync(history, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual("initial", recorder.Text);
 	}
 
 	private static string[] Steps(UndoHistory history) =>

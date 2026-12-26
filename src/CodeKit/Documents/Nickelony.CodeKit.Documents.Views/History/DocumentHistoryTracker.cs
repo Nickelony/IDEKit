@@ -306,7 +306,9 @@ public sealed class DocumentHistoryTracker : IDisposable
 	}
 
 	/// <summary>Puts a recorder of an editor in the line of the recorders of a document.</summary>
-	/// <param name="documentUri">The URI of the document that the editor shows.</param>
+	/// <param name="documentUri">
+	/// The URI of the document that the editor shows; it may be the one from before a rename that the view has not heard of yet.
+	/// </param>
 	/// <param name="view">
 	/// The view of the editor, whose typing is noted under its author while the view holds it back.
 	/// </param>
@@ -340,10 +342,12 @@ public sealed class DocumentHistoryTracker : IDisposable
 		Func<string?>? resolveAuthor = null
 	)
 	{
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(view);
 		ArgumentNullException.ThrowIfNull(granted);
+		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-		var recording = new DocumentRecordingLease(this, GetOrCreateHistory(documentUri), view, granted, resolveAuthor);
+		var recording = new DocumentRecordingLease(this, GetHistoryOf(view.DocumentKey, documentUri), view, granted, resolveAuthor);
 
 		lock (_syncRoot)
 		{
@@ -835,7 +839,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	{
 		DocumentOpening?.Invoke(this, EventArgs.Empty);
 
-		UndoHistory history = GetOrCreateHistory(documentUri);
+		UndoHistory history = GetHistoryOf(snapshot.DocumentKey, documentUri);
 		string opened = snapshot.Content;
 		bool isKnown;
 
@@ -985,6 +989,15 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 		if (_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
 			FollowDocument(snapshot, UndoTracker.RunningEntry);
+	}
+
+	// The URI of a view or of an event can be older than a move of the document, so it counts only for a document that the store does not track.
+	private UndoHistory GetHistoryOf(DocumentKey? key, DocumentUri documentUri)
+	{
+		if (key is not { } document || !_coordinator.Documents.TryGetSnapshot(document, out DocumentSnapshot? current))
+			return GetOrCreateHistory(documentUri);
+
+		return FindHistory(document) ?? GetOrCreateHistory(current.DocumentUri);
 	}
 
 	private UndoHistory? FindHistory(DocumentKey document)
