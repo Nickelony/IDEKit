@@ -470,10 +470,11 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 	private async Task<DocumentOperationFailure?> WriteAsync(DocumentSnapshot current, string content, TextFileFormat? format, bool isSaved, RunState run)
 	{
 		using DocumentTextChange change = _histories.BeginTextChange(current.DocumentUri, content);
+		TextFileFormat written = format ?? current.FileFormat.WithStyleOf(content);
 
 		DocumentWriteResult write = isSaved
-			? await _coordinator.WriteWhenFreeAsync(current, content, format ?? current.FileFormat, CancellationToken.None).ConfigureAwait(false)
-			: await ReplaceAsync(current, content, format ?? current.FileFormat).ConfigureAwait(false);
+			? await _coordinator.WriteWhenFreeAsync(current, content, written, CancellationToken.None).ConfigureAwait(false)
+			: await ReplaceAsync(current, content, written).ConfigureAwait(false);
 
 		run.HasChanged |= write.HasChanged;
 

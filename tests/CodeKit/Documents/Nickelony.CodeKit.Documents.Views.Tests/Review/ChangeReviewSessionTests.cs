@@ -612,6 +612,55 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
+	public async Task RejectAllAsync_OfTheFirstLineOfAnEmptyFile_LeavesTheDocumentClean()
+	{
+		await using var host = new ReviewHost();
+		await File.WriteAllTextAsync(host.First, string.Empty, TestContext.CancellationToken);
+		TextView view = await host.AttachAsync(host.First, "view", TimeSpan.Zero);
+		view.Type("one\n");
+
+		ChangeReviewStartResult started = await ChangeReviewSession.StartAppliedAsync(
+			host.Coordinator,
+			[new AppliedChange(TestDocumentUris.Of(host.First), string.Empty)],
+			TestContext.CancellationToken
+		);
+
+		using ChangeReviewSession session = started.Session!;
+
+		Assert.IsTrue((await session.RejectAllAsync(TestContext.CancellationToken)).Succeeded);
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.First), out DocumentSnapshot? rejected));
+		Assert.AreEqual(string.Empty, rejected.Content);
+		Assert.IsFalse(rejected.IsDirty, "The file holds the same text.");
+	}
+
+	[TestMethod]
+	public async Task AcceptAllAsync_OfTheFirstLineOfAnEmptyFile_LeavesTheDocumentCleanWhenLaterTypingIsTakenBack()
+	{
+		await using var host = new ReviewHost();
+		await File.WriteAllTextAsync(host.First, string.Empty, TestContext.CancellationToken);
+		TextView view = await host.AttachAsync(host.First, "view", TimeSpan.Zero);
+
+		ChangeReviewStartResult started = await ChangeReviewSession.StartAsync(
+			host.Coordinator,
+			[new ChangeProposal(TestDocumentUris.Of(host.First), "one\n")],
+			TestContext.CancellationToken
+		);
+
+		using ChangeReviewSession session = started.Session!;
+
+		Assert.IsTrue((await session.AcceptAllAsync(TestContext.CancellationToken)).Succeeded);
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.First), out DocumentSnapshot? accepted));
+		_ = await host.Coordinator.SaveAsync(new DocumentSaveRequest(accepted.Identity, accepted.OnDiskStamp), TestContext.CancellationToken);
+
+		view.Type("one\ntwo\n");
+		view.Type("one\n");
+
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.First), out DocumentSnapshot? typed));
+		Assert.AreEqual("one\n", typed.Content);
+		Assert.IsFalse(typed.IsDirty, "The file holds the same text.");
+	}
+
+	[TestMethod]
 	public async Task RestoreAsync_OnAnAppliedChange_BringsTheRejectedHunksBack_AndKeepsTheAcceptedOnes()
 	{
 		await using var host = new ReviewHost();

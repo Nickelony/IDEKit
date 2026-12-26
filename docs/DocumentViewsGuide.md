@@ -180,6 +180,8 @@ default options publish only when asked and leave a conflict to the host.
 - **A text without a line terminator carries the style of the file text the view last saw.** That keeps a
   one-line or an empty file clean when a terminator is typed and then undone. The encoding and the byte-order
   mark are always the document's.
+- **A workspace edit, an undo and a review write the style of their text too.** A document that holds the text of its
+  file again is therefore clean, whoever wrote the text.
 - **One publication is in flight at a time.** A publication asked for before the store acknowledged the last one
   follows that acknowledgment against the new base, and an acknowledgment counts only when it carries the
   identity and, once applied, the text of the publication.

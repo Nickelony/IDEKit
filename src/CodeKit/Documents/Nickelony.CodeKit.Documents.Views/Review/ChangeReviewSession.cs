@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextDiff;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Review;
 
@@ -666,12 +667,17 @@ public sealed class ChangeReviewSession : IDisposable
 	{
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced;
 
+		// A file whose text has no line terminator was read without a style, so that text gets none back and equals the file again.
+		TextFileFormat format = state.Snapshot.ExistsOnDisk
+			? state.Snapshot.FileFormat with { LineTerminatorStyle = LineTerminatorDetector.Detect(text) }
+			: state.Snapshot.FileFormat.WithStyleOf(text);
+
 		state.Writing = text;
 
 		try
 		{
 			replaced = await _coordinator
-				.ReplaceAsync(new DocumentReplaceRequest(state.Snapshot.Identity, text, state.Snapshot.FileFormat), cancellationToken)
+				.ReplaceAsync(new DocumentReplaceRequest(state.Snapshot.Identity, text, format), cancellationToken)
 				.ConfigureAwait(false);
 
 			// The stored text becomes the current text before the write stops being the session's own, so no change event of the write reaches

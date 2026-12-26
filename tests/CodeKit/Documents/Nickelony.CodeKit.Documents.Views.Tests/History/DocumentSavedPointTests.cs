@@ -1,7 +1,10 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.Documents.Views.Editing;
 using Nickelony.CodeKit.Documents.Views.History;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Undo;
@@ -246,7 +249,35 @@ public sealed class DocumentSavedPointTests
 	}
 
 	[TestMethod]
-	public async Task TheUndoOfTheFirstLineInAnEmptyFile_LeavesTheDocumentClean()
+	[DataRow("", "text\n")]
+	[DataRow("one\n", "one\ntwo\r\n")]
+	public async Task TheUndoOfTypingThatChangesTheLineTerminators_LeavesTheDocumentClean(string fileText, string typedText)
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+		var view = new RecordingWindowView("editor", host.Dispatcher);
+
+		await File.WriteAllTextAsync(host.DocumentPath, fileText, TestContext.CancellationToken);
+
+		DocumentSnapshot opened = (
+			await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, cancellationToken: TestContext.CancellationToken)
+		).Snapshot!;
+
+		view.Join(histories);
+		view.Type(typedText);
+
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+		UndoResult undone = await histories.UndoAsync(history, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.IsTrue(host.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current));
+		Assert.AreEqual(fileText, current.Content);
+		Assert.IsFalse(current.IsDirty);
+		Assert.IsFalse(history.IsDirty);
+	}
+
+	[TestMethod]
+	public async Task TheUndoOfTypingAfterAnEditThatWroteTheFirstLine_LeavesTheDocumentClean()
 	{
 		await using var host = new CoordinatorTestHost();
 		using var histories = new DocumentHistoryTracker(host.Coordinator);
@@ -259,16 +290,26 @@ public sealed class DocumentSavedPointTests
 		).Snapshot!;
 
 		view.Join(histories);
-		view.Type("text\n");
+
+		var applier = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { Histories = histories, UndoDescription = "Agent edit" });
+		var firstLine = new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 0)), "one\n");
+
+		_ = await applier.ApplyAsync(new WorkspaceEdit([new TextDocumentEdit(opened.DocumentUri, [firstLine])]), TestContext.CancellationToken);
+
+		Assert.IsTrue(host.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? edited));
+		Assert.AreEqual("one\n", edited.Content);
+		_ = await SaveAsync(host, edited);
+
+		view.Type("one\ntwo\n");
 
 		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
 		UndoResult undone = await histories.UndoAsync(history, TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
 		Assert.IsTrue(host.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current));
-		Assert.AreEqual(string.Empty, current.Content);
-		Assert.IsFalse(current.IsDirty);
+		Assert.AreEqual("one\n", current.Content);
 		Assert.IsFalse(history.IsDirty);
+		Assert.IsFalse(current.IsDirty, "The file holds the same text.");
 	}
 
 	[TestMethod]

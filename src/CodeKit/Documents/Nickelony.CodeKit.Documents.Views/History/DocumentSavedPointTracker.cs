@@ -88,7 +88,7 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 			LineTerminatorDetector.Detect(text) == LineTerminatorStyle.None
 			&& _points.Values.FirstOrDefault(point => point.DocumentKey == document.DocumentKey && point.Content == text) is { } file
 			? document.FileFormat with { LineTerminatorStyle = file.FileFormat.LineTerminatorStyle }
-			: document.FileFormat;
+			: document.FileFormat.WithStyleOf(text);
 	}
 
 	/// <summary>Whether the view holds typing back that <see cref="IDocumentPublishingView.PublishPendingEditsAsync"/> publishes.</summary>

@@ -753,7 +753,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 			(string text, DocumentTypingContext? typing) = _held.TakeNext(ReadText());
 			isMoreHeld = _held.HasFinished || !string.Equals(text, ReadText(), StringComparison.Ordinal);
 
-			var request = new DocumentReplaceRequest(snapshot.Identity, text, WithStyleOf(text, snapshot.FileFormat));
+			var request = new DocumentReplaceRequest(snapshot.Identity, text, GetFormatOf(text, snapshot.FileFormat));
 
 			// An inline dispatcher acknowledges inside the raise, so the publication is recorded first.
 			_publication.Record(request);
@@ -765,17 +765,10 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	// of the terminators needs no call of the host. A text without a line terminator has no style of its own, so it takes the
 	// style of the file it was read from. Typing a terminator and undoing it then leaves the document clean, even when the
 	// file has none. A view that never saw the file text keeps the style the document recorded.
-	private TextFileFormat WithStyleOf(string text, TextFileFormat format)
+	private TextFileFormat GetFormatOf(string text, TextFileFormat format)
 	{
-		LineTerminatorStyle detected = LineTerminatorDetector.Detect(text);
-
-		if (detected == LineTerminatorStyle.None)
-			detected = _savedLineTerminatorStyle ?? format.LineTerminatorStyle;
-
-		return format with
-		{
-			LineTerminatorStyle = detected,
-		};
+		TextFileFormat saved = format with { LineTerminatorStyle = _savedLineTerminatorStyle ?? format.LineTerminatorStyle };
+		return saved.WithStyleOf(text);
 	}
 
 	// Sets the snapshot text, then records the snapshot, so a replacement that throws leaves the view on the snapshot it had. The view still

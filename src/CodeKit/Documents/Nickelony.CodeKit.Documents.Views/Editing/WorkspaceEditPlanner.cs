@@ -105,7 +105,7 @@ internal static class WorkspaceEditPlanner
 					BeforeContent = before,
 					BeforeFileFormat = snapshot.FileFormat,
 					AfterContent = after,
-					AfterFileFormat = snapshot.FileFormat,
+					AfterFileFormat = snapshot.FileFormat.WithStyleOf(after),
 				}
 			);
 		}
