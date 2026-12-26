@@ -264,6 +264,39 @@ public sealed class DocumentRecordingLeaseTests
 		Assert.AreEqual(1, raised);
 	}
 
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task PendingChangesChanged_AtTheEndOfAConflict_TellsWhatTheViewHoldsBackThen(bool keepsViewText)
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		var recorder = new RecordingWindowView("recorder", host.Dispatcher);
+		var typist = new RecordingWindowView("typist", host.Dispatcher);
+
+		UndoHistory history = await OpenAsync(host, histories, recorder, typist);
+
+		recorder.Join(histories);
+		typist.Join(histories);
+
+		bool isPending = false;
+		histories.PendingChangesChanged += (_, _) => isPending = histories.HasPendingChanges(history);
+
+		typist.Type("mine");
+		recorder.Type("yours");
+		await histories.PublishAsync(history, TestContext.CancellationToken);
+		Assert.IsTrue(typist.HasConflict);
+
+		if (keepsViewText)
+			typist.KeepViewText();
+		else
+			typist.TakeStoreText();
+
+		Assert.IsFalse(histories.HasPendingChanges(history));
+		Assert.IsFalse(isPending, "The toolbar offers the undo of typing that no view holds back.");
+	}
+
 	private async Task<UndoHistory> OpenAsync(CoordinatorTestHost host, DocumentHistoryTracker histories, params IDocumentView[] views)
 	{
 		foreach (IDocumentView view in views)

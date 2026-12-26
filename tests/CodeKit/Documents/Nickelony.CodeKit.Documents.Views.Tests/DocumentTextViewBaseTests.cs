@@ -98,6 +98,34 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.AreEqual("print(1)", view.SynchronizedText);
 	}
 
+	// The document moved away before the publication, and another one has its old place now.
+	[TestMethod]
+	public void AcknowledgeApply_OfARefusalWithAnotherDocument_KeepsTheTypedTextWithoutAConflict()
+	{
+		var view = new TestTextView();
+		DocumentSnapshot opened = Snapshot("print(1)");
+		view.Open(opened);
+
+		List<DocumentReplaceRequest> published = CapturePublications(view);
+		view.Type("print(typed)");
+		view.PublishPendingEdits();
+
+		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(
+			Acknowledgment(published[0], DocumentMutationOutcome.StaleVersion, Snapshot(string.Empty, version: 3))
+		);
+
+		Assert.AreEqual(DocumentViewApplyOutcome.Failed, acknowledged.Outcome);
+		Assert.IsFalse(view.HasConflict);
+		Assert.IsTrue(view.HasPendingEdits);
+		Assert.AreEqual(opened.DocumentKey, view.DocumentKey);
+		Assert.AreEqual("print(typed)", view.Text);
+
+		view.PublishPendingEdits();
+
+		Assert.HasCount(2, published);
+		Assert.AreEqual(opened.Identity, published[1].Identity);
+	}
+
 	[TestMethod]
 	public void AcknowledgeApply_OfAPublicationThatAnOverlappingChangeOvertook_ReportsAConflictAndKeepsTheTypedTextUnpublished()
 	{

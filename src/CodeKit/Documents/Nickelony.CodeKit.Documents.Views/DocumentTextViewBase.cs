@@ -395,7 +395,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		bool isOwnPublication = _publication.Acknowledges(result, applied);
 		bool isRepublishMarked = isOwnPublication && _publication.Complete();
 
-		if (result.Snapshot is { } snapshot && !IsOlderThanHeld(snapshot))
+		// The refusal of a publication for a document that moved away answers with the one that has its old place, which the view does not show.
+		if (result.Snapshot is { } snapshot && !IsOlderThanHeld(snapshot) && (applied || snapshot.DocumentKey == _synchronized.DocumentKey))
 		{
 			if (applied && !isOwnPublication)
 			{
@@ -731,8 +732,9 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		if (!string.Equals(resolved, typed, StringComparison.Ordinal))
 			SetText(resolved);
 
-		SetConflict(null);
+		// A handler of the end of the conflict asks whether the view holds typing back, which the shown text tells.
 		RaiseDirtyChanged();
+		SetConflict(null);
 		Publish();
 	}
 
