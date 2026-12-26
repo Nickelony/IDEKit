@@ -90,6 +90,30 @@ public sealed class DocumentGroupUndoTests
 		}
 	}
 
+	// The entry of a host does not tell what it writes, so the undo of the create cannot know that its file is empty by then.
+	[TestMethod]
+	[DataRow("generated")]
+	[DataRow("the work of a person")]
+	public async Task ACreatedFileThatASilentEntryWroteAndAnEditRenamed_IsRefusedAndStaysAsItIs(string text)
+	{
+		await using Run run = new(isOpen: false, tellsTrash: false);
+
+		Assert.IsTrue(await run.ApplyAsync(
+			s_changes.Single(change => change.Name == "create b"),
+			new Change("write b", run => run.WriteSilentlyAsync("b.txt", "generated")),
+			new Change("edit that renames b to f", run => run.EditAsync(new RenameFile(run.UriOf("b.txt"), run.UriOf("f.txt"))))
+		));
+
+		File.WriteAllText(run.PathOf("f.txt"), text);
+
+		string? failure = await run.UndoAndRedoAsync(TestContext.CancellationToken);
+
+		Assert.IsNotNull(failure);
+		Assert.StartsWith("undo: Refused", failure);
+		Assert.AreEqual(text, File.ReadAllText(run.PathOf("f.txt")));
+		Assert.IsFalse(File.Exists(run.PathOf("b.txt")));
+	}
+
 	private sealed record Change(string Name, Func<Run, Task<bool>> ApplyAsync);
 
 	/// <summary>A folder with two files, and one command that changes it.</summary>
@@ -154,6 +178,17 @@ public sealed class DocumentGroupUndoTests
 
 		internal async Task<bool> RunAsync(Func<FileOperationService, Task<FileOperationResult>> run) =>
 			(await run(_files)).Outcome == FileOperationOutcome.Completed;
+
+		internal Task<bool> WriteSilentlyAsync(string relativePath, string text)
+		{
+			string path = PathOf(relativePath);
+			string before = File.ReadAllText(path);
+
+			File.WriteAllText(path, text);
+			_files.History.Record(UndoEntryFactory.Create("Write", () => File.WriteAllText(path, before), () => File.WriteAllText(path, text)));
+
+			return Task.FromResult(true);
+		}
 
 		internal async Task<bool> ApplyAsync(params Change[] changes)
 		{

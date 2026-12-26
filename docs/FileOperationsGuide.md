@@ -228,6 +228,15 @@ that command.
   `IForeseeableFileChange`. Beside an entry that tells nothing, only what changed after the step ended blocks the
   operation, because the rest can be the work of that entry. Each operation is checked again when its turn comes, and an
   obstacle that only then shows fails the step halfway.
+- **An entry of a host that writes files has to say so.** Such an entry writes its old text over whatever it
+  finds, also over a text that a person typed since, unless it [checks the
+  content](UndoAuthorsGuide.md#entries-that-check-the-content). Without `IForeseeableFileChange`, the check of
+  the operations cannot follow the file through the group either. When a group creates or copies an item, such
+  an entry writes it, and an operation or a workspace edit of the group renames, moves or deletes it as well,
+  the undo is refused although nobody changed the item since, and a later undo is too. It changes nothing on
+  the disk. An entry that implements the interface avoids that, and
+  [`Discard`](UndoAuthorsGuide.md#several-histories) gives up such a step with the older ones that it was made
+  over.
 - **The check does not ask about unsaved text.** The undo and the redo of a text leave the document that a view shows
   unsaved, and the user saves it. A copy later in the same group then takes what the file on the disk holds, and a delete
   that a participant refuses because of the unsaved text fails the step halfway. A command that edits a shown file, saves

@@ -187,7 +187,8 @@ bool? isTaken = files.WillExist(old, File.Exists);      // false: the move leave
 - **An undo entry tells its part with `IForeseeableFileChange`.** The entries of
   [file operations](FileOperationsGuide.md#undo), [workspace edits](DocumentViewsEditsGuide.md#undoing-an-edit-across-files)
   and [documents](DocumentViewsHistoryGuide.md) do. An entry of a host that moves or writes files implements it when
-  it can stand in one group with them:
+  it can stand in one group with them, because [the undo of some groups is refused](FileOperationsGuide.md#undo) without
+  it:
 
 ```csharp
 internal sealed class ExportEntry(string path, string beforeText, string afterText) : IUndoEntry, IForeseeableFileChange
