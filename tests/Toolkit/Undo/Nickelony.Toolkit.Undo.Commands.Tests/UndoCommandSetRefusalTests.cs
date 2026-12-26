@@ -242,6 +242,32 @@ public sealed class UndoCommandSetRefusalTests
 		}
 	}
 
+	// The group leaves with the change under its barrier, so its commit changes nothing on the lists.
+	[TestMethod]
+	public async Task AnOfferThatEnds_IsToldToTheSurfaces()
+	{
+		using var commands = new UndoCommandSet(_tracker);
+		CommandRunner runner = CreateRunner(commands);
+		UndoGroup agent = null!;
+
+		ExecutionContext.Run(ExecutionContext.Capture()!, _ => agent = _tracker.BeginGroup("Tidy up", "agent"), state: null);
+
+		_level.Record(Entry("tidy", "light"), agent);
+		_level.RecordBarrier("a permanent delete", UndoPlaces.Of("light"));
+		_level.Record(RefusingEntry("walls"));
+
+		await RunAsync(runner, UndoCommandSet.UndoCommandId);
+
+		string? shown = runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId);
+		runner.CommandStateChanged += (_, _) => shown = runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId);
+
+		Assert.IsNull(shown);
+		agent.Dispose();
+
+		Assert.IsNotNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId));
+		Assert.AreEqual(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId), shown);
+	}
+
 	// The set hears of the history of the refused step, whichever one is active.
 	[TestMethod]
 	public async Task ANewerStepWhileAnotherHistoryIsActive_EndsTheOfferForGood()

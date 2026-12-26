@@ -412,8 +412,13 @@ public sealed class UndoCommandSet : IDisposable
 	// The discard asks nothing, so the refusal never counts again once another step was the next one, or the step itself changed.
 	private void HandleRefusedHistoryStepChanged(object? sender, StepChangedEventArgs e)
 	{
-		if (_refused is { } refused && (_options.ResolveAuthor is null || e.Step.Authors.Any(refused.Authors.Contains)))
-			Remember(refused: null);
+		if (_refused is not { } refused || (_options.ResolveAuthor is not null && !e.Step.Authors.Any(refused.Authors.Contains)))
+			return;
+
+		Remember(refused: null);
+
+		// The step can change nothing on the lists, as one that is gone at its commit, and then nothing else tells the surfaces.
+		ScheduleNotification();
 	}
 
 	private void Remember(UndoStep? refused)
