@@ -226,6 +226,32 @@ public sealed class FileOperationServiceLinkTests
 		Assert.HasCount(1, Directory.GetFileSystemEntries(PathOf("app")));
 	}
 
+	[TestMethod]
+	public void Move_OfAFileLinkOverWhatItLeadsTo_FailsAndKeepsBoth()
+	{
+		AddFileLink("app/link.txt", "single.txt");
+
+		IOException failure = Assert.ThrowsExactly<IOException>(() =>
+			LocalWritableFileTreeFileSystem.Instance.Move(PathOf("app/link.txt"), PathOf("single.txt"), overwrite: true)
+		);
+
+		Assert.Contains("already exists", failure.Message);
+		Assert.AreEqual("single", Read("single.txt"));
+		Assert.AreEqual("single", Read("app/link.txt"));
+	}
+
+	[TestMethod]
+	public void Move_OfAFileLinkOverAnotherLinkToTheSameFile_TakesItsPlace()
+	{
+		AddFileLink("app/link.txt", "single.txt");
+		AddFileLink("lib/link.txt", "single.txt");
+
+		LocalWritableFileTreeFileSystem.Instance.Move(PathOf("app/link.txt"), PathOf("lib/link.txt"), overwrite: true);
+
+		Assert.IsFalse(File.Exists(PathOf("app/link.txt")));
+		Assert.AreEqual("single", Read("lib/link.txt"));
+	}
+
 	private static FileOperationService CreateServiceThatMustNotAsk()
 	{
 		return new FileOperationService(

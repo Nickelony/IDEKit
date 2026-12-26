@@ -200,15 +200,24 @@ internal sealed class CopiedContent(string sourcePath)
 		return IsLink(fileSystem, path)
 			|| (
 				(relativePath.Length == 0 || IsLink(fileSystem, counterpart))
-				&& LocalPath.TryGetFinalPath(path, out string finalPath)
-				&& LocalPath.TryGetFinalPath(counterpart, out string finalCounterpart)
-				&& LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(finalPath, finalCounterpart)
+				&& HaveOneFinalPath(path, counterpart)
 			);
+	}
+
+	private static bool HaveOneFinalPath(string path, string otherPath)
+	{
+		return LocalPath.TryGetFinalPath(path, out string finalPath)
+			&& LocalPath.TryGetFinalPath(otherPath, out string otherFinalPath)
+			&& LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(finalPath, otherFinalPath);
 	}
 
 	/// <summary>Whether an item is a link, whatever it leads to.</summary>
 	internal static bool IsLink(IWritableFileTreeFileSystem fileSystem, string path) =>
 		(fileSystem.FileExists(path) || fileSystem.DirectoryExists(path)) && fileSystem.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint);
+
+	/// <summary>Whether an item is a link that leads to another item, which is no link itself.</summary>
+	internal static bool IsLinkTo(IWritableFileTreeFileSystem fileSystem, string path, string targetPath) =>
+		IsLink(fileSystem, path) && !IsLink(fileSystem, targetPath) && HaveOneFinalPath(path, targetPath);
 
 	private bool IsForeignFile(IWritableFileTreeFileSystem fileSystem, string path, string counterpart, string relativePath)
 	{

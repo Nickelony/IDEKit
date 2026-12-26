@@ -133,6 +133,10 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	{
 		if (!Directory.Exists(sourcePath))
 		{
+			// The link would lead to itself afterwards, and nothing would have the content any more.
+			if (overwrite && CopiedContent.IsLinkTo(this, sourcePath, destinationPath))
+				throw new IOException(FileOperationMessages.Format(_messages.AlreadyExistsFormat, destinationPath));
+
 			if (overwrite)
 				File.Move(sourcePath, destinationPath, overwrite: true);
 			else
