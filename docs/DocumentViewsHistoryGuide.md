@@ -100,6 +100,11 @@ dispatcher runs on the thread that asked for the undo, also when a view belongs 
 - **A document that the store does not track is undone through its file.** The entry opens the file, writes
   and saves the other text, and closes it again. This applies to a file that the host closed after its
   tab closed.
+- **A step waits while its file is gone.** The undo of a delete and the redo of a creation can bring the file back, so the
+  undo or the redo of a text is refused until then, and the step stays. For a file that never comes back,
+  `UndoHistory.Discard` gives up a step that is to be undone, and `UndoHereOnlyAsync` first takes back [what the step did
+  in the other documents](UndoAuthorsGuide.md#several-histories). A step that waits for a redo goes with the next change
+  at its place. A closed document that never had a file cannot come back, so its step leaves.
 - **An entry of the host can stand in a step with text entries.** The checks of a step all run before its first
   entry does, so a text entry has to know which text the entries before it will leave. A host whose own entry changes the
   text of a document implements [`IForeseeableFileChange`](LocalPathsGuide.md#what-a-step-will-leave) on it and

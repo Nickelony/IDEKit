@@ -20,7 +20,8 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// <para>
 /// A document that the store does not track and that has a file goes through the file,
 /// as the entry of a workspace edit does: the entry opens the file, checks its text, writes and saves the change,
-/// and closes the document again. A document with no file answers obsolete.
+/// and closes the document again. While that file is gone, the entry answers blocked, because another step can bring it
+/// back. A closed document that never had a file answers obsolete.
 /// </para>
 /// </remarks>
 internal sealed class DocumentTextUndoEntry(
@@ -103,10 +104,6 @@ internal sealed class DocumentTextUndoEntry(
 
 		if (FindFileEntry(documentUri) is { } file)
 		{
-			// A file that is gone cannot return.
-			if (!File.Exists(documentUri.LocalPath))
-				return UndoReadiness.Obsolete($"'{name}' is not open in the store and has no file.");
-
 			return redo
 				? await file.CheckRedoAsync(cancellationToken).ConfigureAwait(false)
 				: await file.CheckUndoAsync(cancellationToken).ConfigureAwait(false);
@@ -118,7 +115,7 @@ internal sealed class DocumentTextUndoEntry(
 		{
 			return histories.IsTracked(documentUri)
 				? UndoReadiness.Blocked($"A view of '{name}' holds an edit that it cannot publish.")
-				: UndoReadiness.Obsolete($"'{name}' is not open in the store.");
+				: DocumentHistoryTracker.NotOpen(documentUri);
 		}
 
 		return current == expected ? UndoReadiness.Ready : Changed(name);

@@ -461,7 +461,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	internal async ValueTask ReplaceTextAsync(DocumentUri documentUri, string expected, string text, CancellationToken cancellationToken = default)
 	{
 		if (!_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
-			throw new UndoRefusedException(UndoReadiness.Obsolete($"'{NameOf(documentUri)}' is not open in the store."));
+			throw new UndoRefusedException(NotOpen(documentUri));
 
 		if (snapshot.Content != expected)
 			throw new UndoRefusedException(UndoReadiness.Blocked($"The text of '{NameOf(documentUri)}' changed meanwhile."));
@@ -489,6 +489,16 @@ public sealed class DocumentHistoryTracker : IDisposable
 		}
 
 		change.Complete();
+	}
+
+	/// <summary>
+	/// Says why a text of a document that the store does not track cannot be replaced. One with a file was closed a moment
+	/// ago, and the next call goes through the file.
+	/// </summary>
+	internal static UndoReadiness NotOpen(DocumentUri documentUri)
+	{
+		string reason = $"'{NameOf(documentUri)}' is not open in the store.";
+		return documentUri.LocalPath is null ? UndoReadiness.Obsolete(reason) : UndoReadiness.Blocked(reason);
 	}
 
 	/// <summary>Begins a change of the text of a document, which the flow of the caller makes until it disposes the change.</summary>

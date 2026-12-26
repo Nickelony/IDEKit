@@ -246,8 +246,9 @@ closed, goes through the file and shares the code of the files entry of a worksp
 integration design](UndoHistoryIntegrationDesign.md#6-files-and-workspace-edits)). It opens the file, checks
 that its text is what the step left, writes and saves the other text, and closes the document again.
 
-The entry answers `Obsolete` when the store does not track the document and either the document has no file or
-its file is gone. A host that closed the files an apply opened therefore keeps the rename undoable, because
+The entry answers `Blocked` while that file is gone, as the files entry does, because the undo of a delete or
+the redo of a creation can bring it back. It answers `Obsolete` only for an untracked document that has no
+file. A host that closed the files an apply opened therefore keeps the rename undoable, because
 the entry holds the content it needs.
 
 ### 3.7 Where the code lives

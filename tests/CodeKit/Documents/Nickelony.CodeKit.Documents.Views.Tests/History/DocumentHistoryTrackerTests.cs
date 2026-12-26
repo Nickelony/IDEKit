@@ -669,7 +669,7 @@ public sealed class DocumentHistoryTrackerTests
 	}
 
 	[TestMethod]
-	public async Task ATextEntry_OfADocumentThatTheStoreDoesNotTrack_IsObsolete()
+	public async Task ATextEntry_OfAFileThatIsGone_WaitsForItAndLeavesWithADiscard()
 	{
 		await using var host = new CoordinatorTestHost();
 		using var histories = new DocumentHistoryTracker(host.Coordinator);
@@ -682,8 +682,47 @@ public sealed class DocumentHistoryTrackerTests
 		UndoResult result = await histories.UndoAsync(history, TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
-		Assert.AreEqual("'missing.txt' is not open in the store and has no file.", result.Message);
+		Assert.AreEqual("'missing.txt' was renamed or deleted after the edit.", result.Message);
+		Assert.IsTrue(history.CanUndo);
+
+		await File.WriteAllTextAsync(missing.LocalPath!, "b", TestContext.CancellationToken);
+		Assert.AreEqual(UndoOutcome.Applied, (await histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
+
+		File.Delete(missing.LocalPath!);
+		Assert.AreEqual(UndoOutcome.Refused, (await histories.RedoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.IsTrue(history.CanRedo);
+
+		await File.WriteAllTextAsync(missing.LocalPath!, "a", TestContext.CancellationToken);
+		Assert.AreEqual(UndoOutcome.Applied, (await histories.RedoAsync(history, TestContext.CancellationToken)).Outcome);
+
+		File.Delete(missing.LocalPath!);
+		history.Discard(history.NextUndo!, "a file that is gone");
 		Assert.IsFalse(history.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task AStepOverTwoFiles_OfWhichOneIsGone_WaitsWholeAndGoesBackInTheOtherAlone()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		UndoHistory kept = histories.GetOrCreateHistory(DocumentUri.FromLocalPath(host.DocumentPath));
+		UndoHistory gone = histories.GetOrCreateHistory(DocumentUri.FromLocalPath(Path.Combine(host.FolderPath, "gone.txt")));
+
+		await File.WriteAllTextAsync(host.DocumentPath, "b", TestContext.CancellationToken);
+
+		using (histories.UndoTracker.BeginGroup("Rename symbol"))
+		{
+			foreach (UndoHistory history in (UndoHistory[])[kept, gone])
+				history.Record(histories.CreateTextEntry(history, description: "Edit", beforeText: "a", afterText: "b"));
+		}
+
+		Assert.AreEqual(UndoOutcome.Refused, (await kept.UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("b", await File.ReadAllTextAsync(host.DocumentPath, TestContext.CancellationToken));
+		Assert.IsTrue(gone.CanUndo);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await kept.UndoHereOnlyAsync(kept.NextUndo!, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("a", await File.ReadAllTextAsync(host.DocumentPath, TestContext.CancellationToken));
 	}
 
 	[TestMethod]
