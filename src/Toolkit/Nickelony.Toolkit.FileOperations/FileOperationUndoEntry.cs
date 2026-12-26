@@ -121,9 +121,11 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IForeseeableFileChang
 
 	public bool ChecksContent => true;
 
-	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Task.Run(CheckUndo, cancellationToken));
+	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) =>
+		new(Task.Run(() => FindUndoReadinessAsync(cancellationToken), cancellationToken));
 
-	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => new(Task.Run(CheckRedo, cancellationToken));
+	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) =>
+		new(Task.Run(() => FindRedoReadinessAsync(cancellationToken), cancellationToken));
 
 	public async ValueTask UndoAsync(CancellationToken cancellationToken)
 	{
@@ -175,29 +177,46 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IForeseeableFileChang
 
 	// An item that is gone while an operation runs can be gone because of it, and the undo of that operation brings the item back. The history
 	// learns of the operation before the run ends, so once no run is in progress, it knows whether a change lies over this one.
-	private UndoReadiness CheckUndo()
+	private async Task<UndoReadiness> FindUndoReadinessAsync(CancellationToken cancellationToken)
 	{
-		UndoReadiness readiness = Check(isRedo: false);
+		UndoReadiness readiness = await CheckAsync(isRedo: false, cancellationToken).ConfigureAwait(false);
 		return _runner.IsRunning ? KeepEntry(readiness) : readiness;
 	}
 
 	// A path that is taken or gone can be put right, and a refused redo has changed nothing, so the history keeps the step.
-	private UndoReadiness CheckRedo() => KeepEntry(Check(isRedo: true));
+	private async Task<UndoReadiness> FindRedoReadinessAsync(CancellationToken cancellationToken) =>
+		KeepEntry(await CheckAsync(isRedo: true, cancellationToken).ConfigureAwait(false));
 
 	private static UndoReadiness KeepEntry(UndoReadiness readiness) =>
 		readiness is { Kind: UndoReadinessKind.Obsolete, Reason: { } reason } ? UndoReadiness.Blocked(reason) : readiness;
 
-	private UndoReadiness Check(bool isRedo)
+	private async Task<UndoReadiness> CheckAsync(bool isRedo, CancellationToken cancellationToken)
 	{
 		IReadOnlyList<FileOperationStep> steps = GetSteps(isRedo);
 		IReadOnlyList<IUndoEntry> ahead = _tracker.EntriesAhead;
 		FileForecast files = FileForecast.Of(ahead, isRedo, _pathComparison);
 		IEnumerable<FileStepIssue> issues = _probe.FindIssues(steps, files);
 
-		if (ahead.Any(entry => entry is not IForeseeableFileChange))
+		bool isForeseen = ahead.All(entry => entry is IForeseeableFileChange);
+
+		if (!isForeseen)
 			issues = _ownIssues is { } own ? issues.Where(issue => !own.Contains(issue)) : [];
 
-		return Judge(steps, files, issues);
+		UndoReadiness readiness = Judge(steps, files, issues);
+
+		if (!isForeseen || readiness.Kind != UndoReadinessKind.Ready)
+			return readiness;
+
+		// A participant that refuses only when the step runs would stop the undo after other steps ran.
+		foreach (FileOperationStep step in steps)
+		{
+			if (await _runner.FindRefusalAsync(step, files, cancellationToken).ConfigureAwait(false) is { } refusal)
+				return UndoReadiness.Blocked(refusal);
+
+			files = _probe.Foresee(files, [step]);
+		}
+
+		return readiness;
 	}
 
 	// What is gone for good says more than what somebody can put right, and both say more than an item in use.

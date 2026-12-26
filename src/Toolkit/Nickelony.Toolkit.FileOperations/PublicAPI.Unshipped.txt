@@ -291,6 +291,7 @@ Nickelony.Toolkit.FileOperations.FoldersChangedEventArgs.Steps.get -> System.Col
 Nickelony.Toolkit.FileOperations.IFileConflictResolver
 Nickelony.Toolkit.FileOperations.IFileConflictResolver.ResolveAsync(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileConflict!>! conflicts, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileConflictPolicy>!>!
 Nickelony.Toolkit.FileOperations.IFileOperationParticipant
+Nickelony.Toolkit.FileOperations.IFileOperationParticipant.CheckAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, Nickelony.Toolkit.LocalPaths.FileForecast! files, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
 Nickelony.Toolkit.FileOperations.IFileOperationParticipant.CompleteAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 Nickelony.Toolkit.FileOperations.IFileOperationParticipant.RollbackAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Exception! failure, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 Nickelony.Toolkit.FileOperations.IFileOperationParticipant.PrepareAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>

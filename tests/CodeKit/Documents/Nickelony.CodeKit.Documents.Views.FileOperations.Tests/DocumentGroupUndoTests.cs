@@ -162,6 +162,7 @@ public sealed class DocumentGroupUndoTests
 
 			_files = new FileOperationService(
 				_host.FileSystem,
+				participants: [_host.Participant],
 				history: _histories.UndoTracker.GetOrCreateHistory("tree"),
 				trash: new FolderFileTrash(tellsTrash ? _host.FileSystem : new LocalWritableFileTreeFileSystem(), PathOf(TrashFolder))
 			);

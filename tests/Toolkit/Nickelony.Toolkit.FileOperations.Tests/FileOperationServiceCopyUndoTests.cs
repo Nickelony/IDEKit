@@ -10,12 +10,14 @@ public sealed class FileOperationServiceCopyUndoTests
 
 	private readonly ScriptedFileTreeFileSystem _fileSystem = new();
 	private readonly TemporaryFolder _directory = new("copyundo-");
-	private readonly RecordingParticipant _participant = new("P", []);
+	private readonly List<string> _journal = [];
+	private readonly RecordingParticipant _participant;
 	private readonly UndoTracker _tracker = new();
 	private readonly FileOperationService _service;
 
 	public FileOperationServiceCopyUndoTests()
 	{
+		_participant = new RecordingParticipant("P", _journal);
 		_service = new FileOperationService(_fileSystem, participants: [_participant], history: _tracker.GetOrCreateHistory("files"));
 
 		Write("source/one.txt", "one");
@@ -151,6 +153,51 @@ public sealed class FileOperationServiceCopyUndoTests
 
 		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome, undo.Message);
 		Assert.IsTrue(File.Exists(PathOf("target/file.txt")));
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_WhereAParticipantTellsThatACopyCannotGo_IsRefusedBeforeAnyStepRuns()
+	{
+		await CopyAsync("single.txt", "source");
+		Write("source/one.txt", NewerText);
+		_journal.Clear();
+		_participant.CheckRefusal = (step, _) => Path.GetFileName(step.TargetPath) == "single.txt" ? "in use" : null;
+
+		UndoResult undo = await _service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome, undo.Message);
+		Assert.EndsWith("in use", undo.Message);
+		Assert.IsEmpty(_journal);
+		Assert.AreEqual("one", Read("target/source/one.txt"));
+
+		_participant.CheckRefusal = (_, _) => null;
+		Assert.AreEqual(UndoOutcome.Applied, (await _service.History.UndoAsync()).Outcome);
+	}
+
+	[TestMethod]
+	public async Task UndoAndRedo_AskAParticipantWithWhatTheStepsBeforeLeave()
+	{
+		using (_tracker.BeginGroup("Copy and rename"))
+		{
+			await CopyAsync("single.txt");
+			_ = await _service.RenameAsync(PathOf("target/single.txt"), "renamed.txt");
+		}
+
+		List<string> asked = [];
+
+		_participant.CheckRefusal = (step, files) =>
+		{
+			string? source = files.Find(step.SourcePath ?? step.TargetPath)?.DiskPath;
+			asked.Add($"{step.Kind} {Path.GetFileName(step.TargetPath)} from {Path.GetFileName(source)}");
+			return null;
+		};
+
+		Assert.AreEqual(UndoOutcome.Applied, (await _service.History.UndoAsync()).Outcome);
+		Assert.AreSequenceEqual(["Move single.txt from renamed.txt", "Delete single.txt from renamed.txt"], asked);
+
+		asked.Clear();
+		Assert.AreEqual(UndoOutcome.Applied, (await _service.History.RedoAsync()).Outcome);
+		Assert.AreSequenceEqual(["Copy single.txt from single.txt", "Move renamed.txt from "], asked);
 	}
 
 	[TestMethod]

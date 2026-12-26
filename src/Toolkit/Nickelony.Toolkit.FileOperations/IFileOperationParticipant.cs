@@ -23,8 +23,9 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </para>
 /// <para>
 /// A service runs one operation at a time, and the undo and the redo of its entries wait for it too, so a participant
-/// is called by one operation at a time and needs no lock against the operations of that service. A participant
-/// that two services share is called by both at once. A member does not start an operation, an undo or a redo
+/// is called by one operation at a time and needs no lock against the operations of that service. Only
+/// <see cref="CheckAsync"/>, which an undo or a redo asks before it runs, can be called while another operation runs. A
+/// participant that two services share is called by both at once. A member does not start an operation, an undo or a redo
 /// of the same service and wait for it, because the call would wait for the run the member is in: the service throws
 /// <see cref="InvalidOperationException"/> for an operation and refuses an undo or a redo.
 /// An undo or a redo of the same service that a member starts and does not await is refused at once when the member
@@ -48,6 +49,19 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </remarks>
 public interface IFileOperationParticipant
 {
+	/// <summary>Tells why a step of an undo or a redo would be refused, and changes no file.</summary>
+	/// <param name="operationStep">The step that may run.</param>
+	/// <param name="files">What the changes that run before the step will leave.</param>
+	/// <param name="cancellationToken">A token that can cancel the undo or the redo.</param>
+	/// <returns>The reason, or <see langword="null"/> when nothing is known against the step.</returns>
+	/// <remarks>
+	/// An undo asks for each of its steps before the first one runs, so a refusal leaves everything as it was. One that
+	/// <see cref="PrepareAsync"/> gives for the first time stops the undo in the middle, and then a copy that is deleted
+	/// already does not come back when its original changed since. The service does not ask when an entry of another kind,
+	/// which does not tell what it leaves, runs first.
+	/// </remarks>
+	ValueTask<string?> CheckAsync(FileOperationStep operationStep, FileForecast files, CancellationToken cancellationToken) => new((string?)null);
+
 	/// <summary>Runs before a step changes the disk.</summary>
 	/// <param name="operationStep">The step about to run.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>

@@ -5,6 +5,9 @@ internal sealed class RecordingParticipant(string name, List<string> journal) : 
 {
 	public Func<FileOperationStep, string?> Refusal { get; set; } = _ => null;
 
+	/// <summary>Answers <see cref="CheckAsync"/>, which the journal does not list.</summary>
+	public Func<FileOperationStep, FileForecast, string?> CheckRefusal { get; set; } = (_, _) => null;
+
 	/// <summary>
 	/// Runs inside <see cref="CompleteAsync"/> after it recorded the step, so a test can throw or note the thread.
 	/// </summary>
@@ -14,6 +17,9 @@ internal sealed class RecordingParticipant(string name, List<string> journal) : 
 	/// Runs inside <see cref="RollbackAsync"/> after it recorded the step, so a test can throw.
 	/// </summary>
 	public Action<FileOperationStep> OnRollback { get; set; } = _ => { };
+
+	public ValueTask<string?> CheckAsync(FileOperationStep operationStep, FileForecast files, CancellationToken cancellationToken) =>
+		new(CheckRefusal(operationStep, files));
 
 	public ValueTask<string?> PrepareAsync(FileOperationStep operationStep, CancellationToken cancellationToken)
 	{

@@ -16,6 +16,7 @@ Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Move
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.NoReasonFormat.get -> string!
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.NoReasonFormat.init -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.CheckAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, Nickelony.Toolkit.LocalPaths.FileForecast! files, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.CompleteAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.RollbackAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Exception! failure, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.PrepareAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>

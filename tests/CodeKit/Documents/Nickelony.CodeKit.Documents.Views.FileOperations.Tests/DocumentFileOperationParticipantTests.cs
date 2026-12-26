@@ -1,5 +1,7 @@
 using Nickelony.Toolkit.FileOperations;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Localization;
+using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.CodeKit.Documents.Views.FileOperations.Tests;
 
@@ -305,5 +307,76 @@ public sealed class DocumentFileOperationParticipantTests
 		Assert.AreEqual(FileOperationOutcome.Completed, deleted.Outcome);
 		Assert.IsFalse(File.Exists(path));
 		Assert.IsFalse(host.IsTracked(path));
+	}
+
+	// The copies go one after the other, and one whose original changed since cannot come back.
+	[TestMethod]
+	[DataRow("a.txt", "b.txt", null)]
+	[DataRow("a.txt", "b.txt", "b")]
+	[DataRow("a.txt", "b.txt", "newer b")]
+	[DataRow("lib/a.txt", "b.txt", "newer b")]
+	public async Task AServiceWithTheParticipant_RefusesTheUndoOfCopiesBeforeOneIsGone(string unsaved, string other, string? savedSince)
+	{
+		await using DocumentFileTestHost host = new();
+
+		string original = host.Write(unsaved, "a");
+		string otherOriginal = host.Write(other, "b");
+		string target = Path.Combine(host.Folder, "target");
+		string copy = Path.Combine(target, unsaved);
+		string otherCopy = Path.Combine(target, other);
+		_ = Directory.CreateDirectory(target);
+
+		FileOperationService service = new(host.FileSystem, participants: [host.Participant]);
+		string item = unsaved.Contains('/', StringComparison.Ordinal) ? Path.GetDirectoryName(original)! : original;
+		_ = await service.TransferAsync([item, otherOriginal], target, FileTransferMode.Copy);
+
+		await host.OpenAsync(copy);
+		await host.MakeUnsavedAsync(copy, "a and more");
+
+		if (savedSince is not null)
+			File.WriteAllText(otherOriginal, savedSince);
+
+		for (int attempt = 0; attempt < 2; attempt++)
+		{
+			UndoResult undo = await service.History.UndoAsync();
+
+			Assert.AreEqual(UndoOutcome.Refused, undo.Outcome, undo.Message);
+			Assert.EndsWith("\"a.txt\" has unsaved changes.", undo.Message);
+			Assert.AreEqual("b", File.ReadAllText(otherCopy));
+			Assert.IsTrue(host.IsTracked(copy));
+			Assert.IsTrue(service.History.CanUndo);
+		}
+
+		await host.Coordinator.DiscardAsync(new DocumentDiscardRequest(host.Store.GetSnapshots().Single().Identity));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await service.History.UndoAsync()).Outcome);
+		Assert.IsFalse(File.Exists(copy));
+		Assert.IsFalse(File.Exists(otherCopy));
+	}
+
+	[TestMethod]
+	public async Task Check_OfADelete_AsksForTheDocumentsThatWillBeThere()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string path = host.Write(Path.Combine("lib", "a.txt"), "a");
+		string folder = Path.GetDirectoryName(path)!;
+		string moved = Path.Combine(host.Folder, "moved");
+		FileForecast files = new(LocalPathComparisonPolicy.ForCurrentPlatform);
+
+		await host.OpenAsync(path);
+		Assert.IsNull(await CheckAsync(folder, files));
+
+		await host.MakeUnsavedAsync(path, "a and more");
+
+		Assert.AreEqual("\"a.txt\" has unsaved changes.", await CheckAsync(path, files));
+		Assert.AreEqual("\"a.txt\" has unsaved changes.", await CheckAsync(folder, files));
+		Assert.AreEqual("\"a.txt\" has unsaved changes.", await CheckAsync(moved, files.AfterMove(folder, moved)));
+
+		// The document leaves the place, or a change that runs first settles its text.
+		Assert.IsNull(await CheckAsync(folder, files.AfterMove(folder, moved)));
+		Assert.IsNull(await CheckAsync(folder, files.AfterWrite(path, "a", isSaved: false)));
+
+		ValueTask<string?> CheckAsync(string target, FileForecast after) => host.Participant.CheckAsync(Delete(target), after, CancellationToken.None);
 	}
 }

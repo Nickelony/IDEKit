@@ -123,16 +123,18 @@ An `IFileOperationParticipant` sees each step before and after it runs and can r
 documents in step with a rename and keeps unsaved ones from a delete, and the package knows no store. The members run
 on a pool thread, one step at a time, in the order of registration. A service runs one operation at a time, and the undo
 and the redo of its entries wait for it too, so a participant is called by one operation at a time and needs no lock
-for that. It does not start an operation, an undo or a redo of the same service and wait for it, because the call
-would wait for the run the participant is in. The undo and the redo of an entry call the participants too. The service
-refuses an operation at the call, awaited or not: the returned task faults with `InvalidOperationException` before
-anything runs. It refuses an undo or a redo, which keeps its entry, when the participant awaits it, and also when
-it does not and the participant is inside an undo or a redo of the service. An undo or a redo that a participant inside
-an operation starts and does not await is checked only when its entry runs, so it is refused while the run lasts and
-runs after the run ends. A handler of `UndoHistory.Changed` that the record of an entry
-raises runs inside the run too, so the same holds there. A host that wants an operation to follow the current
-one without waiting for it starts it where the execution context does not flow,
-such as in `Task.Run` under `ExecutionContext.SuppressFlow`.
+for that. Only `CheckAsync` can be called while another operation runs: an undo and a redo ask it for all their steps
+before the first one runs, so a participant that answers it refuses them while everything is as it was. It has a
+default that knows nothing against a step. A participant does not start an operation, an undo or a redo of the same
+service and wait for it, because the call would wait for the run the participant is in. The undo and the redo of an
+entry call the participants too. The service refuses an operation at the call, awaited or not: the returned task
+faults with `InvalidOperationException` before anything runs. It refuses an undo or a redo, which keeps its entry,
+when the participant awaits it, and also when it does not and the participant is inside an undo or a redo of the
+service. An undo or a redo that a participant inside an operation starts and does not await is checked only when its
+entry runs, so it is refused while the run lasts and runs after the run ends. A handler of `UndoHistory.Changed` that
+the record of an entry raises runs inside the run too, so the same holds there. A host that wants an operation to
+follow the current one without waiting for it starts it where the execution context does not flow, such as in
+`Task.Run` under `ExecutionContext.SuppressFlow`.
 `Nickelony.CodeKit.Documents.Views.FileOperations` supplies the participant and the file system for a host with a
 `Nickelony.CodeKit.Documents` store: a move or a delete goes through the view coordinator, so the document is re-keyed
 and its views follow or close, and a delete that would lose unsaved text, edits that a view has not published
@@ -202,10 +204,11 @@ that command.
   `Incomplete` with a message that names the missing item. When all items are gone, the undo is refused and
   the history drops the step. An item that is only in the way, such as one in use, still refuses the whole
   step, and when one item fails in the middle, the items before it go back.
-- **A copy goes back only as it was.** An undo that stops in the middle, such as at a copy with unsaved text,
-  copies the items again whose copies it deleted. An original that was edited since gives another copy, so the
-  undo then ends as `Failed` and names what is gone. A redo that the user asks for copies what the original
-  holds by then.
+- **A copy goes back only as it was.** A copy with unsaved text refuses the undo before anything runs, when
+  the participant [answers `CheckAsync`](#participants). An undo that stops in the middle, such as at a copy
+  that a participant refuses only when its turn comes, copies the items again whose copies it deleted. An
+  original that was edited since gives another copy, so the undo then ends as `Failed` and names what is gone.
+  A redo that the user asks for copies what the original holds by then.
 - **An entry names its paths.** They are the [places](UndoAuthorsGuide.md#choosing-places) of the step, and a
   folder covers what it holds, so an author can undo a rename while a later operation of another author
   touched other paths.
@@ -250,10 +253,11 @@ that command.
   nobody changed the item since, and a later undo is too. It changes nothing on the disk. An entry that
   implements the interface avoids that, and [`Discard`](UndoAuthorsGuide.md#several-histories) gives up such a
   step with the older ones that it was made over.
-- **The check does not ask about unsaved text.** The undo and the redo of a text leave the document that a view shows
-  unsaved, and the user saves it. A copy later in the same group then takes what the file on the disk holds, and a delete
-  that a participant refuses because of the unsaved text fails the step halfway. A command that edits a shown file, saves
-  it and copies or deletes it records a step for the edit and another one for the file.
+- **The check does not ask about text that the step itself leaves unsaved.** The undo and the redo of a text leave the
+  document that a view shows unsaved, and the user saves it. A copy later in the same group then takes what the file
+  on the disk holds, and a delete that a participant refuses because of the unsaved text fails the step halfway. A
+  command that edits a shown file, saves it and copies or deletes it records a step for the edit and another one for
+  the file.
 - **An item in use blocks the undo and the redo that would move or delete it,** and so does a folder that may not take
   the item that goes to it. The check asks the file system
   through `IWritableFileTreeFileSystem.FindHeldItem`, so a group is refused before its first entry runs. The

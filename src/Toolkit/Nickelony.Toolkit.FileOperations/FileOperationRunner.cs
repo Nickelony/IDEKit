@@ -121,6 +121,21 @@ internal sealed class FileOperationRunner
 		}
 	}
 
+	/// <summary>Finds why a participant would refuse a step that may run, or returns <see langword="null"/>.</summary>
+	/// <param name="step">The step.</param>
+	/// <param name="files">What the changes that run before the step will leave.</param>
+	/// <param name="cancellationToken">A token that can cancel the question.</param>
+	internal async Task<string?> FindRefusalAsync(FileOperationStep step, FileForecast files, CancellationToken cancellationToken)
+	{
+		foreach (IFileOperationParticipant participant in _participants)
+		{
+			if (await participant.CheckAsync(step, files, cancellationToken).ConfigureAwait(false) is { } refusal)
+				return refusal;
+		}
+
+		return null;
+	}
+
 	private static FileOperationResult Finish(
 		FileOperationPlan plan,
 		List<FileOperationStep> completed,

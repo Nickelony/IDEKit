@@ -14,7 +14,7 @@ namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 /// A delete of a file, or of a folder with a document below it, is refused while a document it would take
 /// away has unsaved changes. The refusal stops the operation with the name of the document, so the host can offer
 /// to save first. A pending edit of a view counts as unsaved, because the participant asks the view coordinator
-/// to publish it before it looks.
+/// to publish it before it looks. An undo or a redo that would delete such a document is refused before its first step.
 /// </para>
 /// <para>
 /// The participant changes no document. A move and a delete re-key and close
@@ -49,6 +49,26 @@ public sealed class DocumentFileOperationParticipant : IFileOperationParticipant
 	}
 
 	/// <inheritdoc/>
+	public async ValueTask<string?> CheckAsync(FileOperationStep operationStep, FileForecast files, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(operationStep);
+		ArgumentNullException.ThrowIfNull(files);
+
+		if (operationStep.Kind != FileOperationStepKind.Delete)
+			return null;
+
+		// The entry that changes the text of a document before the step judges that text itself.
+		return await DescribeUnsavedAsync(
+			_coordinator.Documents.GetSnapshots().Where(document =>
+				document.DocumentUri.LocalPath is { } path
+				&& files.Follow(path) is { Text: null } file
+				&& LocalPath.IsFolderOrDescendant(file.Path, operationStep.TargetPath, LocalPathComparisonPolicy.ForCurrentPlatform)
+			),
+			cancellationToken
+		).ConfigureAwait(false);
+	}
+
+	/// <inheritdoc/>
 	public async ValueTask<string?> PrepareAsync(FileOperationStep operationStep, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(operationStep);
@@ -56,7 +76,9 @@ public sealed class DocumentFileOperationParticipant : IFileOperationParticipant
 		if (operationStep.Kind != FileOperationStepKind.Delete)
 			return null;
 
-		if (await DescribeUnsavedAsync(operationStep.TargetPath, cancellationToken).ConfigureAwait(false) is { } refusal)
+		IReadOnlyList<DocumentSnapshot> documents = _coordinator.Documents.GetSnapshotsUnderFolder(operationStep.TargetPath);
+
+		if (await DescribeUnsavedAsync(documents, cancellationToken).ConfigureAwait(false) is { } refusal)
 			return refusal;
 
 		if (_hooks.Deleting is { } deleting)
@@ -91,12 +113,12 @@ public sealed class DocumentFileOperationParticipant : IFileOperationParticipant
 			await deleteFailed(operationStep, failure, cancellationToken).ConfigureAwait(false);
 	}
 
-	// Names the documents at or below a path that hold text the disk lacks, or returns null when there are none.
-	private async Task<string?> DescribeUnsavedAsync(string path, CancellationToken cancellationToken)
+	// Names the documents that hold text the disk lacks, or returns null when there are none.
+	private async Task<string?> DescribeUnsavedAsync(IEnumerable<DocumentSnapshot> documents, CancellationToken cancellationToken)
 	{
 		List<string> unsaved = [];
 
-		foreach (DocumentSnapshot tracked in _coordinator.Documents.GetSnapshotsUnderFolder(path))
+		foreach (DocumentSnapshot tracked in documents)
 		{
 			// A view holds edits it has not handed to the store, which the delete would lose as well.
 			_ = await _coordinator.PublishPendingEditsAsync(tracked.DocumentUri, cancellationToken).ConfigureAwait(false);
