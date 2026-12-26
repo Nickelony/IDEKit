@@ -141,7 +141,15 @@ internal sealed class UndoStepRunner(
 		catch (Exception exception)
 		{
 			if (turning is not null && await IsUnchangedAsync(turning, exception).ConfigureAwait(true))
-				return await TakeBackAsync(Refuse(tracker.Host.ReadMessage(exception)), exception).ConfigureAwait(true);
+			{
+				UndoResult result = await TakeBackAsync(Refuse(tracker.Host.ReadMessage(exception)), exception).ConfigureAwait(true);
+
+				// A refusal carries no exception, so the host hears of it here.
+				if (result.Exception is null && exception is not UndoRefusedException)
+					tracker.Host.ReportFault(exception);
+
+				return result;
+			}
 
 			return _ran.Count > 0 && exception is OperationCanceledException
 				? FailHalfway(tracker.Host.ReadMessage(exception), exception)
@@ -184,12 +192,7 @@ internal sealed class UndoStepRunner(
 		lock (tracker.Gate)
 			tracker.Timeline.EndTurn(playback);
 
-		if (await AskAsync(change, playback.IsRedo, CancellationToken.None).ConfigureAwait(true) is not { Kind: UndoReadinessKind.Ready })
-			return false;
-
-		// A refusal carries no exception, so the host hears of it here.
-		tracker.Host.ReportFault(exception);
-		return true;
+		return await AskAsync(change, playback.IsRedo, CancellationToken.None).ConfigureAwait(true) is { Kind: UndoReadinessKind.Ready };
 	}
 
 	/// <summary>

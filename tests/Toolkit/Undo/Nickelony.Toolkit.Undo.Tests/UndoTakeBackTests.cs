@@ -113,6 +113,27 @@ public sealed class UndoTakeBackTests
 	}
 
 	[TestMethod]
+	public async Task AnExceptionThatEndsAsAFailure_ReachesTheHostInTheResultAlone()
+	{
+		List<Exception> faults = [];
+		UndoTracker tracker = new(reportFault: faults.Add);
+		UndoHistory history = tracker.CreateHistory("document");
+		IOException failure = new("The disk is full.");
+
+		using (tracker.BeginGroup("step"))
+		{
+			history.Record(new RecordingUndoEntry("first") { ChecksContent = true, UndoFailure = failure });
+			history.Record(new RecordingUndoEntry("last") { CanRedo = false });
+		}
+
+		UndoResult result = await history.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Failed, result.Outcome);
+		Assert.AreSame(failure, result.Exception?.InnerException);
+		Assert.IsEmpty(faults);
+	}
+
+	[TestMethod]
 	public async Task AnEntryThatCannotRunBack_NamesWhatStaysWithIt()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");
