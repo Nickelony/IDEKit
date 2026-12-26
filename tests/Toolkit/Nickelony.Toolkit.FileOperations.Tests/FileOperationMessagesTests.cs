@@ -72,6 +72,7 @@ public sealed class FileOperationMessagesTests
 			("OperationFailedFormat", "{0} failed."),
 			("FolderNotEmptyFormat", "The folder \"{0}\" is not empty."),
 			("FileNotEmptyFormat", "The file \"{0}\" is not empty."),
+			("FileOnlyEmptyInDocumentFormat", "The undo would empty \"{0}\" only in its open document, and the file keeps its text. Close the document, then undo again."),
 			("FolderNotPutBackFormat", "The folder \"{0}\" could not be put back; its content is in \"{1}\"."),
 			("SourceNotRemovedFormat", "The folder \"{0}\" was copied to \"{1}\", but the original could not be removed: {2}"),
 			("FolderHoldsLinkFormat", "The folder \"{0}\" holds the link \"{1}\", which does not move to another volume."),

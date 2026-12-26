@@ -71,6 +71,7 @@ public sealed record FileOperationMessages
 	private string _operationFailedFormat = "{0} failed.";
 	private string _folderNotEmptyFormat = "The folder \"{0}\" is not empty.";
 	private string _fileNotEmptyFormat = "The file \"{0}\" is not empty.";
+	private string _fileOnlyEmptyInDocumentFormat = "The undo would empty \"{0}\" only in its open document, and the file keeps its text. Close the document, then undo again.";
 	private string _folderNotPutBackFormat = "The folder \"{0}\" could not be put back; its content is in \"{1}\".";
 	private string _sourceNotRemovedFormat = "The folder \"{0}\" was copied to \"{1}\", but the original could not be removed: {2}";
 	private string _folderHoldsLinkFormat = "The folder \"{0}\" holds the link \"{1}\", which does not move to another volume.";
@@ -766,6 +767,22 @@ public sealed record FileOperationMessages
 	{
 		get => _fileNotEmptyFormat;
 		init => _fileNotEmptyFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(FileNotEmptyFormat)), nameof(FileNotEmptyFormat), 1);
+	}
+
+	/// <summary>
+	/// The composite format of the reason that the undo of a creation is blocked while an earlier part of the same undo empties
+	/// the file in an open document and does not save it; defaults to <c>The undo would empty "{0}" only in its open document,
+	/// and the file keeps its text. Close the document, then undo again.</c>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
+	/// <remarks><c>{0}</c> is the name of the file.</remarks>
+	public string FileOnlyEmptyInDocumentFormat
+	{
+		get => _fileOnlyEmptyInDocumentFormat;
+		init => _fileOnlyEmptyInDocumentFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(FileOnlyEmptyInDocumentFormat)), nameof(FileOnlyEmptyInDocumentFormat), 1);
 	}
 
 	/// <summary>

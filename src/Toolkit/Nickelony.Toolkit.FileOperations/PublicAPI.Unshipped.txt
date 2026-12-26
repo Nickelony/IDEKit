@@ -108,6 +108,8 @@ Nickelony.Toolkit.FileOperations.FileOperationMessages.FileCannotHoldFormat.get 
 Nickelony.Toolkit.FileOperations.FileOperationMessages.FileCannotHoldFormat.init -> void
 Nickelony.Toolkit.FileOperations.FileOperationMessages.FileNotEmptyFormat.get -> string!
 Nickelony.Toolkit.FileOperations.FileOperationMessages.FileNotEmptyFormat.init -> void
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FileOnlyEmptyInDocumentFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.FileOnlyEmptyInDocumentFormat.init -> void
 Nickelony.Toolkit.FileOperations.FileOperationMessages.FileOperationMessages() -> void
 Nickelony.Toolkit.FileOperations.FileOperationMessages.FolderGoneFormat.get -> string!
 Nickelony.Toolkit.FileOperations.FileOperationMessages.FolderGoneFormat.init -> void

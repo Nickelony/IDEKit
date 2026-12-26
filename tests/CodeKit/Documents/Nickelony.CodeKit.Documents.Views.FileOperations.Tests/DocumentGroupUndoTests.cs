@@ -114,6 +114,30 @@ public sealed class DocumentGroupUndoTests
 		Assert.IsFalse(File.Exists(run.PathOf("b.txt")));
 	}
 
+	[TestMethod]
+	public async Task ACreatedFileThatAnEditFilledAndAViewShows_SaysToCloseItAndGoesThen()
+	{
+		await using Run run = new(isOpen: false, tellsTrash: false);
+
+		Assert.IsTrue(await run.ApplyAsync(
+			s_changes.Single(change => change.Name == "create b"),
+			s_changes.Single(change => change.Name == "edit b")
+		));
+
+		FakePublishingView view = await run.ShowAsync("b.txt");
+
+		Assert.AreEqual(
+			"undo: Refused, Create b.txt: The undo would empty \"b.txt\" only in its open document, and the file keeps its text. "
+				+ "Close the document, then undo again.",
+			await run.UndoAndRedoAsync(TestContext.CancellationToken)
+		);
+
+		Assert.AreEqual("1", File.ReadAllText(run.PathOf("b.txt")));
+
+		await run.CloseAsync("b.txt", view);
+		Assert.IsNull(await run.UndoAndRedoAsync(TestContext.CancellationToken));
+	}
+
 	private sealed record Change(string Name, Func<Run, Task<bool>> ApplyAsync);
 
 	/// <summary>A folder with two files, and one command that changes it.</summary>
@@ -188,6 +212,21 @@ public sealed class DocumentGroupUndoTests
 			_files.History.Record(UndoEntryFactory.Create("Write", () => File.WriteAllText(path, before), () => File.WriteAllText(path, text)));
 
 			return Task.FromResult(true);
+		}
+
+		internal async Task<FakePublishingView> ShowAsync(string relativePath)
+		{
+			var view = new FakePublishingView("editor");
+			_ = await _host.OpenAsync(PathOf(relativePath), view);
+
+			return view;
+		}
+
+		internal async Task CloseAsync(string relativePath, FakePublishingView view)
+		{
+			_host.Coordinator.DetachView(view);
+			Assert.IsTrue(_host.Store.TryGetSnapshot(UriOf(relativePath), out DocumentSnapshot? snapshot));
+			_ = await _host.Coordinator.CloseAsync(new DocumentCloseRequest(snapshot.Identity));
 		}
 
 		internal async Task<bool> ApplyAsync(params Change[] changes)

@@ -223,7 +223,10 @@ that command.
   is refused, and a later one takes the rest. Only a write in the moment between the last look at a file and
   its delete goes unseen, because no system offers the two as one call.
 - **The undo of a creation can be blocked.** It deletes only an empty item, so the entry blocks it while the file has
-  content or the folder holds something else, and runs once that is gone.
+  content or the folder holds something else, and runs once that is gone. The undo of a command that created and filled
+  a file with two tools empties it only in a document that is open for it, so the message asks to close that document.
+  One [workspace edit](DocumentViewsEditsGuide.md#undoing-an-edit-across-files) that does both goes back with the document
+  open.
 - **A step is checked as a whole before its first entry runs.** An operation can build on another entry of its group, such
   as the rename of a file that the group created or edited. So each check judges the disk as the entries before it will
   leave it, which a [`FileForecast`](LocalPathsGuide.md#what-a-step-will-leave) tells. The operations, the workspace

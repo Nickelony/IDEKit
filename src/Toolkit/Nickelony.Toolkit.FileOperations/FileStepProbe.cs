@@ -164,7 +164,7 @@ internal sealed class FileStepProbe(
 
 	private IReadOnlyList<FileStepIssue> FindContent(string path, FileForecast files)
 	{
-		if (files.Find(path) is not { DiskPath: { } diskPath, SavedText: var text })
+		if (files.Find(path) is not { DiskPath: { } diskPath, SavedText: var text } file)
 			return [];
 
 		if (fileSystem.DirectoryExists(diskPath))
@@ -179,7 +179,10 @@ internal sealed class FileStepProbe(
 
 		bool isEmpty = text is null ? fileSystem.GetFileLength(diskPath) == 0 : text.Length == 0;
 
-		return isEmpty ? [] : [InTheWay(messages.FileNotEmptyFormat, path) with { State = FileState.Read(fileSystem, diskPath) }];
+		// The user saves the text of an open document, so an undo that empties one leaves the file as it is.
+		string format = file is { Text.Length: 0, SavedText: null } ? messages.FileOnlyEmptyInDocumentFormat : messages.FileNotEmptyFormat;
+
+		return isEmpty ? [] : [InTheWay(format, path) with { State = FileState.Read(fileSystem, diskPath) }];
 	}
 
 	private bool Exists(string path) => fileSystem.FileExists(path) || fileSystem.DirectoryExists(path);
