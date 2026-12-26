@@ -4,6 +4,7 @@ using Nickelony.CodeKit.Documents.Views.Editing;
 using Nickelony.CodeKit.Documents.Views.History;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.Undo;
@@ -269,6 +270,154 @@ public sealed class WorkspaceEditMeanwhileTests
 		Assert.IsTrue(host.HistoryOf(host.First).IsDirty);
 	}
 
+	// The view holds the key back when the text of the edit comes, and takes the edit in with the typing that it publishes next.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task AKeyThatLandsRightBeforeTheTextReachesTheWindow_LeavesOneStepForTheEdit(bool isOverlapping)
+	{
+		await using var host = new TestHost();
+		File.WriteAllText(host.First, "a\nb\nc\nlast");
+
+		RecordingWindowView view = null!;
+		bool isTyped = true;
+		bool isElsewhere = false;
+
+		ScriptedUiDispatcher window = null!;
+		window = new ScriptedUiDispatcher(action =>
+		{
+			window.HasAccess = true;
+
+			if (!isTyped && host.IsChangedBy("later "))
+			{
+				isTyped = true;
+				host.RunAsPerson(() => view.Type(TypedText()));
+			}
+
+			action();
+			window.HasAccess = !isElsewhere;
+
+			return Task.CompletedTask;
+		});
+
+		view = await host.OpenAsync(host.First, window: window);
+		string start = view.Text;
+		string text = TypedText();
+		isTyped = false;
+
+		// The calls of the edit reach the window one by one, so the key lands between two of them.
+		isElsewhere = true;
+		window.HasAccess = false;
+		await host.ApplyAsync(host.Insert("later ", host.First, host.Second));
+		isElsewhere = false;
+		window.HasAccess = true;
+
+		Assert.AreEqual(text, view.Text);
+		await host.Histories.PublishAsync(host.HistoryOf(host.First));
+		Assert.AreEqual(isOverlapping, view.HasConflict);
+
+		if (isOverlapping)
+			view.TakeStoreText();
+
+		Assert.AreEqual("later " + (isOverlapping ? start : text), view.Text);
+
+		while (host.HistoryOf(host.First).CanUndo)
+			await host.UndoAsync(host.First);
+
+		Assert.AreEqual(start, view.Text);
+		await host.UndoAsync(host.Second);
+		Assert.AreEqual("second", File.ReadAllText(host.Second));
+
+		string TypedText() => isOverlapping ? "typed a\nb\nc\nlast" : "a\nb\nc\nlast typed";
+	}
+
+	[TestMethod]
+	[DataRow("create")]
+	[DataRow("rename target")]
+	[DataRow("rename source")]
+	[DataRow("delete")]
+	public async Task AFileOperationOnAFileThatAnotherAuthorHolds_IsRefusedAndChangesNothing(string operation)
+	{
+		await using var host = new TestHost();
+		await host.ApplyAsync(host.Insert("earlier ", host.First));
+
+		var first = DocumentUri.FromLocalPath(host.First);
+		var second = DocumentUri.FromLocalPath(host.Second);
+
+		WorkspaceChange change = operation switch
+		{
+			"create" => new CreateFile(first) { Overwrite = true },
+			"rename target" => new RenameFile(second, first) { Overwrite = true },
+			"rename source" => new RenameFile(first, DocumentUri.FromLocalPath(host.PathOf("new.txt"))),
+			_ => new DeleteFile(first),
+		};
+
+		UndoGroup? held = null;
+		host.RunAsPerson(() => host.HistoryOf(host.First).TryBeginGroup("other", UndoPlaces.Everything, out held, out _, "agent"));
+		WorkspaceEditApplyResult applied = await host.Applier("edit").ApplyAsync(new WorkspaceEdit([change]));
+
+		Assert.AreEqual(WorkspaceEditApplyOutcome.PlanRefused, applied.Outcome);
+		Assert.AreEqual(WorkspaceEditPlanIssueKind.ChangeInProgress, applied.Plan.Issues.Single().Kind);
+		Assert.AreEqual("earlier first", File.ReadAllText(host.First));
+
+		held!.Dispose();
+		await host.ApplyAsync(new WorkspaceEdit([change]));
+	}
+
+	[TestMethod]
+	[DataRow("undo", "earlier first")]
+	[DataRow("redo", "later earlier first")]
+	[DataRow("create", "")]
+	public async Task ATabThatOpensAfterAClosedFileWasWritten_KeepsTheStepsOfTheFile(string change, string text)
+	{
+		await using var host = new TestHost();
+		await host.ApplyAsync(host.Insert("earlier ", host.First));
+
+		if (change == "create")
+		{
+			await host.ApplyAsync(new WorkspaceEdit([new CreateFile(DocumentUri.FromLocalPath(host.First)) { Overwrite = true }]));
+		}
+		else
+		{
+			await host.ApplyAsync(host.Insert("later ", host.First));
+			await host.UndoAsync(host.First);
+		}
+
+		if (change == "redo")
+			Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.RedoAsync(host.HistoryOf(host.First))).Outcome);
+
+		RecordingWindowView view = await host.OpenAsync(host.First);
+
+		Assert.AreEqual(text, view.Text);
+		Assert.IsNull(host.HistoryOf(host.First).BarrierDescription);
+
+		while (host.HistoryOf(host.First).CanUndo)
+			await host.UndoAsync(host.First);
+
+		Assert.AreEqual("first", view.Text);
+	}
+
+	[TestMethod]
+	public async Task AnUntitledDocumentWithoutARecorder_EndsItsHistoryAndTheUndoSaysWhatStays()
+	{
+		await using var host = new TestHost();
+		DocumentUri untitled = host.CreateUntitled("text");
+		UndoHistory history = host.Histories.GetOrCreateHistory(untitled);
+		history.Record(host.Histories.CreateTextEntry(history, "typed", beforeText: string.Empty, afterText: "text"));
+
+		TextEdit inserted = TestHost.InsertInto(host.First, "later ").TextEdits[0];
+		await host.ApplyAsync(new WorkspaceEdit([TestHost.InsertInto(host.First, "later "), new TextDocumentEdit(untitled, [inserted])]));
+
+		Assert.IsFalse(history.CanUndo, "The steps below the change would write over it.");
+		Assert.AreEqual("a change of a document that is no file", history.BarrierDescription);
+
+		UndoResult undone = await host.Histories.UndoAsync(host.HistoryOf(host.First));
+
+		Assert.AreEqual(UndoOutcome.Incomplete, undone.Outcome, undone.Message);
+		Assert.Contains("a change of a document that is no file", undone.Message);
+		Assert.AreEqual("first", File.ReadAllText(host.First));
+	}
+
 	private sealed class TestHost : IAsyncDisposable
 	{
 		private readonly TemporaryFolder _directory = new();
@@ -342,9 +491,11 @@ public sealed class WorkspaceEditMeanwhileTests
 			Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
 		}
 
-		internal async Task<RecordingWindowView> OpenAsync(string path, bool isRecording = true)
+		internal DocumentUri CreateUntitled(string text) => _store.CreateUntitled(text, s_openOptions).Snapshot!.DocumentUri;
+
+		internal async Task<RecordingWindowView> OpenAsync(string path, bool isRecording = true, IUiDispatcher? window = null)
 		{
-			var view = new RecordingWindowView(path, _dispatcher);
+			var view = new RecordingWindowView(path, window ?? _dispatcher);
 
 			_ = await _coordinator.OpenWithViewAsync(path, view, s_openOptions);
 
@@ -366,6 +517,11 @@ public sealed class WorkspaceEditMeanwhileTests
 			if (_store.TryGetSnapshot(DocumentUri.FromLocalPath(path), out DocumentSnapshot? snapshot))
 				await _coordinator.CloseAsync(new DocumentCloseRequest(snapshot.Identity));
 		}
+
+		internal bool IsChangedBy(string text) =>
+			_store.TryGetSnapshot(DocumentUri.FromLocalPath(First), out DocumentSnapshot? snapshot) && snapshot.Content.StartsWith(text, StringComparison.Ordinal);
+
+		internal void RunAsPerson(Action act) => ExecutionContext.Run(_person, _ => act(), null);
 
 		/// <summary>Runs an action of somebody else right before the next write of a file.</summary>
 		internal void OnceBeforeTheWriteOf(string path, Func<Task> actAsync)

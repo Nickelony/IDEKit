@@ -237,6 +237,11 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <summary>The text of the last snapshot the view acknowledged.</summary>
 	internal string SynchronizedText { get; private set; } = string.Empty;
 
+	/// <summary>
+	/// Whether the view shows a text of the store and no typing beside it, which any thread can read.
+	/// </summary>
+	internal bool ShowsOnly(string text) => !_wasPending && string.Equals(SynchronizedText, text, StringComparison.Ordinal);
+
 	/// <summary>Whether the editor refuses typing.</summary>
 	/// <remarks>
 	/// The first delete lease sets it, and the release of the last one restores the value it had.

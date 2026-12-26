@@ -211,6 +211,9 @@ internal sealed class WorkspaceEditRecorder : IWorkspaceEditObserver, IDisposabl
 			return;
 		}
 
+		if (_histories.IsRecordedLater(history, documentUri, change.Text))
+			return;
+
 		if (documentUri.LocalPath is not { } filePath)
 		{
 			history.RecordBarrier("a change of a document that is no file");

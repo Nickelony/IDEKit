@@ -531,6 +531,21 @@ public sealed class DocumentHistoryTracker : IDisposable
 		}
 	}
 
+	/// <summary>
+	/// Whether the recorder of a document records a change of the store later, because its view held typing back when the text
+	/// came and takes the change in with its next publication.
+	/// </summary>
+	internal bool IsRecordedLater(UndoHistory history, DocumentUri documentUri, string text)
+	{
+		IDocumentView? recorded;
+
+		lock (_syncRoot)
+			recorded = _recordings.TryGetValue(history, out List<DocumentRecordingLease>? line) && line.Count > 0 ? line[0].View : null;
+
+		// A view whose document an earlier part of the edit deleted is closed and takes nothing in, although its recorder is still there.
+		return recorded is DocumentTextViewBase view && !view.ShowsOnly(text) && _coordinator.GetAttachedViews(documentUri).Contains(view);
+	}
+
 	internal bool IsHolder(DocumentRecordingLease recording)
 	{
 		lock (_syncRoot)

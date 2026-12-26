@@ -330,13 +330,17 @@ authors](UndoAuthorsGuide.md#several-authors) passes the function that it gives 
   file cannot follow, such as for a key that the user presses while the undo runs or for a disk that is full
   at that moment, what ran before it runs back. The step then stays with all documents and files as they were,
   and the typed text stays too.
-- **Two things can still leave an edit half undone or half redone.** A disk that keeps failing stops the way
+- **Three things can still leave an edit half undone or half redone.** A disk that keeps failing stops the way
   back too. The run then fails with a barrier, and text that the edit moved from one file to another can be in
-  neither. The end of the process in the middle of a run leaves the files as they are at that moment, and no
-  step remembers them.
+  neither. An edit that changes an open document before and after a file operation takes several steps back in
+  it, and a key that lands there between two of them fails the run with a barrier too. The end of the process in
+  the middle of a run leaves the files as they are at that moment, and no step remembers them.
 - **A tab can open or close while an edit runs.** A change that no recorder took belongs to the edit. When a
   file opens before the edit ended, the edit records what it did so far, so typing in the new tab lies above
   it.
+- **A key can land right before the text of an edit reaches the window.** The view in a window with a UI thread of its
+  own then takes the change in with the typing that it publishes next. The recorder records it as a step of that
+  document, outside the step of the edit.
 - **Two changes of one file never run at the same time.** From its confirmation to its end, an edit holds the
   histories of all files that it names. An undo or a redo there is refused meanwhile. An edit that finds one
   of its files held by an undo, a redo, another edit or the open group of another author changes nothing and
