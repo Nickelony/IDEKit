@@ -47,7 +47,8 @@ public sealed record UndoCommandOptions
 	/// <remarks>
 	/// <para>
 	/// A host sets it when the history lacks something until then, such as the typing that an editor holds back. The set
-	/// chooses the step afterwards, so what the function records is the newest step. The undo then goes on in the
+	/// chooses the step afterwards, so what the function records is the newest step, and what is recorded until it ends counts
+	/// as made before the undo. The undo then goes on in the
 	/// synchronization context of the command, such as the window thread.
 	/// </para>
 	/// <para>

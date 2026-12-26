@@ -602,8 +602,88 @@ public sealed class UndoDuringRunTests
 
 	// ---- Which step a run takes that had to wait.
 
+	/// <param name="change">How the history hears of the change that comes while the undo waits.</param>
 	[TestMethod]
-	public async Task AnUndoThatWaitedForAnotherHistory_TakesTheStepThatIsTheNewestByThen()
+	[DataRow("record")]
+	[DataRow("merge")]
+	[DataRow("amend")]
+	[DataRow("spanning")]
+	[DataRow("group")]
+	public async Task AnUndoThatWaited_LeavesWhatCameAfterTheCall(string change)
+	{
+		(GatedUndoEntry running, ValueTask<UndoResult> first) = await StartUndoAsync("r2/a");
+		ValueTask<UndoResult> waiting = Level.UndoAsync(TestContext.CancellationToken);
+
+		RecordOver("r1", change);
+		string expected = UndoTestHost.Show(Level.UndoSteps.SkipLast(1));
+
+		running.ReleaseUndo();
+		Assert.AreEqual(UndoOutcome.Applied, (await first).Outcome);
+
+		AssertIsTooLate(await waiting, Level.UndoSteps[0].Description);
+		Assert.AreEqual(expected, UndoTestHost.Show(Level.UndoSteps));
+		Assert.AreEqual("running", UndoTestHost.Show(Level.RedoSteps));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await Level.UndoAsync(TestContext.CancellationToken)).Outcome, "The next call asks for it.");
+	}
+
+	/// <param name="isAmended">Whether the host extends the entry, or the entry takes in a record.</param>
+	/// <param name="call">Which call waits for the step.</param>
+	[TestMethod]
+	[DataRow(false, "undo")]
+	[DataRow(true, "undo")]
+	[DataRow(true, "undo of the step")]
+	[DataRow(true, "undo here only")]
+	[DataRow(true, "undo of the author")]
+	public async Task AnUndoThatWaited_LeavesTheStepThatWentOnAfterTheCall(bool isAmended, string call)
+	{
+		RecordingUndoEntry typing = new("typing") { Author = "ada", Places = UndoPlaces.Of("r1/a"), MergesWith = _ => true };
+		Level.Record(typing);
+
+		UndoStep step = Level.UndoSteps[0];
+		(GatedUndoEntry running, ValueTask<UndoResult> first) = await StartUndoAsync("r2/a");
+
+		ValueTask<UndoResult> waiting = call switch
+		{
+			"undo of the step" => Level.UndoAsync(step, TestContext.CancellationToken),
+			"undo here only" => Level.UndoHereOnlyAsync(step, TestContext.CancellationToken),
+			"undo of the author" => Level.ForAuthor("ada").UndoAsync(TestContext.CancellationToken),
+			_ => Level.UndoAsync(TestContext.CancellationToken),
+		};
+
+		if (isAmended)
+			Assert.IsTrue(Level.TryAmendNewest(typing, () => { }));
+		else
+			Level.Record(new RecordingUndoEntry("more typing") { Author = "ada", Places = UndoPlaces.Of("r1/a") });
+
+		running.ReleaseUndo();
+		_ = await first;
+
+		AssertIsTooLate(await waiting, "typing");
+		Assert.AreEqual("typing", UndoTestHost.Show(Level.UndoSteps));
+		Assert.DoesNotContain("undo typing", typing.Log);
+	}
+
+	// A change in a group has the number of its record, and only the commit makes the step.
+	[TestMethod]
+	public async Task AnUndoThatWaited_LeavesTheGroupThatEndedAfterTheCall()
+	{
+		UndoGroup group = _host.Open("batch", "ada");
+		_ = _host.Write("ada", "r1/a", "1", group);
+
+		(GatedUndoEntry running, ValueTask<UndoResult> first) = await StartUndoAsync("r2/a");
+		ValueTask<UndoResult> waiting = Level.UndoAsync(TestContext.CancellationToken);
+
+		group.Dispose();
+		running.ReleaseUndo();
+		_ = await first;
+
+		AssertIsTooLate(await waiting, "batch");
+		Assert.AreEqual("1 - -", _host.Values);
+	}
+
+	[TestMethod]
+	public async Task AnUndoThatWaitedForAnotherHistory_LeavesTheStepThatIsTheNewestByThen()
 	{
 		_host.Tracker.RecordSpanning(new RecordingUndoEntry("spanning") { Places = UndoPlaces.Of("r1") }, [Level, Tree]);
 		(GatedUndoEntry running, ValueTask<UndoResult> first) = await StartUndoAsync("r2/a", Tree);
@@ -613,10 +693,74 @@ public sealed class UndoDuringRunTests
 
 		running.ReleaseUndo();
 		_ = await first;
-		UndoResult result = await waiting;
 
-		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, result.Message);
-		Assert.AreEqual("typed", result.Description);
+		AssertIsTooLate(await waiting, "typed");
+		Assert.AreEqual("typed | spanning", UndoTestHost.Show(Level.UndoSteps));
+	}
+
+	// The step that came can lie in a history that is busy for long, and the answer is known without it.
+	[TestMethod]
+	public async Task AnUndoWhoseTurnComesTooLate_DoesNotWaitForTheHistoriesOfTheNewerStep()
+	{
+		(GatedUndoEntry running, ValueTask<UndoResult> first) = await StartUndoAsync("r2/a");
+		(GatedUndoEntry runningInTree, ValueTask<UndoResult> inTree) = await StartUndoAsync("r2/a", Tree);
+
+		ValueTask<UndoResult> waiting = Level.UndoAsync(TestContext.CancellationToken);
+		_host.Tracker.RecordSpanning(new RecordingUndoEntry("spanning") { Places = UndoPlaces.Of("r1") }, [Level, Tree]);
+
+		running.ReleaseUndo();
+		_ = await first;
+
+		AssertIsTooLate(await waiting, "spanning");
+		Assert.IsFalse(inTree.IsCompleted);
+
+		runningInTree.ReleaseUndo();
+		_ = await inTree;
+	}
+
+	[TestMethod]
+	public async Task TheUndoOfAnAuthorThatWaited_TakesTheStepUnderTheNewOnesOfOthers()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+
+		(GatedUndoEntry running, ValueTask<UndoResult> first) = await StartUndoAsync("r2/a");
+		ValueTask<UndoResult> waiting = Level.ForAuthor("ada").UndoAsync(TestContext.CancellationToken);
+		_ = _host.Write("grace", "r1/b", "2");
+
+		running.ReleaseUndo();
+		_ = await first;
+
+		Assert.AreEqual("1", (await waiting).Description);
+		Assert.AreEqual("- 2 -", _host.Values);
+	}
+
+	[TestMethod]
+	public async Task CallsThatWait_TakeOneStepEach_InTheirOrder()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+		_ = _host.Write("ada", "r1/b", "2");
+
+		(GatedUndoEntry running, ValueTask<UndoResult> first) = await StartUndoAsync("r2/a");
+		ValueTask<UndoResult>[] waiting = [.. Enumerable.Range(0, 4).Select(index => index < 2 ? Level.UndoAsync() : Level.RedoAsync())];
+
+		running.ReleaseUndo();
+		_ = await first;
+
+		string?[] taken = [(await waiting[0]).Description, (await waiting[1]).Description, (await waiting[2]).Description, (await waiting[3]).Description];
+
+		Assert.AreSequenceEqual(["2", "1", "1", "2"], taken);
+		Assert.AreEqual("1 2 -", _host.Values);
+	}
+
+	private static void AssertIsTooLate(UndoResult result, string description)
+	{
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome, result.Message);
+		Assert.AreEqual(description, result.Description);
+		Assert.AreEqual($"'{description}' came or changed after this undo was asked for, so it stays. Ask for the undo again to include it.", result.Message);
+
+		Assert.IsFalse(result.IsPermanent);
+		Assert.IsNull(result.Step, "A host can offer to discard the step of a refusal.");
+		Assert.IsNull(result.BlockingStep);
 	}
 
 	// ---- Saves.

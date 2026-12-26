@@ -82,6 +82,11 @@ internal sealed class UndoChange
 
 	internal long Last { get; set; }
 
+	/// <summary>
+	/// When the lists last took in something of the change, which for a change in a group is the commit of the group.
+	/// </summary>
+	internal long Listed { get; set; }
+
 	/// <summary>The dispatcher of the first history that has one, for an entry that names none.</summary>
 	internal IUiDispatcher? FallbackDispatcher => Lists.Select(list => list.Options.Dispatcher).FirstOrDefault(dispatcher => dispatcher is not null);
 

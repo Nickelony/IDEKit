@@ -336,7 +336,7 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | --- | --- | --- |
 | `Applied` | The entry ran in the asked direction. | The entry moved to the opposite list. |
 | `NothingToApply` | No entry waited. | Unchanged. |
-| `Refused` | A check said blocked, every entry is obsolete, an entry refused before it changed anything and what ran before it [ran back](#entries), [something is in the way](UndoAuthorsGuide.md#what-ends-a-step-and-what-holds-it-up), or the call came [from inside a run](UndoAuthorsGuide.md#runs-in-flight). | The step stays, except one whose entries are all obsolete, which is dropped. |
+| `Refused` | A check said blocked, every entry is obsolete, an entry refused before it changed anything and what ran before it [ran back](#entries), [something is in the way](UndoAuthorsGuide.md#what-ends-a-step-and-what-holds-it-up), the call came [from inside a run](UndoAuthorsGuide.md#runs-in-flight), or the step is [newer than the call](#depth-and-threads). | The step stays, except one whose entries are all obsolete, which is dropped. |
 | `Failed` | An entry threw and [may have changed something](#entries), or a child was refused and an earlier one [could not run back](#entries). | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
 | `Incomplete` | The run left a part of the action as it was: an [entry is obsolete](#groups), or the group [lost a part](UndoAuthorsGuide.md#a-group-that-lost-a-part). The message names the part. | The other entries ran, and the step moved to the other list. No step takes back that part or does it again. |
@@ -389,6 +389,9 @@ drops the oldest steps at once, and a larger one brings none back.
 - **A run waits for the run before it on the same history**, and the runs of a history keep the order of their
   calls. An undo that an entry or a check of the running step asks for is refused at once, because the two
   would wait for each other.
+- **An undo that waited never takes back what came after its call.** When the next step came or changed since,
+  the answer is `Refused` and nothing changes. The message says so, `Step` is `null`, and the same call works
+  when the user asks again.
 - **A window ends its calls before its thread ends.** A call that began on a UI thread goes on there once it
   has its turn. When that thread is gone by then, the run never goes on, and every later undo of the history
   waits for it forever. Nobody else can tell that the thread is gone. So cancel the token of the calls of the
@@ -439,7 +442,8 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
 - **The commands follow the active history.** Their availability reads `CanUndo` and `CanRedo`, and the title
   of a menu item or a palette entry is "Undo Rename symbol", from `WithContextTitle`. The availability only
   dims the surfaces: a run always starts, so one with nothing to undo answers `NothingToApply`.
-- **A title never names another step than the run undoes.** While `HasPendingChanges` answers true, the
+- **A title names the step that the run undoes.** A run that has to wait for another one takes the step that
+  is next by then, and refuses one that is newer than its call. While `HasPendingChanges` answers true, the
   preparation is about to record a step that has no name yet, so the title is a plain "Undo". The redo is not
   offered then, because that step ends the redo list.
 - **A command run is one step.** `BeginGroup` is the `BeginUndoGroup` of the runner: it opens a group named by
@@ -466,8 +470,9 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
   refresh.
 - **A host can prepare the run.** `UndoCommandOptions.PrepareAsync` runs before an undo and a redo, such as
   `DocumentHistoryTracker.PublishAsync`, which has the views of a document publish what they hold back. The
-  set chooses the step afterwards. The function is called on the thread that runs the handlers of the runner,
-  before the first await of the command.
+  set chooses the step afterwards, so what is recorded until the function ends counts as made before the undo.
+  Keep it short, therefore. The function is called on the thread that runs the handlers of the runner, before
+  the first await of the command.
 - **A host tells what waits for the preparation.** Pass `HasPendingChanges` beside `PrepareAsync`, such as
   `DocumentHistoryTracker.HasPendingChanges`, and a menu offers the undo of the first typing in a document
   while an editor still holds it back. Without it the item is dimmed until the typing is published, and a run

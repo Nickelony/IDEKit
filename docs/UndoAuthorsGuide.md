@@ -356,9 +356,9 @@ own.
 
 A refused step offers up to three ways out, and the host chooses. The first needs a step that the result
 names. A check that refuses, such as the one of a closed file that another program changed, names none, and
-the undo key can stay stuck on that step. Offer the last two after any refusal, therefore. They take
-`UndoResult.Step`, which is the refused step, and the [`RefusalCommands`](UndoGuide.md#the-command-bridge) of
-the command bridge are both of them:
+the undo key can stay stuck on that step. Offer the last two after any refusal with a `Step`, therefore. They
+take that step, which is `null` when it is only [newer than the call](UndoGuide.md#depth-and-threads), and the
+[`RefusalCommands`](UndoGuide.md#the-command-bridge) of the command bridge are both of them:
 
 - **Undo the step that the result names** on its own history, with
   `await blocking.History.UndoAsync(blocking)`, and try again until the result names no other one. That always

@@ -55,7 +55,8 @@ command runner can use the undo package alone:
 - **The set remembers the refusal, and the history does not.** Only these commands need it, and
   `UndoTracker.RunCompleted` tells of each one. It keeps the last refused step until another one is the next,
   because a discard without a question must not meet a step that nobody has asked for since. So another
-  history of the step offers nothing before an undo is refused there too.
+  history of the step offers nothing before an undo is refused there too, and neither does a refusal that names
+  no step, as the one of a step that is newer than the call.
 
 `Nickelony.Toolkit.Commands` keeps the seam and takes no reference to the undo package. The seam opens a
 group, so it is named for the undo group, because a history is the list of one context and no word of the

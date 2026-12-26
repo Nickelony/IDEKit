@@ -118,6 +118,9 @@ The call chooses the step, and the rules only allow or refuse it:
 | `history.ForAuthor(author).RedoAsync()` | The step of the author that was undone last |
 | `history.UndoAsync(step)`, `history.RedoAsync(step)` | The step that the host hands over |
 
+A call that waited for another run chooses when its turn comes, and [refuses a step that is newer than the
+call](UndoHistoryDesign.md#28-running-an-entry).
+
 `UndoSteps` has the order in which repeated calls of `history.UndoAsync()` take the steps, and the list of an author is
 that list without the steps of the others. A step can wait for another one of the same author by way of a step of
 somebody else, so the order comes first and the author second. The call of an author is therefore never refused for a

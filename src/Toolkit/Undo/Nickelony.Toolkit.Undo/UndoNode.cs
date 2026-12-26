@@ -119,6 +119,9 @@ internal sealed class UndoNode
 	/// <summary>The step as one of its histories shows it.</summary>
 	internal UndoStep StepIn(UndoStepList list) => _steps[list];
 
+	/// <summary>Whether the lists took in the step or a part of it after a number.</summary>
+	internal bool HasGrownSince(long number) => Changes.Any(change => change.Listed > number);
+
 	/// <summary>Whether one author made the step alone or with others; every step answers an open question.</summary>
 	internal bool IsBy(UndoAuthorKey? author) => author is not { } one || Authors.Contains(one.Name);
 

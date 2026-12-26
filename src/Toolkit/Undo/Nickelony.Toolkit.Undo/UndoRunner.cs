@@ -6,10 +6,10 @@ namespace Nickelony.Toolkit.Undo;
 /// </summary>
 /// <remarks>
 /// The step is the one that is next when the run gets its histories, and that moment is also the one in which it
-/// begins. The rules are asked twice, before the entries are checked and right before the first of them runs, because
-/// the checks take time in which others record. An entry that fails after it changed state ends the run as a failure
-/// with a barrier, and so does a step that cannot go back once a later entry refused. A check that throws ends it as a
-/// refusal.
+/// begins. A step that is newer than the call is refused, because nobody asked for it. The rules are asked twice,
+/// before the entries are checked and right before the first of them runs, because the checks take time in which
+/// others record. An entry that fails after it changed state ends the run as a failure with a barrier, and so does a
+/// step that cannot go back once a later entry refused. A check that throws ends it as a refusal.
 /// </remarks>
 internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 {
@@ -32,7 +32,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 			UndoLaneRequest lanes = new(
 				_run,
 				[request.History],
-				() => request.ChooseLocked()?.Histories ?? [request.History],
+				() => request.ChooseLocked() is { } next && !request.IsOlderThan(next) ? next.Histories : [request.History],
 				BeginLocked,
 				cancellationToken
 			);
@@ -84,7 +84,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 		}
 
 		UndoNode part = request.IsHereOnly && node.IsSpanning ? node.PartOn([request.History.List]) : node;
-		_early = RefuseCall(node) ?? RefuseLocked(node, part);
+		_early = RefuseLater(node) ?? RefuseCall(node) ?? RefuseLocked(node, part);
 
 		if (_early is not null)
 		{
@@ -94,6 +94,19 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 
 		_playback = new UndoPlayback(_run, part, IsRedo) { Step = node, RequestedBy = request.Author?.Name };
 		Timeline.Begin(_playback);
+	}
+
+	/// <summary>Refuses a call that waited for its histories while its step came to the lists or grew there.</summary>
+	/// <remarks>
+	/// The answer hands over no step, because a host can offer to give up the step of a refusal, and nobody asked for this one.
+	/// </remarks>
+	private UndoResult? RefuseLater(UndoNode node)
+	{
+		if (!request.IsOlderThan(node))
+			return null;
+
+		string verb = IsRedo ? "redo" : "undo";
+		return new UndoResult(UndoOutcome.Refused, node.Description, $"'{node.Description}' came or changed after this {verb} was asked for, so it stays. Ask for the {verb} again to include it.");
 	}
 
 	/// <summary>Refuses a call that asks for something that the step does not allow, whatever others do.</summary>

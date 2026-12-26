@@ -268,6 +268,28 @@ public sealed class UndoCommandSetRefusalTests
 		Assert.AreEqual(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId), shown);
 	}
 
+	/// <summary>A key that is pressed again while a slow undo runs must not take what the user makes next.</summary>
+	[TestMethod]
+	public async Task AnUndoThatCameTooLateForTheNextStep_OffersNothingForIt()
+	{
+		using var commands = new UndoCommandSet(_tracker);
+		CommandRunner runner = CreateRunner(commands);
+		TaskCompletionSource slow = new();
+
+		_level.Record(UndoEntryFactory.Create("slow", undoAsync: () => slow.Task, redoAsync: () => Task.CompletedTask, places: UndoPlaces.Of("slow")));
+
+		Task<CommandRunResult> first = RunAsync(runner, UndoCommandSet.UndoCommandId);
+		Task<CommandRunResult> second = RunAsync(runner, UndoCommandSet.UndoCommandId);
+
+		_level.Record(Entry("typed", "text"));
+		slow.SetResult();
+		_ = await first;
+
+		Assert.Contains("refused", (await second).Value?.GetRawText()!);
+		Assert.IsEmpty(_log);
+		Assert.IsNotNull(runner.GetUnavailableReason(UndoCommandSet.DiscardStepCommandId));
+	}
+
 	// The set hears of the history of the refused step, whichever one is active.
 	[TestMethod]
 	public async Task ANewerStepWhileAnotherHistoryIsActive_EndsTheOfferForGood()

@@ -415,7 +415,7 @@ never throws for it.
 | --- | --- | --- |
 | `Applied` | The entry ran in the asked direction. | The entry moved to the opposite list. |
 | `NothingToApply` | No entry waited; after a barrier, the message names it. | Unchanged. |
-| `Refused` | A check said `Blocked`, every entry is `Obsolete`, an entry threw `UndoRefusedException` before it changed anything and the children before it ran back, a step or a change in progress is in the way, one author asked for the joint step of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except one whose entries are all `Obsolete`, which is dropped from every history that holds it. A call from inside a run changes nothing. |
+| `Refused` | A check said `Blocked`, every entry is `Obsolete`, an entry threw `UndoRefusedException` before it changed anything and the children before it ran back, a step or a change in progress is in the way, one author asked for the joint step of several, the call came from inside a run that holds the history or a history that its next step spans, or the next step came or changed after the call. | The step stays, except one whose entries are all `Obsolete`, which is dropped from every history that holds it. A call from inside a run changes nothing. |
 | `Failed` | An entry threw an exception other than `UndoRefusedException` or the cancellation that the token asked for, and no check of its content says that nothing changed, or a child of a group refused and an earlier child could not run back. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
 | `Incomplete` | A part of the action has no way back. An undo answers it for a step whose group recorded a barrier itself, and an undo or a redo for a step with an `Obsolete` entry, and the step moves to the other list. A revert of a group also answers it when a barrier or a clear dropped entries of the group, a step over them left for good, a run of another flow wrote over them or a capture in it could not be recorded. | The entries that remained are undone, and the document keeps what no entry takes back. |
@@ -424,6 +424,12 @@ never throws for it.
   does not hold back the typing undo of a document.
 - **The runs of a history keep the order of their calls,** also when the next step spans several histories.
   Undo, undo, redo and redo in a row therefore end where they began, whichever steps they meet.
+- **A call that waited never takes what came after it.** It chooses its step when its turn comes, so two quick
+  undo calls take two steps. A step that came to the history after the call, or took in a later change, is
+  refused, because nobody asked to take that back. The call notes one number, the last one that the tracker
+  counted, and every change on a list knows the number at which the list took it in. The call does not go on
+  to an older step, because the user would not know what the key takes back. The result names no `Step`, so no
+  host offers to discard the newer one.
 - **A run takes all its histories in one moment.** A call first waits for its own history, because only then
   it is known which step is the next one. It then waits until every history of that step is free, holds none
   of them meanwhile, and asks for the step again after each change. Two calls whose steps span the same
@@ -539,8 +545,9 @@ record. A long group can be the oldest step and one of these, and the history th
 its options say ([section 5 of the undo for several
 authors](UndoAuthorsDesign.md#5-what-the-rules-mean-for-the-rest-of-the-package)).
 
-A host that shows a drop-down of steps reads `UndoSteps` and `RedoSteps`, in the order in which repeated calls take
-them, and undoes as many as the user picked. `NextUndo` and `NextRedo` serve a menu item.
+A host that shows a drop-down of steps reads `UndoSteps` and `RedoSteps`, in the order in which repeated calls
+take them, and hands each step that the user picked to `UndoAsync(step)`, so a step that comes meanwhile
+stays. `NextUndo` and `NextRedo` serve a menu item.
 
 ### 2.10 Threads
 

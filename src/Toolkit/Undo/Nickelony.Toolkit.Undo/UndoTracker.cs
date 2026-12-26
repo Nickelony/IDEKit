@@ -457,6 +457,13 @@ public sealed class UndoTracker
 		}
 	}
 
+	/// <summary>Reads the number of the last thing that happened, so a call knows later what came after it.</summary>
+	internal long ReadNumber()
+	{
+		lock (Gate)
+			return Timeline.Number;
+	}
+
 	/// <summary>Waits for an answer that the end of a change gives, now or in another flow.</summary>
 	/// <remarks>
 	/// A call that waits looks at its token itself each time it is asked, so a cancellation is a change like any other and

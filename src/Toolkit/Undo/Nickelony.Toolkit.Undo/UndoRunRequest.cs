@@ -5,7 +5,8 @@ namespace Nickelony.Toolkit.Undo;
 /// <param name="IsRedo"><see langword="true"/> for a redo; <see langword="false"/> for an undo.</param>
 internal sealed record UndoRunRequest(UndoHistory History, bool IsRedo)
 {
-	private readonly int _clears = History.List.Clears;
+	// The moment of the call, which asked for nothing that the lists took in later.
+	private readonly long _asked = History.Tracker.ReadNumber();
 
 	/// <summary>The step that the host chose, or <see langword="null"/> to run the next one.</summary>
 	internal UndoStep? Step { get; init; }
@@ -25,8 +26,11 @@ internal sealed record UndoRunRequest(UndoHistory History, bool IsRedo)
 	internal UndoNode? ChooseLocked()
 	{
 		if (Step is null)
-			return _clears == History.List.Clears ? History.List.Choose(IsRedo, Author) : null;
+			return History.List.ClearedAt > _asked ? null : History.List.Choose(IsRedo, Author);
 
 		return Step.Node is { IsListed: true } node && node.IsDone != IsRedo ? node : null;
 	}
+
+	/// <summary>Whether a step came to the lists or grew there after the call, which did not ask for that.</summary>
+	internal bool IsOlderThan(UndoNode node) => node.HasGrownSince(_asked);
 }

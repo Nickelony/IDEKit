@@ -713,6 +713,11 @@ public sealed class UndoHistory
 	/// The calls on one history run in their order. A call whose step spans several histories waits until all of them are
 	/// free, and what is asked of these histories later waits behind it.
 	/// </para>
+	/// <para>
+	/// A call that waited takes the step that is next when its turn comes. When that step came to the history or took in a
+	/// later change after the call, the result is <see cref="UndoOutcome.Refused"/> without a <see cref="UndoResult.Step"/>
+	/// and nothing changes, so an undo never takes back what the user made after asking for it.
+	/// </para>
 	/// </remarks>
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public ValueTask<UndoResult> UndoAsync(CancellationToken cancellationToken = default) =>

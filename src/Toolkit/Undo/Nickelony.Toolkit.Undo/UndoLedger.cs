@@ -9,7 +9,8 @@ namespace Nickelony.Toolkit.Undo;
 /// lock of the tracker, and the change set collects what is to dispose, to announce and to report once it is released.
 /// </remarks>
 /// <param name="activity">What is in progress, which holds steps in use and changes that no list holds yet.</param>
-internal sealed class UndoLedger(UndoActivity activity)
+/// <param name="nextNumber">Counts one more thing that happened.</param>
+internal sealed class UndoLedger(UndoActivity activity, Func<long> nextNumber)
 {
 	private static readonly UndoLoss s_limit = new(UndoDropKind.LimitReached, "a later step over it left the history");
 
@@ -26,6 +27,11 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <param name="changes">The changes that the caller completes.</param>
 	internal void Enter(UndoNode node, UndoLoss? loss, UndoChangeSet changes)
 	{
+		long number = nextNumber();
+
+		foreach (UndoChange change in node.Changes)
+			change.Listed = number;
+
 		UndoNode joined = Join(node, changes);
 
 		List(joined, changes);
@@ -74,6 +80,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 		long bytesBefore = node.Bytes;
 
 		node.Extend(change, places, last, descriptor);
+		change.Listed = nextNumber();
 
 		foreach (UndoStepList list in node.Lists)
 		{

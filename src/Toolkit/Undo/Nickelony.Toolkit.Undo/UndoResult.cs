@@ -14,7 +14,8 @@ public sealed record UndoResult(UndoOutcome Outcome, string? Description, string
 	/// <see langword="null"/> where <see cref="Description"/> is.
 	/// </summary>
 	/// <remarks>
-	/// The revert of a group answers none, because what an open group holds is no step of a history yet.
+	/// The revert of a group answers none, because what an open group holds is no step of a history yet. Neither does the
+	/// refusal of a step that is newer than the call, because the host asked nothing of that step and offers no way past it.
 	/// </remarks>
 	public UndoStep? Step { get; init; }
 

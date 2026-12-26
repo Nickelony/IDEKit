@@ -44,9 +44,10 @@ internal sealed class UndoTimeline
 {
 	private readonly UndoLedger _ledger;
 
-	private long _number;
+	internal UndoTimeline() => _ledger = new UndoLedger(Activity, NextNumber);
 
-	internal UndoTimeline() => _ledger = new UndoLedger(Activity);
+	/// <summary>The number of the last thing that happened.</summary>
+	internal long Number { get; private set; }
 
 	/// <summary>What is in progress, whose places the caller takes and frees there.</summary>
 	internal UndoActivity Activity { get; } = new();
@@ -659,7 +660,7 @@ internal sealed class UndoTimeline
 		if (list.PendingSave is not null || Activity.IsChanging(list))
 			list.LoseSavedState();
 
-		list.Clears++;
+		list.ClearedAt = NextNumber();
 		list.BarrierDescription = null;
 		changes.MarkChanged(list);
 	}
@@ -811,7 +812,7 @@ internal sealed class UndoTimeline
 		}
 	}
 
-	private long NextNumber() => ++_number;
+	private long NextNumber() => ++Number;
 
 	/// <summary>Finds the done step that holds a change.</summary>
 	private static UndoNode? FindDone(UndoChange change) =>
@@ -934,11 +935,11 @@ internal sealed class UndoTimeline
 		long free = run.FreeUntil ?? throw new InvalidOperationException("The run called no entry yet.");
 
 		// The whole run is asked first and only when something is new, because a step of thousands has as many turns.
-		run.IsUnder = run.IsUnder || (_number > free && IsUnder(run, since: free));
+		run.IsUnder = run.IsUnder || (Number > free && IsUnder(run, since: free));
 
 		if (!run.IsUnder)
 		{
-			run.FreeUntil = _number;
+			run.FreeUntil = Number;
 			return;
 		}
 

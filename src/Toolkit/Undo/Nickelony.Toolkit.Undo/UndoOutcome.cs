@@ -19,8 +19,8 @@ public enum UndoOutcome
 	/// <summary>
 	/// The step did not run: another step or a change in progress lies in its way, a check said that an entry is
 	/// blocked or that all of them are obsolete, an entry changed nothing and those that ran before it ran back, the
-	/// call names one author of a step that several made, or the call came from inside a run that holds the history or
-	/// a history that the step spans.
+	/// call names one author of a step that several made, the call came from inside a run that holds the history or a
+	/// history that the step spans, or the step came or changed while the call waited.
 	/// </summary>
 	/// <remarks>
 	/// A step whose entries are all obsolete is dropped, and in every other case the step stays.
