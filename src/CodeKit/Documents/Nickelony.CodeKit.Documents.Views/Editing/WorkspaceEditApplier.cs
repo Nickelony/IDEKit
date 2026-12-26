@@ -107,7 +107,7 @@ public sealed class WorkspaceEditApplier
 	{
 		using UndoGroup group = histories.UndoTracker.BeginGroup(_options.UndoDescription, _options.ResolveAuthor?.Invoke());
 
-		var recorder = new WorkspaceEditRecorder(histories, _coordinator, _options);
+		using var recorder = new WorkspaceEditRecorder(histories, _coordinator, _options, group);
 
 		try
 		{
@@ -136,6 +136,9 @@ public sealed class WorkspaceEditApplier
 			if (confirmation != WorkspaceEditConfirmationOutcome.Accepted)
 				return WithVerdict(Refused(confirmation, _coordinator.Documents.Options));
 		}
+
+		if (observer?.TakePlaces(edit) is { Count: > 0 } held)
+			return WithVerdict(Refused(confirmation, _coordinator.Documents.Options, held));
 
 		WorkspaceEditApplyResult applied = await (
 			edit.HasResourceOperations
@@ -236,13 +239,17 @@ public sealed class WorkspaceEditApplier
 
 	// A refused edit reports what a cancellation before the plan reports: a plan that names nothing to change. A cancellation also carries its canceled
 	// replacement result, and a decline carries none, because nothing was canceled.
-	private static WorkspaceEditApplyResult Refused(WorkspaceEditConfirmationOutcome confirmation, DocumentStoreOptions options)
+	private static WorkspaceEditApplyResult Refused(
+		WorkspaceEditConfirmationOutcome confirmation,
+		DocumentStoreOptions options,
+		IReadOnlyList<WorkspaceEditPlanIssue>? issues = null
+	)
 	{
 		if (confirmation == WorkspaceEditConfirmationOutcome.Canceled)
 			return CanceledBeforeThePlan(options) with { Confirmation = confirmation };
 
 		return new WorkspaceEditApplyResult(
-			new WorkspaceEditPlan(targets: [], issues: []),
+			new WorkspaceEditPlan(targets: [], issues: issues ?? []),
 			Replacement: null,
 			new Dictionary<DocumentUri, DocumentViewSynchronizationResult>(options.IdentityPolicy.Comparer)
 		)
@@ -272,10 +279,9 @@ public sealed class WorkspaceEditApplier
 		{
 			if (changes[index] is ResourceOperation operation)
 			{
-				ResourceOperationResult done = await runner.RunAsync(operation, cancellationToken).ConfigureAwait(false);
+				ResourceOperationResult done = await RunObservedAsync(runner, operation, observer, cancellationToken).ConfigureAwait(false);
 
 				operations.Add(done);
-				observer?.ResourceOperationRan(done);
 				index++;
 
 				if (done.Outcome == ResourceOperationOutcome.Failed)
@@ -299,6 +305,25 @@ public sealed class WorkspaceEditApplier
 		}
 
 		return Combine(texts, operations, _coordinator.Documents.Options);
+	}
+
+	// A create leaves an empty file, also where a file was that a view shows.
+	private static async Task<ResourceOperationResult> RunObservedAsync(
+		ResourceOperationRunner runner,
+		ResourceOperation operation,
+		IWorkspaceEditObserver? observer,
+		CancellationToken cancellationToken
+	)
+	{
+		using DocumentTextChange? change = operation is CreateFile create ? observer?.BeginTextChange(create.DocumentUri, string.Empty) : null;
+
+		ResourceOperationResult done = await runner.RunAsync(operation, cancellationToken).ConfigureAwait(false);
+
+		if (done.Outcome == ResourceOperationOutcome.Applied)
+			change?.Complete();
+
+		observer?.ResourceOperationRan(done, change);
+		return done;
 	}
 
 	// The result of an ordered apply speaks as the result of a text-only apply does: the plan lists the targets and issues of every text step that
@@ -385,17 +410,21 @@ public sealed class WorkspaceEditApplier
 		CancellationToken cancellationToken
 	)
 	{
-		WorkspaceEditApplyResult result = await ApplyTextAsync(edit, cancellationToken).ConfigureAwait(false);
+		WorkspaceEditApplyResult result = await ApplyTextAsync(edit, observer, cancellationToken).ConfigureAwait(false);
 
 		observer?.TextEditsApplied(result);
 
 		return result;
 	}
 
-	private async Task<WorkspaceEditApplyResult> ApplyTextAsync(WorkspaceEdit edit, CancellationToken cancellationToken)
+	private async Task<WorkspaceEditApplyResult> ApplyTextAsync(
+		WorkspaceEdit edit,
+		IWorkspaceEditObserver? observer,
+		CancellationToken cancellationToken
+	)
 	{
 		List<DocumentUri> opened = [];
-		WorkspaceEditApplyResult result = await ApplyTextCoreAsync(edit, opened, cancellationToken).ConfigureAwait(false);
+		WorkspaceEditApplyResult result = await ApplyTextCoreAsync(edit, observer, opened, cancellationToken).ConfigureAwait(false);
 
 		return result with
 		{
@@ -403,7 +432,12 @@ public sealed class WorkspaceEditApplier
 		};
 	}
 
-	private async Task<WorkspaceEditApplyResult> ApplyTextCoreAsync(WorkspaceEdit edit, List<DocumentUri> opened, CancellationToken cancellationToken)
+	private async Task<WorkspaceEditApplyResult> ApplyTextCoreAsync(
+		WorkspaceEdit edit,
+		IWorkspaceEditObserver? observer,
+		List<DocumentUri> opened,
+		CancellationToken cancellationToken
+	)
 	{
 		IDocumentReader documents = _coordinator.Documents;
 		DocumentUriComparer comparer = documents.Options.IdentityPolicy.Comparer;
@@ -481,7 +515,7 @@ public sealed class WorkspaceEditApplier
 
 		var applier = new DocumentReplacementApplier(
 			documents,
-			(request, token) => ReplaceAsync(request, replacements, viewSynchronization, cancellationToken: token),
+			(request, token) => ReplaceAsync(request, observer, replacements, viewSynchronization, cancellationToken: token),
 			_replacementOptions
 		);
 
@@ -594,11 +628,13 @@ public sealed class WorkspaceEditApplier
 	// because the edit addressed the text the plan read. One that another operation holds up waits for it.
 	private async Task<DocumentReplacementAttemptResult> ReplaceAsync(
 		DocumentReplaceRequest request,
+		IWorkspaceEditObserver? observer,
 		CancellationTokenSource replacements,
 		Dictionary<DocumentUri, DocumentViewSynchronizationResult> viewSynchronization,
 		CancellationToken cancellationToken
 	)
 	{
+		using DocumentTextChange? change = observer?.BeginTextChange(request.Identity.DocumentUri, request.Content);
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced;
 
 		try
@@ -618,6 +654,12 @@ public sealed class WorkspaceEditApplier
 		}
 
 		viewSynchronization[request.Identity.DocumentUri] = replaced.ViewSynchronization;
+
+		if (replaced.StoreResult is { Applied: true })
+			change?.Complete();
+
+		if (replaced.StoreResult is { Outcome: DocumentMutationOutcome.Changed, Snapshot: { } changed } && change is not null)
+			observer?.TextChanged(change, changed);
 
 		if (replaced.StoreResult is { } storeResult)
 			return DocumentReplacementAttemptResult.Reached(storeResult);

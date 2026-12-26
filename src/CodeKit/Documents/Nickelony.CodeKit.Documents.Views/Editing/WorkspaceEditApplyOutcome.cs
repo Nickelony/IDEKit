@@ -40,7 +40,8 @@ public enum WorkspaceEditApplyOutcome
 	/// <remarks>
 	/// <see cref="WorkspaceEditApplyResult.Plan"/> lists the issues. An edit with file operations keeps the steps
 	/// before the refused run, so <see cref="WorkspaceEditApplyResult.ResourceOperations"/> and
-	/// <see cref="WorkspaceEditApplyResult.Replacement"/> say what they changed.
+	/// <see cref="WorkspaceEditApplyResult.Replacement"/> say what they changed. An edit with a
+	/// <see cref="WorkspaceEditPlanIssueKind.ChangeInProgress"/> issue is refused before its first step.
 	/// </remarks>
 	PlanRefused = 3,
 

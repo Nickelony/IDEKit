@@ -211,9 +211,12 @@ internal sealed class UndoOpenChange(string description, string? author)
 		_lost.FindBreak(out Func<UndoChange, bool> isLeaving) is { } loss && ExtractWithUnder([.. Changes.Where(isLeaving)]) is { } step ? (step, loss) : null;
 
 	/// <summary>
-	/// Reports the step of a group that lost all of its changes before the commit, so nothing is left to enter a list.
+	/// Reports the step of a group in each history where it lost its changes before the commit, so nothing is left to enter
+	/// the list.
 	/// </summary>
-	internal void ReportLost(UndoChangeSet changes)
+	/// <param name="changes">The changes that the caller completes.</param>
+	/// <param name="except">The lists that what was left of the group entered.</param>
+	internal void ReportLost(UndoChangeSet changes, IReadOnlyCollection<UndoStepList> except)
 	{
 		if (_lost.FindBreak(out _) is not { } loss)
 			return;
@@ -221,6 +224,7 @@ internal sealed class UndoOpenChange(string description, string? author)
 		UndoStep[] steps =
 		[
 			.. _lost.Touched
+				.Where(touched => !except.Contains(touched.List))
 				.GroupBy(touched => touched.List, touched => touched.Places)
 				.Select(part => new UndoStep(part.Key, node: null, Description, [Author], UndoPlaces.Union([.. part])) { IsInProgress = false }),
 		];

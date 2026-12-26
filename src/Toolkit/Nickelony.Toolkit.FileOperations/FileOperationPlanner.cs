@@ -148,7 +148,7 @@ public sealed class FileOperationPlanner
 			steps.Add(new FileOperationStep(!isLast || lastIsFolder ? FileOperationStepKind.CreateFolder : FileOperationStepKind.CreateFile, current));
 		}
 
-		return new FileOperationPlan(FileOperationMessages.Format(_messages.CreateItemLabelFormat, segments[^1]), steps)
+		return new FileOperationPlan(LabelItem(steps, _messages), steps)
 		{
 			Issue = warning,
 			CreatedPaths = [current],
@@ -364,10 +364,7 @@ public sealed class FileOperationPlanner
 
 		string label =
 			steps.Count == 1
-				? FileOperationMessages.Format(
-					copy ? _messages.CopyItemLabelFormat : _messages.MoveItemLabelFormat,
-					Path.GetFileName(steps[0].SourcePath ?? string.Empty)
-				)
+				? LabelItem(steps, _messages)
 				: (copy ? _messages.CopyItemsLabelFormat : _messages.MoveItemsLabelFormat).Format(steps.Count, CultureInfo.CurrentCulture);
 
 		return new FileOperationPlan(label, steps) { CreatedPaths = results, IsReversible = reversible };
@@ -387,7 +384,7 @@ public sealed class FileOperationPlanner
 		FileOperationStep[] steps = [.. GetRoots(paths).Select(path => new FileOperationStep(FileOperationStepKind.Delete, path) { ToTrash = toTrash })];
 		string label =
 			steps.Length == 1
-				? FileOperationMessages.Format(_messages.DeleteItemLabelFormat, Path.GetFileName(steps[0].TargetPath))
+				? LabelItem(steps, _messages)
 				: _messages.DeleteItemsLabelFormat.Format(steps.Length, CultureInfo.CurrentCulture);
 
 		return new FileOperationPlan(label, steps) { IsReversible = toTrash };
@@ -431,6 +428,29 @@ public sealed class FileOperationPlanner
 		return new FileOperationPlan(FileOperationMessages.Format(messages.UndoLabelFormat, label), inverse);
 	}
 
+	/// <summary>Splits a plan into one for each item, so the undo of one item does without another that is gone.</summary>
+	/// <param name="plan">The plan, whose steps ran.</param>
+	/// <param name="messages">The texts that word the label of each item.</param>
+	/// <returns>The plans in the order of their steps, or the plan itself when it changed one item.</returns>
+	/// <remarks>
+	/// Steps that build on each other belong to one item: the folders above a new file, and the two moves of a rename that only
+	/// changes the case.
+	/// </remarks>
+	internal static IReadOnlyList<FileOperationPlan> SplitItems(FileOperationPlan plan, FileOperationMessages messages)
+	{
+		List<List<FileOperationStep>> items = [];
+
+		foreach (FileOperationStep step in plan.Steps)
+		{
+			if (items.Count > 0 && items[^1][^1].TargetPath == (step.SourcePath ?? Path.GetDirectoryName(step.TargetPath)))
+				items[^1].Add(step);
+			else
+				items.Add([step]);
+		}
+
+		return items.Count == 1 ? [plan] : [.. items.Select(steps => plan with { Label = LabelItem(steps, messages), Steps = steps })];
+	}
+
 	/// <summary>Finds the folder that a paste into an item targets.</summary>
 	/// <param name="path">The item.</param>
 	/// <returns>
@@ -442,6 +462,25 @@ public sealed class FileOperationPlanner
 	{
 		ArgumentNullException.ThrowIfNull(path);
 		return _fileSystem.DirectoryExists(path) ? path : Path.GetDirectoryName(path);
+	}
+
+	private static string LabelItem(IReadOnlyList<FileOperationStep> steps, FileOperationMessages messages)
+	{
+		string target = steps[^1].TargetPath;
+		string source = steps[0].SourcePath ?? target;
+		string name = Path.GetFileName(source);
+
+		return steps[^1].Kind switch
+		{
+			FileOperationStepKind.Copy => FileOperationMessages.Format(messages.CopyItemLabelFormat, name),
+			FileOperationStepKind.Delete => FileOperationMessages.Format(messages.DeleteItemLabelFormat, name),
+
+			FileOperationStepKind.Move when Path.GetDirectoryName(source) == Path.GetDirectoryName(target) =>
+				FileOperationMessages.Format(messages.RenameToLabelFormat, name, Path.GetFileName(target)),
+
+			FileOperationStepKind.Move => FileOperationMessages.Format(messages.MoveItemLabelFormat, name),
+			_ => FileOperationMessages.Format(messages.CreateItemLabelFormat, Path.GetFileName(target)),
+		};
 	}
 
 	// A rename that only changes the case of a name on a case-insensitive file system leaves the name taken, so it goes through a temporary name.

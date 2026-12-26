@@ -104,7 +104,7 @@ internal sealed class FileStepProbe(
 			yield return Gone(messages.ItemGoneFormat, source);
 
 		if (step.Kind == FileOperationStepKind.Restore && !IsInTrash(step))
-			yield return Gone(messages.GoneFromTrashFormat, target);
+			yield return Gone(messages.GoneFromTrashFormat, target, step.TrashToken is { } token ? trash?.FindPath(token) : null);
 
 		if (!pathComparison.Comparer.Equals(step.SourcePath, target) && files.WillExist(target, Exists) == true)
 			yield return InTheWay(messages.AlreadyExistsFormat, target);
@@ -161,8 +161,11 @@ internal sealed class FileStepProbe(
 
 	private bool IsInTrash(FileOperationStep step) => trash is not null && step.TrashToken is { } token && trash.CanRestore(token);
 
-	private static FileStepIssue Gone(string format, string path) =>
-		new(UndoReadiness.Obsolete(FileOperationMessages.Format(format, Path.GetFileName(path))), path);
+	// A drive or a share that is away for a moment takes no item with it, so its items are not gone for good.
+	private FileStepIssue Gone(string format, string path, string? place = null) =>
+		Path.GetPathRoot(place ?? path) is { Length: > 0 } drive && !fileSystem.DirectoryExists(drive)
+			? new(UndoReadiness.Blocked(FileOperationMessages.Format(messages.FolderGoneFormat, drive)), path)
+			: new(UndoReadiness.Obsolete(FileOperationMessages.Format(format, Path.GetFileName(path))), path);
 
 	private static FileStepIssue InTheWay(string format, string path) =>
 		new(UndoReadiness.Blocked(FileOperationMessages.Format(format, Path.GetFileName(path))), path);

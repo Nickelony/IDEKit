@@ -232,9 +232,8 @@ internal sealed class UndoTimeline
 
 		if (broken is { } lost)
 			Enter(lost.Step, lost.Loss);
-		else if (group.Changes.Count == 0)
-			group.ReportLost(changes);
 
+		group.ReportLost(changes, except: broken?.Step.Lists ?? []);
 		group.Release();
 
 		void Enter(UndoNode step, UndoLoss? loss)

@@ -134,6 +134,26 @@ public sealed class UndoGroupLossTests
 		);
 	}
 
+	// The rest of the action is a step of the level alone, and the tree has to hear of its own part as well.
+	[TestMethod]
+	public void AGroupThatLosesAllItHadInOneHistory_IsRecordedAndDroppedThereToo()
+	{
+		_host.Tree.StepChanged += (_, args) => _events.Add($"tree: {args.Kind} {args.Step.Description} {args.Step.Places} {args.DropKind}".TrimEnd());
+
+		UndoGroup group = _host.Open("Build", "ada");
+		_ = _host.Write("ada", "r1/a", "1", group);
+		_ = _host.Write("ada", "r2/a", "2", group, _host.Tree);
+		_host.Tree.RecordBarrier("a purge");
+
+		_events.Clear();
+		group.Dispose();
+
+		Assert.AreSequenceEqual(
+			["Recorded Build", "Dropped Build Barrier", "tree: Recorded Build r2/a", "tree: Dropped Build r2/a Barrier"],
+			_events
+		);
+	}
+
 	// The group said itself that its change has no undo, or the document is another one.
 	[TestMethod]
 	[DataRow(false)]

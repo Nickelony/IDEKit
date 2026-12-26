@@ -98,6 +98,7 @@ the steps before a refused run, as [File operations in an edit](#file-operations
 | `EditsConflict` | has edits that overlap. |
 | `PendingEditsNotPublished` | has a view that kept edits it could not publish, a conflict or a failed synchronization. |
 | `DocumentChanged` | changed after its views published and before the plan, such as by a publication that typing scheduled, or has another store version than the edit states. |
+| `ChangeInProgress` | is changed by an undo, a redo or another edit at this moment, as [Undoing an edit across files](#undoing-an-edit-across-files) describes. |
 
 An edit states the version of the text it addresses in `TextDocumentEdit.Version`, as the store numbers it. By
 default, the plan refuses a document whose store version differs, because the language server computed the
@@ -182,7 +183,7 @@ server or to tell the user:
 | --- | --- |
 | `Applied` | Every step completed: the documents hold the new text and each file operation ran. |
 | `NotConfirmed` | The host declined an annotated edit, or no hook asked; `Confirmation` says which. Nothing changed. |
-| `PlanRefused` | The plan of a run of text edits has an issue, which `Plan` lists, so that run changed no document. The steps before it of an edit with file operations stay applied. |
+| `PlanRefused` | The plan of a run of text edits has an issue, which `Plan` lists, so that run changed no document. The steps before it of an edit with file operations stay applied. An edit with a `ChangeInProgress` issue changed nothing at all. |
 | `ResourceOperationFailed` | A file operation failed; `Failure` is its failure, and the steps before it stay applied. |
 | `PartiallyApplied` | A replacement was not applied, or the token was canceled after a change; `Failure` says why, and `Replacement` lists the documents that changed. |
 | `Canceled` | The token was canceled before the apply changed any document or file; `Failure` says where. |
@@ -333,9 +334,15 @@ authors](UndoAuthorsGuide.md#several-authors) passes the function that it gives 
   back too. The run then fails with a barrier, and text that the edit moved from one file to another can be in
   neither. The end of the process in the middle of a run leaves the files as they are at that moment, and no
   step remembers them.
-- **A file that opens in a tab while an edit writes it can miss its step.** The view then shows the new text,
-  but its recorder joined after the change, so its history has no step of the edit and can report no unsaved
-  changes. The store and the view report them, and the other files keep their step.
+- **A tab can open or close while an edit runs.** A change that no recorder took belongs to the edit. When a
+  file opens before the edit ended, the edit records what it did so far, so typing in the new tab lies above
+  it.
+- **Two changes of one file never run at the same time.** From its confirmation to its end, an edit holds the
+  histories of all files that it names. An undo or a redo there is refused meanwhile. An edit that finds one
+  of its files held by an undo, a redo, another edit or the open group of another author changes nothing and
+  does not wait. Its `Outcome` is `PlanRefused`, with a `ChangeInProgress` issue for each held file. The host
+  asks the language server again or applies the edit once more after the `Changed` event of the history. A
+  file that only a file operation of the edit names counts when it has a history.
 
 The [undo history integration design](UndoHistoryIntegrationDesign.md#6-files-and-workspace-edits) records the
 reasons.

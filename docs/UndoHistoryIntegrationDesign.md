@@ -107,6 +107,10 @@ history design](UndoHistoryDesign.md#28-running-an-entry): a run that was cancel
 cancellation, one whose first step was refused or failed is a refusal that changed nothing, and one that
 stopped after a step is a failure that sets a barrier.
 
+An operation on several items records a group with one entry for each item. One entry for all of them could only
+answer for all of them, so one item that another program deleted would end the undo of the others. As parts of
+a group, the others run and the result names the missing one.
+
 The barrier stays for what cannot be reverted: a permanent delete, and a move or a copy that replaces an item.
 A tree with a trash deletes into it, and that delete undoes.
 
@@ -128,6 +132,14 @@ open. The records are:
   view.
 - **One store entry for the file changes that no recording view carries:** the text of files that are not open
   or whose view records nothing, created files, renamed files or folders, and deleted text files.
+- **Each change of a text tells whether a recorder took it.** A tab can open or close between two changes of
+  an edit, so who shows a document at the end says nothing about who recorded it. The store entry is made at
+  the end of the edit. It is made at once for the changes so far when one of their documents has a view or a
+  document opens, because typing and saves have to find the change in the history. The later changes make
+  another store entry of the same group.
+- **The apply takes its documents first.** It holds the places of their histories until it recorded, and it
+  refuses an edit when one of them is held. Without that, an edit and an undo could each change a part of the
+  same files, and neither would find the text that it expects.
 - **The check of that store entry follows each path through later renames,** because the checks of a group run
   before any child does ([section 2.3 of the undo history design](UndoHistoryDesign.md#23-groups)).
 - **A path names a file only while the edit runs.** Another file can have the path later, so the store entry keeps the

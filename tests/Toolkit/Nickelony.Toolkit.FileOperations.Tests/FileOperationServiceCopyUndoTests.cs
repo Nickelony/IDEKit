@@ -71,15 +71,17 @@ public sealed class FileOperationServiceCopyUndoTests
 	}
 
 	[TestMethod]
-	public async Task UndoAsync_OfTwoCopies_WhereOneIsWrittenWhileTheOtherIsDeleted_KeepsTheFile()
+	public async Task UndoAsync_OfTwoCopies_WhereOneIsWrittenWhileTheOtherIsDeleted_KeepsBothAndTheStep()
 	{
 		await CopyAsync("single.txt", "source");
 		WriteBeforeADelete("target/single.txt");
 
 		UndoResult undo = await _service.History.UndoAsync();
 
-		Assert.AreEqual(UndoOutcome.Failed, undo.Outcome, undo.Message);
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome, undo.Message);
 		Assert.AreEqual(NewerText, Read("target/single.txt"));
+		Assert.AreEqual("one", Read("target/source/one.txt"));
+		Assert.IsTrue(_service.History.CanUndo);
 	}
 
 	[TestMethod]

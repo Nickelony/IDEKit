@@ -78,4 +78,10 @@ public enum WorkspaceEditPlanIssueKind
 	/// the language server did not see.
 	/// </remarks>
 	DocumentChanged,
+
+	/// <summary>
+	/// An undo, a redo or another edit changes the document now, so the edit began nothing. Only an applier with
+	/// <see cref="WorkspaceEditApplierOptions.Histories"/> reports it.
+	/// </summary>
+	ChangeInProgress,
 }

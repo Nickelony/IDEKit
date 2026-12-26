@@ -22,12 +22,12 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </item>
 /// <item>
 /// <description>
-/// The undo of a delete into the trash restores the items, so it is obsolete once the trash lost one of them.
+/// The undo of a delete into the trash restores the item, so it is obsolete once the trash lost it.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A redo of that delete moves them to the trash again and takes the tokens it gets as the ones to restore from.
+/// A redo of that delete moves it to the trash again and takes the token it gets as the one to restore from.
 /// </description>
 /// </item>
 /// </list>

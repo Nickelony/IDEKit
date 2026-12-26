@@ -90,10 +90,14 @@ public sealed class DocumentRecordingLease : IDisposable
 	{
 		ArgumentNullException.ThrowIfNull(createEntry);
 
-		if (FindTyping() is not { } typing)
-			History.Record(createEntry(_resolveAuthor?.Invoke()));
-		else
+		if (FindTyping() is { } typing)
+		{
 			typing.Run(() => History.Record(createEntry(typing.Author)), isOutsideRun: _tracker.UndoTracker.RunningEntry is not null);
+			return;
+		}
+
+		History.Record(createEntry(_resolveAuthor?.Invoke()));
+		_tracker.NoteRecorded(History);
 	}
 
 	/// <summary>

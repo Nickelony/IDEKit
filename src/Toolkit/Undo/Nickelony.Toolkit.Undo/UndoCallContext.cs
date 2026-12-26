@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.Undo;
 /// from inside a run has here what was free to the call that started the run, and the group that the run takes back.
 /// </param>
 /// <param name="Run">The run whose entry made the call, or <see langword="null"/> outside a run.</param>
-internal sealed record UndoCallContext(IReadOnlyCollection<UndoOpenChange> Open, UndoRun? Run)
+internal sealed record UndoCallContext(HashSet<UndoOpenChange> Open, UndoRun? Run)
 {
 	/// <summary>A caller that has nothing open.</summary>
 	internal static UndoCallContext Outsider { get; } = new([], Run: null);

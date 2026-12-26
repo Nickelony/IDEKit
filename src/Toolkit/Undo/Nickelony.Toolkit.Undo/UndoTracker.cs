@@ -500,7 +500,7 @@ public sealed class UndoTracker
 	internal UndoCallContext FindCaller(UndoGroup? named = null)
 	{
 		UndoCallContext caller = FindCallerBy((named?.FindOpen() ?? OpenAmbient())?.Author);
-		return named is null ? caller : caller.With(named.OpenContents());
+		return named is null ? caller : caller.With(named.OpenContents([]));
 	}
 
 	/// <summary>

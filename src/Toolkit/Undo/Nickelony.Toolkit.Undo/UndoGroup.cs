@@ -176,7 +176,12 @@ public sealed class UndoGroup : IDisposable
 	internal UndoGroup? FindOpen() => Chain().FirstOrDefault(group => group.IsOpen);
 
 	/// <summary>What the group and the ones that it joined hold, as far as they are open.</summary>
-	internal UndoOpenChange[] OpenContents() => [.. Chain().Where(group => group.IsOpen).Select(group => group.Content)];
+	/// <param name="met">
+	/// The groups that the caller has already, which this one adds to. What they joined is met as well, so many groups inside
+	/// one another are gone through once.
+	/// </param>
+	internal IEnumerable<UndoOpenChange> OpenContents(HashSet<UndoGroup> met) =>
+		Chain().TakeWhile(met.Add).Where(group => group.IsOpen).Select(group => group.Content);
 
 	private IEnumerable<UndoGroup> Chain()
 	{

@@ -194,6 +194,12 @@ that command.
 
 - **Undo reverts what ran.** The service records the inverse steps of a creation, a rename, a move, a copy and a
   delete into the trash as an entry of its history.
+- **Each item of an operation has an entry of its own.** A move of ten items is one step, a group with ten
+  entries. An item that is gone since leaves the step like [a part that a group
+  lost](UndoAuthorsGuide.md#a-group-that-lost-a-part): the undo takes back the other nine and answers
+  `Incomplete` with a message that names the missing item. When all items are gone, the undo is refused and
+  the history drops the step. An item that is only in the way, such as one in use, still refuses the whole
+  step, and when one item fails in the middle, the items before it go back.
 - **An entry names its paths.** They are the [places](UndoAuthorsGuide.md#choosing-places) of the step, and a
   folder covers what it holds, so an author can undo a rename while a later operation of another author
   touched other paths.
@@ -236,6 +242,9 @@ that command.
 - **The undo of a rename or a move is obsolete once its item is gone.** The history drops the entry, also when
   the undo of a delete in another history would bring the item back. A host that offers both undoes the delete
   first.
+- **An item on a drive that is away is not gone.** While the root of its drive or share is missing, such as
+  `E:\` or `\\server\share`, the undo is refused and the entry stays. A system that mounts a drive into a
+  folder, such as Linux, shows the same as for a deleted item, so there the entry goes.
 - **An operation that is still running decides nothing for good.** An item can be gone because the operation in front of
   the undo moved it, and the undo of that operation brings it back. The undo is then refused and the entry stays.
 
@@ -248,10 +257,12 @@ changed halfway. A first step that failed leaves the disk as it was, except the 
 
 ## Reporting changes
 
-`FoldersChanged` carries a `FoldersChangedEventArgs` with the folders an operation, an undo or a redo touched, the items
-that appeared and disappeared, and the steps that ran. It is raised on the thread that ran the operation, a pool thread,
-so a host that updates a window from it marshals to its UI thread. A file tree reloads the folders from it, and a second
-view of a folder does the same.
+`FoldersChanged` carries a `FoldersChangedEventArgs` with the folders an operation, an undo or a redo touched,
+the items that appeared and disappeared, and the steps that ran. An operation raises it once. The undo and the
+redo of an operation with several items raise it once for each item, so a handler that reads a large folder
+collects the calls. It is raised on the thread that ran the operation, a pool thread, so a host that updates a
+window from it marshals to its UI thread. A file tree reloads the folders from it, and a second view of a
+folder does the same.
 
 A handler that throws changes no outcome, because the change is made and recorded by then, and the handlers after it
 still run. The exception goes to the `reportFault` that the host passes to the constructor, together with the other

@@ -332,18 +332,18 @@ nothing more there.
 
 A step leaves a history as a whole, and so does a group that is still open. When one of its changes left for
 good for a reason of the list above, an undo of the rest would be half of the action. The group therefore
-leaves no step: at its commit, `StepChanged` reports it as recorded and then as dropped, with the reason of
-the lost part, and the older steps under it leave too. A group that lost all of its changes is reported in the
-same way, so whoever made them hears that they have no undo. Until then, `RevertAsync` can still take back the
-rest.
+leaves no step: at its commit, `StepChanged` of each history that it changed reports it as recorded and then
+as dropped, with the reason of the lost part, and the older steps under it leave too. A group that lost all of
+its changes is reported in the same way, so whoever made them hears that they have no undo. Until then,
+`RevertAsync` can still take back the rest.
 
 Two cases keep a step:
 
 - **The group recorded the barrier itself.** An action that moves nine files and deletes one for good says so
   with `RecordBarrier`, and the nine moves stay a step. `UndoStep.PartWithoutUndo` has the text of the
   barrier, which a host shows beside the step, and the undo answers `Incomplete` with a message that names it.
-- **The history was cleared.** What the group did before the `Clear` belongs to a document that is gone, and
-  what it does afterward is a step of the new one.
+- **The history was cleared.** What the group did before the `Clear` belongs to a document that is gone, so
+  this history reports nothing of it, and what it does afterward is a step of the new one.
 
 ## Several histories
 

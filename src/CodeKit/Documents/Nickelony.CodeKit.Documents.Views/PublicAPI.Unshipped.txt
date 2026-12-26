@@ -276,6 +276,7 @@ Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.OpenResult.get 
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.OpenResult.init -> void
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.WorkspaceEditPlanIssue(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind Kind, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult? OpenResult = null) -> void
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind.ChangeInProgress = 5 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind.DocumentChanged = 4 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind.DocumentNotTracked = 0 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind.EditsConflict = 2 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind

@@ -60,6 +60,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 	private readonly Dictionary<DocumentKey, UndoHistory> _historiesByDocument = [];
 	private readonly HashSet<UndoHistory> _pending = [];
 
+	// The changes of a text that edits and entries make now, and the one that the flow of the call makes.
+	private readonly List<DocumentTextChange> _textChanges = [];
+	private readonly AsyncLocal<DocumentTextChange?> _currentTextChange = new();
+
 	// Two threads can learn of one move, so whoever follows it looks a history up and moves it under this lock, which is taken before the others.
 	private readonly object _moveGate = new();
 	private readonly ConcurrentQueue<UndoHistory> _newlyDisplaced = [];
@@ -128,6 +132,12 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <see cref="IDocumentViewCoordinator.AttachedDocumentChanged"/>, and it reports the exception of a handler.
 	/// </remarks>
 	public event EventHandler? PendingChangesChanged;
+
+	/// <summary>
+	/// Raised before the history of a document follows its first view, so an edit that keeps changes back records them
+	/// before the typing and the saves of that view.
+	/// </summary>
+	internal event EventHandler? DocumentOpening;
 
 	/// <summary>The tracker that holds the histories of the documents and of the other contexts of the host.</summary>
 	public UndoTracker UndoTracker { get; }
@@ -460,6 +470,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		cancellationToken.ThrowIfCancellationRequested();
 
 		var request = new DocumentReplaceRequest(snapshot.Identity, text, _savedPoints.FitFormat(snapshot, text));
+		using DocumentTextChange change = BeginTextChange(documentUri, text);
 
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await _coordinator
 			.ReplaceWhenFreeAsync(request, cancellationToken)
@@ -477,14 +488,37 @@ public sealed class DocumentHistoryTracker : IDisposable
 			);
 		}
 
-		NoteText(documentUri, text);
+		change.Complete();
 	}
 
-	// Whether a recorder holds the recording of a history, so the changes of its document reach the history through that recorder.
-	internal bool IsRecorded(UndoHistory history)
+	/// <summary>Begins a change of the text of a document, which the flow of the caller makes until it disposes the change.</summary>
+	internal DocumentTextChange BeginTextChange(DocumentUri documentUri, string text)
+	{
+		_ = UndoTracker.TryGetHistory(documentUri, out UndoHistory? history);
+		_ = _coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? before);
+
+		var change = new DocumentTextChange(histories: this, documentUri, history, before, text);
+
+		lock (_syncRoot)
+			_textChanges.Add(change);
+
+		return _currentTextChange.Value = change;
+	}
+
+	internal void EndTextChange(DocumentTextChange change)
 	{
 		lock (_syncRoot)
-			return _recordings.TryGetValue(history, out List<DocumentRecordingLease>? line) && line.Count > 0;
+			_ = _textChanges.Remove(change);
+	}
+
+	// A recorder can record another document in the flow of the change, or this one after the change ended.
+	internal void NoteRecorded(UndoHistory history)
+	{
+		lock (_syncRoot)
+		{
+			if (_currentTextChange.Value is { } change && change.History == history && _textChanges.Contains(change))
+				change.IsRecorded = true;
+		}
 	}
 
 	internal bool IsHolder(DocumentRecordingLease recording)
@@ -731,6 +765,13 @@ public sealed class DocumentHistoryTracker : IDisposable
 			_ = CallbackContainment.TryRun(() => ((EventHandler)subscriber)(this, EventArgs.Empty), exception => _reportFault?.Invoke(exception));
 	}
 
+	/// <summary>Follows what the store holds of a document now, for a step that came after the notice of the store.</summary>
+	internal void FollowStore(DocumentUri documentUri)
+	{
+		if (_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
+			FollowStore(documentUri, snapshot);
+	}
+
 	// A document history follows the store, whose content comparison is the authority for a document: a clean snapshot holds the text
 	// of the file, whichever way it got there, such as a save-as, a reload from disk or a discard.
 	private void FollowStore(DocumentUri documentUri, DocumentSnapshot snapshot)
@@ -741,20 +782,24 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 	private void FollowOpen(DocumentUri documentUri, DocumentSnapshot snapshot)
 	{
+		DocumentOpening?.Invoke(this, EventArgs.Empty);
+
 		UndoHistory history = GetOrCreateHistory(documentUri);
 		string content = snapshot.Content;
 		string? expected;
+		bool isOfTextChange;
 
 		lock (_syncRoot)
 		{
 			_ = _lastTexts.TryGetValue(history, out expected);
 			_lastTexts[history] = content;
+			isOfTextChange = _textChanges.Exists(change => change.History == history && change.Text == content);
 		}
 
 		Note(history, snapshot.DocumentKey);
 
 		// A history that outlived the last view holds only spanning entries, and they restore text that the file does not hold.
-		if (expected is not null && !string.Equals(expected, content, StringComparison.Ordinal) && (history.CanUndo || history.CanRedo))
+		if (!isOfTextChange && expected is not null && !string.Equals(expected, content, StringComparison.Ordinal) && (history.CanUndo || history.CanRedo))
 			history.RecordBarrier("the file changed while it was closed");
 
 		_savedPoints.FollowOpen(history, snapshot, isRunning: UndoTracker.RunningEntry is not null);
@@ -953,6 +998,16 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 		UndoTracker.Rekey(place, new DisplacedKey(place));
 		_newlyDisplaced.Enqueue(history);
+	}
+
+	/// <summary>Forgets a history that lost its place while an edit held it, unless it has steps.</summary>
+	internal void NoteReleased(UndoHistory history)
+	{
+		if (!IsDisplaced(history))
+			return;
+
+		_newlyDisplaced.Enqueue(history);
+		FollowMoves(static () => { });
 	}
 
 	private bool TryGiveBack(DocumentUri place)

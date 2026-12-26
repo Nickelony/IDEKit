@@ -36,6 +36,9 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 	/// <summary>The path of an item that another program holds, so no move and no delete takes it away.</summary>
 	public string? HeldItem { get; set; }
 
+	/// <summary>Whether the drive of the tree is away, so nothing is found on it.</summary>
+	public bool IsAway { get; set; }
+
 	public string PathOf(string relative) => LocalPath.Normalize(Path.Combine(Root, relative));
 
 	public string AddFolder(string relative)
@@ -101,13 +104,13 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 			: throw new FileNotFoundException(path);
 	}
 
-	public bool DirectoryExists(string path) => _entries.TryGetValue(LocalPath.Normalize(path), out Entry? entry) && entry.IsDirectory;
+	public bool DirectoryExists(string path) => !IsAway && (path == Path.GetPathRoot(path) || Find(path) is { IsDirectory: true });
 
 	public string GetPathOnDisk(string folderPath, string name) => LocalPath.Normalize(Path.Combine(folderPath, name));
 
 	public string? ReadText(string path) => null;
 
-	public bool FileExists(string path) => _entries.TryGetValue(LocalPath.Normalize(path), out Entry? entry) && !entry.IsDirectory;
+	public bool FileExists(string path) => !IsAway && Find(path) is { IsDirectory: false };
 
 	public long GetFileLength(string path) => _entries[LocalPath.Normalize(path)].Length;
 
@@ -249,6 +252,8 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 		if (Path.GetDirectoryName(path) is not { } parent || !DirectoryExists(parent))
 			throw new DirectoryNotFoundException(path);
 	}
+
+	private Entry? Find(string path) => _entries.GetValueOrDefault(LocalPath.Normalize(path));
 
 	private void RequireFree(string path)
 	{

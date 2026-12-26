@@ -117,7 +117,9 @@ public sealed record WorkspaceEditApplierOptions
 	/// The apply joins the group that the calling flow opened,
 	/// such as the group of a command run, and otherwise opens one named <see cref="UndoDescription"/>.
 	/// A recorder of the view of a document records the change of that document, and one entry
-	/// records the change of the files that no recorder carries, with the created files and the renames. The
+	/// records the change of the files that no recorder carries, with the created files and the renames. An edit of a
+	/// document that an undo, a redo or another edit changes at this moment is refused with a
+	/// <see cref="WorkspaceEditPlanIssueKind.ChangeInProgress"/> issue. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsEditsGuide.md#undoing-an-edit-across-files">undoing an edit across files</see>
 	/// section owns the rules.
 	/// </remarks>

@@ -1055,7 +1055,6 @@ public sealed class DocumentHistoryTrackerTests
 		Assert.IsTrue(first.IsRecording);
 		Assert.IsFalse(second.IsRecording);
 		Assert.IsFalse(third.IsRecording);
-		Assert.IsTrue(histories.IsRecorded(first.History));
 
 		second.Release("left the line");
 
@@ -1075,7 +1074,6 @@ public sealed class DocumentHistoryTrackerTests
 
 		third.Dispose();
 
-		Assert.IsFalse(histories.IsRecorded(third.History));
 		Assert.IsFalse(third.IsRecording);
 	}
 

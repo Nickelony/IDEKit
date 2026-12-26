@@ -27,6 +27,9 @@ internal sealed record TextChangeAction(
 	bool WasSaved
 ) : WorkspaceEditAction
 {
+	/// <summary>Whether the apply wrote the document to its file, which it does after all texts changed.</summary>
+	internal bool WasSaved { get; set; } = WasSaved;
+
 	internal override WorkspaceEditAction Invert() => this with
 	{
 		BeforeContent = AfterContent,

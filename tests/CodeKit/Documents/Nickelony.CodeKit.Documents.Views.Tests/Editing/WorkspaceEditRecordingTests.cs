@@ -81,6 +81,28 @@ public sealed class WorkspaceEditRecordingTests
 	}
 
 	[TestMethod]
+	public async Task AnEdit_InTheGroupOfAnotherAuthorThatChangedItsFile_IsRefused()
+	{
+		using var host = new TestHost(resolveAuthor: () => "ada");
+		UndoHistory first = host.HistoryOf(host.First);
+
+		using (host.Histories.UndoTracker.BeginGroup("Clean up", "grace"))
+		{
+			first.Record(host.Histories.CreateTextEntry(first, "Trim", " " + FirstText, FirstText));
+
+			WorkspaceEditApplyResult refused = await host.ApplyAsync(
+				new WorkspaceEdit([InsertInto(host.First, "-- a\n")]),
+				TestContext.CancellationToken
+			);
+
+			Assert.AreEqual(WorkspaceEditPlanIssueKind.ChangeInProgress, refused.Plan.Issues.Single().Kind);
+		}
+
+		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
+		Assert.AreSequenceEqual(["Clean up"], [.. first.UndoSteps.Select(step => step.Description)]);
+	}
+
+	[TestMethod]
 	public async Task AnEditWithoutAnAuthor_BelongsToTheAuthorOfTheGroupAroundIt()
 	{
 		using var host = new TestHost();

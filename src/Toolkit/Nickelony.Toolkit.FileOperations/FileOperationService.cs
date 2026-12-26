@@ -295,36 +295,49 @@ public sealed class FileOperationService
 		if (result.CompletedSteps.Count == 0)
 			return;
 
-		FileOperationPlan? inverse = plan.IsReversible ? FileOperationPlanner.CreateInverse(plan.Label, result.CompletedSteps, Messages) : null;
-		UndoPlaces places = FileOperationPlaces.Of(result.CompletedSteps, Planner.NamePolicy.PathComparison);
+		LocalPathComparisonPolicy pathComparison = Planner.NamePolicy.PathComparison;
+		IReadOnlyList<FileOperationPlan> items = FileOperationPlanner.SplitItems(plan with { Steps = result.CompletedSteps }, Messages);
 
-		if (inverse is null)
+		FileOperationPlan[] inverses =
+		[
+			.. items
+				.Where(_ => plan.IsReversible)
+				.Select(item => FileOperationPlanner.CreateInverse(item.Label, item.Steps, Messages))
+				.OfType<FileOperationPlan>(),
+		];
+
+		if (inverses.Length < items.Count)
 		{
-			History.RecordBarrier(plan.Label, places);
+			History.RecordBarrier(plan.Label, FileOperationPlaces.Of(result.CompletedSteps, pathComparison));
 			return;
 		}
 
-		var entry = new FileOperationUndoEntry(
-			forward: plan with
-			{
-				Steps = result.CompletedSteps,
-			},
+		FileOperationEntryTracker? groupEntries = History.Tracker.CurrentGroup is null ? null : _entries;
+		FileStepProbe probe = new(_fileSystem, _trash, pathComparison, Messages);
 
-			inverse,
-			runner: _runner,
-			probe: new FileStepProbe(_fileSystem, _trash, Planner.NamePolicy.PathComparison, Messages),
-			tracker: History.Tracker,
-			changed: RaiseFoldersChanged,
-			groupEntries: History.Tracker.CurrentGroup is null ? null : _entries,
-			pathComparison: Planner.NamePolicy.PathComparison,
-			places,
-			Messages
-		)
+		// An undo goes on without an entry of a group whose item is gone, so each item has its own.
+		using UndoGroup? group = items.Count > 1 && groupEntries is null ? History.Tracker.BeginGroup(plan.Label, author) : null;
+
+		foreach ((FileOperationPlan item, FileOperationPlan inverse) in items.Zip(inverses))
 		{
-			Author = author,
-		};
+			var entry = new FileOperationUndoEntry(
+				forward: item,
+				inverse,
+				runner: _runner,
+				probe,
+				tracker: History.Tracker,
+				changed: RaiseFoldersChanged,
+				groupEntries,
+				pathComparison,
+				places: FileOperationPlaces.Of(item.Steps, pathComparison),
+				Messages
+			)
+			{
+				Author = author,
+			};
 
-		History.Record(entry);
+			History.Record(entry);
+		}
 	}
 
 	private void RaiseFoldersChanged(FileOperationResult result)

@@ -15,8 +15,11 @@ internal sealed record UndoGroupFrame(UndoGroup Group, UndoGroupFrame? Outer)
 	/// <summary>
 	/// What the groups hold that the flow works in, those of one author or, without one, those of all.
 	/// </summary>
-	internal UndoOpenChange[] OpenContents(UndoAuthorKey? author) =>
-		[.. OpenGroups().Where(group => author is not { } one || group.Author == one.Name).SelectMany(group => group.OpenContents()).Distinct()];
+	internal IEnumerable<UndoOpenChange> OpenContents(UndoAuthorKey? author)
+	{
+		HashSet<UndoGroup> met = [];
+		return OpenGroups().Where(group => author is not { } one || group.Author == one.Name).SelectMany(group => group.OpenContents(met));
+	}
 
 	/// <summary>Leaves out the groups that ended, so a flow that opens one after the other keeps none of them.</summary>
 	internal UndoGroupFrame? SkipClosed()
