@@ -121,7 +121,9 @@ dispatcher runs on the thread that asked for the undo, also when a view belongs 
   lacks that typing. An undo while the file is written does the same. A point of an earlier text stays while
   the file still holds that text, such as after a rename while a view holds typing back. A save of a document
   without unsaved changes writes nothing, but it brings back a point that a barrier took. A text that an undo
-  puts back marks none, because the history knows whether that state is the saved one. The
+  puts back marks none, because the history knows whether that state is the saved one. A view on another UI
+  thread answers a moment after the save. The history is free meanwhile, and an edit that lands before the
+  answer leaves it with unsaved changes until the next save. The
   `UndoHistory.DisplayName` is the name of the file, which the message of a refused undo then shows. The last
   view that closes drops the entries that sit on it alone, with `ClearOwnEntries`. A step that spans several
   histories stays with its history when all of its entries [check the

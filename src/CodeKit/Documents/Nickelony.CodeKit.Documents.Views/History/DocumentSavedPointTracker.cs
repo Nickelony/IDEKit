@@ -18,7 +18,7 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// </para>
 /// <para>
 /// The coordinator calls the views on its dispatcher, where typing cannot land between the look and the mark. A view with
-/// a dispatcher of its own is asked there, and a save of the history holds the steps back meanwhile.
+/// a dispatcher of its own is asked there, and the look counts only when no step came meanwhile.
 /// </para>
 /// </remarks>
 /// <param name="coordinator">The coordinator whose store and views are compared.</param>
@@ -42,7 +42,8 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 		// The history can have steps already, such as those of a workspace edit that saved the file while no view showed it.
 		Follow(history, snapshot, isRunning);
 
-		if (isFirst && snapshot.IsDirty)
+		// A run on the history can change the text after this notice, and nothing marks a point before it ends.
+		if (isFirst && (snapshot.IsDirty || (isRunning && history.IsDirty)))
 			history.MarkUnsaved();
 	}
 
@@ -142,39 +143,51 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 			&& (file.IsDirty ? FileOf(file) == FileOf(point) : file.DocumentKey == point.DocumentKey && file.Content == point.Content);
 	}
 
-	// One save after the other, because a history keeps a second save out. The awaits come back to the dispatcher of the
-	// coordinator, which raises the events of the history as it does for every other mark.
+	// One look after the other, so an older one marks nothing over a newer one. The awaits come back to the dispatcher of the
+	// coordinator, which raises the events of the history as it does for every other mark. The history stays free meanwhile,
+	// because an edit right after a save has nothing to do with the point.
 	private async Task MarkAcrossWindowsAsync(Task previous, UndoHistory history, DocumentUri documentUri, IReadOnlyList<IDocumentView> views)
 	{
 		await previous.ConfigureAwait(true);
 
+		bool hasChanged = false;
+		history.StepChanged += NoteChange;
+
 		try
 		{
-			// A save that is not completed costs the history its point, so a point that still holds is given up only for a newer one.
-			if (HasPoint(history, FindSnapshot(documentUri)) && await FindShownFileAsync().ConfigureAwait(true) is null)
-				return;
+			DocumentSnapshot? file;
 
-			if (!history.TryBeginSave("Save", out UndoSaveHandle? save, out _))
+			// A step that came while the windows answered can belong to the text or not, so they are asked again.
+			do
+			{
+				hasChanged = false;
+				file = await FindShownFileAsync().ConfigureAwait(true);
+			}
+			while (file is not null && hasChanged);
+
+			if (file is null)
 			{
 				Lose(history, FindSnapshot(documentUri));
 				return;
 			}
 
-			using (save)
-			{
-				_ = _points.TryRemove(history, out _);
+			history.MarkSaved();
+			_points[history] = file;
 
-				if (await FindShownFileAsync().ConfigureAwait(true) is not { } file)
-					return;
-
-				save.Complete();
-				_points[history] = file;
-			}
+			// A step that another thread recorded right before the mark is a part of the point, so the history has no changes beside the other text.
+			if (await FindShownFileAsync().ConfigureAwait(true) is null && hasChanged && !history.IsDirty)
+				Lose(history, file: null);
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{
 			reportFault?.Invoke(exception);
 		}
+		finally
+		{
+			history.StepChanged -= NoteChange;
+		}
+
+		void NoteChange(object? sender, StepChangedEventArgs e) => hasChanged = true;
 
 		async Task<DocumentSnapshot?> FindShownFileAsync()
 		{

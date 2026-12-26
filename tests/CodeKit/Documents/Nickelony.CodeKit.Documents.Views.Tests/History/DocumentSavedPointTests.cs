@@ -3,6 +3,7 @@ using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.History;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -375,19 +376,100 @@ public sealed class DocumentSavedPointTests
 		files.ReleaseWrite();
 		await save;
 
-		// The answer of the window comes later, and the history is held until then.
-		await TestPolling.WaitForAsync(
-			() => Task.FromResult(IsFree(history)),
-			isSatisfied: isFree => isFree,
-			s_timeout,
-			failureMessage: "The window did not answer.",
-			describeLastResult: _ => $"The history has unsaved changes: {history.IsDirty}."
-		);
+		// The answer of the window comes later, and nothing tells when the point is lost.
+		if (isTyping)
+			await Task.Delay(TimeSpan.FromMilliseconds(200), TestContext.CancellationToken);
+		else
+			await WaitForAPointAsync(history);
 
 		Assert.AreEqual(isTyping, history.IsDirty);
 
 		int windowThread = window.Invoke(() => Environment.CurrentManagedThreadId);
 		Assert.IsTrue(view.Touches.Where(touch => touch.What == nameof(IDocumentView.HasPendingEdits)).All(touch => touch.ThreadId == windowThread));
+	}
+
+	[TestMethod]
+	[DataRow("nothing")]
+	[DataRow("step of the text")]
+	[DataRow("other text")]
+	public async Task WhileAnotherWindowIsAskedAfterASave_TheHistoryIsFree(string meanwhile)
+	{
+		using var coordinatorThread = new DedicatedThreadDispatcher("coordinator");
+		using var window = new DedicatedThreadDispatcher("window");
+		using var isReleased = new ManualResetEventSlim();
+
+		await using var host = new CoordinatorTestHost(customDispatch: action => coordinatorThread.InvokeAsync(action));
+
+		// The window is busy from the notice of the save on, which this handler hears before the tracker.
+		host.Coordinator.AttachedDocumentChanged += (_, change) =>
+		{
+			if (change.Kind == AttachedDocumentChangeKind.Saved)
+				window.Post(() => isReleased.Wait(s_timeout));
+		};
+
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		_ = await host.Coordinator.AttachViewAsync(opened.DocumentUri, new GatedWindowView("window", window), TestContext.CancellationToken);
+
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+		DocumentSnapshot edited = await ReplaceAsync(host, history, opened, "first");
+		_ = await SaveAsync(host, edited);
+
+		Assert.IsTrue(history.IsDirty, "The window did not answer yet.");
+		Assert.IsTrue(IsFree(history), "An edit right after the save is refused.");
+
+		if (meanwhile != "nothing")
+			history.Record(UndoEntryFactory.Create(meanwhile, () => { }, () => { }));
+
+		if (meanwhile == "other text")
+			Assert.IsTrue(host.Store.Replace(new DocumentReplaceRequest(edited.Identity, "second", edited.FileFormat)).Applied);
+
+		isReleased.Set();
+
+		if (meanwhile == "other text")
+			await Task.Delay(TimeSpan.FromMilliseconds(200), TestContext.CancellationToken);
+		else
+			await WaitForAPointAsync(history);
+
+		Assert.AreEqual(meanwhile == "other text", history.IsDirty);
+	}
+
+	[TestMethod]
+	public async Task ADocumentThatOpensInsideAnUndoOfIt_HasNoSavedPoint()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		UndoHistory history = histories.GetOrCreateHistory(DocumentUri.FromLocalPath(host.DocumentPath));
+		UndoHistory other = histories.GetOrCreateHistory(DocumentUri.FromLocalPath(Path.Combine(host.FolderPath, "other.txt")));
+		await File.WriteAllTextAsync(Path.Combine(host.FolderPath, "other.txt"), "other", TestContext.CancellationToken);
+
+		history.Record(new OpeningEntry(async () =>
+		{
+			DocumentSnapshot opened = await host.OpenViewAsync();
+			_ = await ReplaceAsync(host, opened, "before");
+
+			_ = await host.Coordinator.OpenWithViewAsync(
+				Path.Combine(host.FolderPath, "other.txt"),
+				new GatedDocumentView("other"),
+				cancellationToken: TestContext.CancellationToken
+			);
+		}));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.IsTrue(history.IsDirty, "The file holds the text of the change that was undone.");
+		Assert.IsFalse(other.IsDirty, "The undo does not touch the other document.");
+	}
+
+	private static Task WaitForAPointAsync(UndoHistory history)
+	{
+		return TestPolling.WaitForAsync(
+			() => Task.FromResult(history.IsDirty),
+			isSatisfied: isDirty => !isDirty,
+			s_timeout,
+			failureMessage: "The history got no saved point.",
+			describeLastResult: isDirty => $"The history has unsaved changes: {isDirty}."
+		);
 	}
 
 	/// <summary>Runs a call that changes nothing, which raises what the operation before it queued.</summary>
@@ -421,5 +503,15 @@ public sealed class DocumentSavedPointTests
 
 		group.Dispose();
 		return true;
+	}
+
+	/// <summary>An entry whose undo opens documents, as a person does while it runs.</summary>
+	private sealed class OpeningEntry(Func<Task> undo) : IUndoEntry
+	{
+		public string Description => "Edit";
+
+		public async ValueTask UndoAsync(CancellationToken cancellationToken) => await undo();
+
+		public ValueTask RedoAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
 	}
 }

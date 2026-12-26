@@ -1649,6 +1649,10 @@ public sealed partial class PublicSurfaceGuardTests
 			"Toolkit.Undo: UndoCaptureOutcome",
 			"scenario: A host whose flows change the same places tells the person that a change of a drag can no longer be undone (UndoGuide)."
 		),
+		(
+			"Toolkit.Undo: UndoSaveHandle",
+			"scenario: A host that writes a file itself completes the save once the file is written, and the saved point is then the state that the file holds (UndoGuide)."
+		),
 
 		(
 			"Toolkit.Docking.AvalonDock.Wpf: DockedPanelRelationKind",
