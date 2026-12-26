@@ -34,33 +34,48 @@ public sealed class FileOperationServiceHostEntryTests
 	}
 
 	[TestMethod]
-	[DataRow("create write rename")]
-	[DataRow("create rename write")]
-	[DataRow("create write delete")]
-	public async Task UndoAsync_OfAFileThatAnEntryOfTheHostWrote_NeedsThatTheEntryTellsIt(string plan)
+	[DataRow("create write rename", false)]
+	[DataRow("create write rename", true)]
+	[DataRow("create rename write", false)]
+	[DataRow("create rename write", true)]
+	[DataRow("create write delete", false)]
+	[DataRow("create write delete", true)]
+	[DataRow("copy write delete", false)]
+	public async Task UndoAsync_OfAFileThatAnEntryOfTheHostWrote_Runs(string plan, bool tellsWhatItWrites)
 	{
-		using TestHost silent = new();
-		_ = await silent.RunAsync(plan, tellsWhatItWrites: false);
-		string[] after = silent.ReadDisk();
-
-		UndoResult refused = await silent.History.UndoAsync(TestContext.CancellationToken);
-
-		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome, refused.Message);
-		Assert.Contains("not empty", refused.Message!);
-		Assert.AreSequenceEqual(after, silent.ReadDisk());
-
-		using TestHost telling = new();
-		string[] before = telling.ReadDisk();
-		_ = await telling.RunAsync(plan, tellsWhatItWrites: true);
+		using TestHost host = new();
+		string[] before = host.ReadDisk();
+		_ = await host.RunAsync(plan, tellsWhatItWrites);
+		string[] after = host.ReadDisk();
 
 		for (int round = 0; round < 2; round++)
 		{
-			Assert.AreEqual(UndoOutcome.Applied, (await telling.History.UndoAsync(TestContext.CancellationToken)).Outcome);
-			Assert.AreSequenceEqual(before, telling.ReadDisk());
+			UndoResult undo = await host.History.UndoAsync(TestContext.CancellationToken);
+			Assert.AreEqual(UndoOutcome.Applied, undo.Outcome, undo.Message);
+			Assert.AreSequenceEqual(before, host.ReadDisk());
 
-			Assert.AreEqual(UndoOutcome.Applied, (await telling.History.RedoAsync(TestContext.CancellationToken)).Outcome);
-			Assert.AreSequenceEqual(after, telling.ReadDisk());
+			UndoResult redo = await host.History.RedoAsync(TestContext.CancellationToken);
+			Assert.AreEqual(UndoOutcome.Applied, redo.Outcome, redo.Message);
+			Assert.AreSequenceEqual(after, host.ReadDisk());
 		}
+	}
+
+	[TestMethod]
+	[DataRow("create write rename")]
+	[DataRow("create rename write")]
+	public async Task UndoAsync_AfterARedoAndAnEditOfAPerson_IsRefusedAndKeepsTheText(string plan)
+	{
+		using TestHost host = new();
+		string file = await host.RunAsync(plan, tellsWhatItWrites: false);
+
+		_ = await host.History.UndoAsync(TestContext.CancellationToken);
+		_ = await host.History.RedoAsync(TestContext.CancellationToken);
+		File.WriteAllText(file, TextOfAPerson);
+
+		UndoResult undo = await host.History.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome, undo.Message);
+		Assert.AreEqual(TextOfAPerson, File.ReadAllText(file));
 	}
 
 	private sealed class TestHost : IDisposable

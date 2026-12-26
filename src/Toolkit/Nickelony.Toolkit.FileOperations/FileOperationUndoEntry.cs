@@ -39,8 +39,8 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <para>
 /// All checks of a step run before its first entry does, so a check judges the disk as the entries before this one will
 /// leave it, which a <see cref="FileForecast"/> tells. An entry of another kind can tell nothing. In a group, this entry
-/// therefore notes what is in its way when the step ends (<see cref="NoteStepEnd"/>): that belongs to the step, and such an
-/// entry may put it right. Every run checks again right before its first change.
+/// therefore notes what will be in its way when the step ends (<see cref="NoteStepEnd"/>): that belongs to the step, and
+/// such an entry may put it right. Every run checks again right before its first change.
 /// </para>
 /// <para>
 /// A run that was canceled before its first step ends as a cancellation, one whose first step was refused
@@ -147,14 +147,15 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IForeseeableFileChang
 	/// Notes the state of the disk once the step of the entry was recorded, undone or redone as a whole.
 	/// </summary>
 	/// <param name="isUndone">Whether the step was undone, so a redo comes next.</param>
-	internal void NoteStepEnd(bool isUndone)
+	/// <param name="files">What the operations of the step that run before this one next leave.</param>
+	internal void NoteStepEnd(bool isUndone, FileForecast files)
 	{
 		_isBackNext = false;
 		_sources = [];
 
 		// The issues are for the check beside an entry of another kind, and to find them reads a whole folder.
 		if (_isInGroup)
-			_ownIssues = [.. _probe.FindIssues(GetSteps(isRedo: isUndone), new FileForecast(_pathComparison))];
+			_ownIssues = [.. _probe.FindIssues(GetSteps(isRedo: isUndone), files)];
 	}
 
 	private IReadOnlyList<FileOperationStep> GetSteps(bool isRedo) => (isRedo ? _forward : _inverse).Steps;

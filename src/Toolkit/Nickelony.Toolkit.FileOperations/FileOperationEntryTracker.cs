@@ -11,17 +11,27 @@ namespace Nickelony.Toolkit.FileOperations;
 internal sealed class FileOperationEntryTracker
 {
 	private readonly object _syncRoot = new();
-	private readonly HashSet<FileOperationUndoEntry> _waiting = [];
+	private readonly LocalPathComparisonPolicy _pathComparison;
+
+	// Each entry with the number of its last run, which gives the order in which the entries ran.
+	private readonly Dictionary<FileOperationUndoEntry, long> _waiting = [];
+
+	private long _runCount;
 
 	/// <summary>Creates a tracker.</summary>
 	/// <param name="history">The history that the entries are recorded in.</param>
-	internal FileOperationEntryTracker(UndoHistory history) => history.StepChanged += HandleStepChanged;
+	/// <param name="pathComparison">The policy that compares the paths.</param>
+	internal FileOperationEntryTracker(UndoHistory history, LocalPathComparisonPolicy pathComparison)
+	{
+		_pathComparison = pathComparison;
+		history.StepChanged += HandleStepChanged;
+	}
 
 	/// <summary>Adds an entry that an operation, an undo or a redo ran.</summary>
 	internal void Add(FileOperationUndoEntry entry)
 	{
 		lock (_syncRoot)
-			_ = _waiting.Add(entry);
+			_waiting[entry] = _runCount++;
 	}
 
 	/// <summary>Removes an entry that left the history.</summary>
@@ -43,12 +53,28 @@ internal sealed class FileOperationEntryTracker
 			HashSet<string> places = [.. e.Step.Places.Paths];
 
 			// The places of a step are those of all its entries, so a step that does not cover an entry is another one.
-			ended = [.. _waiting.Where(entry => e.Step.Places.IsEverything || (!entry.Places.IsEverything && entry.Places.Paths.All(path => Covers(places, path))))];
-			_waiting.ExceptWith(ended);
+			ended =
+			[
+				.. _waiting
+					.Where(waiting => IsPartOf(waiting.Key.Places))
+					.OrderByDescending(waiting => waiting.Value)
+					.Select(waiting => waiting.Key),
+			];
+
+			Array.ForEach(ended, entry => _waiting.Remove(entry));
+
+			bool IsPartOf(UndoPlaces entry) => e.Step.Places.IsEverything || (!entry.IsEverything && entry.Paths.All(path => Covers(places, path)));
 		}
 
+		// The next undo or redo runs the entries the other way round, and each one is judged by what those before it leave.
+		bool isUndone = e.Kind == UndoStepChangeKind.Undone;
+		FileForecast files = new(_pathComparison);
+
 		foreach (FileOperationUndoEntry entry in ended)
-			entry.NoteStepEnd(isUndone: e.Kind == UndoStepChangeKind.Undone);
+		{
+			entry.NoteStepEnd(isUndone, files);
+			files = entry.Foresee(files, isRedo: isUndone);
+		}
 	}
 
 	private static bool Covers(HashSet<string> places, string path)

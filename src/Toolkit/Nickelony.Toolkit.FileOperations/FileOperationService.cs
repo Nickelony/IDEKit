@@ -112,7 +112,7 @@ public sealed class FileOperationService
 
 		Planner = new FileOperationPlanner(fileSystem, namePolicy, nesting, Messages);
 		History = history ?? new UndoTracker().CreateHistory(this);
-		_entries = new FileOperationEntryTracker(History);
+		_entries = new FileOperationEntryTracker(History, Planner.NamePolicy.PathComparison);
 	}
 
 	/// <summary>Raised after an operation, an undo or a redo changed the content of folders.</summary>
