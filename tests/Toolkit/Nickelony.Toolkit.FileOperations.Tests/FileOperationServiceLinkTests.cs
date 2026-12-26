@@ -196,6 +196,36 @@ public sealed class FileOperationServiceLinkTests
 		Assert.AreEqual("three", Read("lib/sub/lib/three.txt"));
 	}
 
+	[TestMethod]
+	[DataRow(false, FileTransferMode.Copy)]
+	[DataRow(false, FileTransferMode.Move)]
+	[DataRow(true, FileTransferMode.Copy)]
+	[DataRow(true, FileTransferMode.Move)]
+	public async Task TransferAsync_WithOverwriteOfAFolderThatHoldsAnotherItem_KeepsTheItemAndCanBeUndone(bool isThroughALink, FileTransferMode mode)
+	{
+		Write("app/lib/note.txt", "note");
+		AddFolderLink("project", "app");
+
+		FileOperationService service = new(
+			LocalWritableFileTreeFileSystem.Instance,
+			conflictResolver: new SingleAnswerConflictResolver((_, _) => Task.FromResult(FileConflictPolicy.Overwrite))
+		);
+
+		string note = PathOf(isThroughALink ? "project/lib/note.txt" : "app/lib/note.txt");
+		FileOperationResult result = await service.TransferAsync([PathOf("lib"), note], PathOf("app"), mode);
+
+		Assert.AreEqual(FileOperationOutcome.Completed, result.Outcome, result.Message);
+		Assert.AreEqual("note", Read("app/note.txt"));
+		Assert.AreEqual("one", Read("app/lib copy/one.txt"));
+
+		while (service.History.CanUndo)
+			Assert.AreEqual(UndoOutcome.Applied, (await service.History.UndoAsync()).Outcome);
+
+		Assert.AreEqual("note", Read("app/lib/note.txt"));
+		Assert.AreEqual("one", Read("lib/one.txt"));
+		Assert.HasCount(1, Directory.GetFileSystemEntries(PathOf("app")));
+	}
+
 	private static FileOperationService CreateServiceThatMustNotAsk()
 	{
 		return new FileOperationService(

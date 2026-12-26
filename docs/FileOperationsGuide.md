@@ -57,7 +57,8 @@ into itself, and a move into the folder the item is in changes nothing. The same
 
 `FileOperationService` collects the items that land on existing ones and asks the `IFileConflictResolver` a single
 time. The answer, given per item as a `FileConflictPolicy`, is to keep both under the next free name, skip,
-overwrite or cancel. Two items of one name never overwrite each other: the second keeps both, whatever its answer.
+overwrite or cancel. An item never overwrites another item of the same call and keeps both then, whatever its answer:
+the second of two items of one name does, and so does a folder that would replace one that holds another of the items.
 With no resolver, every conflict keeps both. Overwrite replaces a folder as a whole for a copy and for a move alike: a
 file of the old folder that the new one lacks is gone. A keep-both name appends " copy" to the whole name of a folder,
 so `my.folder` becomes `my.folder copy`, and puts it before the extension of a file.

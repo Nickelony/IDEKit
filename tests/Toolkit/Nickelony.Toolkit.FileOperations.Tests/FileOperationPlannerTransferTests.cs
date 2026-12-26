@@ -209,6 +209,35 @@ public sealed class FileOperationPlannerTransferTests
 	}
 
 	[TestMethod]
+	[DataRow("t/lib/a.txt", FileTransferMode.Move)]
+	[DataRow("t/lib/a.txt", FileTransferMode.Copy)]
+	[DataRow("t/lib/sub/lib", FileTransferMode.Move)]
+	[DataRow("t/lib", FileTransferMode.Move)]
+	[DataRow("t/lib", FileTransferMode.Copy)]
+	public void PlanTransfer_WithOverwriteOfAFolderThatHoldsAnotherItem_KeepsBoth(string item, FileTransferMode mode)
+	{
+		string lib = _tree.AddFolder("x/lib");
+		_ = _tree.AddFile("t/lib/a.txt");
+		_ = _tree.AddFolder("t/lib/sub/lib");
+		string other = _tree.PathOf(item);
+
+		foreach (string[] sources in new string[][] { [lib, other], [other, lib] })
+		{
+			FileOperationPlan plan = CreatePlanner()
+				.PlanTransfer(
+					sourcePaths: sources,
+					destinationFolderPath: _tree.PathOf("t"),
+					mode: mode,
+					resolutions: sources.ToDictionary(source => source, _ => FileConflictPolicy.Overwrite)
+				);
+
+			Assert.IsTrue(plan.IsReversible);
+			Assert.IsTrue(plan.Steps.All(step => !step.Overwrite && step.TargetPath != _tree.PathOf("t/lib")));
+			Assert.IsTrue(plan.Steps.Any(step => step.SourcePath == lib));
+		}
+	}
+
+	[TestMethod]
 	public void PlanTransfer_WithOverwriteForTwoItemsOfOneName_ReplacesTheExistingItemOnlyOnce()
 	{
 		string first = _tree.AddFile("x/a.txt");

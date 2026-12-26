@@ -248,8 +248,8 @@ public sealed class FileOperationPlanner
 	/// <paramref name="sourcePaths"/> or <paramref name="destinationFolderPath"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// An item whose name an earlier item of the same call already takes keeps both, whatever its resolution says,
-	/// because overwriting would destroy that earlier item.
+	/// An item keeps both, whatever its resolution says, when overwriting would destroy another item of the same call: one
+	/// that takes the name already, or one that is the existing item or lies inside it.
 	/// </remarks>
 	public FileOperationPlan PlanTransfer(
 		IReadOnlyList<string> sourcePaths,
@@ -270,9 +270,11 @@ public sealed class FileOperationPlanner
 		List<FileOperationStep> steps = [];
 		List<string> results = [];
 		HashSet<string> planned = new(NamePolicy.PathComparison.Comparer);
+		HashSet<string>? itemPlaces = null;
+		List<string> sources = GetRoots(sourcePaths);
 		bool reversible = true;
 
-		foreach (string source in GetRoots(sourcePaths))
+		foreach (string source in sources)
 		{
 			string name = Path.GetFileName(source);
 			bool isFolder = _fileSystem.DirectoryExists(source);
@@ -296,9 +298,15 @@ public sealed class FileOperationPlanner
 				if (!alreadyThere && resolutions is not null && resolutions.TryGetValue(source, out FileConflictPolicy resolved))
 					policy = resolved;
 
-				// An earlier item of this call lands on the name already, and overwriting would destroy it.
-				if (policy == FileConflictPolicy.Overwrite && planned.Contains(Combine(destinationFolderPath, name)))
-					policy = FileConflictPolicy.KeepBoth;
+				if (policy == FileConflictPolicy.Overwrite)
+				{
+					string replaced = Combine(destinationFolderPath, name);
+					itemPlaces ??= GetPlacesWithItems(sources);
+
+					// Another item of this call lands there already, or is there or below it, and overwriting would destroy it.
+					if (planned.Contains(replaced) || itemPlaces.Contains(replaced) || itemPlaces.Contains(GetFinalPath(replaced)))
+						policy = FileConflictPolicy.KeepBoth;
+				}
 
 				if (policy == FileConflictPolicy.Skip)
 					continue;
@@ -607,6 +615,22 @@ public sealed class FileOperationPlanner
 		{
 			return null;
 		}
+	}
+
+	// The items and every folder above them, by the text of their paths and by where the links on the way lead.
+	private HashSet<string> GetPlacesWithItems(List<string> items)
+	{
+		HashSet<string> places = new(NamePolicy.PathComparison.Comparer);
+
+		foreach (string item in items.Concat(items.Select(GetFinalPath)))
+		{
+			string? place = item;
+
+			while (place is not null && places.Add(place))
+				place = Path.GetDirectoryName(place);
+		}
+
+		return places;
 	}
 
 	// An item below another item of the list moves, copies or deletes with it, so only the roots of the list take a step.
