@@ -234,6 +234,43 @@ public sealed class LocalWritableFileTreeFileSystemFolderTests
 	}
 
 	[TestMethod]
+	[DataRow(true, false)]
+	[DataRow(false, false)]
+	[DataRow(false, true)]
+	public void Replace_OfAFolderByItselfThroughALink_FailsAndKeepsTheContent(bool isCopy, bool isAcrossVolumes)
+	{
+		using TemporaryFolder directory = new("localfs-");
+
+		string folder = Path.Combine(directory.Path, "data", "lib");
+		string link = Path.Combine(directory.Path, "project");
+		string other = Path.Combine(link, "lib");
+		LocalWritableFileTreeFileSystem fileSystem = isAcrossVolumes ? _crossVolume : _fileSystem;
+
+		CreateFiles(folder);
+		CreateLink(link, Path.Combine(directory.Path, "data"));
+
+		try
+		{
+			IOException failure = Assert.ThrowsExactly<IOException>(() =>
+			{
+				if (isCopy)
+					fileSystem.Copy(folder, other, overwrite: true);
+				else
+					fileSystem.Move(folder, other, overwrite: true);
+			});
+
+			Assert.Contains("already exists", failure.Message);
+			Assert.AreEqual("a", File.ReadAllText(Path.Combine(folder, "a.txt")));
+			Assert.AreEqual("b", File.ReadAllText(Path.Combine(folder, "b.txt")));
+			Assert.HasCount(1, Directory.GetFileSystemEntries(Path.Combine(directory.Path, "data")));
+		}
+		finally
+		{
+			RemoveLinkIfPresent(link);
+		}
+	}
+
+	[TestMethod]
 	public void HasSameContent_TellsTheContentOfFilesOfAnyLengthApart()
 	{
 		using TemporaryFolder directory = new("localfs-");

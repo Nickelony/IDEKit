@@ -151,6 +151,72 @@ public sealed class FileOperationServiceLinkTests
 		Assert.HasCount(1, Directory.GetFileSystemEntries(PathOf("app")));
 	}
 
+	[TestMethod]
+	[DataRow("lib", FileTransferMode.Copy, "lib copy")]
+	[DataRow("lib", FileTransferMode.Move, null)]
+	[DataRow("single.txt", FileTransferMode.Copy, "single copy.txt")]
+	[DataRow("single.txt", FileTransferMode.Move, null)]
+	public async Task TransferAsync_IntoTheOwnFolderThroughALink_KeepsTheItemAndAsksNothing(string item, FileTransferMode mode, string? copy)
+	{
+		AddFolderLink("app/project", "");
+
+		await AssertOnlyAddsAsync(PathOf(item), PathOf("app/project"), mode, copy);
+	}
+
+	[TestMethod]
+	[DataRow("lib", FileTransferMode.Copy, "lib copy")]
+	[DataRow("lib", FileTransferMode.Move, null)]
+	[DataRow("single.txt", FileTransferMode.Copy, "single copy.txt")]
+	[DataRow("single.txt", FileTransferMode.Move, null)]
+	public async Task TransferAsync_OfALinkOntoWhatItLeadsTo_KeepsBothAndAsksNothing(string item, FileTransferMode mode, string? copy)
+	{
+		if (item == "lib")
+			AddFolderLink("app/lib", "lib");
+		else
+			AddFileLink("app/single.txt", "single.txt");
+
+		await AssertOnlyAddsAsync(PathOf($"app/{item}"), PathOf(""), mode, copy);
+
+		Assert.IsNotNull(new FileInfo(PathOf($"app/{item}")).LinkTarget);
+	}
+
+	[TestMethod]
+	[DataRow(FileTransferMode.Copy)]
+	[DataRow(FileTransferMode.Move)]
+	public async Task TransferAsync_OfAFolderIntoItselfThroughALink_IsRefusedAndAsksNothing(FileTransferMode mode)
+	{
+		Write("lib/sub/lib/three.txt", "three");
+		AddFolderLink("app/project", "");
+
+		FileOperationResult result = await CreateServiceThatMustNotAsk().TransferAsync([PathOf("lib")], PathOf("app/project/lib/sub"), mode);
+
+		Assert.AreEqual(FileOperationOutcome.Refused, result.Outcome, result.Message);
+		Assert.Contains("into itself", result.Message!);
+		Assert.AreEqual("one", Read("lib/one.txt"));
+		Assert.AreEqual("three", Read("lib/sub/lib/three.txt"));
+	}
+
+	private static FileOperationService CreateServiceThatMustNotAsk()
+	{
+		return new FileOperationService(
+			LocalWritableFileTreeFileSystem.Instance,
+			conflictResolver: new SingleAnswerConflictResolver((_, _) => throw new AssertFailedException("Nothing is in the way."))
+		);
+	}
+
+	private async Task AssertOnlyAddsAsync(string source, string folder, FileTransferMode mode, string? copy)
+	{
+		FileOperationResult result = await CreateServiceThatMustNotAsk().TransferAsync([source], folder, mode);
+
+		Assert.AreEqual(FileOperationOutcome.Completed, result.Outcome, result.Message);
+		Assert.HasCount(copy is null ? 0 : 1, result.CompletedSteps);
+		Assert.AreEqual("one", Read("lib/one.txt"));
+		Assert.AreEqual("single", Read("single.txt"));
+
+		if (copy is not null)
+			Assert.AreEqual(copy == "lib copy" ? "one" : "single", Read(copy == "lib copy" ? "lib copy/one.txt" : copy));
+	}
+
 	private async Task AssertRefusedAsync()
 	{
 		UndoResult undo = await _service.History.UndoAsync();

@@ -146,7 +146,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 			ThrowIfHoldsLink(sourcePath);
 
 		if (overwrite && Directory.Exists(destinationPath))
-			ReplaceFolder(destinationPath, () => MoveFolder(sourcePath, destinationPath));
+			ReplaceFolder(sourcePath, destinationPath, () => MoveFolder(sourcePath, destinationPath));
 		else
 			MoveFolder(sourcePath, destinationPath);
 	}
@@ -167,7 +167,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		if (!overwrite || !Directory.Exists(destinationPath))
 			CopyFolder(sourcePath, destinationPath);
 		else
-			ReplaceFolder(destinationPath, () => CopyFolder(sourcePath, destinationPath));
+			ReplaceFolder(sourcePath, destinationPath, () => CopyFolder(sourcePath, destinationPath));
 	}
 
 	/// <inheritdoc/>
@@ -218,7 +218,9 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 
 	// A folder that is replaced is set aside under a temporary name first and deleted only after the new one is in place, so a failure loses nothing.
 	// The placement removes what it started when it fails, because the destination is free while the old folder is aside.
-	private void ReplaceFolder(string destinationPath, Action place)
+	//
+	// A source that went aside too is the folder itself under another spelling, or lies in it, so nothing is placed and the folder is put back.
+	private void ReplaceFolder(string sourcePath, string destinationPath, Action place)
 	{
 		string aside = Path.Combine(
 			Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(destinationPath)) ?? destinationPath,
@@ -229,6 +231,9 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 
 		try
 		{
+			if (!Directory.Exists(sourcePath))
+				throw new IOException(FileOperationMessages.Format(_messages.AlreadyExistsFormat, destinationPath));
+
 			place();
 		}
 		catch (FolderSourceNotRemovedException)

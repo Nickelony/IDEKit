@@ -119,7 +119,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 		File.WriteAllText(Path.Combine(target, "old.txt"), "old");
 
 		// The source lies inside the folder it would replace, so it is gone once that folder is set aside and the move fails.
-		Assert.ThrowsExactly<DirectoryNotFoundException>(() => _fileSystem.Move(inner, target, overwrite: true));
+		Assert.ThrowsExactly<IOException>(() => _fileSystem.Move(inner, target, overwrite: true));
 
 		Assert.AreEqual("old", File.ReadAllText(Path.Combine(target, "old.txt")));
 		Assert.IsTrue(Directory.Exists(inner));

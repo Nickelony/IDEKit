@@ -215,7 +215,8 @@ public sealed class FileOperationPlanner
 	/// </exception>
 	/// <remarks>
 	/// An item that is already in the destination folder conflicts with nothing, for a move and for a copy alike, because a
-	/// move leaves it where it is and <see cref="PlanTransfer"/> gives the copy of it a new name.
+	/// move leaves it where it is and <see cref="PlanTransfer"/> gives the copy of it a new name. A folder conflicts with
+	/// nothing inside itself, because <see cref="PlanTransfer"/> refuses it. Both hold as well when a link leads there.
 	/// </remarks>
 	public IReadOnlyList<FileConflict> FindTransferConflicts(IReadOnlyList<string> sourcePaths, string destinationFolderPath)
 	{
@@ -226,13 +227,9 @@ public sealed class FileOperationPlanner
 
 		foreach (string source in GetRoots(sourcePaths))
 		{
-			string name = Path.GetFileName(source);
-			bool sameFolder = SamePath(Path.GetDirectoryName(source), destinationFolderPath);
+			FileTreeEntry? found = FindEntry(destinationFolderPath, Path.GetFileName(source));
 
-			if (sameFolder)
-				continue;
-
-			if (FindEntry(destinationFolderPath, name) is { } existing)
+			if (found is { } existing && !IsAlreadyThere(source, destinationFolderPath, found) && !IsInside(destinationFolderPath, source))
 				conflicts.Add(new FileConflict(source, existing.FilePath, existing.IsDirectory));
 		}
 
@@ -280,28 +277,23 @@ public sealed class FileOperationPlanner
 			string name = Path.GetFileName(source);
 			bool isFolder = _fileSystem.DirectoryExists(source);
 
-			if (
-				isFolder
-				&& LocalPath.IsFolderOrDescendant(LocalPath.Normalize(destinationFolderPath), LocalPath.Normalize(source), NamePolicy.PathComparison)
-			)
-			{
+			if (isFolder && IsInside(destinationFolderPath, source))
 				return Refuse(verb, FileOperationMessages.Format(copy ? _messages.CopyIntoItselfFormat : _messages.MoveIntoItselfFormat, name));
-			}
 
-			bool sameFolder = SamePath(Path.GetDirectoryName(source), destinationFolderPath);
+			FileTreeEntry? existing = FindEntry(destinationFolderPath, name);
+			bool alreadyThere = IsAlreadyThere(source, destinationFolderPath, existing);
 
-			if (sameFolder && !copy)
+			if (alreadyThere && !copy)
 				continue;
 
 			string destinationName = name;
 			bool overwrite = false;
-			FileTreeEntry? existing = sameFolder ? new FileTreeEntry(source, name, isFolder) : FindEntry(destinationFolderPath, name);
 
-			if (existing is { } entry)
+			if (existing is not null || alreadyThere)
 			{
 				FileConflictPolicy policy = FileConflictPolicy.KeepBoth;
 
-				if (!sameFolder && resolutions is not null && resolutions.TryGetValue(source, out FileConflictPolicy resolved))
+				if (!alreadyThere && resolutions is not null && resolutions.TryGetValue(source, out FileConflictPolicy resolved))
 					policy = resolved;
 
 				// An earlier item of this call lands on the name already, and overwriting would destroy it.
@@ -314,7 +306,7 @@ public sealed class FileOperationPlanner
 				if (policy == FileConflictPolicy.Cancel)
 					return Refuse(verb, _messages.OperationCanceled);
 
-				if (policy == FileConflictPolicy.Overwrite && entry.IsDirectory != isFolder)
+				if (policy == FileConflictPolicy.Overwrite && existing?.IsDirectory != isFolder)
 					return Refuse(verb, FileOperationMessages.Format(_messages.CannotReplaceOtherKindFormat, name));
 
 				if (policy == FileConflictPolicy.Overwrite)
@@ -560,6 +552,32 @@ public sealed class FileOperationPlanner
 
 	private bool SamePath(string? left, string right) =>
 		left is not null && NamePolicy.PathComparison.Comparer.Equals(LocalPath.Normalize(left), LocalPath.Normalize(right));
+
+	// Whether a folder is another one or lies below it, by the text of the paths or by where the links on the way lead.
+	private bool IsInside(string folder, string otherFolder)
+	{
+		return LocalPath.IsFolderOrDescendant(LocalPath.Normalize(folder), LocalPath.Normalize(otherFolder), NamePolicy.PathComparison)
+			|| LocalPath.IsFolderOrDescendant(GetFinalPath(folder), GetFinalPath(otherFolder), NamePolicy.PathComparison);
+	}
+
+	// Whether the item of that name in a folder is the source itself, or what the source leads to as a link. Replacing it would lose the content.
+	private bool IsAlreadyThere(string source, string folder, FileTreeEntry? existing)
+	{
+		if (SamePath(Path.GetDirectoryName(source), folder))
+			return true;
+
+		if (existing is null || Path.GetDirectoryName(source) is not { } sourceFolder)
+			return false;
+
+		string name = Path.GetFileName(source);
+		string place = Path.Join(GetFinalPath(folder), name);
+		StringComparer comparer = NamePolicy.PathComparison.Comparer;
+
+		return comparer.Equals(place, Path.Join(GetFinalPath(sourceFolder), name)) || comparer.Equals(place, GetFinalPath(source));
+	}
+
+	// A path that the local disk does not know, such as one of a virtual file system, comes back as it is.
+	private static string GetFinalPath(string path) => LocalPath.TryGetFinalPath(path, out string finalPath) ? finalPath : LocalPath.Normalize(path);
 
 	private FileTreeEntry? FindEntry(string folder, string name)
 	{

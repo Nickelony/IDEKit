@@ -52,7 +52,8 @@ await service.History.UndoAsync();
 
 `FileTransferMode.Move` moves the items and `FileTransferMode.Copy` copies them. A move, a copy and a delete act on
 the roots of the paths given: an item below another given item goes along with it. A folder is never moved or copied
-into itself, and a move into the folder the item is in changes nothing.
+into itself, and a move into the folder the item is in changes nothing. The same holds when a link, a junction or a
+`subst` drive gives that folder another path, so an item is never asked about as a conflict with itself.
 
 `FileOperationService` collects the items that land on existing ones and asks the `IFileConflictResolver` a single
 time. The answer, given per item as a `FileConflictPolicy`, is to keep both under the next free name, skip,
