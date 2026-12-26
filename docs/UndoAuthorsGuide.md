@@ -610,7 +610,8 @@ A menu that the person opens runs outside such a call, so it reads the author th
 steps of the person. So does a menu that the command set or the runner tells about a change, whoever made the
 change: make the tracker, the set and the runner as the application starts, and not inside a call for an
 author. The dispatchers of WPF and Avalonia and the `DedicatedThreadDispatcher` run a handler in the flow of
-its caller. A host with a pump of its own checks that its pump does too, or the handler reads no author. The
+its caller. A host with a pump of its own checks that its pump does too. Otherwise, the handler reads no author,
+and a document history records each edit of a shown document twice, so an undo adds steps. The
 [agent bridge](CommandsAgentBridgeGuide.md) runs the commands of its clients itself and names no client to
 them, so a host that tells agents from the person gives the bridge a runner and an `UndoCommandSet` of its
 own.

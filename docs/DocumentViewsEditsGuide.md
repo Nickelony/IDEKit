@@ -337,7 +337,9 @@ authors](UndoAuthorsGuide.md#several-authors) passes the function that it gives 
   the middle of a run leaves the files as they are at that moment, and no step remembers them.
 - **A tab can open or close while an edit runs.** A change that no recorder took belongs to the edit. When a
   file opens before the edit ended, the edit records what it did so far, so typing in the new tab lies above
-  it.
+  it. A file that opens in the moment in which the edit renames it can leave its older steps with a history of
+  their own. No text is lost, but their undo is refused because the file is away, and `UndoHistory.Discard`
+  gives them up.
 - **A key can land right before the text of an edit reaches the window.** The view in a window with a UI thread of its
   own then takes the change in with the typing that it publishes next. The recorder records it as a step of that
   document, outside the step of the edit.

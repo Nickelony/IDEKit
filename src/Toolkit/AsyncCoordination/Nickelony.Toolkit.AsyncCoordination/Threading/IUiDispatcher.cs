@@ -9,7 +9,9 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// <remarks>
 /// The WPF and Avalonia adapter packages wrap the dispatcher of their toolkit,
 /// so a consumer can configure a component with one dispatcher value; a host that runs its UI on its own scheduler
-/// can implement this interface over that scheduler. <see cref="Invoke"/> and <see cref="InvokeAsync"/> run
+/// can implement this interface over that scheduler. Queued work runs in the execution context of its caller, as in the
+/// dispatchers of the toolkit, because an undo history tells from it whose change it is.
+/// <see cref="Invoke"/> and <see cref="InvokeAsync"/> run
 /// inline when already on the dispatcher thread and marshal otherwise; <see cref="Post"/> and <see cref="Schedule"/>
 /// never block the caller. A dispatcher that has shut
 /// down never runs a marshaled call, and <see cref="Invoke"/> then throws <see cref="OperationCanceledException"/>

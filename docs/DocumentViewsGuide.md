@@ -342,6 +342,8 @@ concurrency](DocumentViewsLifecycleGuide.md#views-on-their-own-dispatcher) descr
 
 - The dispatcher must run the action before its returned task completes and let the action's exceptions propagate;
   the task may complete asynchronously, because the coordinator awaits it instead of blocking.
+- The action has to run in the execution context of the caller, as the adapters for WPF and Avalonia run it. An undo
+  history takes an edit for typing without it and records the edit twice.
 - The coordinator consumes the results the action captured right after the task completes.
 - A view call whose task has not completed when the action returns is awaited without blocking, and the step
   continues in a new dispatched action, so a view is touched only on the dispatcher thread whatever thread
