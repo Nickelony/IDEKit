@@ -256,7 +256,8 @@ that command.
   it is obsolete, so the history drops the entry, once the trash lost the item.
 - **The undo of a rename or a move is obsolete once its item is gone.** The history drops the entry, also when
   the undo of a delete in another history would bring the item back. A host that offers both undoes the delete
-  first.
+  first. A step that also changed a text waits instead, because the text [waits for its
+  file](DocumentViewsHistoryGuide.md#undo-and-redo-of-a-document).
 - **An item on a drive that is away is not gone.** While the root of its drive or share is missing, such as
   `E:\` or `\\server\share`, the undo is refused and the entry stays. A system that mounts a drive into a
   folder, such as Linux, shows the same as for a deleted item, so there the entry goes.
