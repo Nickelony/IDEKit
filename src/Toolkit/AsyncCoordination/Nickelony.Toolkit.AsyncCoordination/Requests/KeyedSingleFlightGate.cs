@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+
 namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 
 /// <summary>
@@ -28,12 +30,21 @@ public sealed class KeyedSingleFlightGate<TKey, TResult>
 {
 	private readonly object _sync = new();
 	private readonly Dictionary<TKey, FlightState> _flights;
+	private readonly Action<Exception> _reportFault;
 
 	/// <summary>Creates a gate with no flight.</summary>
 	/// <param name="comparer">
 	/// Decides which keys share a flight, or <see langword="null"/> for the default comparer of the key.
 	/// </param>
-	public KeyedSingleFlightGate(IEqualityComparer<TKey>? comparer = null) => _flights = new Dictionary<TKey, FlightState>(comparer);
+	/// <param name="reportFault">
+	/// Receives the exception of a cancellation callback that threw when the last caller left and the gate canceled the work,
+	/// on the thread that canceled it, or <see langword="null"/> to drop it; an exception that the action throws propagates.
+	/// </param>
+	public KeyedSingleFlightGate(IEqualityComparer<TKey>? comparer = null, Action<Exception>? reportFault = null)
+	{
+		_flights = new Dictionary<TKey, FlightState>(comparer);
+		_reportFault = reportFault ?? DropFault;
+	}
 
 	/// <summary>Tells whether the work of a key is running.</summary>
 	/// <param name="key">The key.</param>
@@ -151,19 +162,13 @@ public sealed class KeyedSingleFlightGate<TKey, TResult>
 
 		// The work is canceled outside the lock, because its cancellation callbacks are the work's own.
 		if (isLast)
-			CancelQuietly(flight.Cancellation);
+			CallbackContainment.TryCancel(flight.Cancellation, _reportFault);
 	}
 
-	private static void CancelQuietly(CancellationTokenSource source)
+	private static void DropFault(Exception exception)
 	{
-		try
-		{
-			source.Cancel();
-		}
-		catch (ObjectDisposedException)
-		{
-			// The work ended first and released its source.
-		}
+		// The gate was given no receiver for the fault of a cancellation callback, which belongs to the work and not to the caller
+		// that left.
 	}
 
 	private sealed class FlightState

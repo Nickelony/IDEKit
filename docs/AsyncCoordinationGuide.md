@@ -127,9 +127,10 @@ its work inside `using` and releases the lease when the request settles. `Begin`
 `ArgumentNullException` for a `null` key, also after the gate closed. `Close` closes the gate: a request that begins
 afterwards gets an already canceled lease. Closing never waits for a request in flight.
 
-`LatestRequestGate`, `RequestLifetime` and `KeyedLatestRequestGate<TKey>` take an optional `reportFault` as their last
-constructor parameter. It receives the exception of a cancellation callback that threw while the gate canceled a
-request; without it the exception is dropped, because it belongs to the request whose token the callback watches.
+`LatestRequestGate`, `RequestLifetime`, `KeyedLatestRequestGate<TKey>` and `KeyedSingleFlightGate<TKey, TResult>` take
+an optional `reportFault` as their last constructor parameter. It receives the exception of a cancellation callback that
+threw while the gate canceled a request; without it the exception is dropped, because it belongs to the request whose
+token the callback watches.
 
 ### Sharing one run of the work
 

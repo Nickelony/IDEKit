@@ -118,6 +118,29 @@ public sealed class KeyedSingleFlightGateTests
 	}
 
 	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task RunAsync_WhenACallbackOfTheCanceledWorkThrows_StillEndsAsCanceled(bool isReported)
+	{
+		List<Exception> faults = [];
+		var gate = new KeyedSingleFlightGate<string, int>(reportFault: isReported ? faults.Add : null);
+
+		Task<int> Work(CancellationToken token)
+		{
+			token.Register(() => throw new InvalidOperationException("The process is gone."));
+			return new TaskCompletionSource<int>().Task;
+		}
+
+		using var only = new CancellationTokenSource();
+		Task<int> canceled = gate.RunAsync("a", Work, only.Token);
+
+		await only.CancelAsync();
+		await Assert.ThrowsAsync<OperationCanceledException>(() => canceled);
+
+		Assert.HasCount(isReported ? 1 : 0, faults);
+	}
+
+	[TestMethod]
 	public async Task RunAsync_WhenTheLastCallerCancels_CancelsTheWorkAndLetsTheNextCallerStartItAfresh()
 	{
 		var gate = new KeyedSingleFlightGate<string, int>();

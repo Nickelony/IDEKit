@@ -51,7 +51,7 @@ Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>.Dispose() -
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>.KeyedRequestLease() -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedSingleFlightGate<TKey, TResult>
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedSingleFlightGate<TKey, TResult>.IsRunning(TKey key) -> bool
-Nickelony.Toolkit.AsyncCoordination.Requests.KeyedSingleFlightGate<TKey, TResult>.KeyedSingleFlightGate(System.Collections.Generic.IEqualityComparer<TKey>? comparer = null) -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedSingleFlightGate<TKey, TResult>.KeyedSingleFlightGate(System.Collections.Generic.IEqualityComparer<TKey>? comparer = null, System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedSingleFlightGate<TKey, TResult>.RunAsync(TKey key, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! workAsync, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TResult>!
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedTurnGate<TKey>
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedTurnGate<TKey>.ActiveKeyCount.get -> int
