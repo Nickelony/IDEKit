@@ -30,6 +30,12 @@ internal sealed class AttachedDocumentTracker
 	/// <param name="syncRoot">The coordinator's lock, held by the caller of every member.</param>
 	internal AttachedDocumentTracker(object syncRoot) => _syncRoot = syncRoot;
 
+	/// <summary>
+	/// Hears of each change as it is queued, under the lock and in the flow of the operation that made it. Another
+	/// operation can raise the change.
+	/// </summary>
+	internal Action<AttachedDocumentChangedEventArgs>? ChangeQueued { get; set; }
+
 	/// <summary>Determines whether a change waits to be raised.</summary>
 	internal bool HasPendingChanges
 	{
@@ -64,7 +70,7 @@ internal sealed class AttachedDocumentTracker
 		}
 
 		_documents.Add(snapshot.DocumentKey, new AttachedDocumentEntry(snapshot));
-		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Opened, snapshot, oldDocumentUri: null));
+		Queue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Opened, snapshot, oldDocumentUri: null));
 	}
 
 	/// <summary>Counts one view fewer for a document, and queues the close of a document that has none left.</summary>
@@ -77,7 +83,7 @@ internal sealed class AttachedDocumentTracker
 			return;
 
 		_documents.Remove(documentKey);
-		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, document.Snapshot, oldDocumentUri: null));
+		Queue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, document.Snapshot, oldDocumentUri: null));
 	}
 
 	/// <summary>
@@ -127,7 +133,7 @@ internal sealed class AttachedDocumentTracker
 		// A save moves the saved version and leaves the version of the text, so the observation above kept the older snapshot.
 		if (!wroteFile || snapshot.IsDirty || snapshot.Version != document.Snapshot.Version)
 		{
-			_pendingChanges.Enqueue(
+			Queue(
 				new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Saved, snapshot, oldDocumentUri: null) { IsQuietSave = true }
 			);
 
@@ -135,7 +141,7 @@ internal sealed class AttachedDocumentTracker
 		}
 
 		document.Snapshot = snapshot;
-		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Saved, snapshot, oldDocumentUri: null));
+		Queue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Saved, snapshot, oldDocumentUri: null));
 	}
 
 	/// <summary>Notes whose typing the text of an attached document holds, until its text changes again.</summary>
@@ -167,7 +173,7 @@ internal sealed class AttachedDocumentTracker
 		AssertLockHeld();
 
 		if (_documents.TryGetValue(documentKey, out AttachedDocumentEntry? document))
-			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Edited, document.Snapshot, oldDocumentUri: null));
+			Queue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Edited, document.Snapshot, oldDocumentUri: null));
 	}
 
 	/// <summary>Queues the close of every attached document and forgets them all.</summary>
@@ -176,7 +182,7 @@ internal sealed class AttachedDocumentTracker
 		AssertLockHeld();
 
 		foreach (AttachedDocumentEntry document in _documents.Values)
-			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, document.Snapshot, oldDocumentUri: null));
+			Queue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, document.Snapshot, oldDocumentUri: null));
 
 		_documents.Clear();
 	}
@@ -206,9 +212,15 @@ internal sealed class AttachedDocumentTracker
 			document.Typing = null;
 
 		if (!string.Equals(previous.DocumentUri.ToString(), snapshot.DocumentUri.ToString(), StringComparison.Ordinal))
-			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Renamed, snapshot, previous.DocumentUri));
+			Queue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Renamed, snapshot, previous.DocumentUri));
 		else if (previous.FileFormat != snapshot.FileFormat || !string.Equals(previous.Content, snapshot.Content, StringComparison.Ordinal))
-			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.ContentChanged, snapshot, oldDocumentUri: null));
+			Queue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.ContentChanged, snapshot, oldDocumentUri: null));
+	}
+
+	private void Queue(AttachedDocumentChangedEventArgs change)
+	{
+		ChangeQueued?.Invoke(change);
+		_pendingChanges.Enqueue(change);
 	}
 
 	[Conditional("DEBUG")]

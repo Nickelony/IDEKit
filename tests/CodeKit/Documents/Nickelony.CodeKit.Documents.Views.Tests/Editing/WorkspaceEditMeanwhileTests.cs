@@ -397,6 +397,103 @@ public sealed class WorkspaceEditMeanwhileTests
 		Assert.AreEqual("first", view.Text);
 	}
 
+	// The person goes back to before the file while the change of another edit is raised, so that edit raises the close that the undo made.
+	[TestMethod]
+	public async Task AnUndoThatDeletesAnOpenFile_WhoseCloseAnotherEditRaises_KeepsTheTypingForTheRedo()
+	{
+		await using var host = new TestHost();
+		string created = host.PathOf("created.txt");
+		_ = await host.OpenAsync(host.First);
+
+		await host.ApplyAsync(new WorkspaceEdit([new CreateFile(DocumentUri.FromLocalPath(created)), TestHost.InsertInto(created, "made")]));
+		RecordingWindowView view = await host.OpenAsync(created);
+		view.Type("made and typed");
+		UndoHistory history = host.HistoryOf(created);
+		await host.UndoAsync(created);
+
+		host.OnceInAChangeOf(host.First, () => host.UndoAsync(created));
+		await host.ApplyAsync(host.Insert("later ", host.First));
+
+		Assert.IsFalse(File.Exists(created));
+		view.Leave();
+
+		while (history.CanRedo)
+			Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.RedoAsync(history)).Outcome);
+
+		Assert.AreEqual("made and typed", File.ReadAllText(created));
+	}
+
+	[TestMethod]
+	public async Task ATabThatOpensWhileAnUndoOfAnotherFileRaisesTheOpen_StartsAtItsSavedPoint()
+	{
+		await using var host = new TestHost();
+		await host.ApplyAsync(host.Insert("earlier ", host.First));
+
+		RecordingWindowView other = await host.OpenAsync(host.Second);
+		await host.ApplyAsync(host.Insert("later ", host.Second));
+
+		host.OnceInAChangeOf(host.Second, () => host.OpenAsync(host.First));
+		await host.UndoAsync(host.Second);
+
+		Assert.AreEqual("second", other.Text);
+		Assert.IsFalse(host.HistoryOf(host.First).IsDirty, "The history says that the file does not hold the text which it holds.");
+	}
+
+	// The view opens with the text before the edit and learns of the edit once it is there.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task AFileThatChangesWhileATabOpensIt_KeepsItsSteps(bool isUndo)
+	{
+		await using var host = new TestHost();
+		await host.ApplyAsync(host.Insert("earlier ", host.First, host.Second));
+		await host.ApplyAsync(host.Insert("later ", host.First, host.Second));
+
+		await host.OpenWhileAsync(host.First, () => isUndo ? host.UndoAsync(host.Second) : host.ApplyAsync(host.Insert("latest ", host.First, host.Second)));
+
+		UndoHistory first = host.HistoryOf(host.First);
+		string[] steps = isUndo ? ["earlier"] : ["latest", "later", "earlier"];
+
+		Assert.IsNull(first.BarrierDescription);
+		Assert.AreSequenceEqual(steps, [.. first.UndoSteps.Select(step => step.Description)]);
+
+		while (first.CanUndo)
+			await host.UndoAsync(host.First);
+
+		Assert.AreEqual("first", host.TextOf(host.First));
+		Assert.AreEqual("second", File.ReadAllText(host.Second));
+	}
+
+	[TestMethod]
+	public async Task AFileThatAnotherProgramChangedWhileItWasClosed_EndsItsHistoryAlsoWhenAnotherFileChangesWhileItsTabOpens()
+	{
+		await using var host = new TestHost();
+		await host.ApplyAsync(host.Insert("earlier ", host.First));
+		File.WriteAllText(host.First, "outside");
+
+		await host.OpenWhileAsync(host.First, () => host.ApplyAsync(host.Insert("later ", host.Second)));
+
+		Assert.AreEqual("the file changed while it was closed", host.HistoryOf(host.First).BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task AFileThatAnotherProgramAndThenAnEditChanged_WhileATabOpensIt_KeepsTheTextOfTheProgram()
+	{
+		await using var host = new TestHost();
+		await host.ApplyAsync(host.Insert("earlier ", host.First));
+		File.WriteAllText(host.First, "outside");
+
+		await host.OpenWhileAsync(host.First, () => host.ApplyAsync(host.Insert("later ", host.First)));
+		await host.UndoAsync(host.First);
+
+		Assert.AreEqual("outside", host.TextOf(host.First));
+
+		UndoResult undone = await host.Histories.UndoAsync(host.HistoryOf(host.First));
+
+		Assert.AreNotEqual(UndoOutcome.Applied, undone.Outcome);
+		Assert.AreEqual("outside", host.TextOf(host.First));
+	}
+
 	[TestMethod]
 	public async Task AnUntitledDocumentWithoutARecorder_EndsItsHistoryAndTheUndoSaysWhatStays()
 	{
@@ -522,6 +619,37 @@ public sealed class WorkspaceEditMeanwhileTests
 			_store.TryGetSnapshot(DocumentUri.FromLocalPath(First), out DocumentSnapshot? snapshot) && snapshot.Content.StartsWith(text, StringComparison.Ordinal);
 
 		internal void RunAsPerson(Action act) => ExecutionContext.Run(_person, _ => act(), null);
+
+		internal string? TextOf(string path) =>
+			_store.TryGetSnapshot(DocumentUri.FromLocalPath(path), out DocumentSnapshot? snapshot) ? snapshot.Content : null;
+
+		/// <summary>Opens a tab, and runs an action of somebody else while the view opens the document.</summary>
+		internal async Task OpenWhileAsync(string path, Func<Task> actAsync)
+		{
+			GatedDocumentView view = new GatedDocumentView(path).GateOn(nameof(IDocumentView.OpenAsync));
+			Task<DocumentViewCoordinatorOpenResult> opening = _coordinator.OpenWithViewAsync(path, view, s_openOptions);
+
+			await view.StartedAsync(nameof(IDocumentView.OpenAsync));
+			await actAsync();
+			view.Resume(nameof(IDocumentView.OpenAsync));
+
+			Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, (await opening).Outcome);
+		}
+
+		/// <summary>Runs an action of the person while the next change of a file is raised, which ends before the raise goes on.</summary>
+		internal void OnceInAChangeOf(string path, Func<Task> actAsync)
+		{
+			_coordinator.AttachedDocumentChanged += Act;
+
+			void Act(object? sender, AttachedDocumentChangedEventArgs e)
+			{
+				if (e.Snapshot.DocumentUri.LocalPath != path)
+					return;
+
+				_coordinator.AttachedDocumentChanged -= Act;
+				RunAsPerson(() => actAsync().GetAwaiter().GetResult());
+			}
+		}
 
 		/// <summary>Runs an action of somebody else right before the next write of a file.</summary>
 		internal void OnceBeforeTheWriteOf(string path, Func<Task> actAsync)

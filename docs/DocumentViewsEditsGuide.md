@@ -371,7 +371,9 @@ coordinator's `AttachedDocumentChanged` event therefore reports documents, not v
 The coordinator raises each change on its dispatcher, one at a time and in the order the operations made them.
 `AttachedDocuments` holds the newest snapshot of each document that has a view. When the dispatcher serializes
 its actions, an operation raises its changes before it completes, unless it runs inside a handler. Otherwise,
-the raise that is already running delivers them, possibly after the operation completed.
+the raise that is already running delivers them, possibly after the operation completed. It runs in the flow
+of another operation then, so a handler cannot tell from `UndoTracker.RunningEntry` whether an undo made the
+change.
 
 A handler fault never changes the outcome of an operation, and it never costs another handler a change. The
 coordinator posts the fault to the dispatcher, where it is rethrown for the toolkit's unhandled-exception

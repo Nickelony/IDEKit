@@ -158,6 +158,13 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// </summary>
 	internal EventHandler<AttachedDocumentChangedEventArgs>? QuietSaveHandlers { get; set; }
 
+	/// <inheritdoc cref="AttachedDocumentTracker.ChangeQueued"/>
+	internal Action<AttachedDocumentChangedEventArgs>? ChangeQueued
+	{
+		get => _views.ChangeQueued;
+		set => _views.ChangeQueued = value;
+	}
+
 	/// <inheritdoc/>
 	public IDocumentReader Documents => _store;
 

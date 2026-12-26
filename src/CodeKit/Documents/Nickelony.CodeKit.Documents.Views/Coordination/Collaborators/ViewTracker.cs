@@ -64,6 +64,13 @@ internal sealed class ViewTracker
 		_attachedDocuments = new AttachedDocumentTracker(syncRoot);
 	}
 
+	/// <inheritdoc cref="AttachedDocumentTracker.ChangeQueued"/>
+	internal Action<AttachedDocumentChangedEventArgs>? ChangeQueued
+	{
+		get => _attachedDocuments.ChangeQueued;
+		set => _attachedDocuments.ChangeQueued = value;
+	}
+
 	/// <summary>Describes whether a view or a view id is already registered.</summary>
 	internal enum Claim
 	{

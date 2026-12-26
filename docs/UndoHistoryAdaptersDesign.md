@@ -234,9 +234,11 @@ once the moved document leaves the name. Until then a step of it touches no file
 
 The tracker drops the entries that sit on the history alone when the last view closes, and it removes the
 history when nothing is left. An undo or a redo that deletes the file closes the document too, and drops
-nothing, because the steps around it bring the file back. A view that reopens a file finds the history under
-its key and compares the text it opened with the text the history held when the last view closed. A file that
-changed while it was closed ends the history with a barrier that says so, if the history still holds entries.
+nothing, because the steps around it bring the file back. The tracker notes which entry runs when the
+coordinator queues the close, because another operation can raise the event, also after the run ended. A view
+that reopens a file finds the history under its key and compares the text it opened, and the one that the
+store holds by then, with the text the history held when the last view closed. A file that changed while it
+was closed ends the history with a barrier that says so, if the history still holds entries.
 
 The tracker remembers the text that an entry of the history left in a document, so an undo or a redo that ran
 while the document was closed does not end the history when the document opens again.

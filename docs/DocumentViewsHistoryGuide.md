@@ -135,7 +135,8 @@ dispatcher runs on the thread that asked for the undo, also when a view belongs 
   histories stays with its history when all of its entries [check the
   content](UndoAuthorsGuide.md#entries-that-check-the-content), as text entries and workspace edits do. An
   entry of the host in such a step has to declare `ChecksContent`, or the step can leave every history that it
-  is on. A document that opens again with other text than it closed with gets a barrier in its history.
+  is on. A document that opens again with other text than it closed with gets a barrier in its history, unless
+  an edit or an undo of the same histories changed it.
 - **An undo can close a document under its tab.** The undo of a created file and the redo of a delete remove
   the file and close its document, although a view shows it. `AttachedDocumentChanged` then reports `Closed`,
   and the host closes the tab, because what a user types there reaches no document.
