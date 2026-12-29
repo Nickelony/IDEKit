@@ -471,6 +471,8 @@ internal sealed class UndoTimeline
 		if (run.Step is not { } step)
 			return;
 
+		UndoStepList[] used = [.. step.Lists];
+
 		if (gone.Count > 0)
 			run.Step = step = _ledger.Reduce(step, gone, UndoLoss.OfGone(gone), changes);
 
@@ -489,6 +491,9 @@ internal sealed class UndoTimeline
 		changes.Report(step, run.IsRedo ? UndoStepChangeKind.Redone : UndoStepChangeKind.Undone);
 
 		End(run, changes, own: step.IsDone || (canRedo && step.HasWayBack) ? null : new UndoLoss(UndoDropKind.RedoEnded, "a step under it cannot be done again"));
+
+		// The run held up the limits of the histories that the step left with what is gone, too.
+		_ledger.KeepLimits(used.Except(step.Lists), changes);
 	}
 
 	/// <summary>Drops the step of a run whose entries can all never run again, and nothing with it.</summary>

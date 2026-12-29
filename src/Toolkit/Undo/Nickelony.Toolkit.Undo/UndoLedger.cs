@@ -37,9 +37,13 @@ internal sealed class UndoLedger(UndoActivity activity, Func<long> nextNumber)
 		List(joined, changes);
 
 		if (loss is not null)
+		{
 			Leave([joined], loss, changes);
-		else
-			KeepLimits(joined.Lists, changes);
+			return;
+		}
+
+		OweRoom(joined);
+		KeepLimits(joined.Lists, changes);
 	}
 
 	/// <summary>
@@ -177,7 +181,10 @@ internal sealed class UndoLedger(UndoActivity activity, Func<long> nextNumber)
 	internal void Settle(UndoNode node, UndoChangeSet changes)
 	{
 		if (node is { IsListed: true, IsDone: true, Pin: null } && Join(node, changes) is { } joined && joined != node)
+		{
 			List(node = joined, changes);
+			OweRoom(node);
+		}
 
 		KeepLimits(node.Lists, changes);
 	}
@@ -367,7 +374,6 @@ internal sealed class UndoLedger(UndoActivity activity, Func<long> nextNumber)
 		foreach (UndoStepList list in node.Lists)
 		{
 			list.Add(node);
-			list.OwesRoom = true;
 			changes.MarkChanged(list);
 		}
 
@@ -376,11 +382,18 @@ internal sealed class UndoLedger(UndoActivity activity, Func<long> nextNumber)
 		changes.Report(node, UndoStepChangeKind.Recorded);
 	}
 
+	/// <summary>Notes that older steps make room for a step that came to its lists and stays there.</summary>
+	private static void OweRoom(UndoNode node)
+	{
+		foreach (UndoStepList list in node.Lists)
+			list.OwesRoom = true;
+	}
+
 	/// <summary>
 	/// Drops the oldest steps of each author who has too many, and the oldest ones beyond the byte budget, for what came to
 	/// the lists: once no run or merge uses a step of the history, and as long as the newest steps stay.
 	/// </summary>
-	private void KeepLimits(IEnumerable<UndoStepList> lists, UndoChangeSet changes)
+	internal void KeepLimits(IEnumerable<UndoStepList> lists, UndoChangeSet changes)
 	{
 		foreach (UndoStepList list in lists.Where(list => list.OwesRoom && !activity.UsesStepOf(list)))
 		{

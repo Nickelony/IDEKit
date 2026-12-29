@@ -692,6 +692,64 @@ public sealed class UndoDepthTests
 	}
 
 	[TestMethod]
+	public async Task TheByteBudget_KeepsTheStepThatWasJustUndone_AfterAGroupThatLeftAtItsCommit()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxEstimatedBytes = 100 });
+		UndoGroup group = host.Open("group", "agent");
+
+		_ = host.Write("agent", "r1/a", "1", group, bytes: 50);
+		_ = host.Write("ada", "r1/a", "2", bytes: 60);
+		_ = host.Write("agent", "r1/b", "3", group, bytes: 50);
+		group.Dispose();
+
+		Assert.IsGreaterThan(100, host.Level.List.Bytes);
+
+		UndoGroup broken = host.Open("broken", "agent");
+
+		_ = host.Write("agent", "palette", "4", broken, bytes: 1);
+		_ = host.Write("agent", "tiles", "5", broken, bytes: 1);
+		host.Level.RecordBarrier("reload", UndoPlaces.Of("tiles"));
+		broken.Dispose();
+
+		// It left again, so nothing came to the history for which another step makes room.
+		Assert.AreEqual("2 | group", UndoTestHost.Show(host.Level.UndoSteps));
+
+		UndoAuthorHistory ada = host.Level.ForAuthor("ada");
+
+		Assert.AreEqual("2", (await ada.UndoAsync(TestContext.CancellationToken)).Description);
+		Assert.AreEqual("2", UndoTestHost.Show(ada.RedoSteps));
+		Assert.AreEqual("2", (await ada.RedoAsync(TestContext.CancellationToken)).Description);
+		Assert.AreEqual("2", host["r1/a"]);
+	}
+
+	[TestMethod]
+	public async Task TheDepth_CountsWhatCameDuringARun_AlsoWhereTheRunLeftNothingOfItsStep()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 1 });
+		UndoGroup group = host.Open("group", "ada");
+
+		bool isFirstCheck = true;
+
+		_ = host.Write("ada", "r1/a", "1", group, onCheck: () =>
+		{
+			if (isFirstCheck)
+			{
+				_ = host.InOwnFlow(() => host.Write("ada", "r2/a", "2", history: host.Tree));
+				_ = host.InOwnFlow(() => host.Write("ada", "r2/a", "3", history: host.Tree));
+			}
+
+			isFirstCheck = false;
+		});
+
+		host.Tree.Record(new RecordingUndoEntry("gone") { Places = UndoPlaces.Of("textures"), UndoReadiness = UndoReadiness.Obsolete("It is gone.") }, group);
+		group.Dispose();
+
+		Assert.AreEqual(UndoOutcome.Incomplete, (await host.Level.UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("group", UndoTestHost.Show(host.Level.RedoSteps));
+		Assert.AreEqual("3", UndoTestHost.Show(host.Tree.UndoSteps));
+	}
+
+	[TestMethod]
 	public async Task TheDepth_KeepsTheStepThatWasJustDoneAgain_UntilTheNextRecord()
 	{
 		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 1 });
